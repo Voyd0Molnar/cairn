@@ -4,13 +4,18 @@ A map of what Steam keeps where on Linux: game files, Proton prefixes, shader
 caches, workshop content and unfinished downloads, across every library, disk
 and filesystem. It reads Steam's files and changes nothing.
 
+It can save a Proton prefix as a restore point and put it back later. On
+Btrfs, XFS, bcachefs and ZFS 2.2+ the copy is a reflink: instant, and it takes
+no extra space until the prefix changes. Restoring is refused while the game
+runs, and the state it replaces is saved first. Every change goes to a log.
+
 It also finds leftovers: prefixes and caches of uninstalled games, data left
 in the old library after a game moved, folders in `common/` that no manifest
 claims, and second copies of a manifest that Steam no longer points to.
 
 ## Build
 
-Needs Qt 6.10+ (Core, Widgets, Concurrent, Test), CMake and a C++20 compiler.
+Needs Qt 6.10+ (Core, Sql with the SQLite driver, Widgets, Concurrent, Test), CMake and a C++20 compiler.
 
 ```
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo
@@ -25,10 +30,14 @@ steam-cartographer                 # window
 steam-cartographer --report        # text report
 steam-cartographer --json          # JSON report
 steam-cartographer --steam-root /path/to/Steam
+steam-cartographer --list-restore-points
+steam-cartographer --create-restore-point 1145360 --label "before mods"
 ```
+
+Restoring is done in the window, where it shows what will change and asks first.
 
 Sizes are blocks in use. On Btrfs, XFS and ZFS, blocks shared between copies
 (reflinks, snapshots) are counted in each copy.
 
-Plans for prefix restore points, Proton info and game variants are in
+Plans for Proton info, telemetry and game variants are in
 [docs/SPEC.md](docs/SPEC.md).

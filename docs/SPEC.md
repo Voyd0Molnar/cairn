@@ -73,6 +73,18 @@ Restore tylko po potwierdzeniu i po sprawdzeniu, czy prefix jest wolny:
 
 Rejestr operacji i błędów w SQLite.
 
+**Stan (0.2.0):** zrobione — reflink z automatycznym przejściem na zwykłą kopię
+(per plik), punkty w `$XDG_DATA_HOME/steam-cartographer/restore-points` albo
+`<biblioteka>/.cartographer/restore-points`, restore przez kopię obok prefixu
+i zamianę `RENAME_EXCHANGE` po automatycznym punkcie „przed restore”, blokada
+gdy gra działa, ostrzeżenie o innej wersji Protona, usuwanie punktu na żądanie,
+dziennik w `operations.sqlite`. Pomiar na prefixie Diablo IV (363 MiB, 724 pliki):
+punkt 38 ms, restore 153 ms, 0 B dodatkowego miejsca na Btrfs.
+
+Nie zrobione: natywny snapshot. Prefix praktycznie nigdy nie jest osobnym
+subvolume, a usunięcie snapshotu bez roota wymaga opcji montowania
+`user_subvol_rm_allowed`; reflink daje ten sam efekt bez tych warunków.
+
 ### 0.3 — Proton i telemetria (panel tylko do odczytu + jawne akcje)
 
 - Aktualny Proton gry z `config/config.vdf` (`CompatToolMapping`).

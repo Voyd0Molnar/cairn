@@ -12,6 +12,7 @@
 #include <QHeaderView>
 #include <QLabel>
 #include <QLineEdit>
+#include <QMenu>
 #include <QProgressBar>
 #include <QPushButton>
 #include <QSettings>
@@ -89,6 +90,10 @@ void MainWindow::buildUi()
     m_stopAct = tb->addAction(QIcon::fromTheme(QStringLiteral("process-stop")), tr("Stop measuring"), this,
                               &MainWindow::stopMeasuring);
     m_stopAct->setEnabled(false);
+    m_createPointAct = tb->addAction(QIcon::fromTheme(QStringLiteral("document-save-as")), tr("Create restore point…"),
+                                     this, &MainWindow::createRestorePoint);
+    m_createPointAct->setEnabled(false);
+    m_createPointAct->setToolTip(tr("Save a copy of the selected game's Proton prefix"));
     tb->addSeparator();
 
     m_search = new QLineEdit;
@@ -151,10 +156,20 @@ void MainWindow::buildUi()
     m_problems->verticalHeader()->hide();
     m_problems->horizontalHeader()->setStretchLastSection(true);
 
+    m_restore = new RestorePanel;
+    connect(m_restore, &RestorePanel::prefixChanged, this, &MainWindow::rescan);
+
     m_tabs = new QTabWidget;
     m_tabs->addTab(m_tree, QIcon::fromTheme(QStringLiteral("folder-tree"), QIcon::fromTheme(QStringLiteral("view-list-tree"))), tr("Map"));
     m_tabs->addTab(m_table, QIcon::fromTheme(QStringLiteral("view-list-details")), tr("Table"));
+    m_tabs->addTab(m_restore, QIcon::fromTheme(QStringLiteral("document-revert")), tr("Restore points"));
     m_tabs->addTab(m_problems, QIcon::fromTheme(QStringLiteral("dialog-warning")), tr("Problems"));
+    m_tabs->addTab(m_restore->logWidget(), QIcon::fromTheme(QStringLiteral("view-history"), QIcon::fromTheme(QStringLiteral("document-open-recent"))), tr("Log"));
+
+    for (QAbstractItemView *v : {static_cast<QAbstractItemView *>(m_tree), static_cast<QAbstractItemView *>(m_table)}) {
+        v->setContextMenuPolicy(Qt::CustomContextMenu);
+        connect(v, &QWidget::customContextMenuRequested, this, [this, v](const QPoint &pos) { contextMenu(v, pos); });
+    }
 
     m_details = new QTextBrowser;
     m_details->setOpenLinks(false);
@@ -221,10 +236,14 @@ void MainWindow::scanFinished()
 {
     m_rescanAct->setEnabled(true);
     m_models.build(nullptr);
+    m_restore->setScan(nullptr);
+    m_curApp = m_curItem = -1;
     m_result = std::make_unique<ScanResult>(m_scanWatcher.result());
     m_treeFilter->setScan(m_result.get());
     m_tableFilter->setScan(m_result.get());
     m_models.build(m_result.get());
+    m_restore->setScan(m_result.get());
+    updateActions();
     fillFilterCombos();
     fillProblems();
     applyFilter();
@@ -234,7 +253,8 @@ void MainWindow::scanFinished()
     m_table->resizeColumnsToContents();
     fitSizeColumns();
     m_details->setHtml(tr("<p>Select a disk, library, game or folder to see where it lives.</p>"
-                          "<p>Cartographer only reads. Nothing is moved or deleted.</p>"));
+                          "<p>Scanning only reads. Restore points are made and used only when you ask, "
+                          "and every change is listed in the Log tab.</p>"));
     updateSummary();
     startMeasuring();
 }
@@ -377,7 +397,7 @@ void MainWindow::fillProblems()
     int warnings = 0;
     for (const Problem &p : m_result->problems)
         warnings += p.severity != Problem::Info;
-    m_tabs->setTabText(2, warnings ? tr("Problems (%1 · %2 need attention)").arg(m_result->problems.size()).arg(warnings)
+    m_tabs->setTabText(m_tabs->indexOf(m_problems), warnings ? tr("Problems (%1 · %2 need attention)").arg(m_result->problems.size()).arg(warnings)
                                    : tr("Problems (%1)").arg(m_result->problems.size()));
 }
 
@@ -429,6 +449,9 @@ void MainWindow::updateSummary()
 void MainWindow::showDetails(const QModelIndex &proxyIndex)
 {
     m_selectedPath.clear();
+    m_curApp = proxyIndex.isValid() ? proxyIndex.data(Role::App).toInt() : -1;
+    m_curItem = proxyIndex.isValid() ? proxyIndex.data(Role::Item).toInt() : -1;
+    updateActions();
     if (!m_result || !proxyIndex.isValid()) {
         m_details->clear();
         return;
@@ -519,6 +542,13 @@ void MainWindow::showDetails(const QModelIndex &proxyIndex)
         html += QStringLiteral("</table>");
         for (const QString &n : a.notes)
             html += QStringLiteral("<p><i>%1</i></p>").arg(esc(n));
+        if (a.status != AppStatus::Unmanaged) {
+            const QList<RestorePoint> pts = m_restore->pointsFor(a.appid);
+            if (!pts.isEmpty())
+                html += tr("<p><b>Restore points:</b> %n, newest from %1 (see the Restore points tab).</p>", nullptr,
+                           int(pts.size()))
+                            .arg(QLocale().toString(pts.first().created, QLocale::ShortFormat));
+        }
         html += tr("<p><small>Sizes are blocks in use. On Btrfs, XFS and ZFS, blocks shared between copies "
                    "(reflinks, snapshots) are counted in each copy.</small></p>");
         if (type == NodeType::Item && item >= 0 && item < a.items.size())
@@ -542,6 +572,59 @@ void MainWindow::fitSizeColumns()
 }
 
 QString MainWindow::selectedPath() const { return m_selectedPath; }
+
+QPair<int, int> MainWindow::currentAppItem() const { return {m_curApp, m_curItem}; }
+
+static bool hasPrefix(const AppEntry &a, int item)
+{
+    if (item >= 0 && item < a.items.size())
+        return a.items[item].kind == ItemKind::Prefix;
+    for (const DataItem &d : a.items)
+        if (d.kind == ItemKind::Prefix && d.leftover == Leftover::None)
+            return true;
+    return false;
+}
+
+void MainWindow::updateActions()
+{
+    const bool ok = m_result && m_curApp >= 0 && m_curApp < m_result->apps.size()
+        && hasPrefix(m_result->apps[m_curApp], m_curItem);
+    m_createPointAct->setEnabled(ok);
+}
+
+void MainWindow::createRestorePoint()
+{
+    if (m_result && m_curApp >= 0)
+        m_restore->createFor(m_curApp, m_curItem);
+}
+
+void MainWindow::contextMenu(QAbstractItemView *view, const QPoint &pos)
+{
+    const QModelIndex idx = view->indexAt(pos);
+    if (!idx.isValid() || !m_result)
+        return;
+    view->setCurrentIndex(idx);
+    QMenu menu(this);
+    const int app = idx.data(Role::App).toInt();
+    const int item = idx.data(Role::Item).toInt();
+    if (app >= 0 && app < m_result->apps.size()) {
+        const AppEntry &a = m_result->apps[app];
+        QAction *create = menu.addAction(QIcon::fromTheme(QStringLiteral("document-save-as")), tr("Create restore point…"),
+                                         this, [this, app, item] { m_restore->createFor(app, item); });
+        create->setEnabled(hasPrefix(a, item));
+        if (a.status != AppStatus::Unmanaged && !m_restore->pointsFor(a.appid).isEmpty()) {
+            const quint32 id = a.appid;
+            menu.addAction(QIcon::fromTheme(QStringLiteral("document-revert")), tr("Show restore points"), this, [this, id] {
+                m_restore->showApp(id);
+                m_tabs->setCurrentWidget(m_restore);
+            });
+        }
+        menu.addSeparator();
+    }
+    menu.addAction(QIcon::fromTheme(QStringLiteral("document-open-folder")), tr("Open folder"), this, &MainWindow::openSelected);
+    menu.addAction(QIcon::fromTheme(QStringLiteral("edit-copy")), tr("Copy path"), this, &MainWindow::copySelected);
+    menu.exec(view->viewport()->mapToGlobal(pos));
+}
 
 void MainWindow::openSelected()
 {

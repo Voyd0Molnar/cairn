@@ -1,6 +1,7 @@
 #pragma once
 
 #include "mapmodel.h"
+#include "restorepanel.h"
 
 #include <QFutureWatcher>
 #include <QMainWindow>
@@ -20,6 +21,7 @@ class QTimer;
 class QTreeView;
 class QTableView;
 class QAction;
+class QAbstractItemView;
 
 class MainWindow : public QMainWindow {
     Q_OBJECT
@@ -47,6 +49,10 @@ private:
     QString selectedPath() const;
     void openSelected();
     void copySelected();
+    void contextMenu(QAbstractItemView *view, const QPoint &pos);
+    void createRestorePoint();
+    QPair<int, int> currentAppItem() const;
+    void updateActions();
 
     QStringList m_extraRoots;
     std::unique_ptr<ScanResult> m_result;
@@ -63,6 +69,10 @@ private:
 
     QAction *m_rescanAct = nullptr;
     QAction *m_stopAct = nullptr;
+    QAction *m_createPointAct = nullptr;
+    RestorePanel *m_restore = nullptr;
+    int m_curApp = -1;
+    int m_curItem = -1;
     QLineEdit *m_search = nullptr;
     QComboBox *m_libraryCombo = nullptr;
     QComboBox *m_fsCombo = nullptr;
