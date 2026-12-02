@@ -1,3 +1,10 @@
+// Copyright (c) 2026 re-v0
+// SPDX-License-Identifier: MPL-2.0
+//
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
 #pragma once
 
 #include "fsops.h"
@@ -11,7 +18,7 @@ namespace slc {
 
 // Game variants: named versions of one game's install folder (steamapps/common/<dir>),
 // e.g. "Original" and "Modded". Exactly one is live, in the place Steam knows; the
-// others wait in <library>/.cartographer/variants/<appid>/data-<id>. Switching swaps
+// others wait in <library>/.cairn/variants/<appid>/data-<id>. Switching swaps
 // two folders with one rename, so Steam always sees a plain folder, never a link.
 struct Variant {
     QString id;
@@ -29,7 +36,7 @@ struct VariantSet {
     quint32 appid = 0;
     QString appName;
     QString installPath;  // steamapps/common/<dir>
-    QString store;        // <library>/.cartographer/variants
+    QString store;        // <library>/.cairn/variants
     QString liveId;
     QList<Variant> variants;
     QString note;         // e.g. an interrupted switch that was completed on load

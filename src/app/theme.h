@@ -1,3 +1,10 @@
+// Copyright (c) 2026 re-v0
+// SPDX-License-Identifier: MPL-2.0
+//
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
 #pragma once
 
 #include <QColor>
@@ -20,7 +27,7 @@ void init();
 QStringList names();              // Native, the built-in themes, Custom if its file exists
 QString current();
 void apply(const QString &name);  // applies live and saves the choice
-QString customFile();             // <config>/steam-cartographer/theme.json
+QString customFile();             // <config>/cairn/theme.json
 
 // Fonts. An empty family means the desktop's own font.
 struct FontChoice {

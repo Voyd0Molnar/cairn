@@ -1,3 +1,10 @@
+// Copyright (c) 2026 re-v0
+// SPDX-License-Identifier: MPL-2.0
+//
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
 #include "variantspanel.h"
 
 #include "progress.h"
@@ -66,7 +73,7 @@ VariantsPanel::VariantsPanel(LocalDb *db, QWidget *parent) : QWidget(parent), m_
 
     auto *hint = new QLabel(tr("A variant is a whole copy of the game's install folder, e.g. <i>Original</i> and "
                                "<i>Modded</i>. The live one sits where Steam expects it; the others wait in "
-                               "<code>&lt;library&gt;/.cartographer/variants</code>. Switching swaps two folders in one "
+                               "<code>&lt;library&gt;/.cairn/variants</code>. Switching swaps two folders in one "
                                "step, so Steam always sees a plain folder. On Btrfs, XFS and ZFS the copies share "
                                "unchanged blocks. The Proton prefix is separate: use restore points for it."));
     hint->setWordWrap(true);
@@ -254,7 +261,7 @@ bool VariantsPanel::readyToChange(const AppEntry &a, const QString &what)
             return true;
         QStringList who;
         for (const ProcessUse &p : u.users)
-            who << QStringLiteral("%1 (PID %2): %3").arg(p.name).arg(p.pid).arg(p.reason);
+            who << QStringLiteral("%1 (PID %2): %3").arg(p.name, QString::number(p.pid), p.reason);
         QMessageBox mb(QMessageBox::Warning, what, tr("%1 is running. Close the game, then check again.").arg(a.name),
                        QMessageBox::Cancel, this);
         mb.setDetailedText(who.join(QLatin1Char('\n')));

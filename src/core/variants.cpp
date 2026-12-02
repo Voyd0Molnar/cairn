@@ -1,7 +1,15 @@
+// Copyright (c) 2026 re-v0
+// SPDX-License-Identifier: MPL-2.0
+//
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
 #include "variants.h"
 
 #include "sizes.h"
 
+#include <QCoreApplication>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -62,7 +70,7 @@ bool save(const VariantSet &s, QString *error, const QJsonObject &pending = {})
 {
     if (!QDir().mkpath(s.appDir())) {
         if (error)
-            *error = QStringLiteral("cannot create %1").arg(s.appDir());
+            *error = QCoreApplication::translate("slc", "cannot create %1").arg(s.appDir());
         return false;
     }
     QJsonArray list;
@@ -126,7 +134,7 @@ const Variant *VariantSet::find(const QString &id) const
 
 QString variantStoreFor(const QString &libraryPath)
 {
-    return QDir::cleanPath(libraryPath) + QStringLiteral("/.cartographer/variants");
+    return QDir::cleanPath(libraryPath) + QStringLiteral("/.cairn/variants");
 }
 
 VariantSet loadVariants(const QString &store, quint32 appid, const QString &appName, const QString &installPath,
@@ -143,7 +151,7 @@ VariantSet loadVariants(const QString &store, quint32 appid, const QString &appN
     const QJsonObject o = QJsonDocument::fromJson(f.readAll()).object();
     if (o.value(QStringLiteral("format")).toInt() != 1) {
         if (error)
-            *error = QStringLiteral("%1 is not a variants file this version understands").arg(f.fileName());
+            *error = QCoreApplication::translate("slc", "%1 is not a variants file this version understands").arg(f.fileName());
         return s;
     }
     s.liveId = o.value(QStringLiteral("live")).toString();
@@ -166,7 +174,7 @@ VariantSet loadVariants(const QString &store, quint32 appid, const QString &appN
             if (renamePath(s.dataDir(to), s.dataDir(from), &err))
                 exchanged = true;
             else if (error)
-                *error = QStringLiteral("could not finish an interrupted switch: %1").arg(err);
+                *error = QCoreApplication::translate("slc", "could not finish an interrupted switch: %1").arg(err);
         } else if (atFrom.ok && atFrom.ino == liveIno) {
             exchanged = true;
         }
@@ -176,10 +184,10 @@ VariantSet loadVariants(const QString &store, quint32 appid, const QString &appN
                 v->savedAt = QDateTime::currentDateTime();
                 v->buildId = build;
             }
-            s.note = QStringLiteral("A switch to \"%1\" was interrupted and has been completed.")
+            s.note = QCoreApplication::translate("slc", "A switch to \"%1\" was interrupted and has been completed.")
                          .arg(s.find(to) ? s.find(to)->name : to);
         } else {
-            s.note = QStringLiteral("A switch was interrupted before it changed anything; nothing was changed.");
+            s.note = QCoreApplication::translate("slc", "A switch was interrupted before it changed anything; nothing was changed.");
         }
         QString err;
         save(s, &err);
@@ -193,7 +201,7 @@ bool canSwap(const VariantSet &s, QString *why)
     const Ids game = ids(s.installPath);
     if (!game.ok) {
         if (why)
-            *why = QStringLiteral("the game folder %1 does not exist").arg(s.installPath);
+            *why = QCoreApplication::translate("slc", "the game folder %1 does not exist").arg(s.installPath);
         return false;
     }
     // The store's parent (the library) decides where new data folders land.
@@ -215,12 +223,12 @@ bool startVariants(VariantSet &s, const QString &name, const QString &buildId, Q
 {
     if (s.started()) {
         if (error)
-            *error = QStringLiteral("variants are already set up for this game");
+            *error = QCoreApplication::translate("slc", "variants are already set up for this game");
         return false;
     }
     if (!QFileInfo(s.installPath).isDir()) {
         if (error)
-            *error = QStringLiteral("the game folder %1 does not exist").arg(s.installPath);
+            *error = QCoreApplication::translate("slc", "the game folder %1 does not exist").arg(s.installPath);
         return false;
     }
     Variant v;
@@ -243,11 +251,11 @@ VariantCopyResult duplicateLive(VariantSet &s, const QString &name, const QStrin
 {
     VariantCopyResult r;
     if (!s.started()) {
-        r.error = QStringLiteral("name the current files first");
+        r.error = QCoreApplication::translate("slc", "name the current files first");
         return r;
     }
     if (!QDir().mkpath(s.appDir())) {
-        r.error = QStringLiteral("cannot create %1").arg(s.appDir());
+        r.error = QCoreApplication::translate("slc", "cannot create %1").arg(s.appDir());
         return r;
     }
     QString why;
@@ -265,7 +273,7 @@ VariantCopyResult duplicateLive(VariantSet &s, const QString &name, const QStrin
     if (!c.ok) {
         QString rmErr;
         if (QFileInfo::exists(partial) && !removeTree(partial, s.appDir(), &rmErr))
-            r.error = QStringLiteral("%1; the unfinished copy is still at %2 (%3)").arg(c.error, partial, rmErr);
+            r.error = QCoreApplication::translate("slc", "%1; the unfinished copy is still at %2 (%3)").arg(c.error, partial, rmErr);
         else
             r.error = c.error;
         return r;
@@ -291,7 +299,7 @@ SwitchResult switchVariant(VariantSet &s, const QString &id, const QString &buil
 {
     SwitchResult r;
     if (!s.find(id)) {
-        r.error = QStringLiteral("no such variant");
+        r.error = QCoreApplication::translate("slc", "no such variant");
         return r;
     }
     if (id == s.liveId) {
@@ -301,11 +309,11 @@ SwitchResult switchVariant(VariantSet &s, const QString &id, const QString &buil
     const QString from = s.liveId;
     const QString target = s.dataDir(id);
     if (!QFileInfo(target).isDir()) {
-        r.error = QStringLiteral("the stored files of this variant are missing: %1").arg(target);
+        r.error = QCoreApplication::translate("slc", "the stored files of this variant are missing: %1").arg(target);
         return r;
     }
     if (QFileInfo::exists(s.dataDir(from))) {
-        r.error = QStringLiteral("%1 already exists; look inside before switching").arg(s.dataDir(from));
+        r.error = QCoreApplication::translate("slc", "%1 already exists; look inside before switching").arg(s.dataDir(from));
         return r;
     }
     QString why;
@@ -323,7 +331,7 @@ SwitchResult switchVariant(VariantSet &s, const QString &id, const QString &buil
     QString err;
     if (!exchangePaths(s.installPath, target, &err)) {
         save(s, nullptr);
-        r.error = QStringLiteral("swapping folders failed, nothing was changed: %1").arg(err);
+        r.error = QCoreApplication::translate("slc", "swapping folders failed, nothing was changed: %1").arg(err);
         return r;
     }
     r.changed = true;
@@ -350,7 +358,7 @@ bool renameVariant(VariantSet &s, const QString &id, const QString &name, QStrin
     Variant *v = findMut(s, id);
     if (!v) {
         if (error)
-            *error = QStringLiteral("no such variant");
+            *error = QCoreApplication::translate("slc", "no such variant");
         return false;
     }
     v->name = name;
@@ -361,12 +369,12 @@ bool deleteVariant(VariantSet &s, const QString &id, QString *error)
 {
     if (id == s.liveId) {
         if (error)
-            *error = QStringLiteral("the live variant is the game itself; switch to another one first");
+            *error = QCoreApplication::translate("slc", "the live variant is the game itself; switch to another one first");
         return false;
     }
     if (!s.find(id)) {
         if (error)
-            *error = QStringLiteral("no such variant");
+            *error = QCoreApplication::translate("slc", "no such variant");
         return false;
     }
     if (QFileInfo::exists(s.dataDir(id)) && !removeTree(s.dataDir(id), s.appDir(), error))
@@ -396,9 +404,9 @@ UseCheck checkPathUse(const QString &path, const QString &procRoot)
             u.steamPids << pid;
         QString reason;
         if (inside(QFileInfo(base + QStringLiteral("/exe")).symLinkTarget()))
-            reason = QStringLiteral("runs a program from the game folder");
+            reason = QCoreApplication::translate("slc", "runs a program from the game folder");
         else if (inside(QFileInfo(base + QStringLiteral("/cwd")).symLinkTarget()))
-            reason = QStringLiteral("works in the game folder");
+            reason = QCoreApplication::translate("slc", "works in the game folder");
         else {
             QFile cmd(base + QStringLiteral("/cmdline"));
             if (cmd.open(QIODevice::ReadOnly))
@@ -407,7 +415,7 @@ UseCheck checkPathUse(const QString &path, const QString &procRoot)
                     if (arg.size() > 3 && (arg[0] == 'Z' || arg[0] == 'z') && arg[1] == ':' && arg[2] == '\\')
                         arg = arg.mid(2).replace('\\', '/');
                     if (arg.startsWith('/') && inside(QDir::cleanPath(QFile::decodeName(arg)))) {
-                        reason = QStringLiteral("was started with a file from the game folder");
+                        reason = QCoreApplication::translate("slc", "was started with a file from the game folder");
                         break;
                     }
                 }

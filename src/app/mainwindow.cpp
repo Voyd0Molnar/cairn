@@ -1,3 +1,10 @@
+// Copyright (c) 2026 re-v0
+// SPDX-License-Identifier: MPL-2.0
+//
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
 #include "mainwindow.h"
 
 #include "prefixbrowser.h"
@@ -67,9 +74,8 @@ QString dateText(const QDateTime &d)
 MainWindow::MainWindow(const QStringList &extraRoots, QWidget *parent)
     : QMainWindow(parent), m_extraRoots(extraRoots)
 {
-    setWindowTitle(tr("Steam Library Cartographer"));
-    setWindowIcon(QIcon::fromTheme(QStringLiteral("io.github.re_v0.SteamLibraryCartographer"),
-                                   QIcon::fromTheme(QStringLiteral("folder-games"))));
+    setWindowTitle(tr("CAIRN"));
+    setWindowIcon(QIcon::fromTheme(QStringLiteral("io.github.re_v0.Cairn"), QIcon(QStringLiteral(":/icon.svg"))));
     if (!m_db.open())
         qWarning("Cannot open %s: %s", qPrintable(m_db.path()), qPrintable(m_db.error()));
     m_net = new QNetworkAccessManager(this);
@@ -138,7 +144,7 @@ void MainWindow::buildUi()
                         &MainWindow::fetchProtonDbAll);
     moreMenu->addAction(QIcon::fromTheme(QStringLiteral("image-x-generic")), tr("Download missing covers"), this,
                         &MainWindow::downloadCovers);
-    moreMenu->addAction(QIcon::fromTheme(QStringLiteral("folder")), tr("Open Cartographer's data folder"), this, [] {
+    moreMenu->addAction(QIcon::fromTheme(QStringLiteral("folder")), tr("Open CAIRN's data folder"), this, [] {
         QDesktopServices::openUrl(QUrl::fromLocalFile(QFileInfo(LocalDb::defaultPath()).path()));
     });
     more->setMenu(moreMenu);
@@ -230,6 +236,8 @@ void MainWindow::buildUi()
     m_restore = new RestorePanel(&m_db);
     m_telemetry = new TelemetryPanel;
     m_variants = new VariantsPanel(&m_db);
+    m_saves = new SavesPanel(&m_db);
+    connect(m_saves, &SavesPanel::status, this, [this](const QString &s) { statusBar()->showMessage(s, 10000); });
     connect(m_variants, &VariantsPanel::gameFilesChanged, this, &MainWindow::rescan);
     connect(m_restore, &RestorePanel::prefixChanged, this, &MainWindow::rescan);
 
@@ -240,11 +248,12 @@ void MainWindow::buildUi()
     m_tabs->addTab(m_table, QIcon::fromTheme(QStringLiteral("view-list-details")), tr("Table"));
     m_tabs->addTab(m_restore, QIcon::fromTheme(QStringLiteral("document-revert")), tr("Restore points"));
     m_tabs->addTab(m_variants, QIcon::fromTheme(QStringLiteral("edit-copy")), tr("Game variants"));
+    m_tabs->addTab(m_saves, QIcon::fromTheme(QStringLiteral("document-save-all"), QIcon::fromTheme(QStringLiteral("document-save"))), tr("Saves"));
     m_tabs->addTab(m_telemetry, QIcon::fromTheme(QStringLiteral("office-chart-line"), QIcon::fromTheme(QStringLiteral("utilities-system-monitor"))), tr("Telemetry"));
     m_tabs->addTab(m_problems, QIcon::fromTheme(QStringLiteral("dialog-warning")), tr("Problems"));
     m_tabs->addTab(m_restore->logWidget(), QIcon::fromTheme(QStringLiteral("view-history"), QIcon::fromTheme(QStringLiteral("document-open-recent"))), tr("Log"));
     connect(m_tabs, &QTabWidget::currentChanged, this, [this](int i) {
-        if (m_tabs->widget(i) == m_restore->logWidget() || m_tabs->widget(i) == m_restore)
+        if (m_tabs->widget(i) == m_restore->logWidget() || m_tabs->widget(i) == m_restore || m_tabs->widget(i) == m_saves)
             m_restore->refresh(); // other panels write to the log too
     });
 
@@ -353,6 +362,7 @@ void MainWindow::scanFinished()
     m_models.build(nullptr);
     m_restore->setScan(nullptr);
     m_variants->setScan(nullptr);
+    m_saves->setScan(nullptr);
     m_telemetry->setData(nullptr, {}, {}, {});
     m_curApp = m_curItem = -1;
     ScanBundle b = m_scanWatcher.result();
@@ -367,6 +377,12 @@ void MainWindow::scanFinished()
     m_models.build(m_result.get(), &m_extras);
     m_restore->setScan(m_result.get());
     m_variants->setScan(m_result.get());
+    m_saves->setScan(m_result.get());
+    if (!m_startupBackupDone) {
+        m_startupBackupDone = true;
+        if (QSettings().value(QStringLiteral("saves/onStart"), false).toBool())
+            m_saves->backUpAll(true); // in the background; one line in the status bar when done
+    }
     m_gridFilter->invalidate();
     m_library->setData(m_result.get(), &m_extras);
     updateActions();
@@ -642,8 +658,8 @@ void MainWindow::showDetails(const QModelIndex &proxyIndex)
             const GameArt art = findGameArt(m_result->roots, a.appid);
             if (!art.header.isEmpty())
                 html += QStringLiteral("<p><img src='%1' width='%2'></p>")
-                            .arg(QUrl::fromLocalFile(art.header).toString())
-                            .arg(qMin(460, m_details->viewport()->width() - 24));
+                            .arg(QUrl::fromLocalFile(art.header).toString(),
+                                 QString::number(qMin(460, m_details->viewport()->width() - 24)));
             else if (!art.capsule.isEmpty())
                 html += QStringLiteral("<p><img src='%1' height='180'></p>").arg(QUrl::fromLocalFile(art.capsule).toString());
         }
@@ -834,6 +850,10 @@ void MainWindow::contextMenu(QAbstractItemView *view, const QPoint &pos)
                     m_variants->showApp(id);
                     m_tabs->setCurrentWidget(m_variants);
                 });
+                menu.addAction(QIcon::fromTheme(QStringLiteral("document-save-all")), tr("Back up saves…"), this, [this, id] {
+                    m_saves->showApp(id);
+                    m_tabs->setCurrentWidget(m_saves);
+                });
             }
         }
         menu.addSeparator();
@@ -894,7 +914,8 @@ void MainWindow::computeExtras()
         const ToolChoice c = p->choiceFor(a.appid, &isDefault);
         if (a.kind == AppKind::Game && !a.oslist.isEmpty()) {
             const bool hasLinux = a.oslist.contains(QLatin1String("linux"));
-            const bool forced = !isDefault && !c.name.isEmpty();
+            // A Steam Linux Runtime set for the game is not Proton: the Linux build still runs.
+            const bool forced = !isDefault && !c.name.isEmpty() && !c.name.startsWith(QLatin1String("steamlinuxruntime"));
             m_extras.platform.insert(a.appid, !hasLinux ? Platform::Windows
                                                         : forced ? Platform::WindowsByChoice : Platform::Linux);
         }
@@ -926,6 +947,20 @@ void MainWindow::addSideProblems()
             m_result->problems.append({Problem::Warning, tr("Unreadable file"),
                                        tr("Cannot read Steam's Proton settings: %1").arg(p.error), p.configFile, 0});
     for (const AppEntry &a : m_result->apps) {
+        // A Linux runtime set for a game that has no Linux build cannot start it.
+        if (a.status == AppStatus::Installed && a.kind == AppKind::Game && !a.oslist.isEmpty()
+            && !a.oslist.contains(QLatin1String("linux"))) {
+            if (const ProtonInfo *p = protonFor(a)) {
+                bool isDefault = false;
+                const ToolChoice c = p->choiceFor(a.appid, &isDefault);
+                if (!isDefault && c.name.startsWith(QLatin1String("steamlinuxruntime")))
+                    m_result->problems.append({Problem::Warning, tr("Wrong tool"),
+                                               tr("%1 has no Linux version but is set to run with %2, a Linux runtime, "
+                                                  "not Proton. Pick a Proton version for it.")
+                                                   .arg(a.name, p->displayName(c.name)),
+                                               p->configFile, a.appid});
+            }
+        }
         if (!m_extras.toolMissing.contains(a.appid))
             continue;
         const ProtonInfo *p = protonFor(a);
@@ -1070,7 +1105,7 @@ void MainWindow::changeProton(int appIdx)
     QDialog dlg(this);
     dlg.setWindowTitle(tr("Change Proton version"));
     auto *form = new QFormLayout;
-    form->addRow(tr("Game:"), new QLabel(QStringLiteral("<b>%1</b> (%2)").arg(esc(a.name)).arg(a.appid)));
+    form->addRow(tr("Game:"), new QLabel(QStringLiteral("<b>%1</b> (%2)").arg(esc(a.name), QString::number(a.appid))));
     form->addRow(tr("Now:"), new QLabel(isDefault ? tr("no setting for this game (Steam's default: %1)")
                                                          .arg(esc(p->displayName(current.name).isEmpty() ? tr("none") : p->displayName(current.name)))
                                                    : esc(p->displayName(current.name))));
@@ -1107,9 +1142,8 @@ void MainWindow::changeProton(int appIdx)
         const QString to = combo->currentData().toString();
         const QString from = isDefault ? QString() : current.name;
         preview->setText(QStringLiteral("<code>%1</code><br>CompatToolMapping / %2 / name: <code>%3</code> → <code>%4</code>")
-                             .arg(esc(p->configFile))
-                             .arg(a.appid)
-                             .arg(from.isEmpty() ? tr("(none)") : esc(from), to.isEmpty() ? tr("(removed)") : esc(to)));
+                             .arg(esc(p->configFile), QString::number(a.appid),
+                                  from.isEmpty() ? tr("(none)") : esc(from), to.isEmpty() ? tr("(removed)") : esc(to)));
         apply->setEnabled(to != from && steamPids().isEmpty());
     };
     connect(combo, &QComboBox::currentIndexChanged, &dlg, update);
@@ -1164,7 +1198,7 @@ void MainWindow::fetchProtonDb(quint32 appid, bool quiet)
         return;
     m_protonDbPending.insert(appid);
     QNetworkRequest req(protonDbSummaryUrl(appid));
-    req.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("steam-cartographer/%1").arg(QStringLiteral(SLC_VERSION)));
+    req.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("cairn/%1").arg(QStringLiteral(SLC_VERSION)));
     req.setTransferTimeout(15000);
     QNetworkReply *reply = m_net->get(req);
     connect(reply, &QNetworkReply::finished, this, [this, reply, appid, quiet] {
@@ -1225,7 +1259,14 @@ void MainWindow::openSettings()
     logs->setMaximumHeight(90);
     auto *logNote = new QLabel(tr("MangoHud log folders besides output_folder from MangoHud's own config."));
     logNote->setWordWrap(true);
+    auto *language = new QComboBox;
+    language->addItem(tr("Same as the desktop"), QString());
+    language->addItem(QStringLiteral("English"), QStringLiteral("en"));
+    language->addItem(QStringLiteral("Polski"), QStringLiteral("pl"));
+    language->setCurrentIndex(qMax(0, language->findData(s.value(QStringLiteral("ui/language")).toString())));
     auto *form = new QFormLayout;
+    form->addRow(tr("Language:"), language);
+    form->addRow(new QLabel(tr("<small>A new language shows after CAIRN is restarted.</small>")));
     form->addRow(protonDb);
     form->addRow(pdbNote);
     form->addRow(covers);
@@ -1246,6 +1287,10 @@ void MainWindow::openSettings()
     for (const QString &l : logs->toPlainText().split(QLatin1Char('\n')))
         if (!l.trimmed().isEmpty())
             newLogs << l.trimmed();
+    const QString oldLang = s.value(QStringLiteral("ui/language")).toString();
+    s.setValue(QStringLiteral("ui/language"), language->currentData().toString());
+    if (oldLang != language->currentData().toString())
+        statusBar()->showMessage(tr("Restart CAIRN to switch the language."), 8000);
     s.setValue(QStringLiteral("protondb/enabled"), protonDb->isChecked());
     s.setValue(QStringLiteral("covers/download"), covers->isChecked());
     s.setValue(QStringLiteral("telemetry/logFolders"), newLogs);
@@ -1374,16 +1419,19 @@ void MainWindow::fetchNextCover()
     statusBar()->showMessage(tr("Downloading covers… %n left", nullptr, int(m_coverQueue.size()) + 1));
     const QList<QUrl> urls = coverUrls(appid);
     auto tryUrl = std::make_shared<std::function<void(int)>>();
-    *tryUrl = [this, appid, urls, tryUrl](int i) {
+    // Weak inside, so the function does not keep itself alive after the last try.
+    std::weak_ptr<std::function<void(int)>> weak = tryUrl;
+    *tryUrl = [this, appid, urls, weak](int i) {
         if (i >= urls.size()) {
             QTimer::singleShot(250, this, &MainWindow::fetchNextCover);
             return;
         }
         QNetworkRequest req(urls[i]);
-        req.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("steam-cartographer/%1").arg(QStringLiteral(SLC_VERSION)));
+        req.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("cairn/%1").arg(QStringLiteral(SLC_VERSION)));
         req.setTransferTimeout(15000);
         QNetworkReply *reply = m_net->get(req);
-        connect(reply, &QNetworkReply::finished, this, [this, reply, appid, i, tryUrl] {
+        auto self = weak.lock();
+        connect(reply, &QNetworkReply::finished, this, [this, reply, appid, i, self] {
             reply->deleteLater();
             const QByteArray data = reply->readAll();
             QImage img;
@@ -1398,7 +1446,7 @@ void MainWindow::fetchNextCover()
                 }
                 QTimer::singleShot(250, this, &MainWindow::fetchNextCover); // be gentle with the server
             } else {
-                (*tryUrl)(i + 1);
+                (*self)(i + 1);
             }
         });
     };
@@ -1432,7 +1480,7 @@ void MainWindow::openFontDialog()
     dlg.setWindowTitle(tr("Font"));
 
     const QFont sys = Theme::systemFont();
-    auto *useSystem = new QRadioButton(tr("Desktop font (%1, %2 pt)").arg(sys.family()).arg(sys.pointSize()));
+    auto *useSystem = new QRadioButton(tr("Desktop font (%1, %2 pt)").arg(sys.family(), QString::number(sys.pointSize())));
     auto *useCustom = new QRadioButton(tr("This font:"));
     auto *family = new QFontComboBox;
     family->setFontFilters(QFontComboBox::ScalableFonts | QFontComboBox::ProportionalFonts);

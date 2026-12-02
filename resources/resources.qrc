@@ -1,5 +1,6 @@
 <RCC>
     <qresource prefix="/">
         <file>themes.json</file>
+        <file>icon.svg</file>
     </qresource>
 </RCC>

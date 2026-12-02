@@ -1,11 +1,11 @@
 [Desktop Entry]
 Type=Application
-Name=Steam Library Cartographer
+Name=CAIRN
 GenericName=Steam library map
 Comment=See where Steam keeps games, Proton prefixes and shader caches across your disks
 Comment[pl]=Zobacz, gdzie Steam trzyma gry, prefixy Protona i shader cache na Twoich dyskach
-Exec=steam-cartographer
-Icon=folder-games
+Exec=cairn
+Icon=io.github.re_v0.Cairn
 Terminal=false
 Categories=Game;Utility;
 Keywords=steam;proton;prefix;compatdata;shadercache;library;disk;

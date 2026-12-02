@@ -1,3 +1,10 @@
+// Copyright (c) 2026 re-v0
+// SPDX-License-Identifier: MPL-2.0
+//
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
 #include "localdb.h"
 #include "restore.h"
 
@@ -154,7 +161,7 @@ private slots:
         QCOMPARE(read(prefix + QStringLiteral("/pfx/drive_c/users/steamuser/save.dat")), QByteArray("level 1"));
         QVERIFY(!QFileInfo::exists(prefix + QStringLiteral("/pfx/drive_c/new.txt")));
         QCOMPARE(QFile::symLinkTarget(prefix + QStringLiteral("/pfx/dosdevices/s:")), outside);
-        QVERIFY(!QFileInfo::exists(prefix + QStringLiteral(".cartographer-restoring")));
+        QVERIFY(!QFileInfo::exists(prefix + QStringLiteral(".cairn-restoring")));
 
         pts = listRestorePoints({store});
         QCOMPARE(pts.size(), 2);
@@ -164,12 +171,12 @@ private slots:
                  QByteArray("level 9 broken"));
 
         // A leftover staging folder blocks the next restore and nothing changes.
-        QDir().mkpath(prefix + QStringLiteral(".cartographer-restoring"));
+        QDir().mkpath(prefix + QStringLiteral(".cairn-restoring"));
         const RestoreResult blocked = restorePoint(safety, prefix, QStringLiteral("Game"), store);
         QVERIFY(!blocked.ok);
         QVERIFY(!blocked.prefixChanged);
         QCOMPARE(read(prefix + QStringLiteral("/pfx/drive_c/users/steamuser/save.dat")), QByteArray("level 1"));
-        QDir().rmdir(prefix + QStringLiteral(".cartographer-restoring"));
+        QDir().rmdir(prefix + QStringLiteral(".cairn-restoring"));
 
         QString err;
         for (const RestorePoint &p : pts)
@@ -224,13 +231,13 @@ private slots:
             "3 1 8:1 / /mnt/data rw - btrfs /dev/sda1 rw\n");
         StoreChoice c = storeFor(QStringLiteral("/home/u/.local/share/Steam/steamapps/compatdata/1"),
                                  QStringLiteral("/home/u/.local/share/Steam"), m,
-                                 QStringLiteral("/home/u/.local/share/steam-cartographer/restore-points"));
-        QCOMPARE(c.store, QStringLiteral("/home/u/.local/share/steam-cartographer/restore-points"));
+                                 QStringLiteral("/home/u/.local/share/cairn/restore-points"));
+        QCOMPARE(c.store, QStringLiteral("/home/u/.local/share/cairn/restore-points"));
         QVERIFY(c.reflinkLikely);
         c = storeFor(QStringLiteral("/mnt/data/SteamLibrary/steamapps/compatdata/1"),
                      QStringLiteral("/mnt/data/SteamLibrary"), m,
-                     QStringLiteral("/home/u/.local/share/steam-cartographer/restore-points"));
-        QCOMPARE(c.store, QStringLiteral("/mnt/data/SteamLibrary/.cartographer/restore-points"));
+                     QStringLiteral("/home/u/.local/share/cairn/restore-points"));
+        QCOMPARE(c.store, QStringLiteral("/mnt/data/SteamLibrary/.cairn/restore-points"));
     }
 
     void opLog()

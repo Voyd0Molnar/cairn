@@ -1,5 +1,13 @@
+// Copyright (c) 2026 re-v0
+// SPDX-License-Identifier: MPL-2.0
+//
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
 #include "mounts.h"
 
+#include <QCoreApplication>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -60,13 +68,13 @@ bool Mount::supportsReflink() const
 QString Mount::describe() const
 {
     if (!valid)
-        return QStringLiteral("unknown filesystem");
-    QString s = QStringLiteral("%1 on %2").arg(fsType, source);
+        return QCoreApplication::translate("slc", "unknown filesystem");
+    QString s = QCoreApplication::translate("slc", "%1 on %2").arg(fsType, source);
     const QString sv = subvolume();
     if (!sv.isEmpty() && sv != QLatin1String("/"))
-        s += QStringLiteral(" (subvol %1)").arg(sv);
+        s += QCoreApplication::translate("slc", " (subvol %1)").arg(sv);
     else if (!root.isEmpty() && root != QLatin1String("/"))
-        s += QStringLiteral(" (%1)").arg(root);
+        s += QCoreApplication::translate("slc", " (%1)").arg(root);
     return s;
 }
 

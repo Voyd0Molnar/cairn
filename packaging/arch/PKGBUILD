@@ -1,0 +1,30 @@
+# Maintainer: re-v0
+# Local Arch/CachyOS package for CAIRN.
+# Build with ./build.sh (it packs the working tree and runs makepkg).
+pkgname=cairn
+pkgver=0.8.0
+pkgrel=1
+pkgdesc="CAIRN: map of Steam libraries, Proton prefixes and caches across disks, with prefix restore points, game variants and save backups"
+arch=('x86_64')
+license=('MPL-2.0')
+depends=('qt6-base' 'qt6-svg' 'hicolor-icon-theme')
+makedepends=('cmake' 'ninja' 'qt6-tools')
+optdepends=('mangohud: frametime logs for the Telemetry tab')
+source=("$pkgname-$pkgver.tar.gz")
+sha256sums=('SKIP')
+
+build() {
+  cmake -S "$pkgname-$pkgver" -B build -G Ninja \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_INSTALL_PREFIX=/usr
+  cmake --build build
+}
+
+check() {
+  # No network, no window, no Steam needed.
+  QT_QPA_PLATFORM=offscreen ctest --test-dir build --output-on-failure
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+}

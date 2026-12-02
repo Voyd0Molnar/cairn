@@ -1,5 +1,13 @@
+// Copyright (c) 2026 re-v0
+// SPDX-License-Identifier: MPL-2.0
+//
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
 #include "fsops.h"
 
+#include <QCoreApplication>
 #include <QDir>
 #include <QFile>
 #include <QHash>
@@ -22,7 +30,7 @@ namespace {
 QString errnoText(const char *what, const QByteArray &path, int err)
 {
     return QStringLiteral("%1 %2: %3")
-        .arg(QString::fromLatin1(what), QFile::decodeName(path), QString::fromLocal8Bit(strerror(err)));
+        .arg(QCoreApplication::translate("slc", what), QFile::decodeName(path), QString::fromLocal8Bit(strerror(err)));
 }
 
 // Closes a file descriptor when it goes out of scope.
@@ -250,7 +258,7 @@ bool removeAt(int parentFd, const char *name, dev_t dev, const QByteArray &rel, 
     }
     if (st.st_dev != dev) {
         if (error)
-            *error = QStringLiteral("%1 is on another filesystem; not touching it").arg(QFile::decodeName(rel));
+            *error = QCoreApplication::translate("slc", "%1 is on another filesystem; not touching it").arg(QFile::decodeName(rel));
         return false;
     }
     if (depth > 256) {
@@ -317,7 +325,7 @@ CopyResult copyTree(const QString &src, const QString &dst, const std::atomic_bo
     const QByteArray d = QFile::encodeName(dst);
     struct stat st {};
     if (lstat(s.constData(), &st) != 0 || !S_ISDIR(st.st_mode)) {
-        c.res.error = QStringLiteral("%1 is not a folder").arg(src);
+        c.res.error = QCoreApplication::translate("slc", "%1 is not a folder").arg(src);
         return c.res;
     }
     if (mkdir(d.constData(), 0700) != 0) {
@@ -346,7 +354,7 @@ bool removeTree(const QString &path, const QString &mustBeInside, QString *error
     const QString parentDir = QDir::cleanPath(mustBeInside);
     if (parentDir.size() < 2 || !clean.startsWith(parentDir + QLatin1Char('/')) || clean.contains(QLatin1String("/../"))) {
         if (error)
-            *error = QStringLiteral("refusing to delete %1: it is not inside %2").arg(clean, parentDir);
+            *error = QCoreApplication::translate("slc", "refusing to delete %1: it is not inside %2").arg(clean, parentDir);
         return false;
     }
     const QByteArray p = QFile::encodeName(clean);

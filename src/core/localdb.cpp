@@ -1,3 +1,10 @@
+// Copyright (c) 2026 re-v0
+// SPDX-License-Identifier: MPL-2.0
+//
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
 #include "localdb.h"
 
 #include <QDir>
@@ -7,6 +14,7 @@
 #include <QSqlQuery>
 #include <QStandardPaths>
 #include <QUuid>
+#include <QVariant>
 
 namespace slc {
 
@@ -26,7 +34,7 @@ LocalDb::~LocalDb()
 QString LocalDb::defaultPath()
 {
     return QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation)
-        + QStringLiteral("/steam-cartographer/cartographer.sqlite");
+        + QStringLiteral("/cairn/cairn.sqlite");
 }
 
 bool LocalDb::open(const QString &path)
@@ -49,7 +57,12 @@ bool LocalDb::open(const QString &path)
         || !q.exec(QStringLiteral("CREATE TABLE IF NOT EXISTS favourites ("
                                   " path TEXT PRIMARY KEY, appid INTEGER NOT NULL, added TEXT NOT NULL)"))
         || !q.exec(QStringLiteral("CREATE TABLE IF NOT EXISTS protondb ("
-                                  " appid INTEGER PRIMARY KEY, fetched TEXT NOT NULL, json BLOB NOT NULL)"))) {
+                                  " appid INTEGER PRIMARY KEY, fetched TEXT NOT NULL, json BLOB NOT NULL)"))
+        || !q.exec(QStringLiteral("CREATE TABLE IF NOT EXISTS save_sources ("
+                                  " key TEXT NOT NULL, path TEXT NOT NULL, label TEXT, origin TEXT,"
+                                  " enabled INTEGER NOT NULL, PRIMARY KEY (key, path))"))
+        || !q.exec(QStringLiteral("CREATE TABLE IF NOT EXISTS custom_games ("
+                                  " key TEXT PRIMARY KEY, name TEXT NOT NULL, added TEXT NOT NULL)"))) {
         m_error = q.lastError().text();
         return false;
     }
@@ -179,6 +192,102 @@ QList<Operation> LocalDb::recent(int limit) const
         out.append(o);
     }
     return out;
+}
+
+} // namespace slc
+
+namespace slc {
+
+QList<LocalDb::SaveSourceSetting> LocalDb::saveSourceSettings(const QString &key) const
+{
+    QList<SaveSourceSetting> out;
+    QSqlDatabase db = QSqlDatabase::database(m_connection, false);
+    if (!db.isOpen())
+        return out;
+    QSqlQuery q(db);
+    q.prepare(QStringLiteral("SELECT path, label, origin, enabled FROM save_sources WHERE key = ? ORDER BY path"));
+    q.addBindValue(key);
+    if (q.exec())
+        while (q.next())
+            out.append({q.value(0).toString(), q.value(1).toString(), q.value(2).toString(), q.value(3).toInt() != 0});
+    return out;
+}
+
+bool LocalDb::setSaveSource(const QString &key, const SaveSourceSetting &s)
+{
+    QSqlDatabase db = QSqlDatabase::database(m_connection, false);
+    if (!db.isOpen())
+        return false;
+    QSqlQuery q(db);
+    q.prepare(QStringLiteral("INSERT OR REPLACE INTO save_sources (key, path, label, origin, enabled) VALUES (?, ?, ?, ?, ?)"));
+    q.addBindValue(key);
+    q.addBindValue(s.path);
+    q.addBindValue(s.label);
+    q.addBindValue(s.origin);
+    q.addBindValue(s.enabled ? 1 : 0);
+    if (!q.exec()) {
+        m_error = q.lastError().text();
+        return false;
+    }
+    return true;
+}
+
+bool LocalDb::removeSaveSource(const QString &key, const QString &path)
+{
+    QSqlDatabase db = QSqlDatabase::database(m_connection, false);
+    if (!db.isOpen())
+        return false;
+    QSqlQuery q(db);
+    q.prepare(QStringLiteral("DELETE FROM save_sources WHERE key = ? AND path = ?"));
+    q.addBindValue(key);
+    q.addBindValue(path);
+    return q.exec();
+}
+
+QList<QPair<QString, QString>> LocalDb::customGames() const
+{
+    QList<QPair<QString, QString>> out;
+    QSqlDatabase db = QSqlDatabase::database(m_connection, false);
+    if (!db.isOpen())
+        return out;
+    QSqlQuery q(db);
+    if (q.exec(QStringLiteral("SELECT key, name FROM custom_games ORDER BY name")))
+        while (q.next())
+            out.append({q.value(0).toString(), q.value(1).toString()});
+    return out;
+}
+
+QString LocalDb::addCustomGame(const QString &name)
+{
+    QSqlDatabase db = QSqlDatabase::database(m_connection, false);
+    if (!db.isOpen())
+        return {};
+    const QString key = QStringLiteral("custom-") + QUuid::createUuid().toString(QUuid::Id128).left(12);
+    QSqlQuery q(db);
+    q.prepare(QStringLiteral("INSERT INTO custom_games (key, name, added) VALUES (?, ?, ?)"));
+    q.addBindValue(key);
+    q.addBindValue(name);
+    q.addBindValue(QDateTime::currentDateTime().toString(Qt::ISODate));
+    if (!q.exec()) {
+        m_error = q.lastError().text();
+        return {};
+    }
+    return key;
+}
+
+bool LocalDb::removeCustomGame(const QString &key)
+{
+    QSqlDatabase db = QSqlDatabase::database(m_connection, false);
+    if (!db.isOpen())
+        return false;
+    QSqlQuery q(db);
+    q.prepare(QStringLiteral("DELETE FROM custom_games WHERE key = ?"));
+    q.addBindValue(key);
+    if (!q.exec())
+        return false;
+    q.prepare(QStringLiteral("DELETE FROM save_sources WHERE key = ?"));
+    q.addBindValue(key);
+    return q.exec();
 }
 
 } // namespace slc

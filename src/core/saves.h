@@ -1,0 +1,112 @@
+// Copyright (c) 2026 re-v0
+// SPDX-License-Identifier: MPL-2.0
+//
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+#pragma once
+
+#include "fsops.h"
+#include "steamlocator.h"
+
+#include <QDateTime>
+#include <QList>
+#include <QString>
+
+namespace slc {
+
+// A game whose saves can be backed up: a Steam game, a non-Steam shortcut,
+// or a game the user added by hand.
+struct SaveGame {
+    QString key;          // "steam-<appid>", "shortcut-<appid>", "custom-<id>"
+    QString name;
+    quint32 appid = 0;
+    QString prefix;       // compatdata/<id>, if it has one
+    QString installDir;   // steamapps/common/<dir> folder name, for guessing native save folders
+    bool custom = false;
+};
+
+// One folder with saves in it.
+struct SaveSource {
+    QString path;
+    QString label;        // how to show it, e.g. C:\users\steamuser\Saved Games\Hades
+    QString origin;       // "prefix", "steam-cloud", "suggested", "manual"
+    bool enabled = true;
+};
+
+QString steamSaveKey(quint32 appid);       // steam-<appid> or shortcut-<appid>
+
+// Folders that most likely hold the game's saves:
+//  - inside its Proton prefix: steamuser's Documents, Saved Games, My Games and
+//    AppData folders, minus Windows' own (Temp, Microsoft, D3DSCache, ...);
+//  - Steam's local copy of its Cloud files (userdata/<account>/<appid>);
+//  - folders in ~/.local/share, ~/.config, unity3d and godot named like the game
+//    (offered switched off: the name match is only a guess).
+QList<SaveSource> discoverSaveSources(const SaveGame &game, const QList<SteamRoot> &roots, const QString &home);
+
+struct SaveBackup {
+    struct Entry {
+        int index = 0;
+        QString path;
+        QString label;
+        QString origin;
+        qint64 files = 0;
+        qint64 bytes = 0;
+    };
+    QString id;           // folder name, yyyyMMdd-HHmmss
+    QString dir;
+    QString store;
+    QString key;
+    QString name;
+    QString kind;         // "manual", "auto", "before-restore"
+    QString note;
+    QDateTime created;
+    QString method;
+    QString fingerprint;
+    qint64 files = 0;
+    qint64 bytes = 0;
+    QList<Entry> entries;
+
+    QString dataDir(int index) const { return dir + QStringLiteral("/data/") + QString::number(index); }
+};
+
+QString defaultSaveStore();                         // ~/.local/share/cairn/save-backups
+
+// A cheap summary of the files under the enabled sources (paths, sizes, times):
+// equal fingerprints mean nothing changed since the last backup.
+QString saveFingerprint(const QList<SaveSource> &sources);
+
+struct SaveBackupResult {
+    bool ok = false;
+    bool skipped = false;   // nothing changed since the newest backup
+    QString error;
+    SaveBackup backup;
+};
+
+SaveBackupResult backupSaves(const SaveGame &game, const QList<SaveSource> &sources, const QString &store,
+                             const QString &kind, const QString &note, bool skipIfUnchanged,
+                             const std::atomic_bool *cancel = nullptr, const CopyProgress &progress = {});
+
+QList<SaveBackup> listSaveBackups(const QString &store, const QString &key = {});
+bool deleteSaveBackup(const SaveBackup &b, QString *error = nullptr);
+
+// Deletes the oldest manual and automatic backups of `key` beyond `keepLast`
+// (0 = keep all). Backups made before a restore are kept. Returns what went.
+QList<SaveBackup> pruneSaveBackups(const QString &store, const QString &key, int keepLast, QString *error = nullptr);
+
+struct SaveRestoreResult {
+    bool ok = false;
+    QString error;
+    QString warning;
+    SaveBackup safety;      // the state just before restoring
+    QStringList restored;   // folders put back
+};
+
+// Puts every folder of `backup` back where it came from. The current state of
+// those folders is backed up first; each folder is rebuilt next to itself and
+// swapped in with one rename.
+SaveRestoreResult restoreSaves(const SaveBackup &backup, const SaveGame &game, const QString &store,
+                               const std::atomic_bool *cancel = nullptr, const CopyProgress &progress = {});
+
+} // namespace slc

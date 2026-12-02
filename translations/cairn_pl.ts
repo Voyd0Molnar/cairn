@@ -1,0 +1,2907 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE TS>
+<TS version="2.1" language="pl_PL">
+    <context>
+        <name>LibraryView</name>
+        <message>
+            <source>Sort: Name</source>
+            <translation>Sortuj: nazwa</translation>
+        </message>
+        <message>
+            <source>Sort: Size on disk</source>
+            <translation>Sortuj: rozmiar na dysku</translation>
+        </message>
+        <message>
+            <source>Sort: Playtime</source>
+            <translation>Sortuj: czas gry</translation>
+        </message>
+        <message>
+            <source>Cover size</source>
+            <translation>Rozmiar okładek</translation>
+        </message>
+        <message>
+            <source>Get missing covers…</source>
+            <translation>Pobierz brakujące okładki…</translation>
+        </message>
+        <message>
+            <source>Download covers Steam has not cached, from Steam's image server</source>
+            <translation>Pobierz z serwera obrazów Steama okładki, których Steam nie ma w cache</translation>
+        </message>
+        <message numerus="yes">
+            <source>%n game(s)</source>
+            <translation>
+                <numerusform>%n gra</numerusform>
+                <numerusform>%n gry</numerusform>
+                <numerusform>%n gier</numerusform>
+            </translation>
+        </message>
+        <message numerus="yes">
+            <source> · %n without a cover</source>
+            <translation>
+                <numerusform> · %n bez okładki</numerusform>
+                <numerusform> · %n bez okładki</numerusform>
+                <numerusform> · %n bez okładki</numerusform>
+            </translation>
+        </message>
+    </context>
+    <context>
+        <name>MainWindow</name>
+        <message>
+            <source>CAIRN</source>
+            <translation>CAIRN</translation>
+        </message>
+        <message>
+            <source>Main</source>
+            <translation>Główny</translation>
+        </message>
+        <message>
+            <source>Rescan</source>
+            <translation>Skanuj ponownie</translation>
+        </message>
+        <message>
+            <source>Stop measuring</source>
+            <translation>Przerwij pomiar</translation>
+        </message>
+        <message>
+            <source>Create restore point…</source>
+            <translation>Utwórz punkt przywracania…</translation>
+        </message>
+        <message>
+            <source>Save a copy of the selected game's Proton prefix</source>
+            <translation>Zapisz kopię prefixu Protona zaznaczonej gry</translation>
+        </message>
+        <message>
+            <source>More</source>
+            <translation>Więcej</translation>
+        </message>
+        <message>
+            <source>Settings…</source>
+            <translation>Ustawienia…</translation>
+        </message>
+        <message>
+            <source>Theme</source>
+            <translation>Motyw</translation>
+        </message>
+        <message>
+            <source>Font…</source>
+            <translation>Czcionka…</translation>
+        </message>
+        <message>
+            <source>Ask ProtonDB about all installed games</source>
+            <translation>Zapytaj ProtonDB o wszystkie zainstalowane gry</translation>
+        </message>
+        <message>
+            <source>Download missing covers</source>
+            <translation>Pobierz brakujące okładki</translation>
+        </message>
+        <message>
+            <source>Open CAIRN's data folder</source>
+            <translation>Otwórz folder danych CAIRN</translation>
+        </message>
+        <message>
+            <source>Filters</source>
+            <translation>Filtry</translation>
+        </message>
+        <message>
+            <source>Search name, AppID or path</source>
+            <translation>Szukaj nazwy, AppID lub ścieżki</translation>
+        </message>
+        <message>
+            <source>Everything</source>
+            <translation>Wszystko</translation>
+        </message>
+        <message>
+            <source>Leftovers only</source>
+            <translation>Tylko pozostałości</translation>
+        </message>
+        <message>
+            <source>Installed</source>
+            <translation>Zainstalowane</translation>
+        </message>
+        <message>
+            <source>Not installed</source>
+            <translation>Niezainstalowane</translation>
+        </message>
+        <message>
+            <source>Favourite prefixes</source>
+            <translation>Ulubione prefixy</translation>
+        </message>
+        <message>
+            <source>All platforms</source>
+            <translation>Wszystkie platformy</translation>
+        </message>
+        <message>
+            <source>Linux native</source>
+            <translation>Natywne linuksowe</translation>
+        </message>
+        <message>
+            <source>Windows (Proton)</source>
+            <translation>Windows (Proton)</translation>
+        </message>
+        <message>
+            <source>Native Linux builds or Windows builds that run through Proton</source>
+            <translation>Natywne wersje linuksowe albo wersje windowsowe uruchamiane przez Protona</translation>
+        </message>
+        <message>
+            <source>Proton and runtimes</source>
+            <translation>Proton i środowiska uruchomieniowe</translation>
+        </message>
+        <message>
+            <source>Severity</source>
+            <translation>Waga</translation>
+        </message>
+        <message>
+            <source>Kind</source>
+            <translation>Rodzaj</translation>
+        </message>
+        <message>
+            <source>Message</source>
+            <translation>Komunikat</translation>
+        </message>
+        <message>
+            <source>Path</source>
+            <translation>Ścieżka</translation>
+        </message>
+        <message>
+            <source>Library</source>
+            <translation>Biblioteka</translation>
+        </message>
+        <message>
+            <source>Map</source>
+            <translation>Mapa</translation>
+        </message>
+        <message>
+            <source>Table</source>
+            <translation>Tabela</translation>
+        </message>
+        <message>
+            <source>Restore points</source>
+            <translation>Punkty przywracania</translation>
+        </message>
+        <message>
+            <source>Game variants</source>
+            <translation>Warianty gier</translation>
+        </message>
+        <message>
+            <source>Saves</source>
+            <translation>Zapisy</translation>
+        </message>
+        <message>
+            <source>Telemetry</source>
+            <translation>Telemetria</translation>
+        </message>
+        <message>
+            <source>Problems</source>
+            <translation>Problemy</translation>
+        </message>
+        <message>
+            <source>Log</source>
+            <translation>Dziennik</translation>
+        </message>
+        <message>
+            <source>Right-click to choose columns</source>
+            <translation>Prawy przycisk: wybór kolumn</translation>
+        </message>
+        <message>
+            <source>Open folder</source>
+            <translation>Otwórz folder</translation>
+        </message>
+        <message>
+            <source>Copy path</source>
+            <translation>Kopiuj ścieżkę</translation>
+        </message>
+        <message>
+            <source>Reading Steam's files…</source>
+            <translation>Czytam pliki Steama…</translation>
+        </message>
+        <message>
+            <source>&lt;p&gt;Select a disk, library, game or folder to see where it lives.&lt;/p&gt;&lt;p&gt;Scanning only reads. Restore points are made and used only when you ask, and every change is listed in the Log tab.&lt;/p&gt;</source>
+            <translation>&lt;p&gt;Zaznacz dysk, bibliotekę, grę albo folder, żeby zobaczyć, gdzie leży.&lt;/p&gt;&lt;p&gt;Skanowanie tylko czyta. Punkty przywracania powstają i są używane tylko na Twoje polecenie, a każda zmiana trafia do zakładki Dziennik.&lt;/p&gt;</translation>
+        </message>
+        <message>
+            <source>Measuring %v/%m</source>
+            <translation>Pomiar %v/%m</translation>
+        </message>
+        <message numerus="yes">
+            <source>%n entries could not be read</source>
+            <translation>
+                <numerusform>Nie udało się odczytać %n wpisu</numerusform>
+                <numerusform>Nie udało się odczytać %n wpisów</numerusform>
+                <numerusform>Nie udało się odczytać %n wpisów</numerusform>
+            </translation>
+        </message>
+        <message numerus="yes">
+            <source>%n folder(s) on another filesystem not counted</source>
+            <translation>
+                <numerusform>%n folder na innym systemie plików nie został policzony</numerusform>
+                <numerusform>%n foldery na innym systemie plików nie zostały policzone</numerusform>
+                <numerusform>%n folderów na innym systemie plików nie zostało policzonych</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>Size incomplete</source>
+            <translation>Rozmiar niepełny</translation>
+        </message>
+        <message>
+            <source>Size is incomplete: %1.</source>
+            <translation>Rozmiar jest niepełny: %1.</translation>
+        </message>
+        <message>
+            <source>All libraries</source>
+            <translation>Wszystkie biblioteki</translation>
+        </message>
+        <message>
+            <source>All filesystems</source>
+            <translation>Wszystkie systemy plików</translation>
+        </message>
+        <message>
+            <source>Problems (%1 · %2 need attention)</source>
+            <translation>Problemy (%1 · %2 wymaga uwagi)</translation>
+        </message>
+        <message>
+            <source>Problems (%1)</source>
+            <translation>Problemy (%1)</translation>
+        </message>
+        <message numerus="yes">
+            <source>%n library(ies)</source>
+            <translation>
+                <numerusform>%n biblioteka</numerusform>
+                <numerusform>%n biblioteki</numerusform>
+                <numerusform>%n bibliotek</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source> (%1 unavailable)</source>
+            <translation> (%1 niedostępnych)</translation>
+        </message>
+        <message numerus="yes">
+            <source> · %n installed game(s)</source>
+            <translation>
+                <numerusform> · %n zainstalowana gra</numerusform>
+                <numerusform> · %n zainstalowane gry</numerusform>
+                <numerusform> · %n zainstalowanych gier</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source> (%1 Linux native, %2 through Proton)</source>
+            <translation> (%1 natywnych linuksowych, %2 przez Protona)</translation>
+        </message>
+        <message>
+            <source> · %1 measured</source>
+            <translation> · zmierzono %1</translation>
+        </message>
+        <message>
+            <source> · leftovers %1</source>
+            <translation> · pozostałości %1</translation>
+        </message>
+        <message>
+            <source> · scanned %1</source>
+            <translation> · skan %1</translation>
+        </message>
+        <message>
+            <source>Filesystem</source>
+            <translation>System plików</translation>
+        </message>
+        <message>
+            <source>Mounted at</source>
+            <translation>Zamontowany w</translation>
+        </message>
+        <message>
+            <source>Mount options</source>
+            <translation>Opcje montowania</translation>
+        </message>
+        <message>
+            <source>Reflink copies (0.2)</source>
+            <translation>Kopie reflink</translation>
+        </message>
+        <message>
+            <source>possible on this filesystem</source>
+            <translation>możliwe na tym systemie plików</translation>
+        </message>
+        <message>
+            <source>no — plain copies only</source>
+            <translation>nie — tylko zwykłe kopie</translation>
+        </message>
+        <message>
+            <source>&lt;h3&gt;Unavailable libraries&lt;/h3&gt;&lt;p&gt;Steam still lists these folders, but they cannot be read now. Usually a disk that is not mounted, or a library removed by hand.&lt;/p&gt;</source>
+            <translation>&lt;h3&gt;Niedostępne biblioteki&lt;/h3&gt;&lt;p&gt;Steam wciąż wymienia te foldery, ale teraz nie da się ich odczytać. Zwykle to niezamontowany dysk albo biblioteka usunięta ręcznie.&lt;/p&gt;</translation>
+        </message>
+        <message>
+            <source>Real path</source>
+            <translation>Rzeczywista ścieżka</translation>
+        </message>
+        <message>
+            <source>Listed by</source>
+            <translation>Wymieniona przez</translation>
+        </message>
+        <message>
+            <source>Status</source>
+            <translation>Stan</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;unavailable&lt;/b&gt;: %1</source>
+            <translation>&lt;b&gt;niedostępna&lt;/b&gt;: %1</translation>
+        </message>
+        <message>
+            <source>Free space</source>
+            <translation>Wolne miejsce</translation>
+        </message>
+        <message>
+            <source>%1 of %2</source>
+            <translation>%1 z %2</translation>
+        </message>
+        <message>
+            <source>Apps Steam lists here</source>
+            <translation>Aplikacje, które Steam tu wymienia</translation>
+        </message>
+        <message>
+            <source>AppID</source>
+            <translation>AppID</translation>
+        </message>
+        <message>
+            <source>Installed in</source>
+            <translation>Zainstalowana w</translation>
+        </message>
+        <message>
+            <source>Steam state</source>
+            <translation>Stan w Steamie</translation>
+        </message>
+        <message>
+            <source>Build</source>
+            <translation>Build</translation>
+        </message>
+        <message>
+            <source>Size by manifest</source>
+            <translation>Rozmiar wg manifestu</translation>
+        </message>
+        <message>
+            <source>Last updated</source>
+            <translation>Ostatnia aktualizacja</translation>
+        </message>
+        <message>
+            <source>Last played</source>
+            <translation>Ostatnio grano</translation>
+        </message>
+        <message>
+            <source>missing</source>
+            <translation>brak</translation>
+        </message>
+        <message>
+            <source>Proton %1</source>
+            <translation>Proton %1</translation>
+        </message>
+        <message>
+            <source>Leftover:</source>
+            <translation>Pozostałość:</translation>
+        </message>
+        <message>
+            <source>empty folder</source>
+            <translation>pusty folder</translation>
+        </message>
+        <message>
+            <source>%1 apparent</source>
+            <translation>%1 pozornie</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Playtime:&lt;/b&gt; %1 (Steam's local record). </source>
+            <translation>&lt;b&gt;Czas gry:&lt;/b&gt; %1 (lokalny zapis Steama). </translation>
+        </message>
+        <message numerus="yes">
+            <source>&lt;b&gt;MangoHud:&lt;/b&gt; %n session(s), last %1 with %2 ms average frametime. </source>
+            <translation>
+                <numerusform>&lt;b&gt;MangoHud:&lt;/b&gt; %n sesja, ostatnia %1, średni czas klatki %2 ms. </numerusform>
+                <numerusform>&lt;b&gt;MangoHud:&lt;/b&gt; %n sesje, ostatnia %1, średni czas klatki %2 ms. </numerusform>
+                <numerusform>&lt;b&gt;MangoHud:&lt;/b&gt; %n sesji, ostatnia %1, średni czas klatki %2 ms. </numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>Telemetry…</source>
+            <translation>Telemetria…</translation>
+        </message>
+        <message>
+            <source>Remove prefix from favourites</source>
+            <translation>Usuń prefix z ulubionych</translation>
+        </message>
+        <message>
+            <source>Add prefix to favourites</source>
+            <translation>Dodaj prefix do ulubionych</translation>
+        </message>
+        <message>
+            <source>Browse prefix (C:\)</source>
+            <translation>Przeglądaj prefix (C:\)</translation>
+        </message>
+        <message>
+            <source>Variants…</source>
+            <translation>Warianty…</translation>
+        </message>
+        <message numerus="yes">
+            <source>&lt;p&gt;&lt;b&gt;Restore points:&lt;/b&gt; %n, newest from %1 (see the Restore points tab).&lt;/p&gt;</source>
+            <translation>
+                <numerusform>&lt;p&gt;&lt;b&gt;Punkty przywracania:&lt;/b&gt; %n, najnowszy z %1 (zobacz zakładkę Punkty przywracania).&lt;/p&gt;</numerusform>
+                <numerusform>&lt;p&gt;&lt;b&gt;Punkty przywracania:&lt;/b&gt; %n, najnowszy z %1 (zobacz zakładkę Punkty przywracania).&lt;/p&gt;</numerusform>
+                <numerusform>&lt;p&gt;&lt;b&gt;Punkty przywracania:&lt;/b&gt; %n, najnowszy z %1 (zobacz zakładkę Punkty przywracania).&lt;/p&gt;</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>&lt;p&gt;&lt;small&gt;Sizes are blocks in use. On Btrfs, XFS and ZFS, blocks shared between copies (reflinks, snapshots) are counted in each copy.&lt;/small&gt;&lt;/p&gt;</source>
+            <translation>&lt;p&gt;&lt;small&gt;Rozmiary to zajęte bloki. Na Btrfs, XFS i ZFS bloki współdzielone przez kopie (reflinki, snapshoty) są liczone w każdej kopii.&lt;/small&gt;&lt;/p&gt;</translation>
+        </message>
+        <message>
+            <source>Show restore points</source>
+            <translation>Pokaż punkty przywracania</translation>
+        </message>
+        <message>
+            <source>Browse prefix (C:\)…</source>
+            <translation>Przeglądaj prefix (C:\)…</translation>
+        </message>
+        <message>
+            <source>Show in Steam</source>
+            <translation>Pokaż w Steamie</translation>
+        </message>
+        <message>
+            <source>Change Proton version…</source>
+            <translation>Zmień wersję Protona…</translation>
+        </message>
+        <message>
+            <source>Ask ProtonDB</source>
+            <translation>Zapytaj ProtonDB</translation>
+        </message>
+        <message>
+            <source>Game variants…</source>
+            <translation>Warianty gry…</translation>
+        </message>
+        <message>
+            <source>Back up saves…</source>
+            <translation>Kopia zapisów…</translation>
+        </message>
+        <message>
+            <source>native</source>
+            <translation>natywnie</translation>
+        </message>
+        <message>
+            <source>%1 (default)</source>
+            <translation>%1 (domyślnie)</translation>
+        </message>
+        <message>
+            <source>Unreadable file</source>
+            <translation>Nieczytelny plik</translation>
+        </message>
+        <message>
+            <source>Cannot read Steam's Proton settings: %1</source>
+            <translation>Nie da się odczytać ustawień Protona w Steamie: %1</translation>
+        </message>
+        <message>
+            <source>Wrong tool</source>
+            <translation>Złe narzędzie</translation>
+        </message>
+        <message>
+            <source>%1 has no Linux version but is set to run with %2, a Linux runtime, not Proton. Pick a Proton version for it.</source>
+            <translation>%1 nie ma wersji linuksowej, a ma ustawione %2 — środowisko linuksowe, nie Protona. Wybierz dla niej wersję Protona.</translation>
+        </message>
+        <message>
+            <source>Proton missing</source>
+            <translation>Brak Protona</translation>
+        </message>
+        <message>
+            <source>%1 is set to run with %2, which is not installed. Steam may fall back to another version or refuse to start the game.</source>
+            <translation>%1 ma ustawione uruchamianie przez %2, który nie jest zainstalowany. Steam może użyć innej wersji albo odmówić uruchomienia gry.</translation>
+        </message>
+        <message>
+            <source>Runs with:</source>
+            <translation>Uruchamiana przez:</translation>
+        </message>
+        <message>
+            <source>set for this game in Steam</source>
+            <translation>ustawione dla tej gry w Steamie</translation>
+        </message>
+        <message>
+            <source>not installed</source>
+            <translation>niezainstalowany</translation>
+        </message>
+        <message>
+            <source>native Linux version (no Proton unless you pick one)</source>
+            <translation>natywna wersja linuksowa (bez Protona, chyba że go wybierzesz)</translation>
+        </message>
+        <message>
+            <source>%1 &lt;small&gt;(Steam's default for all games)&lt;/small&gt;</source>
+            <translation>%1 &lt;small&gt;(domyślny w Steamie dla wszystkich gier)&lt;/small&gt;</translation>
+        </message>
+        <message>
+            <source>Steam decides &lt;small&gt;(no setting found)&lt;/small&gt;</source>
+            <translation>decyduje Steam &lt;small&gt;(brak ustawienia)&lt;/small&gt;</translation>
+        </message>
+        <message>
+            <source>The prefix was last used by Proton %1.</source>
+            <translation>Ostatnio prefixu używał Proton %1.</translation>
+        </message>
+        <message>
+            <source>Change…</source>
+            <translation>Zmień…</translation>
+        </message>
+        <message>
+            <source>ProtonDB: not asked yet. &lt;a href='slc:protondb:%1'&gt;Ask ProtonDB&lt;/a&gt;</source>
+            <translation>ProtonDB: jeszcze nie pytano. &lt;a href='slc:protondb:%1'&gt;Zapytaj ProtonDB&lt;/a&gt;</translation>
+        </message>
+        <message>
+            <source>ProtonDB is off. &lt;a href='slc:settings'&gt;Turn it on in Settings&lt;/a&gt; to see what players report (sends the AppID to protondb.com).</source>
+            <translation>ProtonDB jest wyłączone. &lt;a href='slc:settings'&gt;Włącz je w Ustawieniach&lt;/a&gt;, żeby zobaczyć, co zgłaszają gracze (wysyła AppID do protondb.com).</translation>
+        </message>
+        <message>
+            <source>Fetched %1 from ProtonDB; it reports how players fared, not which version will work for you.</source>
+            <translation>Pobrano %1 z ProtonDB; to relacje graczy, a nie gwarancja, która wersja zadziała u Ciebie.</translation>
+        </message>
+        <message>
+            <source>Refresh</source>
+            <translation>Odśwież</translation>
+        </message>
+        <message>
+            <source>Open on protondb.com</source>
+            <translation>Otwórz na protondb.com</translation>
+        </message>
+        <message>
+            <source>Favourites</source>
+            <translation>Ulubione</translation>
+        </message>
+        <message>
+            <source>Could not save: %1</source>
+            <translation>Nie udało się zapisać: %1</translation>
+        </message>
+        <message>
+            <source>Change Proton version</source>
+            <translation>Zmień wersję Protona</translation>
+        </message>
+        <message>
+            <source>Game:</source>
+            <translation>Gra:</translation>
+        </message>
+        <message>
+            <source>Now:</source>
+            <translation>Teraz:</translation>
+        </message>
+        <message>
+            <source>no setting for this game (Steam's default: %1)</source>
+            <translation>brak ustawienia dla tej gry (domyślny w Steamie: %1)</translation>
+        </message>
+        <message>
+            <source>none</source>
+            <translation>brak</translation>
+        </message>
+        <message>
+            <source>No setting for this game (Steam decides)</source>
+            <translation>Bez ustawienia dla tej gry (decyduje Steam)</translation>
+        </message>
+        <message>
+            <source>%1 (not installed)</source>
+            <translation>%1 (niezainstalowany)</translation>
+        </message>
+        <message>
+            <source>Run with:</source>
+            <translation>Uruchamiaj przez:</translation>
+        </message>
+        <message>
+            <source>Change:</source>
+            <translation>Zmiana:</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Steam is running.&lt;/b&gt; Close Steam first: it rewrites config.vdf when it exits and would undo this change.</source>
+            <translation>&lt;b&gt;Steam działa.&lt;/b&gt; Najpierw zamknij Steama: przy wyjściu zapisuje config.vdf od nowa i cofnąłby tę zmianę.</translation>
+        </message>
+        <message>
+            <source>A copy of config.vdf is saved to %1 first. Only this game's entry changes.</source>
+            <translation>Najpierw kopia config.vdf trafia do %1. Zmienia się tylko wpis tej gry.</translation>
+        </message>
+        <message>
+            <source>Apply</source>
+            <translation>Zastosuj</translation>
+        </message>
+        <message>
+            <source>Check again</source>
+            <translation>Sprawdź ponownie</translation>
+        </message>
+        <message>
+            <source>(none)</source>
+            <translation>(brak)</translation>
+        </message>
+        <message>
+            <source>(removed)</source>
+            <translation>(usunięte)</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Steam is still running.&lt;/b&gt; Close it (Steam → Exit), then check again.</source>
+            <translation>&lt;b&gt;Steam nadal działa.&lt;/b&gt; Zamknij go (Steam → Wyjdź) i sprawdź ponownie.</translation>
+        </message>
+        <message>
+            <source>Steam is closed. A copy of config.vdf is saved to %1 first.</source>
+            <translation>Steam jest zamknięty. Najpierw kopia config.vdf trafia do %1.</translation>
+        </message>
+        <message>
+            <source>backup: %1</source>
+            <translation>kopia: %1</translation>
+        </message>
+        <message>
+            <source>Proton not changed</source>
+            <translation>Proton nie został zmieniony</translation>
+        </message>
+        <message>
+            <source>Proton changed</source>
+            <translation>Proton zmieniony</translation>
+        </message>
+        <message>
+            <source>%1 will run with %2 the next time Steam starts it.%3</source>
+            <translation>%1 przy następnym uruchomieniu w Steamie użyje %2.%3</translation>
+        </message>
+        <message>
+            <source>Steam's choice</source>
+            <translation>wyboru Steama</translation>
+        </message>
+        <message>
+            <source>Previous config.vdf: %1</source>
+            <translation>Poprzedni config.vdf: %1</translation>
+        </message>
+        <message>
+            <source>ProtonDB</source>
+            <translation>ProtonDB</translation>
+        </message>
+        <message>
+            <source>Could not reach ProtonDB: %1</source>
+            <translation>Brak połączenia z ProtonDB: %1</translation>
+        </message>
+        <message numerus="yes">
+            <source>Asking ProtonDB… %n left</source>
+            <translation>
+                <numerusform>Pytam ProtonDB… została %n</numerusform>
+                <numerusform>Pytam ProtonDB… zostały %n</numerusform>
+                <numerusform>Pytam ProtonDB… zostało %n</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>Settings</source>
+            <translation>Ustawienia</translation>
+        </message>
+        <message>
+            <source>Ask ProtonDB about games</source>
+            <translation>Pytaj ProtonDB o gry</translation>
+        </message>
+        <message>
+            <source>Only when you ask (per game, or for all installed games). Each request sends the game's AppID to protondb.com; nothing else leaves this computer. Answers are kept locally with their date.</source>
+            <translation>Tylko na Twoje polecenie (dla jednej gry albo dla wszystkich zainstalowanych). Każde zapytanie wysyła AppID gry do protondb.com; nic innego nie opuszcza komputera. Odpowiedzi są przechowywane lokalnie z datą.</translation>
+        </message>
+        <message>
+            <source>Download missing covers from Steam's image server</source>
+            <translation>Pobieraj brakujące okładki z serwera obrazów Steama</translation>
+        </message>
+        <message>
+            <source>Most covers come from Steam's own cache on this computer. Only covers missing there are downloaded, when you ask, and only the AppID is sent.</source>
+            <translation>Większość okładek pochodzi z cache Steama na tym komputerze. Pobierane są tylko brakujące, na Twoje polecenie, i wysyłany jest tylko AppID.</translation>
+        </message>
+        <message>
+            <source>One folder per line</source>
+            <translation>Jeden folder w linii</translation>
+        </message>
+        <message>
+            <source>MangoHud log folders besides output_folder from MangoHud's own config.</source>
+            <translation>Foldery z logami MangoHud oprócz output_folder z konfiguracji MangoHud.</translation>
+        </message>
+        <message>
+            <source>Same as the desktop</source>
+            <translation>Jak na pulpicie</translation>
+        </message>
+        <message>
+            <source>Language:</source>
+            <translation>Język:</translation>
+        </message>
+        <message>
+            <source>&lt;small&gt;A new language shows after CAIRN is restarted.&lt;/small&gt;</source>
+            <translation>&lt;small&gt;Nowy język pojawi się po ponownym uruchomieniu CAIRN.&lt;/small&gt;</translation>
+        </message>
+        <message>
+            <source>Log folders:</source>
+            <translation>Foldery logów:</translation>
+        </message>
+        <message>
+            <source>Restart CAIRN to switch the language.</source>
+            <translation>Uruchom CAIRN ponownie, żeby zmienić język.</translation>
+        </message>
+        <message>
+            <source>Browse prefix</source>
+            <translation>Przeglądaj prefix</translation>
+        </message>
+        <message>
+            <source>%1 has no pfx folder yet.</source>
+            <translation>%1 nie ma jeszcze folderu pfx.</translation>
+        </message>
+        <message>
+            <source>Native (follow the desktop)</source>
+            <translation>Natywny (jak pulpit)</translation>
+        </message>
+        <message>
+            <source>Edit custom theme…</source>
+            <translation>Edytuj własny motyw…</translation>
+        </message>
+        <message>
+            <source>Custom theme</source>
+            <translation>Własny motyw</translation>
+        </message>
+        <message>
+            <source>Cannot create %1.</source>
+            <translation>Nie da się utworzyć %1.</translation>
+        </message>
+        <message>
+            <source>Edit the colours in
+%1
+then pick "Custom" in the Theme menu (pick it again to reload after changes). A theme.json from B.LAIR_QT works here too.</source>
+            <translation>Zmień kolory w
+%1
+a potem wybierz „Custom” w menu Motyw (wybierz ponownie po zmianach, żeby wczytać). Plik theme.json z B.LAIR_QT też tu działa.</translation>
+        </message>
+        <message>
+            <source>★ Favourite</source>
+            <translation>★ Ulubiony</translation>
+        </message>
+        <message>
+            <source>Download covers</source>
+            <translation>Pobieranie okładek</translation>
+        </message>
+        <message>
+            <source>Covers Steam has not cached on this computer can be fetched from Steam's image server (shared.steamstatic.com). Each request sends one AppID; nothing else leaves this computer. Covers are kept in %1.</source>
+            <translation>Okładki, których Steam nie ma w cache na tym komputerze, można pobrać z serwera obrazów Steama (shared.steamstatic.com). Każde zapytanie wysyła jeden AppID; nic innego nie opuszcza komputera. Okładki są przechowywane w %1.</translation>
+        </message>
+        <message>
+            <source>Download</source>
+            <translation>Pobierz</translation>
+        </message>
+        <message>
+            <source>No covers missing.</source>
+            <translation>Nie brakuje żadnej okładki.</translation>
+        </message>
+        <message numerus="yes">
+            <source>Downloaded %n cover(s).</source>
+            <translation>
+                <numerusform>Pobrano %n okładkę.</numerusform>
+                <numerusform>Pobrano %n okładki.</numerusform>
+                <numerusform>Pobrano %n okładek.</numerusform>
+            </translation>
+        </message>
+        <message numerus="yes">
+            <source>Downloading covers… %n left</source>
+            <translation>
+                <numerusform>Pobieram okładki… została %n</numerusform>
+                <numerusform>Pobieram okładki… zostały %n</numerusform>
+                <numerusform>Pobieram okładki… zostało %n</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>Font</source>
+            <translation>Czcionka</translation>
+        </message>
+        <message>
+            <source>Desktop font (%1, %2 pt)</source>
+            <translation>Czcionka pulpitu (%1, %2 pt)</translation>
+        </message>
+        <message>
+            <source>This font:</source>
+            <translation>Ta czcionka:</translation>
+        </message>
+        <message>
+            <source> pt</source>
+            <translation> pt</translation>
+        </message>
+        <message>
+            <source>Desktop fixed-width font (%1)</source>
+            <translation>Czcionka o stałej szerokości z pulpitu (%1)</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Interface&lt;/b&gt;</source>
+            <translation>&lt;b&gt;Interfejs&lt;/b&gt;</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Paths&lt;/b&gt;</source>
+            <translation>&lt;b&gt;Ścieżki&lt;/b&gt;</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Preview&lt;/b&gt;</source>
+            <translation>&lt;b&gt;Podgląd&lt;/b&gt;</translation>
+        </message>
+        <message>
+            <source>Cyberpunk 2077 · 79.0 GiB · 84 h · Proton 11.0-3&lt;br&gt;&lt;code style='font-family:"%1"'&gt;/mnt/adata/SteamLibrary/steamapps/compatdata/1091500&lt;/code&gt;</source>
+            <translation>Cyberpunk 2077 · 79.0 GiB · 84 h · Proton 11.0-3&lt;br&gt;&lt;code style='font-family:"%1"'&gt;/mnt/adata/SteamLibrary/steamapps/compatdata/1091500&lt;/code&gt;</translation>
+        </message>
+    </context>
+    <context>
+        <name>PrefixBrowser</name>
+        <message>
+            <source>Prefix of %1</source>
+            <translation>Prefix: %1</translation>
+        </message>
+        <message>
+            <source>Back</source>
+            <translation>Wstecz</translation>
+        </message>
+        <message>
+            <source>Up one folder</source>
+            <translation>Folder wyżej</translation>
+        </message>
+        <message>
+            <source>Type a Windows path such as C:\users\steamuser\Documents and press Enter</source>
+            <translation>Wpisz ścieżkę Windows, np. C:\users\steamuser\Documents, i naciśnij Enter</translation>
+        </message>
+        <message>
+            <source>Search here and below</source>
+            <translation>Szukaj tu i niżej</translation>
+        </message>
+        <message>
+            <source>New folder</source>
+            <translation>Nowy folder</translation>
+        </message>
+        <message>
+            <source>Copy files here…</source>
+            <translation>Skopiuj pliki tutaj…</translation>
+        </message>
+        <message>
+            <source>Open in file manager</source>
+            <translation>Otwórz w menedżerze plików</translation>
+        </message>
+        <message>
+            <source>  (whole Linux system, read-only here)</source>
+            <translation>  (cały system Linux, tu tylko do odczytu)</translation>
+        </message>
+        <message>
+            <source>Documents</source>
+            <translation>Dokumenty</translation>
+        </message>
+        <message>
+            <source>My Games</source>
+            <translation>My Games</translation>
+        </message>
+        <message>
+            <source>Saved Games</source>
+            <translation>Saved Games</translation>
+        </message>
+        <message>
+            <source>AppData\Roaming</source>
+            <translation>AppData\Roaming</translation>
+        </message>
+        <message>
+            <source>AppData\Local</source>
+            <translation>AppData\Local</translation>
+        </message>
+        <message>
+            <source>AppData\LocalLow</source>
+            <translation>AppData\LocalLow</translation>
+        </message>
+        <message>
+            <source>Program Files</source>
+            <translation>Program Files</translation>
+        </message>
+        <message>
+            <source>Program Files (x86)</source>
+            <translation>Program Files (x86)</translation>
+        </message>
+        <message>
+            <source>Prefix folder (Linux)</source>
+            <translation>Folder prefixu (Linux)</translation>
+        </message>
+        <message>
+            <source>&lt;small&gt;%1&lt;/small&gt;</source>
+            <translation>&lt;small&gt;%1&lt;/small&gt;</translation>
+        </message>
+        <message>
+            <source>&lt;small&gt;&lt;b&gt;Outside the prefix&lt;/b&gt; — you can look, but changes are only allowed inside it.&lt;br&gt;%1&lt;/small&gt;</source>
+            <translation>&lt;small&gt;&lt;b&gt;Poza prefixem&lt;/b&gt; — można oglądać, ale zmiany są dozwolone tylko wewnątrz prefixu.&lt;br&gt;%1&lt;/small&gt;</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;No such folder:&lt;/b&gt; %1</source>
+            <translation>&lt;b&gt;Nie ma takiego folderu:&lt;/b&gt; %1</translation>
+        </message>
+        <message>
+            <source>Not opened</source>
+            <translation>Nie otwarto</translation>
+        </message>
+        <message>
+            <source>%1 is a Windows program or script. CAIRN does not start it; run the game from Steam instead.</source>
+            <translation>%1 to program albo skrypt Windows. CAIRN go nie uruchamia; uruchom grę ze Steama.</translation>
+        </message>
+        <message>
+            <source>Searching…</source>
+            <translation>Szukam…</translation>
+        </message>
+        <message>
+            <source>Nothing found.</source>
+            <translation>Nic nie znaleziono.</translation>
+        </message>
+        <message>
+            <source>Stopped after 2000 results.</source>
+            <translation>Zatrzymano po 2000 wynikach.</translation>
+        </message>
+        <message>
+            <source>Copy Windows path</source>
+            <translation>Kopiuj ścieżkę Windows</translation>
+        </message>
+        <message>
+            <source>Copy Linux path</source>
+            <translation>Kopiuj ścieżkę Linux</translation>
+        </message>
+        <message>
+            <source>Rename…</source>
+            <translation>Zmień nazwę…</translation>
+        </message>
+        <message>
+            <source>Move to trash…</source>
+            <translation>Przenieś do kosza…</translation>
+        </message>
+        <message>
+            <source>New folder…</source>
+            <translation>Nowy folder…</translation>
+        </message>
+        <message>
+            <source>Name:</source>
+            <translation>Nazwa:</translation>
+        </message>
+        <message>
+            <source>A folder name cannot contain / or be "..".</source>
+            <translation>Nazwa folderu nie może zawierać / ani być „..”.</translation>
+        </message>
+        <message>
+            <source>could not create</source>
+            <translation>nie udało się utworzyć</translation>
+        </message>
+        <message>
+            <source>Could not create %1.</source>
+            <translation>Nie udało się utworzyć %1.</translation>
+        </message>
+        <message>
+            <source>Rename</source>
+            <translation>Zmień nazwę</translation>
+        </message>
+        <message>
+            <source>New name:</source>
+            <translation>Nowa nazwa:</translation>
+        </message>
+        <message>
+            <source>A name cannot contain / or be "..".</source>
+            <translation>Nazwa nie może zawierać / ani być „..”.</translation>
+        </message>
+        <message>
+            <source>Move to trash</source>
+            <translation>Przenieś do kosza</translation>
+        </message>
+        <message numerus="yes">
+            <source>Move %n item(s) to the trash? You can restore them from there.</source>
+            <translation>
+                <numerusform>Przenieść %n element do kosza? Można go stamtąd przywrócić.</numerusform>
+                <numerusform>Przenieść %n elementy do kosza? Można je stamtąd przywrócić.</numerusform>
+                <numerusform>Przenieść %n elementów do kosza? Można je stamtąd przywrócić.</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>the trash refused it</source>
+            <translation>kosz tego nie przyjął</translation>
+        </message>
+        <message>
+            <source>These could not be moved to the trash and were left as they are:
+%1</source>
+            <translation>Tych elementów nie udało się przenieść do kosza i zostały bez zmian:
+%1</translation>
+        </message>
+        <message>
+            <source>Copy files into %1</source>
+            <translation>Kopiuj pliki do %1</translation>
+        </message>
+        <message>
+            <source>Copy files here</source>
+            <translation>Kopiuj pliki tutaj</translation>
+        </message>
+        <message>
+            <source>Not copied (a file with that name is already here, or copying failed):
+%1</source>
+            <translation>Nie skopiowano (plik o tej nazwie już tu jest albo kopiowanie się nie udało):
+%1</translation>
+        </message>
+    </context>
+    <context>
+        <name>QObject</name>
+        <message>
+            <source>Linux</source>
+            <translation>Linux</translation>
+        </message>
+        <message>
+            <source>Proton</source>
+            <translation>Proton</translation>
+        </message>
+        <message>
+            <source>Proton*</source>
+            <translation>Proton*</translation>
+        </message>
+        <message>
+            <source>Proton missing</source>
+            <translation>Brak Protona</translation>
+        </message>
+        <message>
+            <source>On unavailable disk</source>
+            <translation>Na niedostępnym dysku</translation>
+        </message>
+        <message>
+            <source>Not installed</source>
+            <translation>Niezainstalowane</translation>
+        </message>
+        <message>
+            <source>Leftovers</source>
+            <translation>Pozostałości</translation>
+        </message>
+        <message>
+            <source>not recorded</source>
+            <translation>brak zapisu</translation>
+        </message>
+        <message>
+            <source>Name</source>
+            <translation>Nazwa</translation>
+        </message>
+        <message>
+            <source>Size</source>
+            <translation>Rozmiar</translation>
+        </message>
+        <message>
+            <source>Details</source>
+            <translation>Szczegóły</translation>
+        </message>
+        <message>
+            <source>Path</source>
+            <translation>Ścieżka</translation>
+        </message>
+        <message>
+            <source>AppID</source>
+            <translation>AppID</translation>
+        </message>
+        <message>
+            <source>Kind</source>
+            <translation>Rodzaj</translation>
+        </message>
+        <message>
+            <source>Platform</source>
+            <translation>Platforma</translation>
+        </message>
+        <message>
+            <source>Status</source>
+            <translation>Stan</translation>
+        </message>
+        <message>
+            <source>Library</source>
+            <translation>Biblioteka</translation>
+        </message>
+        <message>
+            <source>Filesystem</source>
+            <translation>System plików</translation>
+        </message>
+        <message>
+            <source>Game files</source>
+            <translation>Pliki gry</translation>
+        </message>
+        <message>
+            <source>Prefix</source>
+            <translation>Prefix</translation>
+        </message>
+        <message>
+            <source>Shader cache</source>
+            <translation>Shader cache</translation>
+        </message>
+        <message>
+            <source>Workshop</source>
+            <translation>Warsztat</translation>
+        </message>
+        <message>
+            <source>Downloads</source>
+            <translation>Pobierane</translation>
+        </message>
+        <message>
+            <source>Total</source>
+            <translation>Razem</translation>
+        </message>
+        <message>
+            <source>Playtime</source>
+            <translation>Czas gry</translation>
+        </message>
+        <message>
+            <source>Runs with</source>
+            <translation>Uruchamiana przez</translation>
+        </message>
+        <message>
+            <source>Prefix made by</source>
+            <translation>Prefix utworzył</translation>
+        </message>
+        <message>
+            <source>Favourite prefix</source>
+            <translation>Ulubiony prefix</translation>
+        </message>
+        <message>
+            <source>Compatibility tool set in Steam (config.vdf)</source>
+            <translation>Narzędzie zgodności ustawione w Steamie (config.vdf)</translation>
+        </message>
+        <message>
+            <source>Proton version written in the prefix by its last run</source>
+            <translation>Wersja Protona zapisana w prefixie przy ostatnim uruchomieniu</translation>
+        </message>
+        <message>
+            <source>Some entries could not be read; the real size is larger.</source>
+            <translation>Części wpisów nie udało się odczytać; rzeczywisty rozmiar jest większy.</translation>
+        </message>
+        <message>
+            <source>empty</source>
+            <translation>pusty</translation>
+        </message>
+        <message>
+            <source>The folder exists but holds nothing.</source>
+            <translation>Folder istnieje, ale nic w nim nie ma.</translation>
+        </message>
+        <message>
+            <source>Unavailable libraries</source>
+            <translation>Niedostępne biblioteki</translation>
+        </message>
+        <message>
+            <source>listed by Steam, not reachable now</source>
+            <translation>wymienione przez Steama, teraz nieosiągalne</translation>
+        </message>
+        <message>
+            <source> · %1 free of %2</source>
+            <translation> · wolne %1 z %2</translation>
+        </message>
+        <message numerus="yes">
+            <source> · Steam lists %n app(s) here</source>
+            <translation>
+                <numerusform> · Steam wymienia tu %n aplikację</numerusform>
+                <numerusform> · Steam wymienia tu %n aplikacje</numerusform>
+                <numerusform> · Steam wymienia tu %n aplikacji</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>%1, subvolume %2</source>
+            <translation>%1, subvolume %2</translation>
+        </message>
+        <message>
+            <source> · installed in %1</source>
+            <translation> · zainstalowana w %1</translation>
+        </message>
+        <message>
+            <source>Proton %1</source>
+            <translation>Proton %1</translation>
+        </message>
+        <message>
+            <source>missing</source>
+            <translation>brak</translation>
+        </message>
+        <message>
+            <source>leftover: </source>
+            <translation>pozostałość: </translation>
+        </message>
+        <message>
+            <source>A Linux version exists, but this game is set to run with Proton.</source>
+            <translation>Istnieje wersja linuksowa, ale ta gra ma ustawione uruchamianie przez Protona.</translation>
+        </message>
+        <message>
+            <source>This tool is set for the game but is not installed.</source>
+            <translation>To narzędzie jest ustawione dla gry, ale nie jest zainstalowane.</translation>
+        </message>
+        <message>
+            <source>Linux native</source>
+            <translation>Natywne linuksowe</translation>
+        </message>
+        <message>
+            <source>Windows (Proton)</source>
+            <translation>Windows (Proton)</translation>
+        </message>
+        <message>
+            <source>Windows (Proton, Linux build exists)</source>
+            <translation>Windows (Proton, jest wersja linuksowa)</translation>
+        </message>
+        <message>
+            <source>reflink (shares blocks)</source>
+            <translation>reflink (współdzieli bloki)</translation>
+        </message>
+        <message>
+            <source>reflink + copy</source>
+            <translation>reflink + kopia</translation>
+        </message>
+        <message>
+            <source>full copy</source>
+            <translation>pełna kopia</translation>
+        </message>
+    </context>
+    <context>
+        <name>RestorePanel</name>
+        <message>
+            <source>Restore…</source>
+            <translation>Przywróć…</translation>
+        </message>
+        <message>
+            <source>Delete…</source>
+            <translation>Usuń…</translation>
+        </message>
+        <message>
+            <source>Open folder</source>
+            <translation>Otwórz folder</translation>
+        </message>
+        <message>
+            <source>Game</source>
+            <translation>Gra</translation>
+        </message>
+        <message>
+            <source>AppID</source>
+            <translation>AppID</translation>
+        </message>
+        <message>
+            <source>Saved</source>
+            <translation>Zapisano</translation>
+        </message>
+        <message>
+            <source>Label</source>
+            <translation>Etykieta</translation>
+        </message>
+        <message>
+            <source>Kind</source>
+            <translation>Rodzaj</translation>
+        </message>
+        <message>
+            <source>Method</source>
+            <translation>Metoda</translation>
+        </message>
+        <message>
+            <source>Proton</source>
+            <translation>Proton</translation>
+        </message>
+        <message>
+            <source>Size</source>
+            <translation>Rozmiar</translation>
+        </message>
+        <message>
+            <source>Stored in</source>
+            <translation>Przechowywany w</translation>
+        </message>
+        <message>
+            <source>A restore point is a copy of one Proton prefix (compatdata/&amp;lt;AppID&amp;gt;), never the game files. Create one from the Map or Table: right-click a game or its prefix.</source>
+            <translation>Punkt przywracania to kopia jednego prefixu Protona (compatdata/&amp;lt;AppID&amp;gt;), nigdy plików gry. Utworzysz go w Mapie albo Tabeli: prawy przycisk na grze lub jej prefixie.</translation>
+        </message>
+        <message>
+            <source>When</source>
+            <translation>Kiedy</translation>
+        </message>
+        <message>
+            <source>Action</source>
+            <translation>Działanie</translation>
+        </message>
+        <message>
+            <source>Result</source>
+            <translation>Wynik</translation>
+        </message>
+        <message>
+            <source>Details</source>
+            <translation>Szczegóły</translation>
+        </message>
+        <message>
+            <source>All games</source>
+            <translation>Wszystkie gry</translation>
+        </message>
+        <message>
+            <source>AppID %1</source>
+            <translation>AppID %1</translation>
+        </message>
+        <message>
+            <source>automatic, before a restore</source>
+            <translation>automatyczny, przed przywróceniem</translation>
+        </message>
+        <message>
+            <source>manual</source>
+            <translation>ręczny</translation>
+        </message>
+        <message>
+            <source>Contents size. The copy shares blocks with the prefix, so it takes little real space until the prefix changes.</source>
+            <translation>Rozmiar zawartości. Kopia współdzieli bloki z prefixem, więc zajmuje mało miejsca, dopóki prefix się nie zmieni.</translation>
+        </message>
+        <message>
+            <source>Contents size; a full copy takes this much space.</source>
+            <translation>Rozmiar zawartości; pełna kopia zajmuje tyle miejsca.</translation>
+        </message>
+        <message>
+            <source>Create restore point</source>
+            <translation>Utwórz punkt przywracania</translation>
+        </message>
+        <message>
+            <source>Restore prefix</source>
+            <translation>Przywróć prefix</translation>
+        </message>
+        <message>
+            <source>Change Proton version</source>
+            <translation>Zmień wersję Protona</translation>
+        </message>
+        <message>
+            <source>File in prefix</source>
+            <translation>Plik w prefixie</translation>
+        </message>
+        <message>
+            <source>Name game files</source>
+            <translation>Nazwanie plików gry</translation>
+        </message>
+        <message>
+            <source>New game variant</source>
+            <translation>Nowy wariant gry</translation>
+        </message>
+        <message>
+            <source>Switch game variant</source>
+            <translation>Przełączenie wariantu gry</translation>
+        </message>
+        <message>
+            <source>Rename game variant</source>
+            <translation>Zmiana nazwy wariantu</translation>
+        </message>
+        <message>
+            <source>Delete game variant</source>
+            <translation>Usunięcie wariantu gry</translation>
+        </message>
+        <message>
+            <source>Finish interrupted switch</source>
+            <translation>Dokończenie przerwanego przełączenia</translation>
+        </message>
+        <message>
+            <source>Back up saves</source>
+            <translation>Kopia zapisów</translation>
+        </message>
+        <message>
+            <source>Restore saves</source>
+            <translation>Przywrócenie zapisów</translation>
+        </message>
+        <message>
+            <source>Delete save backup</source>
+            <translation>Usunięcie kopii zapisów</translation>
+        </message>
+        <message>
+            <source>Remove old save backup</source>
+            <translation>Usunięcie starej kopii zapisów</translation>
+        </message>
+        <message>
+            <source>Delete restore point</source>
+            <translation>Usuń punkt przywracania</translation>
+        </message>
+        <message>
+            <source>done</source>
+            <translation>zrobione</translation>
+        </message>
+        <message>
+            <source>failed</source>
+            <translation>nieudane</translation>
+        </message>
+        <message>
+            <source>No prefix</source>
+            <translation>Brak prefixu</translation>
+        </message>
+        <message>
+            <source>%1 has no Proton prefix to save. Steam creates one the first time the game runs with Proton.</source>
+            <translation>%1 nie ma prefixu Protona do zapisania. Steam tworzy go przy pierwszym uruchomieniu gry przez Protona.</translation>
+        </message>
+        <message>
+            <source>e.g. before installing mods</source>
+            <translation>np. przed instalacją modów</translation>
+        </message>
+        <message>
+            <source>Game:</source>
+            <translation>Gra:</translation>
+        </message>
+        <message>
+            <source>Prefix:</source>
+            <translation>Prefix:</translation>
+        </message>
+        <message>
+            <source>Proton:</source>
+            <translation>Proton:</translation>
+        </message>
+        <message>
+            <source>Size:</source>
+            <translation>Rozmiar:</translation>
+        </message>
+        <message>
+            <source>%1&lt;br&gt;&lt;small&gt;%2&lt;/small&gt;</source>
+            <translation>%1&lt;br&gt;&lt;small&gt;%2&lt;/small&gt;</translation>
+        </message>
+        <message>
+            <source>Saved to:</source>
+            <translation>Zapis do:</translation>
+        </message>
+        <message>
+            <source>Reflink copy: quick, and it shares blocks with the prefix, so it needs little extra space at first.</source>
+            <translation>Kopia reflink: szybka i współdzieli bloki z prefixem, więc na początku zajmuje mało dodatkowego miejsca.</translation>
+        </message>
+        <message>
+            <source>Full copy: this filesystem cannot share blocks, so the copy needs as much space as the prefix.</source>
+            <translation>Pełna kopia: ten system plików nie współdzieli bloków, więc kopia zajmie tyle miejsca co prefix.</translation>
+        </message>
+        <message>
+            <source>Free there: %1.</source>
+            <translation>Wolne tam: %1.</translation>
+        </message>
+        <message>
+            <source>Method:</source>
+            <translation>Metoda:</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Note:&lt;/b&gt; this is a leftover copy, not the prefix Steam uses now.</source>
+            <translation>&lt;b&gt;Uwaga:&lt;/b&gt; to pozostałość, a nie prefix, którego Steam teraz używa.</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;The game is running&lt;/b&gt; (%1). Files may change while they are copied; closing the game first gives a clean copy.</source>
+            <translation>&lt;b&gt;Gra działa&lt;/b&gt; (%1). Pliki mogą się zmieniać w trakcie kopiowania; po zamknięciu gry kopia będzie spójna.</translation>
+        </message>
+        <message>
+            <source>Label:</source>
+            <translation>Etykieta:</translation>
+        </message>
+        <message>
+            <source>Create</source>
+            <translation>Utwórz</translation>
+        </message>
+        <message>
+            <source>Saving the prefix of %1…</source>
+            <translation>Zapisuję prefix gry %1…</translation>
+        </message>
+        <message>
+            <source>Restore point not created</source>
+            <translation>Punkt przywracania nie powstał</translation>
+        </message>
+        <message>
+            <source>Nothing was changed in the prefix.
+
+%1</source>
+            <translation>W prefixie nic się nie zmieniło.
+
+%1</translation>
+        </message>
+        <message numerus="yes">
+            <source>Saved %n file(s) (%1) with %2.</source>
+            <translation>
+                <numerusform>Zapisano %n plik (%1) metodą: %2.</numerusform>
+                <numerusform>Zapisano %n pliki (%1) metodą: %2.</numerusform>
+                <numerusform>Zapisano %n plików (%1) metodą: %2.</numerusform>
+            </translation>
+        </message>
+        <message numerus="yes">
+            <source>%n special file(s) (sockets, pipes) were skipped.</source>
+            <translation>
+                <numerusform>Pominięto %n plik specjalny (gniazdo, potok).</numerusform>
+                <numerusform>Pominięto %n pliki specjalne (gniazda, potoki).</numerusform>
+                <numerusform>Pominięto %n plików specjalnych (gniazda, potoki).</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>Restore point created</source>
+            <translation>Punkt przywracania utworzony</translation>
+        </message>
+        <message>
+            <source>Prefix in use</source>
+            <translation>Prefix w użyciu</translation>
+        </message>
+        <message>
+            <source>These programs use the prefix of %1. Close the game, then check again.</source>
+            <translation>Te programy używają prefixu gry %1. Zamknij grę i sprawdź ponownie.</translation>
+        </message>
+        <message>
+            <source>Check again</source>
+            <translation>Sprawdź ponownie</translation>
+        </message>
+        <message>
+            <source>&lt;p&gt;Put back the prefix of &lt;b&gt;%1&lt;/b&gt; as it was on %2%3?&lt;/p&gt;</source>
+            <translation>&lt;p&gt;Przywrócić prefix gry &lt;b&gt;%1&lt;/b&gt; do stanu z %2%3?&lt;/p&gt;</translation>
+        </message>
+        <message>
+            <source>Prefix: %1</source>
+            <translation>Prefix: %1</translation>
+        </message>
+        <message>
+            <source>The current prefix is saved first as an automatic restore point.</source>
+            <translation>Najpierw obecny prefix zostanie zapisany jako automatyczny punkt przywracania.</translation>
+        </message>
+        <message>
+            <source>The saved copy is prepared next to it.</source>
+            <translation>Zapisana kopia zostanie przygotowana obok.</translation>
+        </message>
+        <message>
+            <source>The two are swapped in one step, and the replaced folder is deleted (its contents stay in the automatic restore point).</source>
+            <translation>Oba foldery zamienią się miejscami w jednym kroku, a zastąpiony folder zostanie usunięty (jego zawartość zostaje w automatycznym punkcie przywracania).</translation>
+        </message>
+        <message>
+            <source>The copy is moved into place; there is no prefix there now.</source>
+            <translation>Kopia zostanie przeniesiona na miejsce; teraz nie ma tam prefixu.</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Proton versions differ:&lt;/b&gt; the restore point was made with %1, the prefix now says %2. Proton upgrades an older prefix when the game starts; a prefix from a newer Proton may not start on an older one.</source>
+            <translation>&lt;b&gt;Różne wersje Protona:&lt;/b&gt; punkt powstał przy %1, a prefix teraz ma %2. Proton aktualizuje starszy prefix przy starcie gry; prefix z nowszego Protona może nie ruszyć na starszym.</translation>
+        </message>
+        <message>
+            <source>Steam is running. That is fine as long as the game is closed.</source>
+            <translation>Steam działa. To nie przeszkadza, o ile gra jest zamknięta.</translation>
+        </message>
+        <message>
+            <source>The point was saved from %1.</source>
+            <translation>Punkt zapisano z %1.</translation>
+        </message>
+        <message>
+            <source>Restore</source>
+            <translation>Przywróć</translation>
+        </message>
+        <message>
+            <source>The game started in the meantime. Nothing was changed.</source>
+            <translation>W międzyczasie gra została uruchomiona. Nic nie zmieniono.</translation>
+        </message>
+        <message>
+            <source>Restoring the prefix of %1…</source>
+            <translation>Przywracam prefix gry %1…</translation>
+        </message>
+        <message>
+            <source>Restore failed</source>
+            <translation>Przywracanie nie powiodło się</translation>
+        </message>
+        <message>
+            <source>The prefix of %1 is back to %2.</source>
+            <translation>Prefix gry %1 wrócił do stanu z %2.</translation>
+        </message>
+        <message>
+            <source>The previous state is kept as an automatic restore point.</source>
+            <translation>Poprzedni stan został zachowany jako automatyczny punkt przywracania.</translation>
+        </message>
+        <message>
+            <source>Prefix restored</source>
+            <translation>Prefix przywrócony</translation>
+        </message>
+        <message>
+            <source>&lt;p&gt;Delete the restore point of &lt;b&gt;%1&lt;/b&gt; from %2%3?&lt;/p&gt;&lt;p&gt;%4&lt;/p&gt;&lt;p&gt;This cannot be undone. The prefix itself is not touched.&lt;/p&gt;</source>
+            <translation>&lt;p&gt;Usunąć punkt przywracania gry &lt;b&gt;%1&lt;/b&gt; z %2%3?&lt;/p&gt;&lt;p&gt;%4&lt;/p&gt;&lt;p&gt;Tego nie da się cofnąć. Sam prefix pozostaje nietknięty.&lt;/p&gt;</translation>
+        </message>
+        <message>
+            <source>Delete</source>
+            <translation>Usuń</translation>
+        </message>
+        <message>
+            <source>Not deleted</source>
+            <translation>Nie usunięto</translation>
+        </message>
+    </context>
+    <context>
+        <name>SavesPanel</name>
+        <message>
+            <source>in the Proton prefix</source>
+            <translation>w prefixie Protona</translation>
+        </message>
+        <message>
+            <source>Steam Cloud files on this computer</source>
+            <translation>pliki Steam Cloud na tym komputerze</translation>
+        </message>
+        <message>
+            <source>guessed from the name — check it</source>
+            <translation>zgadnięte po nazwie — sprawdź</translation>
+        </message>
+        <message>
+            <source>added by you</source>
+            <translation>dodany przez Ciebie</translation>
+        </message>
+        <message>
+            <source>automatic</source>
+            <translation>automatyczna</translation>
+        </message>
+        <message>
+            <source>before a restore</source>
+            <translation>przed przywróceniem</translation>
+        </message>
+        <message>
+            <source>manual</source>
+            <translation>ręczna</translation>
+        </message>
+        <message>
+            <source>Filter games</source>
+            <translation>Filtruj gry</translation>
+        </message>
+        <message>
+            <source>Add a game…</source>
+            <translation>Dodaj grę…</translation>
+        </message>
+        <message>
+            <source>A game outside Steam: give it a name and the folders its saves are in</source>
+            <translation>Gra spoza Steama: podaj nazwę i foldery z jej zapisami</translation>
+        </message>
+        <message>
+            <source>Remove game</source>
+            <translation>Usuń grę</translation>
+        </message>
+        <message>
+            <source>Back up all changed</source>
+            <translation>Kopia wszystkich zmienionych</translation>
+        </message>
+        <message>
+            <source>Backup options…</source>
+            <translation>Opcje kopii…</translation>
+        </message>
+        <message>
+            <source>Game</source>
+            <translation>Gra</translation>
+        </message>
+        <message>
+            <source>Backups</source>
+            <translation>Kopie</translation>
+        </message>
+        <message>
+            <source>Last backup</source>
+            <translation>Ostatnia kopia</translation>
+        </message>
+        <message>
+            <source>Back up</source>
+            <translation>Kopiuj</translation>
+        </message>
+        <message>
+            <source>Folder</source>
+            <translation>Folder</translation>
+        </message>
+        <message>
+            <source>Found</source>
+            <translation>Skąd</translation>
+        </message>
+        <message>
+            <source>Size</source>
+            <translation>Rozmiar</translation>
+        </message>
+        <message>
+            <source>Add folder…</source>
+            <translation>Dodaj folder…</translation>
+        </message>
+        <message>
+            <source>Remove folder</source>
+            <translation>Usuń folder z listy</translation>
+        </message>
+        <message>
+            <source>Open folder</source>
+            <translation>Otwórz folder</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Save folders&lt;/b&gt;</source>
+            <translation>&lt;b&gt;Foldery z zapisami&lt;/b&gt;</translation>
+        </message>
+        <message>
+            <source>Made</source>
+            <translation>Utworzona</translation>
+        </message>
+        <message>
+            <source>Kind</source>
+            <translation>Rodzaj</translation>
+        </message>
+        <message>
+            <source>Note</source>
+            <translation>Notatka</translation>
+        </message>
+        <message>
+            <source>Files</source>
+            <translation>Pliki</translation>
+        </message>
+        <message>
+            <source>Method</source>
+            <translation>Metoda</translation>
+        </message>
+        <message>
+            <source>Back up now</source>
+            <translation>Zrób kopię</translation>
+        </message>
+        <message>
+            <source>Restore…</source>
+            <translation>Przywróć…</translation>
+        </message>
+        <message>
+            <source>Delete…</source>
+            <translation>Usuń…</translation>
+        </message>
+        <message>
+            <source>Open</source>
+            <translation>Otwórz</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Backups&lt;/b&gt;</source>
+            <translation>&lt;b&gt;Kopie&lt;/b&gt;</translation>
+        </message>
+        <message>
+            <source>Backups are copies CAIRN keeps itself, apart from Steam Cloud. Found folders are a starting point: tick what holds the saves, and add folders for games that keep them elsewhere.</source>
+            <translation>Kopie trzyma sam CAIRN, niezależnie od Steam Cloud. Znalezione foldery to punkt wyjścia: zaznacz te z zapisami i dodaj foldery gier, które trzymają zapisy gdzie indziej.</translation>
+        </message>
+        <message>
+            <source>  (added by you)</source>
+            <translation>  (dodana przez Ciebie)</translation>
+        </message>
+        <message>
+            <source>Saves</source>
+            <translation>Zapisy</translation>
+        </message>
+        <message>
+            <source>Select a game on the left.</source>
+            <translation>Wybierz grę po lewej.</translation>
+        </message>
+        <message>
+            <source>missing</source>
+            <translation>brak</translation>
+        </message>
+        <message>
+            <source>Add the folders where this game keeps its saves.</source>
+            <translation>Dodaj foldery, w których ta gra trzyma zapisy.</translation>
+        </message>
+        <message>
+            <source>No save folders found. If the game keeps saves elsewhere (often a native Linux game or one that saves next to its files), add the folder.</source>
+            <translation>Nie znaleziono folderów z zapisami. Jeśli gra trzyma je gdzie indziej (często natywna linuksowa albo zapisująca obok swoich plików), dodaj folder.</translation>
+        </message>
+        <message>
+            <source>Proton prefix: &lt;code&gt;%1&lt;/code&gt;</source>
+            <translation>Prefix Protona: &lt;code&gt;%1&lt;/code&gt;</translation>
+        </message>
+        <message>
+            <source>Backups go to &lt;code&gt;%1&lt;/code&gt;.</source>
+            <translation>Kopie trafiają do &lt;code&gt;%1&lt;/code&gt;.</translation>
+        </message>
+        <message>
+            <source>kept the newest %1</source>
+            <translation>zostawiono %1 najnowszych</translation>
+        </message>
+        <message>
+            <source>Back up saves</source>
+            <translation>Kopia zapisów</translation>
+        </message>
+        <message>
+            <source>Note (optional):</source>
+            <translation>Notatka (opcjonalnie):</translation>
+        </message>
+        <message>
+            <source>Backing up the saves of %1…</source>
+            <translation>Kopiuję zapisy gry %1…</translation>
+        </message>
+        <message>
+            <source>No changes</source>
+            <translation>Bez zmian</translation>
+        </message>
+        <message>
+            <source>The saves have not changed since the backup of %1. Make another one anyway?</source>
+            <translation>Zapisy nie zmieniły się od kopii z %1. Zrobić mimo to kolejną?</translation>
+        </message>
+        <message>
+            <source>Backup failed</source>
+            <translation>Kopia nie powiodła się</translation>
+        </message>
+        <message numerus="yes">
+            <source>Saves of %1 backed up: %n file(s), %2.</source>
+            <translation>
+                <numerusform>Zapisy gry %1 skopiowane: %n plik, %2.</numerusform>
+                <numerusform>Zapisy gry %1 skopiowane: %n pliki, %2.</numerusform>
+                <numerusform>Zapisy gry %1 skopiowane: %n plików, %2.</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>Game running</source>
+            <translation>Gra działa</translation>
+        </message>
+        <message>
+            <source>%1 is running. Close it, then check again.</source>
+            <translation>%1 działa. Zamknij grę i sprawdź ponownie.</translation>
+        </message>
+        <message>
+            <source>Check again</source>
+            <translation>Sprawdź ponownie</translation>
+        </message>
+        <message>
+            <source>&lt;p&gt;Put the saves of &lt;b&gt;%1&lt;/b&gt; back as they were on %2?&lt;/p&gt;</source>
+            <translation>&lt;p&gt;Przywrócić zapisy gry &lt;b&gt;%1&lt;/b&gt; do stanu z %2?&lt;/p&gt;</translation>
+        </message>
+        <message>
+            <source>What is in these folders now is backed up first, so this can be undone.</source>
+            <translation>Najpierw obecna zawartość tych folderów trafi do kopii, więc da się to cofnąć.</translation>
+        </message>
+        <message>
+            <source>If the game uses Steam Cloud, Steam may offer its cloud copy at the next start; pick the files on this computer to keep the restored saves.</source>
+            <translation>Jeśli gra używa Steam Cloud, Steam może przy następnym uruchomieniu zaproponować kopię z chmury; wybierz pliki z tego komputera, żeby zachować przywrócone zapisy.</translation>
+        </message>
+        <message>
+            <source>Restore saves</source>
+            <translation>Przywrócenie zapisów</translation>
+        </message>
+        <message>
+            <source>Restore</source>
+            <translation>Przywróć</translation>
+        </message>
+        <message>
+            <source>Restoring the saves of %1…</source>
+            <translation>Przywracam zapisy gry %1…</translation>
+        </message>
+        <message>
+            <source>Restore failed</source>
+            <translation>Przywracanie nie powiodło się</translation>
+        </message>
+        <message>
+            <source>%1
+
+Folders already put back: %2. The state before is in the backup marked "before a restore".</source>
+            <translation>%1
+
+Już przywrócone foldery: %2. Stan sprzed jest w kopii oznaczonej „przed przywróceniem”.</translation>
+        </message>
+        <message>
+            <source>none</source>
+            <translation>brak</translation>
+        </message>
+        <message>
+            <source>Saves restored</source>
+            <translation>Zapisy przywrócone</translation>
+        </message>
+        <message>
+            <source>The saves of %1 are back to %2.</source>
+            <translation>Zapisy gry %1 wróciły do stanu z %2.</translation>
+        </message>
+        <message>
+            <source>Delete backup</source>
+            <translation>Usuń kopię</translation>
+        </message>
+        <message>
+            <source>&lt;p&gt;Delete the backup of &lt;b&gt;%1&lt;/b&gt; from %2 (%3)?&lt;/p&gt;&lt;p&gt;This cannot be undone. The saves themselves are not touched.&lt;/p&gt;</source>
+            <translation>&lt;p&gt;Usunąć kopię zapisów gry &lt;b&gt;%1&lt;/b&gt; z %2 (%3)?&lt;/p&gt;&lt;p&gt;Tego nie da się cofnąć. Same zapisy pozostają nietknięte.&lt;/p&gt;</translation>
+        </message>
+        <message>
+            <source>Delete</source>
+            <translation>Usuń</translation>
+        </message>
+        <message>
+            <source>Not deleted</source>
+            <translation>Nie usunięto</translation>
+        </message>
+        <message>
+            <source>Folder with the saves of %1</source>
+            <translation>Folder z zapisami gry %1</translation>
+        </message>
+        <message>
+            <source>Add a game</source>
+            <translation>Dodaj grę</translation>
+        </message>
+        <message>
+            <source>A game outside Steam (GOG, itch.io, Heroic, Lutris, emulators…).
+
+Name:</source>
+            <translation>Gra spoza Steama (GOG, itch.io, Heroic, Lutris, emulatory…).
+
+Nazwa:</translation>
+        </message>
+        <message>
+            <source>Remove %1 from this list? Its backups stay in %2 and its save folders are not touched.</source>
+            <translation>Usunąć %1 z tej listy? Kopie zostają w %2, a foldery z zapisami pozostają nietknięte.</translation>
+        </message>
+        <message>
+            <source>Backup options</source>
+            <translation>Opcje kopii</translation>
+        </message>
+        <message>
+            <source>Choose…</source>
+            <translation>Wybierz…</translation>
+        </message>
+        <message>
+            <source>Where backups go</source>
+            <translation>Gdzie trafiają kopie</translation>
+        </message>
+        <message>
+            <source>all</source>
+            <translation>wszystkie</translation>
+        </message>
+        <message>
+            <source>Back up changed saves when CAIRN starts</source>
+            <translation>Kopiuj zmienione zapisy przy starcie CAIRN</translation>
+        </message>
+        <message>
+            <source> h</source>
+            <translation> h</translation>
+        </message>
+        <message>
+            <source>never</source>
+            <translation>nigdy</translation>
+        </message>
+        <message>
+            <source>A folder on another disk keeps saves safe if this one fails. On the same Btrfs, XFS or ZFS disk backups are reflinks and take little space. Backups made before a restore are never removed automatically.</source>
+            <translation>Folder na innym dysku chroni zapisy, gdyby ten dysk padł. Na tym samym dysku z Btrfs, XFS lub ZFS kopie są reflinkami i zajmują mało miejsca. Kopie sprzed przywrócenia nigdy nie są usuwane automatycznie.</translation>
+        </message>
+        <message>
+            <source>Backups go to:</source>
+            <translation>Kopie do:</translation>
+        </message>
+        <message>
+            <source>Keep per game:</source>
+            <translation>Trzymaj na grę:</translation>
+        </message>
+        <message>
+            <source>Also every:</source>
+            <translation>Także co:</translation>
+        </message>
+        <message>
+            <source>Saves: %1 backed up, %2 unchanged, %3 with no save folders</source>
+            <translation>Zapisy: skopiowane %1, bez zmian %2, bez folderów z zapisami %3</translation>
+        </message>
+        <message>
+            <source>, %1 failed</source>
+            <translation>, nieudane %1</translation>
+        </message>
+        <message>
+            <source>Back up all</source>
+            <translation>Kopia wszystkich</translation>
+        </message>
+        <message>
+            <source>Backing up saves…</source>
+            <translation>Kopiuję zapisy…</translation>
+        </message>
+    </context>
+    <context>
+        <name>TelemetryPanel</name>
+        <message>
+            <source>Game</source>
+            <translation>Gra</translation>
+        </message>
+        <message>
+            <source>AppID</source>
+            <translation>AppID</translation>
+        </message>
+        <message>
+            <source>Playtime</source>
+            <translation>Czas gry</translation>
+        </message>
+        <message>
+            <source>Last 2 weeks</source>
+            <translation>Ostatnie 2 tygodnie</translation>
+        </message>
+        <message>
+            <source>Last played</source>
+            <translation>Ostatnio grano</translation>
+        </message>
+        <message>
+            <source>Sessions</source>
+            <translation>Sesje</translation>
+        </message>
+        <message>
+            <source>Avg frametime</source>
+            <translation>Śr. czas klatki</translation>
+        </message>
+        <message>
+            <source>1% low FPS</source>
+            <translation>1% low FPS</translation>
+        </message>
+        <message>
+            <source>Avg FPS</source>
+            <translation>Śr. FPS</translation>
+        </message>
+        <message>
+            <source>Last session</source>
+            <translation>Ostatnia sesja</translation>
+        </message>
+        <message>
+            <source>Started</source>
+            <translation>Początek</translation>
+        </message>
+        <message>
+            <source>Program</source>
+            <translation>Program</translation>
+        </message>
+        <message>
+            <source>Length</source>
+            <translation>Długość</translation>
+        </message>
+        <message>
+            <source>Median</source>
+            <translation>Mediana</translation>
+        </message>
+        <message>
+            <source>1% low</source>
+            <translation>1% low</translation>
+        </message>
+        <message>
+            <source>0.1% low</source>
+            <translation>0.1% low</translation>
+        </message>
+        <message>
+            <source>Measured from</source>
+            <translation>Źródło pomiaru</translation>
+        </message>
+        <message>
+            <source>File</source>
+            <translation>Plik</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Playtime:&lt;/b&gt; no localconfig.vdf with playtime found.</source>
+            <translation>&lt;b&gt;Czas gry:&lt;/b&gt; nie znaleziono localconfig.vdf z czasem gry.</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Playtime&lt;/b&gt; of %1 from &lt;code&gt;%2&lt;/code&gt;, written by Steam %3. Steam updates it while it runs; minutes played offline or elsewhere may be missing.</source>
+            <translation>&lt;b&gt;Czas gry&lt;/b&gt; konta %1 z &lt;code&gt;%2&lt;/code&gt;, zapisany przez Steama %3. Steam aktualizuje go w trakcie działania; minut z gry offline albo na innym komputerze może brakować.</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Frametime:&lt;/b&gt; no MangoHud log folder is set (output_folder in ~/.config/MangoHud/MangoHud.conf), so there is nothing to measure from. Add a folder in Settings if your logs are elsewhere.</source>
+            <translation>&lt;b&gt;Czas klatki:&lt;/b&gt; nie ustawiono folderu logów MangoHud (output_folder w ~/.config/MangoHud/MangoHud.conf), więc nie ma z czego mierzyć. Dodaj folder w Ustawieniach, jeśli logi leżą gdzie indziej.</translation>
+        </message>
+        <message numerus="yes">
+            <source>&lt;b&gt;Frametime:&lt;/b&gt; MangoHud logs in &lt;code&gt;%1&lt;/code&gt; (%2): %n session(s).</source>
+            <translation>
+                <numerusform>&lt;b&gt;Czas klatki:&lt;/b&gt; logi MangoHud w &lt;code&gt;%1&lt;/code&gt; (%2): %n sesja.</numerusform>
+                <numerusform>&lt;b&gt;Czas klatki:&lt;/b&gt; logi MangoHud w &lt;code&gt;%1&lt;/code&gt; (%2): %n sesje.</numerusform>
+                <numerusform>&lt;b&gt;Czas klatki:&lt;/b&gt; logi MangoHud w &lt;code&gt;%1&lt;/code&gt; (%2): %n sesji.</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Frametime:&lt;/b&gt; MangoHud is set to log into &lt;code&gt;%1&lt;/code&gt; (%2), but that folder does not exist, so MangoHud cannot write logs there.</source>
+            <translation>&lt;b&gt;Czas klatki:&lt;/b&gt; MangoHud ma zapisywać logi do &lt;code&gt;%1&lt;/code&gt; (%2), ale ten folder nie istnieje, więc MangoHud nie może tam nic zapisać.</translation>
+        </message>
+        <message>
+            <source>AppID %1</source>
+            <translation>AppID %1</translation>
+        </message>
+        <message>
+            <source>Lowest 1% low of all sessions</source>
+            <translation>Najniższy 1% low ze wszystkich sesji</translation>
+        </message>
+        <message>
+            <source>Logs not tied to a game (%1)</source>
+            <translation>Logi bez przypisanej gry (%1)</translation>
+        </message>
+        <message>
+            <source>Select a game to see its MangoHud sessions.</source>
+            <translation>Zaznacz grę, żeby zobaczyć jej sesje MangoHud.</translation>
+        </message>
+        <message>
+            <source>unreadable: %1</source>
+            <translation>nieczytelny: %1</translation>
+        </message>
+        <message>
+            <source>MangoHud summary (every frame)</source>
+            <translation>podsumowanie MangoHud (każda klatka)</translation>
+        </message>
+        <message numerus="yes">
+            <source>%n sample(s), every %1 ms — lows are approximate</source>
+            <translation>
+                <numerusform>%n próbka co %1 ms — lowy przybliżone</numerusform>
+                <numerusform>%n próbki co %1 ms — lowy przybliżone</numerusform>
+                <numerusform>%n próbek co %1 ms — lowy przybliżone</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>MangoHud logs whose program name matches no installed game:</source>
+            <translation>Logi MangoHud, których nazwa programu nie pasuje do żadnej zainstalowanej gry:</translation>
+        </message>
+        <message>
+            <source>MangoHud sessions of %1:</source>
+            <translation>Sesje MangoHud gry %1:</translation>
+        </message>
+        <message>
+            <source>%1 has no MangoHud sessions. Frametime appears only for sessions logged by MangoHud.</source>
+            <translation>%1 nie ma sesji MangoHud. Czas klatki pojawia się tylko dla sesji zapisanych przez MangoHud.</translation>
+        </message>
+    </context>
+    <context>
+        <name>VariantsPanel</name>
+        <message>
+            <source>Name current files…</source>
+            <translation>Nazwij obecne pliki…</translation>
+        </message>
+        <message>
+            <source>Switch to…</source>
+            <translation>Przełącz na…</translation>
+        </message>
+        <message>
+            <source>Rename…</source>
+            <translation>Zmień nazwę…</translation>
+        </message>
+        <message>
+            <source>Delete…</source>
+            <translation>Usuń…</translation>
+        </message>
+        <message>
+            <source>Open folder</source>
+            <translation>Otwórz folder</translation>
+        </message>
+        <message>
+            <source>Game:</source>
+            <translation>Gra:</translation>
+        </message>
+        <message>
+            <source>Variant</source>
+            <translation>Wariant</translation>
+        </message>
+        <message>
+            <source>State</source>
+            <translation>Stan</translation>
+        </message>
+        <message>
+            <source>Created</source>
+            <translation>Utworzono</translation>
+        </message>
+        <message>
+            <source>Last live until</source>
+            <translation>Aktywny do</translation>
+        </message>
+        <message>
+            <source>Steam build</source>
+            <translation>Build Steama</translation>
+        </message>
+        <message>
+            <source>Size</source>
+            <translation>Rozmiar</translation>
+        </message>
+        <message>
+            <source>Notes</source>
+            <translation>Uwagi</translation>
+        </message>
+        <message>
+            <source>A variant is a whole copy of the game's install folder, e.g. &lt;i&gt;Original&lt;/i&gt; and &lt;i&gt;Modded&lt;/i&gt;. The live one sits where Steam expects it; the others wait in &lt;code&gt;&amp;lt;library&amp;gt;/.cairn/variants&lt;/code&gt;. Switching swaps two folders in one step, so Steam always sees a plain folder. On Btrfs, XFS and ZFS the copies share unchanged blocks. The Proton prefix is separate: use restore points for it.</source>
+            <translation>Wariant to cała kopia folderu instalacji gry, np. &lt;i&gt;Oryginał&lt;/i&gt; i &lt;i&gt;Z modami&lt;/i&gt;. Aktywny leży tam, gdzie oczekuje go Steam; pozostałe czekają w &lt;code&gt;&amp;lt;biblioteka&amp;gt;/.cairn/variants&lt;/code&gt;. Przełączenie zamienia dwa foldery w jednym kroku, więc Steam zawsze widzi zwykły folder. Na Btrfs, XFS i ZFS kopie współdzielą niezmienione bloki. Prefix Protona to osobna sprawa: do niego służą punkty przywracania.</translation>
+        </message>
+        <message numerus="yes">
+            <source>&lt;b&gt;Game variants:&lt;/b&gt; %n, live: %1.</source>
+            <translation>
+                <numerusform>&lt;b&gt;Warianty gry:&lt;/b&gt; %n, aktywny: %1.</numerusform>
+                <numerusform>&lt;b&gt;Warianty gry:&lt;/b&gt; %n, aktywny: %1.</numerusform>
+                <numerusform>&lt;b&gt;Warianty gry:&lt;/b&gt; %n, aktywny: %1.</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>Steam has updated the game since this variant went live.</source>
+            <translation>Steam zaktualizował grę, odkąd ten wariant jest aktywny.</translation>
+        </message>
+        <message>
+            <source>Game variants</source>
+            <translation>Warianty gier</translation>
+        </message>
+        <message>
+            <source>No installed game selected.</source>
+            <translation>Nie wybrano zainstalowanej gry.</translation>
+        </message>
+        <message>
+            <source>Game folder: &lt;code&gt;%1&lt;/code&gt; · Steam build now: %2</source>
+            <translation>Folder gry: &lt;code&gt;%1&lt;/code&gt; · obecny build w Steamie: %2</translation>
+        </message>
+        <message>
+            <source>No variants yet. Start by naming the files in the game folder now (for example &lt;i&gt;Original&lt;/i&gt;); then copy them as a second variant and switch to it before installing mods.</source>
+            <translation>Brak wariantów. Zacznij od nazwania obecnych plików w folderze gry (np. &lt;i&gt;Oryginał&lt;/i&gt;); potem skopiuj je jako drugi wariant i przełącz się na niego przed instalacją modów.</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Variants are not possible here:&lt;/b&gt; %1.</source>
+            <translation>&lt;b&gt;Warianty nie są tu możliwe:&lt;/b&gt; %1.</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Steam has updated the game since "%1" went live&lt;/b&gt; (build %2 → %3). Mods in it may need updating too.</source>
+            <translation>&lt;b&gt;Steam zaktualizował grę, odkąd „%1” jest aktywny&lt;/b&gt; (build %2 → %3). Mody w nim też mogą wymagać aktualizacji.</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Steam is busy with this game&lt;/b&gt; (%1). Switching waits until it is done.</source>
+            <translation>&lt;b&gt;Steam jest zajęty tą grą&lt;/b&gt; (%1). Przełączanie poczeka, aż skończy.</translation>
+        </message>
+        <message>
+            <source>live (in the game folder)</source>
+            <translation>aktywny (w folderze gry)</translation>
+        </message>
+        <message>
+            <source>stored</source>
+            <translation>przechowywany</translation>
+        </message>
+        <message>
+            <source>older build than Steam's (%1)</source>
+            <translation>starszy build niż w Steamie (%1)</translation>
+        </message>
+        <message>
+            <source>shares blocks</source>
+            <translation>współdzieli bloki</translation>
+        </message>
+        <message>
+            <source>Copy live files as new variant…</source>
+            <translation>Skopiuj aktywne pliki jako nowy wariant…</translation>
+        </message>
+        <message>
+            <source>Steam is busy with %1 (%2). Wait until it is done, then rescan.</source>
+            <translation>Steam jest zajęty grą %1 (%2). Poczekaj, aż skończy, i skanuj ponownie.</translation>
+        </message>
+        <message>
+            <source>%1 is running. Close the game, then check again.</source>
+            <translation>%1 działa. Zamknij grę i sprawdź ponownie.</translation>
+        </message>
+        <message>
+            <source>Check again</source>
+            <translation>Sprawdź ponownie</translation>
+        </message>
+        <message>
+            <source>Name current files</source>
+            <translation>Nazwij obecne pliki</translation>
+        </message>
+        <message>
+            <source>The files in the game folder now become the first variant. Nothing is copied.
+
+Name:</source>
+            <translation>Obecne pliki w folderze gry staną się pierwszym wariantem. Nic nie jest kopiowane.
+
+Nazwa:</translation>
+        </message>
+        <message>
+            <source>Original</source>
+            <translation>Oryginał</translation>
+        </message>
+        <message>
+            <source>The copy is a reflink on %1: quick, and it takes little extra space until files change.</source>
+            <translation>Kopia to reflink na %1: szybka i zajmuje mało dodatkowego miejsca, dopóki pliki się nie zmienią.</translation>
+        </message>
+        <message>
+            <source>%1 cannot share blocks, so this is a full copy of about %2 (free: %3).</source>
+            <translation>%1 nie współdzieli bloków, więc to pełna kopia, ok. %2 (wolne: %3).</translation>
+        </message>
+        <message>
+            <source>New variant</source>
+            <translation>Nowy wariant</translation>
+        </message>
+        <message>
+            <source>Copy the live files ("%1") as a new variant. %2
+
+Name:</source>
+            <translation>Skopiuj aktywne pliki („%1”) jako nowy wariant. %2
+
+Nazwa:</translation>
+        </message>
+        <message>
+            <source>Modded</source>
+            <translation>Z modami</translation>
+        </message>
+        <message>
+            <source>Copying %1…</source>
+            <translation>Kopiuję %1…</translation>
+        </message>
+        <message>
+            <source>No variant was made; the game folder is unchanged.
+
+%1</source>
+            <translation>Wariant nie powstał; folder gry bez zmian.
+
+%1</translation>
+        </message>
+        <message>
+            <source>&lt;p&gt;Put &lt;b&gt;%1&lt;/b&gt; in the game folder of %2 and store &lt;b&gt;%3&lt;/b&gt;?&lt;/p&gt;</source>
+            <translation>&lt;p&gt;Wstawić &lt;b&gt;%1&lt;/b&gt; do folderu gry %2 i odłożyć &lt;b&gt;%3&lt;/b&gt;?&lt;/p&gt;</translation>
+        </message>
+        <message>
+            <source>&lt;p&gt;Two folders swap places in one step; nothing is copied or deleted.&lt;/p&gt;</source>
+            <translation>&lt;p&gt;Dwa foldery zamienią się miejscami w jednym kroku; nic nie jest kopiowane ani usuwane.&lt;/p&gt;</translation>
+        </message>
+        <message>
+            <source>&lt;p&gt;&lt;b&gt;Older files:&lt;/b&gt; "%1" was last live at Steam build %2, Steam now records %3. Steam will not notice until it verifies or updates the game, and an update would then replace these files.&lt;/p&gt;</source>
+            <translation>&lt;p&gt;&lt;b&gt;Starsze pliki:&lt;/b&gt; „%1” był ostatnio aktywny przy buildzie %2, a Steam teraz zapisuje %3. Steam tego nie zauważy, dopóki nie sprawdzi albo nie zaktualizuje gry, a aktualizacja nadpisze wtedy te pliki.&lt;/p&gt;</translation>
+        </message>
+        <message>
+            <source>Switch variant</source>
+            <translation>Przełącz wariant</translation>
+        </message>
+        <message>
+            <source>Switch</source>
+            <translation>Przełącz</translation>
+        </message>
+        <message>
+            <source>Rename variant</source>
+            <translation>Zmień nazwę wariantu</translation>
+        </message>
+        <message>
+            <source>Name:</source>
+            <translation>Nazwa:</translation>
+        </message>
+        <message>
+            <source>Delete variant</source>
+            <translation>Usuń wariant</translation>
+        </message>
+        <message>
+            <source>&lt;p&gt;Delete the stored variant &lt;b&gt;%1&lt;/b&gt; (%2)?&lt;/p&gt;&lt;p&gt;&lt;code&gt;%3&lt;/code&gt;&lt;/p&gt;&lt;p&gt;This cannot be undone. The game folder is not touched.&lt;/p&gt;</source>
+            <translation>&lt;p&gt;Usunąć przechowywany wariant &lt;b&gt;%1&lt;/b&gt; (%2)?&lt;/p&gt;&lt;p&gt;&lt;code&gt;%3&lt;/code&gt;&lt;/p&gt;&lt;p&gt;Tego nie da się cofnąć. Folder gry pozostaje nietknięty.&lt;/p&gt;</translation>
+        </message>
+        <message>
+            <source>Delete</source>
+            <translation>Usuń</translation>
+        </message>
+    </context>
+    <context>
+        <name>slc</name>
+        <message>
+            <source>Cancel</source>
+            <translation>Anuluj</translation>
+        </message>
+        <message numerus="yes">
+            <source>%1
+%n file(s), %2</source>
+            <translation>
+                <numerusform>%1
+%n plik, %2</numerusform>
+                <numerusform>%1
+%n pliki, %2</numerusform>
+                <numerusform>%1
+%n plików, %2</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>%1 is on another filesystem; not touching it</source>
+            <translation>%1 leży na innym systemie plików; nie ruszam go</translation>
+        </message>
+        <message>
+            <source>%1 is not a folder</source>
+            <translation>%1 nie jest folderem</translation>
+        </message>
+        <message>
+            <source>refusing to delete %1: it is not inside %2</source>
+            <translation>odmawiam usunięcia %1: nie leży wewnątrz %2</translation>
+        </message>
+        <message>
+            <source>unknown filesystem</source>
+            <translation>nieznany system plików</translation>
+        </message>
+        <message>
+            <source>%1 on %2</source>
+            <translation>%1 na %2</translation>
+        </message>
+        <message>
+            <source> (subvol %1)</source>
+            <translation> (subvol %1)</translation>
+        </message>
+        <message>
+            <source> (%1)</source>
+            <translation> (%1)</translation>
+        </message>
+        <message>
+            <source>config.vdf cannot be read: %1 (line %2)</source>
+            <translation>nie da się odczytać config.vdf: %1 (linia %2)</translation>
+        </message>
+        <message>
+            <source>config.vdf has no InstallConfigStore/Software/Valve/Steam block</source>
+            <translation>config.vdf nie ma bloku InstallConfigStore/Software/Valve/Steam</translation>
+        </message>
+        <message>
+            <source>the edited config.vdf did not check out; nothing was written</source>
+            <translation>zmieniony config.vdf nie przeszedł sprawdzenia; nic nie zapisano</translation>
+        </message>
+        <message>
+            <source>cannot read %1: %2</source>
+            <translation>nie da się odczytać %1: %2</translation>
+        </message>
+        <message>
+            <source>cannot create %1</source>
+            <translation>nie da się utworzyć %1</translation>
+        </message>
+        <message>
+            <source>cannot save a backup of config.vdf to %1; nothing was written</source>
+            <translation>nie da się zapisać kopii config.vdf w %1; nic nie zapisano</translation>
+        </message>
+        <message>
+            <source>cannot write %1: %2</source>
+            <translation>nie da się zapisać %1: %2</translation>
+        </message>
+        <message>
+            <source>No ProtonDB data.</source>
+            <translation>Brak danych z ProtonDB.</translation>
+        </message>
+        <message>
+            <source>Too few reports on ProtonDB (%1, confidence %2) to say anything.</source>
+            <translation>Za mało zgłoszeń w ProtonDB (%1, pewność: %2), żeby coś stwierdzić.</translation>
+        </message>
+        <message>
+            <source>ProtonDB players rate it %1 (%2 reports, %3 confidence)</source>
+            <translation>Gracze z ProtonDB oceniają ją na %1 (zgłoszenia: %2, pewność: %3)</translation>
+        </message>
+        <message>
+            <source>; recent reports lean %1</source>
+            <translation>; nowsze zgłoszenia skłaniają się ku %1</translation>
+        </message>
+        <message>
+            <source>your data folder is on the same filesystem as the prefix</source>
+            <translation>Twój folder danych jest na tym samym systemie plików co prefix</translation>
+        </message>
+        <message>
+            <source>next to the library, so the copy stays on the prefix's disk</source>
+            <translation>obok biblioteki, żeby kopia została na dysku prefixu</translation>
+        </message>
+        <message>
+            <source>%1; the unfinished copy is still at %2 (%3)</source>
+            <translation>%1; niedokończona kopia nadal leży w %2 (%3)</translation>
+        </message>
+        <message>
+            <source>cannot write point.json: %1</source>
+            <translation>nie da się zapisać point.json: %1</translation>
+        </message>
+        <message>
+            <source>%1 does not look like a restore point</source>
+            <translation>%1 nie wygląda na punkt przywracania</translation>
+        </message>
+        <message>
+            <source>runs with WINEPREFIX in this prefix</source>
+            <translation>działa z WINEPREFIX w tym prefixie</translation>
+        </message>
+        <message>
+            <source>was started by Steam for this prefix</source>
+            <translation>został uruchomiony przez Steama dla tego prefixu</translation>
+        </message>
+        <message>
+            <source>works in a folder inside this prefix</source>
+            <translation>pracuje w folderze wewnątrz tego prefixu</translation>
+        </message>
+        <message>
+            <source>the restore point has no data folder: %1</source>
+            <translation>punkt przywracania nie ma folderu danych: %1</translation>
+        </message>
+        <message>
+            <source>Before restoring %1</source>
+            <translation>Przed przywróceniem %1</translation>
+        </message>
+        <message>
+            <source>could not save the current prefix first, nothing was changed: %1</source>
+            <translation>nie udało się najpierw zapisać obecnego prefixu, nic nie zmieniono: %1</translation>
+        </message>
+        <message>
+            <source>the unfinished copy is still at %1 (%2)</source>
+            <translation>niedokończona kopia nadal leży w %1 (%2)</translation>
+        </message>
+        <message>
+            <source>copying the restore point failed, the prefix was not changed: %1</source>
+            <translation>kopiowanie punktu przywracania się nie udało, prefix bez zmian: %1</translation>
+        </message>
+        <message>
+            <source>the prepared copy is still at %1 (%2)</source>
+            <translation>przygotowana kopia nadal leży w %1 (%2)</translation>
+        </message>
+        <message>
+            <source>swapping folders failed, the prefix was not changed: %1</source>
+            <translation>zamiana folderów się nie udała, prefix bez zmian: %1</translation>
+        </message>
+        <message>
+            <source>the old prefix is still at %1 (%2); it is also saved as restore point %3</source>
+            <translation>stary prefix nadal leży w %1 (%2); jest też zapisany jako punkt przywracania %3</translation>
+        </message>
+        <message>
+            <source>moving the restored prefix into place failed: %1 (the copy is at %2)</source>
+            <translation>przeniesienie przywróconego prefixu na miejsce się nie udało: %1 (kopia leży w %2)</translation>
+        </message>
+        <message>
+            <source>the folder does not exist (disk not mounted, or the library was removed)</source>
+            <translation>folder nie istnieje (dysk niezamontowany albo biblioteka usunięta)</translation>
+        </message>
+        <message>
+            <source>there is no steamapps folder in it</source>
+            <translation>nie ma w nim folderu steamapps</translation>
+        </message>
+        <message>
+            <source>no permission to read steamapps</source>
+            <translation>brak uprawnień do odczytu steamapps</translation>
+        </message>
+        <message>
+            <source>Library unavailable</source>
+            <translation>Biblioteka niedostępna</translation>
+        </message>
+        <message>
+            <source>Library listed by Steam is unavailable: %1. Steam lists %2 app(s) there.</source>
+            <translation>Biblioteka wymieniona przez Steama jest niedostępna: %1. Steam wymienia tam aplikacji: %2.</translation>
+        </message>
+        <message>
+            <source>Unreadable file</source>
+            <translation>Nieczytelny plik</translation>
+        </message>
+        <message>
+            <source>Cannot read library list: %1 (line %2)</source>
+            <translation>Nie da się odczytać listy bibliotek: %1 (linia %2)</translation>
+        </message>
+        <message>
+            <source>Cannot read non-Steam shortcuts: %1</source>
+            <translation>Nie da się odczytać skrótów spoza Steama: %1</translation>
+        </message>
+        <message>
+            <source>Cannot read app manifest: %1</source>
+            <translation>Nie da się odczytać manifestu aplikacji: %1</translation>
+        </message>
+        <message>
+            <source>no AppState block</source>
+            <translation>brak bloku AppState</translation>
+        </message>
+        <message>
+            <source>App manifest has no valid appid</source>
+            <translation>Manifest aplikacji nie ma poprawnego appid</translation>
+        </message>
+        <message>
+            <source>Duplicate install</source>
+            <translation>Podwójna instalacja</translation>
+        </message>
+        <message>
+            <source>Stale manifest: %1</source>
+            <translation>Nieaktualny manifest: %1</translation>
+        </message>
+        <message>
+            <source>Missing files</source>
+            <translation>Brakujące pliki</translation>
+        </message>
+        <message>
+            <source>%1 is marked installed but its folder is missing.</source>
+            <translation>%1 jest oznaczona jako zainstalowana, ale jej folderu brak.</translation>
+        </message>
+        <message>
+            <source>Unexpected entry</source>
+            <translation>Nieoczekiwany wpis</translation>
+        </message>
+        <message>
+            <source>Folder name is not an AppID.</source>
+            <translation>Nazwa folderu nie jest AppID.</translation>
+        </message>
+        <message>
+            <source>Steam internal prefix</source>
+            <translation>Wewnętrzny prefix Steama</translation>
+        </message>
+        <message>
+            <source>AppID 0 is a prefix Steam creates for itself; it belongs to no game.</source>
+            <translation>AppID 0 to prefix, który Steam tworzy dla siebie; nie należy do żadnej gry.</translation>
+        </message>
+        <message>
+            <source>Non-Steam game added as a shortcut.</source>
+            <translation>Gra spoza Steama dodana jako skrót.</translation>
+        </message>
+        <message>
+            <source>Removed shortcut</source>
+            <translation>Usunięty skrót</translation>
+        </message>
+        <message>
+            <source>, </source>
+            <translation>, </translation>
+        </message>
+        <message>
+            <source>AppID %1</source>
+            <translation>AppID %1</translation>
+        </message>
+        <message>
+            <source>%1 of %2: %3</source>
+            <translation>%1 gry %2: %3</translation>
+        </message>
+        <message>
+            <source> Installed in %1.</source>
+            <translation> Zainstalowana w %1.</translation>
+        </message>
+        <message>
+            <source>Leftover data</source>
+            <translation>Pozostałe dane</translation>
+        </message>
+        <message>
+            <source>Folder in common/ that no app manifest claims.</source>
+            <translation>Folder w common/, do którego nie przyznaje się żaden manifest.</translation>
+        </message>
+        <message>
+            <source>%1 entries could not be read</source>
+            <translation>nie udało się odczytać wpisów: %1</translation>
+        </message>
+        <message>
+            <source>%1 folder(s) on another filesystem not counted</source>
+            <translation>niepoliczone foldery na innym systemie plików: %1</translation>
+        </message>
+        <message>
+            <source>measuring was stopped</source>
+            <translation>pomiar przerwano</translation>
+        </message>
+        <message>
+            <source>; </source>
+            <translation>; </translation>
+        </message>
+        <message>
+            <source>Size incomplete</source>
+            <translation>Rozmiar niepełny</translation>
+        </message>
+        <message>
+            <source>Size is incomplete: %1.</source>
+            <translation>Rozmiar jest niepełny: %1.</translation>
+        </message>
+        <message>
+            <source>uninstalled</source>
+            <translation>odinstalowana</translation>
+        </message>
+        <message>
+            <source>update required</source>
+            <translation>wymaga aktualizacji</translation>
+        </message>
+        <message>
+            <source>installed</source>
+            <translation>zainstalowana</translation>
+        </message>
+        <message>
+            <source>encrypted</source>
+            <translation>zaszyfrowana</translation>
+        </message>
+        <message>
+            <source>locked</source>
+            <translation>zablokowana</translation>
+        </message>
+        <message>
+            <source>files missing</source>
+            <translation>brak plików</translation>
+        </message>
+        <message>
+            <source>running</source>
+            <translation>uruchomiona</translation>
+        </message>
+        <message>
+            <source>files corrupt</source>
+            <translation>uszkodzone pliki</translation>
+        </message>
+        <message>
+            <source>updating</source>
+            <translation>aktualizacja</translation>
+        </message>
+        <message>
+            <source>update paused</source>
+            <translation>aktualizacja wstrzymana</translation>
+        </message>
+        <message>
+            <source>update started</source>
+            <translation>aktualizacja rozpoczęta</translation>
+        </message>
+        <message>
+            <source>uninstalling</source>
+            <translation>odinstalowywanie</translation>
+        </message>
+        <message>
+            <source>backup running</source>
+            <translation>trwa kopia zapasowa</translation>
+        </message>
+        <message>
+            <source>reconfiguring</source>
+            <translation>ponowna konfiguracja</translation>
+        </message>
+        <message>
+            <source>validating</source>
+            <translation>weryfikacja</translation>
+        </message>
+        <message>
+            <source>adding files</source>
+            <translation>dodawanie plików</translation>
+        </message>
+        <message>
+            <source>preallocating</source>
+            <translation>rezerwowanie miejsca</translation>
+        </message>
+        <message>
+            <source>downloading</source>
+            <translation>pobieranie</translation>
+        </message>
+        <message>
+            <source>staging</source>
+            <translation>przygotowywanie</translation>
+        </message>
+        <message>
+            <source>committing</source>
+            <translation>zatwierdzanie</translation>
+        </message>
+        <message>
+            <source>update stopping</source>
+            <translation>zatrzymywanie aktualizacji</translation>
+        </message>
+        <message>
+            <source>unknown</source>
+            <translation>nieznany</translation>
+        </message>
+        <message>
+            <source>Game files</source>
+            <translation>Pliki gry</translation>
+        </message>
+        <message>
+            <source>Proton prefix</source>
+            <translation>Prefix Protona</translation>
+        </message>
+        <message>
+            <source>Shader cache</source>
+            <translation>Shader cache</translation>
+        </message>
+        <message>
+            <source>Workshop content</source>
+            <translation>Zawartość Warsztatu</translation>
+        </message>
+        <message>
+            <source>Unfinished download</source>
+            <translation>Niedokończone pobieranie</translation>
+        </message>
+        <message>
+            <source>not in the library where the app is installed; Steam uses the one next to the app.</source>
+            <translation>nie w bibliotece, w której jest aplikacja; Steam używa tego obok aplikacji.</translation>
+        </message>
+        <message>
+            <source>the game is not installed in any available library.</source>
+            <translation>gra nie jest zainstalowana w żadnej dostępnej bibliotece.</translation>
+        </message>
+        <message>
+            <source>no non-Steam shortcut has this ID any more.</source>
+            <translation>żaden skrót spoza Steama nie ma już tego ID.</translation>
+        </message>
+        <message>
+            <source>no app manifest claims this folder.</source>
+            <translation>żaden manifest nie przyznaje się do tego folderu.</translation>
+        </message>
+        <message>
+            <source>a second copy; Steam's library list points to another one.</source>
+            <translation>druga kopia; lista bibliotek Steama wskazuje inną.</translation>
+        </message>
+        <message>
+            <source>Game</source>
+            <translation>Gra</translation>
+        </message>
+        <message>
+            <source>Tool</source>
+            <translation>Narzędzie</translation>
+        </message>
+        <message>
+            <source>Non-Steam</source>
+            <translation>Spoza Steama</translation>
+        </message>
+        <message>
+            <source>Steam</source>
+            <translation>Steam</translation>
+        </message>
+        <message>
+            <source>Unknown</source>
+            <translation>Nieznany</translation>
+        </message>
+        <message>
+            <source>Installed</source>
+            <translation>Zainstalowana</translation>
+        </message>
+        <message>
+            <source>On unavailable disk</source>
+            <translation>Na niedostępnym dysku</translation>
+        </message>
+        <message>
+            <source>Not installed</source>
+            <translation>Niezainstalowana</translation>
+        </message>
+        <message>
+            <source>No manifest</source>
+            <translation>Bez manifestu</translation>
+        </message>
+        <message>
+            <source>Info</source>
+            <translation>Informacja</translation>
+        </message>
+        <message>
+            <source>Warning</source>
+            <translation>Ostrzeżenie</translation>
+        </message>
+        <message>
+            <source>Error</source>
+            <translation>Błąd</translation>
+        </message>
+        <message>
+            <source>output_folder in %1</source>
+            <translation>output_folder w %1</translation>
+        </message>
+        <message>
+            <source>added by you</source>
+            <translation>dodany przez Ciebie</translation>
+        </message>
+        <message>
+            <source>no frame metrics in this file</source>
+            <translation>brak danych o klatkach w tym pliku</translation>
+        </message>
+        <message>
+            <source>the log has no samples</source>
+            <translation>log nie ma próbek</translation>
+        </message>
+        <message>
+            <source>%1 min</source>
+            <translation>%1 min</translation>
+        </message>
+        <message>
+            <source>%1 h</source>
+            <translation>%1 h</translation>
+        </message>
+        <message>
+            <source>%1 is not a variants file this version understands</source>
+            <translation>%1 nie jest plikiem wariantów zrozumiałym dla tej wersji</translation>
+        </message>
+        <message>
+            <source>could not finish an interrupted switch: %1</source>
+            <translation>nie udało się dokończyć przerwanego przełączenia: %1</translation>
+        </message>
+        <message>
+            <source>A switch to "%1" was interrupted and has been completed.</source>
+            <translation>Przełączenie na „%1” zostało przerwane i teraz je dokończono.</translation>
+        </message>
+        <message>
+            <source>A switch was interrupted before it changed anything; nothing was changed.</source>
+            <translation>Przełączenie zostało przerwane, zanim cokolwiek zmieniło; nic nie zmieniono.</translation>
+        </message>
+        <message>
+            <source>the game folder %1 does not exist</source>
+            <translation>folder gry %1 nie istnieje</translation>
+        </message>
+        <message>
+            <source>variants are already set up for this game</source>
+            <translation>ta gra ma już warianty</translation>
+        </message>
+        <message>
+            <source>name the current files first</source>
+            <translation>najpierw nazwij obecne pliki</translation>
+        </message>
+        <message>
+            <source>no such variant</source>
+            <translation>nie ma takiego wariantu</translation>
+        </message>
+        <message>
+            <source>the stored files of this variant are missing: %1</source>
+            <translation>brakuje przechowywanych plików tego wariantu: %1</translation>
+        </message>
+        <message>
+            <source>%1 already exists; look inside before switching</source>
+            <translation>%1 już istnieje; zajrzyj do środka przed przełączeniem</translation>
+        </message>
+        <message>
+            <source>swapping folders failed, nothing was changed: %1</source>
+            <translation>zamiana folderów się nie udała, nic nie zmieniono: %1</translation>
+        </message>
+        <message>
+            <source>the live variant is the game itself; switch to another one first</source>
+            <translation>aktywny wariant to sama gra; najpierw przełącz się na inny</translation>
+        </message>
+        <message>
+            <source>runs a program from the game folder</source>
+            <translation>uruchamia program z folderu gry</translation>
+        </message>
+        <message>
+            <source>works in the game folder</source>
+            <translation>pracuje w folderze gry</translation>
+        </message>
+        <message>
+            <source>was started with a file from the game folder</source>
+            <translation>został uruchomiony z plikiem z folderu gry</translation>
+        </message>
+        <message>
+            <source>Steam Cloud files of account %1</source>
+            <translation>Pliki Steam Cloud konta %1</translation>
+        </message>
+        <message>
+            <source>no save folder is selected for this game</source>
+            <translation>dla tej gry nie zaznaczono żadnego folderu z zapisami</translation>
+        </message>
+        <message>
+            <source>cannot write backup.json: %1</source>
+            <translation>nie da się zapisać backup.json: %1</translation>
+        </message>
+        <message>
+            <source>%1 does not look like a save backup</source>
+            <translation>%1 nie wygląda na kopię zapisów</translation>
+        </message>
+        <message>
+            <source>could not back up the current saves first, nothing was changed: %1</source>
+            <translation>nie udało się najpierw skopiować obecnych zapisów, nic nie zmieniono: %1</translation>
+        </message>
+        <message>
+            <source>%1 already exists, probably from an interrupted restore. Look inside and remove it by hand.</source>
+            <translation>%1 już istnieje, pewnie po przerwanym przywracaniu. Zajrzyj do środka i usuń ręcznie.</translation>
+        </message>
+        <message>
+            <source>copying %1 back failed: %2</source>
+            <translation>kopiowanie %1 z powrotem nie powiodło się: %2</translation>
+        </message>
+        <message>
+            <source>swapping %1 failed: %2</source>
+            <translation>zamiana %1 nie powiodła się: %2</translation>
+        </message>
+        <message>
+            <source>the replaced folder is still at %1 (%2)</source>
+            <translation>zastąpiony folder nadal leży w %1 (%2)</translation>
+        </message>
+        <message>
+            <source>moving %1 into place failed: %2</source>
+            <translation>przeniesienie %1 na miejsce nie powiodło się: %2</translation>
+        </message>
+    </context>
+</TS>

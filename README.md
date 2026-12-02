@@ -1,8 +1,20 @@
-# Steam Library Cartographer
+# CAIRN
+
+Compatdata, Archives, Installs & Restore Navigator.
+
+*A cairn is the stack of stones explorers left to mark a trail, and where they
+left notes and supplies for whoever came next.*
 
 A map of what Steam keeps where on Linux: game files, Proton prefixes, shader
 caches, workshop content and unfinished downloads, across every library, disk
-and filesystem. It reads Steam's files and changes nothing.
+and filesystem. Scanning only reads; anything that writes asks first and goes
+to a log.
+
+It backs up game saves on its own, apart from Steam Cloud: for Steam games
+(found in each game's Proton prefix and in Steam's local Cloud folder),
+non-Steam shortcuts, and games added by hand with their save folders. Backups
+skip unchanged saves, can go to another disk, and restoring first backs up
+what is there now.
 
 It can save a Proton prefix as a restore point and put it back later. On
 Btrfs, XFS, bcachefs and ZFS 2.2+ the copy is a reflink: instant, and it takes
@@ -30,6 +42,10 @@ It also finds leftovers: prefixes and caches of uninstalled games, data left
 in the old library after a game moved, folders in `common/` that no manifest
 claims, and second copies of a manifest that Steam no longer points to.
 
+## License
+
+MPL-2.0.
+
 ## Build
 
 Needs Qt 6.10+ (Core, Sql with the SQLite driver, Widgets, Concurrent, Test), CMake and a C++20 compiler.
@@ -40,15 +56,32 @@ ninja -C build
 ctest --test-dir build
 ```
 
+## Arch / CachyOS package
+
+```
+./packaging/arch/build.sh
+sudo pacman -U packaging/arch/cairn-*.pkg.tar.zst
+```
+
+## Translations
+
+English and Polish; the language follows the desktop unless set in Settings.
+After changing strings in the code:
+
+```
+/usr/lib/qt6/bin/lupdate -no-obsolete -locations none src -ts translations/cairn_pl.ts
+python3 translations/fill.py   # writes translations/pl.py into the .ts
+```
+
 ## Use
 
 ```
-steam-cartographer                 # window
-steam-cartographer --report        # text report
-steam-cartographer --json          # JSON report
-steam-cartographer --steam-root /path/to/Steam
-steam-cartographer --list-restore-points
-steam-cartographer --create-restore-point 1145360 --label "before mods"
+cairn                 # window
+cairn --report        # text report
+cairn --json          # JSON report
+cairn --steam-root /path/to/Steam
+cairn --list-restore-points
+cairn --create-restore-point 1145360 --label "before mods"
 ```
 
 Restoring is done in the window, where it shows what will change and asks first.

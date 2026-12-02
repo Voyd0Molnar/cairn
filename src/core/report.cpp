@@ -1,3 +1,10 @@
+// Copyright (c) 2026 re-v0
+// SPDX-License-Identifier: MPL-2.0
+//
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
 #include "report.h"
 
 #include <QJsonArray>
@@ -26,7 +33,7 @@ QString textReport(const ScanResult &r)
 {
     QString out;
     QTextStream s(&out);
-    s << "Steam Library Cartographer " << SLC_VERSION << " - scan of "
+    s << "CAIRN " << SLC_VERSION << " - scan of "
       << r.finished.toString(Qt::ISODate) << "\n\n";
 
     s << "Steam installations:\n";

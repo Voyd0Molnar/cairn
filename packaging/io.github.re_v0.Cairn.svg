@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- CAIRN (Compatdata, Archives, Installs & Restore Navigator): the B.LAIR_QT / HOARD cat, monocle on,
+       reading a big old map held up in both paws. -->
+  <defs>
+    <linearGradient id="roll" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#cdb27a"/>
+      <stop offset="0.5" stop-color="#f3e2b8"/>
+      <stop offset="1" stop-color="#b8975c"/>
+    </linearGradient>
+    <clipPath id="sheet"><rect x="16" y="78" width="96" height="44"/></clipPath>
+  </defs>
+  <rect width="128" height="128" fill="#000000"/>
+  <g transform="translate(64 64) scale(0.92) translate(-64 -64)">
+
+  <!-- the cat -->
+  <g stroke="#241f31" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M23 58 L28 8 L58 31 Z" fill="#f6f5f4"/>
+    <path d="M105 58 L100 8 L70 31 Z" fill="#f6f5f4"/>
+    <path d="M30 45 L33 19 L50 31 Z" fill="#c0bfbc" stroke="none"/>
+    <path d="M98 45 L95 19 L78 31 Z" fill="#c0bfbc" stroke="none"/>
+    <ellipse cx="64" cy="54" rx="44" ry="34" fill="#f6f5f4"/>
+  </g>
+  <!-- eyes looking down at the map: upper lids heavy, pupils low -->
+  <g fill="#241f31">
+    <path d="M36 53 Q44 51 52 53 Q51 62 44 62 Q37 62 36 53 Z"/>
+    <path d="M76 53 Q84 51 92 53 Q91 62 84 62 Q77 62 76 53 Z"/>
+  </g>
+  <g fill="#ffffff" opacity="0.85">
+    <circle cx="41" cy="56" r="1.6"/>
+    <circle cx="81" cy="56" r="1.6"/>
+  </g>
+  <g stroke="#241f31" stroke-linecap="round" fill="none">
+    <!-- brows: one raised in interest -->
+    <path d="M34 44 Q43 39 52 44" stroke-width="3.5"/>
+    <path d="M77 46 Q85 44 93 47" stroke-width="3.5"/>
+    <!-- whiskers -->
+    <path d="M20 62 L33 64 M21 71 L33 69" stroke-width="3.2"/>
+    <path d="M108 62 L95 64 M107 71 L95 69" stroke-width="3.2"/>
+    <!-- small curious mouth -->
+    <path d="M58 72 Q61 75 64 72 Q67 75 70 72" stroke-width="3.2"/>
+  </g>
+  <path d="M60 64 H68 L64 69 Z" fill="#241f31" stroke="#241f31" stroke-width="2.5" stroke-linejoin="round"/>
+
+  <!-- monocle on the (viewer's) left eye, with its chain -->
+  <circle cx="44" cy="56" r="12.5" fill="#99c1f1" fill-opacity="0.22" stroke="#e5a50a" stroke-width="3.6"/>
+  <circle cx="44" cy="56" r="12.5" fill="none" stroke="#f8e45c" stroke-width="1" opacity="0.7"/>
+  <path d="M37 50 Q41 46 47 47" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.85"/>
+  <path d="M33 63 Q24 70 22 80" fill="none" stroke="#e5a50a" stroke-width="2.2" stroke-linecap="round"
+        stroke-dasharray="0.1 4"/>
+
+  <!-- the map, low enough to leave the nose and mouth in view -->
+  <g transform="translate(0 5) rotate(-3 64 100)">
+    <!-- sheet -->
+    <rect x="16" y="78" width="96" height="44" fill="#f3e2b8" stroke="#241f31" stroke-width="3.5"/>
+    <g clip-path="url(#sheet)">
+      <!-- sea -->
+      <rect x="16" y="78" width="96" height="44" fill="#a7c7cf"/>
+      <g fill="none" stroke="#6f9aa6" stroke-width="1.4" stroke-linecap="round">
+        <path d="M22 86 q2 -2 4 0 q2 2 4 0"/>
+        <path d="M96 116 q2 -2 4 0 q2 2 4 0"/>
+        <path d="M62 118 q2 -2 4 0 q2 2 4 0"/>
+      </g>
+      <!-- land -->
+      <path d="M30 122 C26 110 34 104 30 96 C27 88 40 82 52 86 C62 89 70 80 82 84 C94 88 104 86 108 96
+               C112 106 100 112 92 110 C82 108 78 118 66 116 C54 114 46 124 30 122 Z"
+            fill="#e8d6a6" stroke="#8f6f3e" stroke-width="1.6"/>
+      <!-- a lake -->
+      <ellipse cx="74" cy="100" rx="6" ry="3.5" fill="#a7c7cf" stroke="#6f9aa6" stroke-width="1"/>
+      <!-- mountains -->
+      <g fill="#c9ad74" stroke="#5e4a28" stroke-width="1.4" stroke-linejoin="round">
+        <path d="M44 98 L50 88 L56 98 Z"/>
+        <path d="M52 99 L57 91 L62 99 Z"/>
+        <path d="M86 98 L91 90 L96 98 Z"/>
+      </g>
+      <g fill="#f6f5f4"><path d="M48.3 91 L50 88 L51.7 91 Z"/><path d="M89.6 92.3 L91 90 L92.4 92.3 Z"/></g>
+      <!-- forest -->
+      <g fill="#5c8a4a" stroke="#2f4a25" stroke-width="0.8">
+        <circle cx="38" cy="108" r="2.6"/><circle cx="43" cy="110" r="2.6"/><circle cx="40" cy="113" r="2.6"/>
+        <circle cx="100" cy="102" r="2.4"/><circle cx="104" cy="104" r="2.4"/>
+      </g>
+      <!-- the route, from a camp to the X -->
+      <path d="M34 101 Q46 106 58 106 Q70 106 76 112 Q84 118 92 106" fill="none" stroke="#c01c28"
+            stroke-width="2" stroke-linecap="round" stroke-dasharray="3 3"/>
+      <circle cx="34" cy="101" r="2.4" fill="#c01c28"/>
+      <path d="M91 101 L97 107 M97 101 L91 107" stroke="#c01c28" stroke-width="2.8" stroke-linecap="round"/>
+      <!-- compass rose -->
+      <g transform="translate(102 116)">
+        <circle r="5.5" fill="none" stroke="#5e4a28" stroke-width="1"/>
+        <path d="M0 -8 L1.6 -1.6 L8 0 L1.6 1.6 L0 8 L-1.6 1.6 L-8 0 L-1.6 -1.6 Z" fill="#241f31"/>
+        <path d="M0 -8 L1.6 -1.6 L0 0 Z" fill="#c01c28"/>
+      </g>
+      <!-- faint grid -->
+      <g stroke="#8f6f3e" stroke-width="0.6" opacity="0.35">
+        <path d="M40 78 V122 M64 78 V122 M88 78 V122 M16 100 H112"/>
+      </g>
+    </g>
+    <!-- rolled ends -->
+    <rect x="9" y="75" width="9" height="50" rx="4.5" fill="url(#roll)" stroke="#241f31" stroke-width="3"/>
+    <rect x="110" y="75" width="9" height="50" rx="4.5" fill="url(#roll)" stroke="#241f31" stroke-width="3"/>
+  </g>
+
+  <!-- paws gripping the top edge -->
+  <g transform="translate(0 5)">
+  <g fill="#f6f5f4" stroke="#241f31" stroke-width="4" stroke-linejoin="round">
+    <ellipse cx="30" cy="79" rx="10" ry="8"/>
+    <ellipse cx="98" cy="76" rx="10" ry="8"/>
+  </g>
+  <g stroke="#241f31" stroke-width="2.4" stroke-linecap="round">
+    <path d="M26 83 V87 M33 83 V87"/>
+    <path d="M94 80 V84 M101 80 V84"/>
+  </g>
+  </g>
+  </g>
+</svg>

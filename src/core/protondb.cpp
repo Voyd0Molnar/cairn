@@ -1,5 +1,13 @@
+// Copyright (c) 2026 re-v0
+// SPDX-License-Identifier: MPL-2.0
+//
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
 #include "protondb.h"
 
+#include <QCoreApplication>
 #include <QJsonDocument>
 #include <QJsonObject>
 
@@ -14,14 +22,14 @@ bool ProtonDbSummary::enoughData() const
 QString ProtonDbSummary::verdict() const
 {
     if (!valid)
-        return QStringLiteral("No ProtonDB data.");
+        return QCoreApplication::translate("slc", "No ProtonDB data.");
     if (!enoughData())
-        return QStringLiteral("Too few reports on ProtonDB (%1, confidence %2) to say anything.")
+        return QCoreApplication::translate("slc", "Too few reports on ProtonDB (%1, confidence %2) to say anything.")
             .arg(total)
             .arg(confidence.isEmpty() ? QStringLiteral("unknown") : confidence);
-    QString s = QStringLiteral("ProtonDB players rate it %1 (%2 reports, %3 confidence)").arg(tier).arg(total).arg(confidence);
+    QString s = QCoreApplication::translate("slc", "ProtonDB players rate it %1 (%2 reports, %3 confidence)").arg(tier).arg(total).arg(confidence);
     if (!trendingTier.isEmpty() && trendingTier != tier)
-        s += QStringLiteral("; recent reports lean %1").arg(trendingTier);
+        s += QCoreApplication::translate("slc", "; recent reports lean %1").arg(trendingTier);
     return s + QLatin1Char('.');
 }
 

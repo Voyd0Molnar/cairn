@@ -1,3 +1,10 @@
+// Copyright (c) 2026 re-v0
+// SPDX-License-Identifier: MPL-2.0
+//
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
 #pragma once
 
 #include "fsops.h"
@@ -41,8 +48,8 @@ struct StoreChoice {
 };
 
 // Where restore points of `prefixPath` go: the user's data folder
-// ($XDG_DATA_HOME/steam-cartographer/restore-points) when it is on the same
-// filesystem as the prefix, otherwise <library>/.cartographer/restore-points,
+// ($XDG_DATA_HOME/cairn/restore-points) when it is on the same
+// filesystem as the prefix, otherwise <library>/.cairn/restore-points,
 // so reflinks stay possible and nothing crosses disks.
 StoreChoice storeFor(const QString &prefixPath, const QString &libraryPath, const MountTable &mounts,
                      const QString &userStore = {});

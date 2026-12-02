@@ -1,4 +1,4 @@
-# Steam Library Cartographer — specyfikacja
+# CAIRN — specyfikacja
 
 Wersja dokumentu: 2026-12-02 (po pierwszym przeglądzie).
 
@@ -52,7 +52,7 @@ z tych elementów ani co zostało po grze przeniesionej lub odinstalowanej.
   katalog w `common/` bez manifestu, prefix/cache gry, która nie jest zainstalowana.
 - Widoki: Mapa (dysk → biblioteka → gra → elementy), Tabela (płaska, sortowalna),
   Problemy. Filtry: biblioteka, filesystem, stan, tekst.
-- CLI: `steam-cartographer --report [--json]`.
+- CLI: `cairn --report [--json]`.
 
 ### 0.2 — punkty przywracania
 
@@ -62,7 +62,7 @@ katalogu gry (0.4). Kolejność metod:
 1. **Reflink** (`FICLONE` / `copy_file_range`) — Btrfs, XFS, bcachefs, OpenZFS ≥ 2.2
    z block cloning. Natychmiastowy, CoW, bez roota. Metoda domyślna.
 2. **Natywny snapshot** — tylko gdy katalog już jest subvolume Btrfs / datasetem ZFS.
-   Cartographer nie zamienia katalogów w subvolume.
+   CAIRN nie zamienia katalogów w subvolume.
 3. **Zwykła kopia** — pozostałe filesystemy, z ostrzeżeniem o rozmiarze.
 
 Punkt przywracania prefixu zapisuje wersję Protona (`version`, `config_info`).
@@ -74,8 +74,8 @@ Restore tylko po potwierdzeniu i po sprawdzeniu, czy prefix jest wolny:
 Rejestr operacji i błędów w SQLite.
 
 **Stan (0.2.0):** zrobione — reflink z automatycznym przejściem na zwykłą kopię
-(per plik), punkty w `$XDG_DATA_HOME/steam-cartographer/restore-points` albo
-`<biblioteka>/.cartographer/restore-points`, restore przez kopię obok prefixu
+(per plik), punkty w `$XDG_DATA_HOME/cairn/restore-points` albo
+`<biblioteka>/.cairn/restore-points`, restore przez kopię obok prefixu
 i zamianę `RENAME_EXCHANGE` po automatycznym punkcie „przed restore”, blokada
 gdy gra działa, ostrzeżenie o innej wersji Protona, usuwanie punktu na żądanie,
 dziennik w `operations.sqlite`. Pomiar na prefixie Diablo IV (363 MiB, 724 pliki):
@@ -124,7 +124,7 @@ czego żadne lokalne źródło dziś nie daje.
   i nazwane warianty. Przełączanie przez zamianę katalogu (rename) na tym samym
   filesystemie — Steam zawsze widzi zwykły katalog, nie symlink.
 - Alternatywa do zbadania: overlay na czas gry przez wrapper w opcjach uruchamiania
-  (`steam-cartographer-run %command%` + `fuse-overlayfs`).
+  (`cairn-run %command%` + `fuse-overlayfs`).
 - Wykrywanie aktualizacji Steama (zmiana `buildid` w manifeście) względem wariantu.
 
 **Stan (0.4.0):** zrobione:
@@ -134,7 +134,7 @@ czego żadne lokalne źródło dziś nie daje.
   kopiowanie plików do środka bez nadpisywania, usuwanie do kosza. Wszystko trafia do dziennika.
   Programy Windows (.exe, .bat, .msi…) nie są uruchamiane z przeglądarki.
 - Warianty gry: pierwszy wariant to nazwane bieżące pliki (bez kopii), kolejne to reflinkowe kopie
-  w `<biblioteka>/.cartographer/variants/<appid>/data-<id>`. Przełączenie to `RENAME_EXCHANGE`
+  w `<biblioteka>/.cairn/variants/<appid>/data-<id>`. Przełączenie to `RENAME_EXCHANGE`
   i rename z dziennikiem w `variants.json`. Przerwane przełączenie jest dokańczane przy następnym
   otwarciu, rozpoznane po numerze i-węzła.
 - Blokady: gra uruchomiona (cwd, exe, argumenty, także ścieżki `Z:\` z Wine), Steam zajęty grą
@@ -166,7 +166,7 @@ w opcjach uruchamiania.
 - Okładki pochodzą najpierw z własnych grafik użytkownika (`userdata/*/config/grid`), potem z cache
   Steama (`appcache/librarycache`, stary i nowy układ). Brakujące można pobrać na żądanie z serwera
   obrazów Steama: opcja domyślnie wyłączona, przy pierwszym użyciu jest pytanie o zgodę, a wysyłany
-  jest tylko AppID. Pobrane okładki trafiają do `~/.cache/steam-cartographer/covers`.
+  jest tylko AppID. Pobrane okładki trafiają do `~/.cache/cairn/covers`.
 - Panel szczegółów po prawej stronie, z banerem gry. Dane gry są w blokach zamiast w tabeli.
 - Filtry w osobnym rzędzie paska. Kolumny tabeli można ukrywać prawym przyciskiem na nagłówku.
   Menu kontekstowe ma pozycję „Show in Steam” (`steam://nav/games/details/<appid>`).
@@ -175,10 +175,32 @@ Czcionki (More → Font…): czcionka interfejsu (rodzina i rozmiar) oraz osobna
 szerokości dla ścieżek. Domyślnie obie biorą się z pulpitu. Zmiany widać od razu w całym oknie,
 a Anuluj przywraca poprzednie. Wysokość podpisów w siatce dopasowuje się do czcionki.
 
+### 0.8 — kopie zapisów gier
+
+Niezależnie od Steam Cloud, także dla gier spoza Steama.
+- Skąd: foldery użytkownika w prefixie Protona gry (Documents, Saved Games, My Games,
+  AppData/Roaming, Local, LocalLow; bez folderów Windows i Wine: Temp, Microsoft, D3DSCache,
+  Music…), lokalna kopia Steam Cloud (`userdata/<konto>/<appid>`), propozycje dla gier natywnych
+  (`~/.local/share`, `~/.config`, unity3d, godot — domyślnie odznaczone, bo to zgadywanie po nazwie)
+  i foldery dodane ręcznie. Gry spoza Steama: skróty Steama z prefixem i gry dodane z nazwy.
+  Odinstalowane gry z pozostałym prefixem też są na liście (np. zapisy ELDEN RING).
+- Kopia: `<cel>/<klucz gry>/<data>/backup.json` + `data/<n>/`, reflink gdzie się da, pomijana
+  gdy odcisk plików (ścieżki, rozmiary, czasy) się nie zmienił. Cel wybierany (np. inny dysk).
+  Opcjonalnie: trzymaj N ostatnich, kopia przy starcie, co N godzin. Kopie „przed przywróceniem”
+  nie są usuwane automatycznie.
+- Przywracanie: blokada, gdy gra działa; najpierw kopia obecnego stanu; każdy folder budowany obok
+  i podmieniany jednym rename; usunięty folder wraca. Ostrzeżenie o Steam Cloud przy grach Steama.
+- Na danych użytkownika: 69 gier, zapisy znalezione w 37, wyszukiwanie 0,3 s.
+
+Poprawki w tej wersji: łańcuchowe `.arg()` z tekstem mogącym zawierać `%`; plakietka
+„Leftovers” tylko przy niepustych pozostałościach; wyciek przy pobieraniu okładek; środowisko
+Steam Linux Runtime ustawione dla gry bez wersji linuksowej jest zgłaszane jako problem i nie
+zmienia oceny platformy.
+
 ## Poza zakresem
 
 - **Menedżer modów** (load order, `plugins.txt`, LOOT, BSA/BA2, FOMOD, SKSE/F4SE/NVSE,
-  REDmod/CET). Osobny projekt, który może używać backendu wariantów Cartographera.
+  REDmod/CET). Osobny projekt, który może używać backendu wariantów CAIRN.
   Istniejące narzędzia do porównania: Limo (C++/Qt), MO2 pod Protonem,
   Nexus Mods App, Jackify (instalator modlist Wabbajacka na Linuksie).
 - Instalowanie i pobieranie gier, zamiennik klienta Steama.
@@ -199,7 +221,7 @@ a Anuluj przywraca poprzednie. Wysokość podpisów w siatce dopasowuje się do 
 - C++20, Qt 6 (Widgets), CMake.
 - `slc_core` (tylko QtCore): parser VDF tekstowy i binarny, lokalizacja Steama,
   skaner bibliotek, mounty, rozmiary. Bez zależności od GUI — testy i CLI na nim.
-- `steam-cartographer`: GUI + CLI.
+- `cairn`: GUI + CLI.
 - SQLite od 0.2 (rejestr operacji); 0.1 nie trzyma stanu.
 
 ## Kryterium sukcesu

@@ -1,3 +1,10 @@
+// Copyright (c) 2026 re-v0
+// SPDX-License-Identifier: MPL-2.0
+//
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
 #include "libraryview.h"
 
 #include "telemetry.h"
@@ -49,6 +56,16 @@ void pill(QPainter *p, const QPoint &at, const QString &text, const QColor &bg, 
     p->drawRoundedRect(r, h / 2.0, h / 2.0);
     p->setPen(Qt::white);
     p->drawText(r, Qt::AlignCenter, text);
+}
+
+// Leftovers worth a badge: something measured above zero, or not measured yet.
+// Empty leftover folders still show in the Map and Problems, just not on the cover.
+bool hasRealLeftovers(const AppEntry &a)
+{
+    for (const DataItem &d : a.items)
+        if (d.leftover != Leftover::None && d.exists && (d.bytes < 0 || d.files != 0))
+            return true;
+    return false;
 }
 
 } // namespace
@@ -223,7 +240,7 @@ void GameDelegate::paint(QPainter *p, const QStyleOptionViewItem &opt, const QMo
         pill(p, QPoint(cover.left() + inset, cover.bottom() - inset - 18),
              a.status == AppStatus::Unverifiable ? QObject::tr("On unavailable disk") : QObject::tr("Not installed"),
              QColor(0, 0, 0, 190));
-    else if (a.hasLeftovers())
+    else if (hasRealLeftovers(a))
         pill(p, QPoint(cover.left() + inset, cover.bottom() - inset - 18), QObject::tr("Leftovers"),
              QColor(Theme::leftover().red(), Theme::leftover().green(), Theme::leftover().blue(), 230));
 

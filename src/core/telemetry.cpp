@@ -1,7 +1,15 @@
+// Copyright (c) 2026 re-v0
+// SPDX-License-Identifier: MPL-2.0
+//
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
 #include "telemetry.h"
 
 #include "vdf.h"
 
+#include <QCoreApplication>
 #include <QDir>
 #include <QDirIterator>
 #include <QFile>
@@ -128,11 +136,11 @@ QList<LogSource> mangoHudLogFolders(const QString &home, const QStringList &extr
             QString folder = QString::fromUtf8(line.mid(eq + 1)).trimmed();
             if (folder.startsWith(QLatin1Char('~')))
                 folder = home + folder.mid(1);
-            add(folder, QStringLiteral("output_folder in %1").arg(f.fileName()));
+            add(folder, QCoreApplication::translate("slc", "output_folder in %1").arg(f.fileName()));
         }
     }
     for (const QString &e : extra)
-        add(e, QStringLiteral("added by you"));
+        add(e, QCoreApplication::translate("slc", "added by you"));
     return out;
 }
 
@@ -185,12 +193,12 @@ Session parseMangoHudLog(const QString &csvPath)
             elapsed << v[elCol].toDouble();
     }
     if (!inFrames) {
-        s.error = QStringLiteral("no frame metrics in this file");
+        s.error = QCoreApplication::translate("slc", "no frame metrics in this file");
         return s;
     }
     s.samples = int(frametimes.size());
     if (s.samples == 0) {
-        s.error = QStringLiteral("the log has no samples");
+        s.error = QCoreApplication::translate("slc", "the log has no samples");
         return s;
     }
     double sum = 0;
@@ -321,8 +329,8 @@ void matchSessions(QList<Session> &sessions, const ScanResult &scan)
 QString formatMinutes(qint64 minutes)
 {
     if (minutes < 60)
-        return QStringLiteral("%1 min").arg(minutes);
-    return QStringLiteral("%1 h").arg(QString::number(minutes / 60.0, 'f', minutes < 600 ? 1 : 0));
+        return QCoreApplication::translate("slc", "%1 min").arg(minutes);
+    return QCoreApplication::translate("slc", "%1 h").arg(QString::number(minutes / 60.0, 'f', minutes < 600 ? 1 : 0));
 }
 
 } // namespace slc

@@ -1,3 +1,10 @@
+// Copyright (c) 2026 re-v0
+// SPDX-License-Identifier: MPL-2.0
+//
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
 #include "prefixbrowser.h"
 
 #include "fsops.h"
@@ -310,7 +317,7 @@ void PrefixBrowser::activated(const QModelIndex &index)
         go(p);
     } else if (runnable(p)) {
         QMessageBox::information(this, tr("Not opened"),
-                                 tr("%1 is a Windows program or script. Cartographer does not start it; run the game "
+                                 tr("%1 is a Windows program or script. CAIRN does not start it; run the game "
                                     "from Steam instead.").arg(QFileInfo(p).fileName()));
     } else {
         QDesktopServices::openUrl(QUrl::fromLocalFile(p));

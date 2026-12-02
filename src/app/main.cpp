@@ -1,3 +1,10 @@
+// Copyright (c) 2026 re-v0
+// SPDX-License-Identifier: MPL-2.0
+//
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
 #include "mainwindow.h"
 #include "theme.h"
 #include "report.h"
@@ -6,6 +13,10 @@
 
 #include <QApplication>
 #include <QCommandLineParser>
+#include <QLibraryInfo>
+#include <QLocale>
+#include <QSettings>
+#include <QTranslator>
 
 #include <cstdio>
 
@@ -22,11 +33,11 @@ int main(int argc, char *argv[])
             cli = true;
     }
     std::unique_ptr<QCoreApplication> app(cli ? new QCoreApplication(argc, argv) : new QApplication(argc, argv));
-    QCoreApplication::setApplicationName(QStringLiteral("steam-cartographer"));
-    QCoreApplication::setOrganizationName(QStringLiteral("steam-cartographer"));
+    QCoreApplication::setApplicationName(QStringLiteral("cairn"));
+    QCoreApplication::setOrganizationName(QStringLiteral("cairn"));
     QCoreApplication::setApplicationVersion(QStringLiteral(SLC_VERSION));
     if (!cli)
-        QGuiApplication::setDesktopFileName(QStringLiteral("io.github.re_v0.SteamLibraryCartographer"));
+        QGuiApplication::setDesktopFileName(QStringLiteral("io.github.re_v0.Cairn"));
 
     QCommandLineParser p;
     p.setApplicationDescription(QStringLiteral("Maps Steam libraries, game files, Proton prefixes and shader "
@@ -57,7 +68,7 @@ int main(int argc, char *argv[])
         QStringList stores{defaultUserStore()};
         for (const Library &l : r.libraries)
             if (l.available)
-                stores << l.path + QStringLiteral("/.cartographer/restore-points");
+                stores << l.path + QStringLiteral("/.cairn/restore-points");
 
         if (p.isSet(listPoints)) {
             for (const RestorePoint &pt : listRestorePoints(stores))
@@ -124,6 +135,16 @@ int main(int argc, char *argv[])
         std::fwrite(out.constData(), 1, size_t(out.size()), stdout);
         return 0;
     }
+
+    // Language: the saved choice, or the desktop's. English needs no file.
+    const QString lang = QSettings().value(QStringLiteral("ui/language")).toString();
+    const QLocale locale = lang.isEmpty() ? QLocale::system() : QLocale(lang);
+    auto *own = new QTranslator(app.get());
+    if (own->load(locale, QStringLiteral("cairn"), QStringLiteral("_"), QStringLiteral(":/i18n")))
+        QCoreApplication::installTranslator(own);
+    auto *qt = new QTranslator(app.get()); // Qt's own dialogs: OK, Cancel, file pickers
+    if (qt->load(locale, QStringLiteral("qtbase"), QStringLiteral("_"), QLibraryInfo::path(QLibraryInfo::TranslationsPath)))
+        QCoreApplication::installTranslator(qt);
 
     Theme::init();
     MainWindow w(p.values(root));

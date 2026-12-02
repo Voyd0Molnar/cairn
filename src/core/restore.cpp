@@ -1,5 +1,13 @@
+// Copyright (c) 2026 re-v0
+// SPDX-License-Identifier: MPL-2.0
+//
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
 #include "restore.h"
 
+#include <QCoreApplication>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -99,7 +107,7 @@ bool sameFilesystem(const MountTable &mounts, const QString &a, const QString &b
 QString defaultUserStore()
 {
     return QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation)
-        + QStringLiteral("/steam-cartographer/restore-points");
+        + QStringLiteral("/cairn/restore-points");
 }
 
 StoreChoice storeFor(const QString &prefixPath, const QString &libraryPath, const MountTable &mounts,
@@ -110,10 +118,10 @@ StoreChoice storeFor(const QString &prefixPath, const QString &libraryPath, cons
     const Mount pm = mounts.find(prefixPath);
     if (sameFilesystem(mounts, user, prefixPath)) {
         c.store = user;
-        c.reason = QStringLiteral("your data folder is on the same filesystem as the prefix");
+        c.reason = QCoreApplication::translate("slc", "your data folder is on the same filesystem as the prefix");
     } else {
-        c.store = libraryPath + QStringLiteral("/.cartographer/restore-points");
-        c.reason = QStringLiteral("next to the library, so the copy stays on the prefix's disk");
+        c.store = libraryPath + QStringLiteral("/.cairn/restore-points");
+        c.reason = QCoreApplication::translate("slc", "next to the library, so the copy stays on the prefix's disk");
     }
     c.reflinkLikely = pm.supportsReflink();
     return c;
@@ -161,12 +169,12 @@ CreateResult createRestorePoint(const QString &prefixPath, quint32 appid, const 
 {
     CreateResult r;
     if (!QFileInfo(prefixPath).isDir()) {
-        r.error = QStringLiteral("%1 is not a folder").arg(prefixPath);
+        r.error = QCoreApplication::translate("slc", "%1 is not a folder").arg(prefixPath);
         return r;
     }
     const QString appDir = store + QLatin1Char('/') + QString::number(appid);
     if (!QDir().mkpath(appDir)) {
-        r.error = QStringLiteral("cannot create %1").arg(appDir);
+        r.error = QCoreApplication::translate("slc", "cannot create %1").arg(appDir);
         return r;
     }
     const QDateTime now = QDateTime::currentDateTime();
@@ -175,7 +183,7 @@ CreateResult createRestorePoint(const QString &prefixPath, quint32 appid, const 
         id = now.toString(QStringLiteral("yyyyMMdd-HHmmss")) + QLatin1Char('-') + QString::number(n);
     const QString partial = appDir + QLatin1Char('/') + id + QStringLiteral(".partial");
     if (!QDir().mkdir(partial)) {
-        r.error = QStringLiteral("cannot create %1").arg(partial);
+        r.error = QCoreApplication::translate("slc", "cannot create %1").arg(partial);
         return r;
     }
     RestorePoint p;
@@ -194,7 +202,7 @@ CreateResult createRestorePoint(const QString &prefixPath, quint32 appid, const 
     auto abandon = [&](const QString &why) {
         QString rmErr;
         if (!removeTree(partial, store, &rmErr))
-            r.error = QStringLiteral("%1; the unfinished copy is still at %2 (%3)").arg(why, partial, rmErr);
+            r.error = QCoreApplication::translate("slc", "%1; the unfinished copy is still at %2 (%3)").arg(why, partial, rmErr);
         else
             r.error = why;
         return r;
@@ -209,7 +217,7 @@ CreateResult createRestorePoint(const QString &prefixPath, quint32 appid, const 
     p.skipped = c.skipped;
     QString err;
     if (!writeJson(partial + QStringLiteral("/point.json"), p, &err))
-        return abandon(QStringLiteral("cannot write point.json: %1").arg(err));
+        return abandon(QCoreApplication::translate("slc", "cannot write point.json: %1").arg(err));
     p.dir = appDir + QLatin1Char('/') + id;
     if (!renamePath(partial, p.dir, &err))
         return abandon(err);
@@ -222,7 +230,7 @@ bool deleteRestorePoint(const RestorePoint &p, QString *error)
 {
     if (!QFileInfo::exists(p.dir + QStringLiteral("/point.json"))) {
         if (error)
-            *error = QStringLiteral("%1 does not look like a restore point").arg(p.dir);
+            *error = QCoreApplication::translate("slc", "%1 does not look like a restore point").arg(p.dir);
         return false;
     }
     if (!removeTree(p.dir, p.store, error))
@@ -256,15 +264,15 @@ UseCheck checkPrefixUse(const QString &prefixPath, const QString &procRoot)
         if (env.open(QIODevice::ReadOnly)) {
             for (const QByteArray &kv : env.readAll().split('\0')) {
                 if (kv.startsWith("WINEPREFIX=") && inside(QFile::decodeName(kv.mid(11))))
-                    reason = QStringLiteral("runs with WINEPREFIX in this prefix");
+                    reason = QCoreApplication::translate("slc", "runs with WINEPREFIX in this prefix");
                 else if (kv.startsWith("STEAM_COMPAT_DATA_PATH=") && inside(QFile::decodeName(kv.mid(23))))
-                    reason = QStringLiteral("was started by Steam for this prefix");
+                    reason = QCoreApplication::translate("slc", "was started by Steam for this prefix");
             }
         }
         if (reason.isEmpty()) {
             const QString cwd = QFileInfo(base + QStringLiteral("/cwd")).symLinkTarget();
             if (inside(cwd))
-                reason = QStringLiteral("works in a folder inside this prefix");
+                reason = QCoreApplication::translate("slc", "works in a folder inside this prefix");
         }
         if (!reason.isEmpty())
             u.users.append({pid, comm, reason});
@@ -278,9 +286,9 @@ RestoreResult restorePoint(const RestorePoint &point, const QString &prefixPath,
     RestoreResult r;
     const QString prefix = QDir::cleanPath(prefixPath);
     const QString compat = QFileInfo(prefix).path();
-    const QString staging = prefix + QStringLiteral(".cartographer-restoring");
+    const QString staging = prefix + QStringLiteral(".cairn-restoring");
     if (!QFileInfo(point.dataDir()).isDir()) {
-        r.error = QStringLiteral("the restore point has no data folder: %1").arg(point.dataDir());
+        r.error = QCoreApplication::translate("slc", "the restore point has no data folder: %1").arg(point.dataDir());
         return r;
     }
     if (QFileInfo::exists(staging) || QFileInfo(staging).isSymLink()) {
@@ -291,15 +299,15 @@ RestoreResult restorePoint(const RestorePoint &point, const QString &prefixPath,
     const bool hadPrefix = QFileInfo(prefix).isDir();
     if (hadPrefix) {
         const CreateResult safety = createRestorePoint(
-            prefix, point.appid, appName, QStringLiteral("Before restoring %1").arg(point.id),
+            prefix, point.appid, appName, QCoreApplication::translate("slc", "Before restoring %1").arg(point.id),
             QStringLiteral("before-restore"), safetyStore, cancel, {});
         if (!safety.ok) {
-            r.error = QStringLiteral("could not save the current prefix first, nothing was changed: %1").arg(safety.error);
+            r.error = QCoreApplication::translate("slc", "could not save the current prefix first, nothing was changed: %1").arg(safety.error);
             return r;
         }
         r.safetyPoint = safety.point;
     } else if (!QDir().mkpath(compat)) {
-        r.error = QStringLiteral("cannot create %1").arg(compat);
+        r.error = QCoreApplication::translate("slc", "cannot create %1").arg(compat);
         return r;
     }
 
@@ -307,8 +315,8 @@ RestoreResult restorePoint(const RestorePoint &point, const QString &prefixPath,
     if (!c.ok) {
         QString rmErr;
         if (QFileInfo::exists(staging) && !removeTree(staging, compat, &rmErr))
-            r.warning = QStringLiteral("the unfinished copy is still at %1 (%2)").arg(staging, rmErr);
-        r.error = QStringLiteral("copying the restore point failed, the prefix was not changed: %1").arg(c.error);
+            r.warning = QCoreApplication::translate("slc", "the unfinished copy is still at %1 (%2)").arg(staging, rmErr);
+        r.error = QCoreApplication::translate("slc", "copying the restore point failed, the prefix was not changed: %1").arg(c.error);
         return r;
     }
     QString err;
@@ -316,18 +324,18 @@ RestoreResult restorePoint(const RestorePoint &point, const QString &prefixPath,
         if (!exchangePaths(staging, prefix, &err)) {
             QString rmErr;
             if (!removeTree(staging, compat, &rmErr))
-                r.warning = QStringLiteral("the prepared copy is still at %1 (%2)").arg(staging, rmErr);
-            r.error = QStringLiteral("swapping folders failed, the prefix was not changed: %1").arg(err);
+                r.warning = QCoreApplication::translate("slc", "the prepared copy is still at %1 (%2)").arg(staging, rmErr);
+            r.error = QCoreApplication::translate("slc", "swapping folders failed, the prefix was not changed: %1").arg(err);
             return r;
         }
         r.prefixChanged = true;
         // `staging` now holds the old prefix, already saved as the safety point.
         if (!removeTree(staging, compat, &err))
-            r.warning = QStringLiteral("the old prefix is still at %1 (%2); it is also saved as restore point %3")
+            r.warning = QCoreApplication::translate("slc", "the old prefix is still at %1 (%2); it is also saved as restore point %3")
                             .arg(staging, err, r.safetyPoint.id);
     } else {
         if (!renamePath(staging, prefix, &err)) {
-            r.error = QStringLiteral("moving the restored prefix into place failed: %1 (the copy is at %2)").arg(err, staging);
+            r.error = QCoreApplication::translate("slc", "moving the restored prefix into place failed: %1 (the copy is at %2)").arg(err, staging);
             return r;
         }
         r.prefixChanged = true;

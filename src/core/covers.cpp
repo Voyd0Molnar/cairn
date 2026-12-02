@@ -1,3 +1,10 @@
+// Copyright (c) 2026 re-v0
+// SPDX-License-Identifier: MPL-2.0
+//
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
 #include "covers.h"
 
 #include <QDateTime>
@@ -87,7 +94,7 @@ GameArt findGameArt(const QList<SteamRoot> &roots, quint32 appid)
 
 QString coverCacheDir()
 {
-    return QStandardPaths::writableLocation(QStandardPaths::GenericCacheLocation) + QStringLiteral("/steam-cartographer/covers");
+    return QStandardPaths::writableLocation(QStandardPaths::GenericCacheLocation) + QStringLiteral("/cairn/covers");
 }
 
 QString cachedCoverPath(quint32 appid)

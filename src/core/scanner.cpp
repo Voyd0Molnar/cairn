@@ -1,8 +1,16 @@
+// Copyright (c) 2026 re-v0
+// SPDX-License-Identifier: MPL-2.0
+//
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
 #include "scanner.h"
 
 #include "appinfo.h"
 #include "vdf.h"
 
+#include <QCoreApplication>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -127,21 +135,20 @@ private:
         const QFileInfo dir(path);
         const QFileInfo steamapps(path + QStringLiteral("/steamapps"));
         if (!dir.exists())
-            l.unavailableReason = QStringLiteral("the folder does not exist (disk not mounted, or the library was removed)");
+            l.unavailableReason = QCoreApplication::translate("slc", "the folder does not exist (disk not mounted, or the library was removed)");
         else if (!steamapps.isDir())
-            l.unavailableReason = QStringLiteral("there is no steamapps folder in it");
+            l.unavailableReason = QCoreApplication::translate("slc", "there is no steamapps folder in it");
         else if (!steamapps.isReadable() || !steamapps.isExecutable())
-            l.unavailableReason = QStringLiteral("no permission to read steamapps");
+            l.unavailableReason = QCoreApplication::translate("slc", "no permission to read steamapps");
         else
             l.available = true;
         if (l.available) {
             l.mount = m_mounts.find(path);
             l.space = spaceFor(path);
         } else {
-            problem(Problem::Warning, QStringLiteral("Library unavailable"),
-                    QStringLiteral("Library listed by Steam is unavailable: %1. Steam lists %2 app(s) there.")
-                        .arg(l.unavailableReason)
-                        .arg(apps.size()),
+            problem(Problem::Warning, QCoreApplication::translate("slc", "Library unavailable"),
+                    QCoreApplication::translate("slc", "Library listed by Steam is unavailable: %1. Steam lists %2 app(s) there.")
+                        .arg(l.unavailableReason, QString::number(apps.size())),
                     path);
         }
         r.libraries.append(l);
@@ -156,8 +163,8 @@ private:
         bool rootListed = false;
         const vdf::ParseResult pr = vdf::parseTextFile(file);
         if (!pr.root) {
-            problem(Problem::Error, QStringLiteral("Unreadable file"),
-                    QStringLiteral("Cannot read library list: %1 (line %2)").arg(pr.error).arg(pr.line), file);
+            problem(Problem::Error, QCoreApplication::translate("slc", "Unreadable file"),
+                    QCoreApplication::translate("slc", "Cannot read library list: %1 (line %2)").arg(pr.error, QString::number(pr.line)), file);
         } else if (const vdf::Node *lf = pr.root->child(QStringLiteral("libraryfolders"))) {
             for (const vdf::Node &n : lf->children) {
                 bool numeric = false;
@@ -196,8 +203,8 @@ private:
                 continue;
             const vdf::ParseResult pr = vdf::parseBinaryFile(file);
             if (!pr.root) {
-                problem(Problem::Warning, QStringLiteral("Unreadable file"),
-                        QStringLiteral("Cannot read non-Steam shortcuts: %1").arg(pr.error), file);
+                problem(Problem::Warning, QCoreApplication::translate("slc", "Unreadable file"),
+                        QCoreApplication::translate("slc", "Cannot read non-Steam shortcuts: %1").arg(pr.error), file);
                 continue;
             }
             const vdf::Node *list = pr.root->child(QStringLiteral("shortcuts"));
@@ -234,17 +241,17 @@ private:
             const vdf::ParseResult pr = vdf::parseTextFile(file);
             const vdf::Node *st = pr.root ? pr.root->child(QStringLiteral("AppState")) : nullptr;
             if (!st) {
-                problem(Problem::Error, QStringLiteral("Unreadable file"),
-                        QStringLiteral("Cannot read app manifest: %1")
-                            .arg(pr.error.isEmpty() ? QStringLiteral("no AppState block") : pr.error),
+                problem(Problem::Error, QCoreApplication::translate("slc", "Unreadable file"),
+                        QCoreApplication::translate("slc", "Cannot read app manifest: %1")
+                            .arg(pr.error.isEmpty() ? QCoreApplication::translate("slc", "no AppState block") : pr.error),
                         file);
                 continue;
             }
             bool ok = false;
             const quint32 appid = st->str(QStringLiteral("appid")).toUInt(&ok);
             if (!ok) {
-                problem(Problem::Error, QStringLiteral("Unreadable file"),
-                        QStringLiteral("App manifest has no valid appid"), file);
+                problem(Problem::Error, QCoreApplication::translate("slc", "Unreadable file"),
+                        QCoreApplication::translate("slc", "App manifest has no valid appid"), file);
                 continue;
             }
             Manifest m;
@@ -282,11 +289,10 @@ private:
                     for (int i = 1; i < ms.size(); ++i)
                         if (ms[i].lastUpdated > ms[primary].lastUpdated)
                             primary = i;
-                    problem(Problem::Warning, QStringLiteral("Duplicate install"),
+                    problem(Problem::Warning, QCoreApplication::translate("slc", "Duplicate install"),
                             QStringLiteral("%1 has manifests in %2 libraries and Steam's library list does "
                                            "not settle which one it uses; showing the most recently updated.")
-                                .arg(ms[primary].name)
-                                .arg(ms.size()),
+                                .arg(ms[primary].name, QString::number(ms.size())),
                             ms[primary].file, appid);
                 }
             }
@@ -310,11 +316,11 @@ private:
                     item.leftover = Leftover::StaleManifest;
                     if (!item.exists)
                         continue; // a stray manifest with no files: nothing on disk to show
-                    a.notes << QStringLiteral("Stale manifest: %1").arg(ms[i].file);
+                    a.notes << QCoreApplication::translate("slc", "Stale manifest: %1").arg(ms[i].file);
                 }
                 if (i == primary && !item.exists && (m.stateFlags & 4))
-                    problem(Problem::Warning, QStringLiteral("Missing files"),
-                            QStringLiteral("%1 is marked installed but its folder is missing.").arg(m.name),
+                    problem(Problem::Warning, QCoreApplication::translate("slc", "Missing files"),
+                            QCoreApplication::translate("slc", "%1 is marked installed but its folder is missing.").arg(m.name),
                             item.path, appid);
                 a.items.append(item);
             }
@@ -333,7 +339,7 @@ private:
             QString err;
             const QHash<quint32, AppInfo> got = readAppInfo(file, wanted, &err);
             if (!err.isEmpty())
-                problem(Problem::Info, QStringLiteral("Unreadable file"),
+                problem(Problem::Info, QCoreApplication::translate("slc", "Unreadable file"),
                         QStringLiteral("Cannot read app names from Steam's cache: %1. "
                                        "Apps without a manifest are shown by AppID.").arg(err),
                         file);
@@ -356,8 +362,8 @@ private:
             bool ok = false;
             const quint32 appid = name.toUInt(&ok);
             if (!ok) {
-                problem(Problem::Info, QStringLiteral("Unexpected entry"),
-                        QStringLiteral("Folder name is not an AppID."), dir.filePath(name));
+                problem(Problem::Info, QCoreApplication::translate("slc", "Unexpected entry"),
+                        QCoreApplication::translate("slc", "Folder name is not an AppID."), dir.filePath(name));
                 continue;
             }
             DataItem item;
@@ -431,17 +437,17 @@ private:
             } else if (a.appid == 0) {
                 a.kind = AppKind::SteamInternal;
                 a.status = AppStatus::Installed;
-                a.name = QStringLiteral("Steam internal prefix");
-                a.notes << QStringLiteral("AppID 0 is a prefix Steam creates for itself; it belongs to no game.");
+                a.name = QCoreApplication::translate("slc", "Steam internal prefix");
+                a.notes << QCoreApplication::translate("slc", "AppID 0 is a prefix Steam creates for itself; it belongs to no game.");
             } else if (a.appid >= kShortcutBase) {
                 a.kind = AppKind::Shortcut;
                 if (m_shortcuts.contains(a.appid)) {
                     a.status = AppStatus::Installed;
                     a.name = m_shortcuts.value(a.appid);
-                    a.notes << QStringLiteral("Non-Steam game added as a shortcut.");
+                    a.notes << QCoreApplication::translate("slc", "Non-Steam game added as a shortcut.");
                 } else {
                     a.status = AppStatus::NotInstalled;
-                    a.name = QStringLiteral("Removed shortcut");
+                    a.name = QCoreApplication::translate("slc", "Removed shortcut");
                     dataLeftover = Leftover::UnknownShortcut;
                 }
             } else if (unavailableListing.contains(a.appid)) {
@@ -449,7 +455,7 @@ private:
                 a.kind = kindOf(a);
                 a.notes << QStringLiteral("Steam lists this app in an unavailable library: %1. "
                                           "Its data here may still be in use.")
-                               .arg(unavailableListing.value(a.appid).join(QStringLiteral(", ")));
+                               .arg(unavailableListing.value(a.appid).join(QCoreApplication::translate("slc", ", ")));
             } else {
                 a.status = AppStatus::NotInstalled;
                 a.kind = kindOf(a);
@@ -459,7 +465,7 @@ private:
             if (a.name.isEmpty())
                 a.name = m_appInfo.value(a.appid).name;
             if (a.name.isEmpty())
-                a.name = QStringLiteral("AppID %1").arg(a.appid);
+                a.name = QCoreApplication::translate("slc", "AppID %1").arg(a.appid);
 
             for (DataItem &it : a.items) {
                 if (it.kind == ItemKind::Install || it.leftover != Leftover::None)
@@ -473,16 +479,16 @@ private:
             for (const DataItem &it : a.items) {
                 if (it.leftover == Leftover::None)
                     continue;
-                QString msg = QStringLiteral("%1 of %2: %3").arg(itemKindText(it.kind), a.name, leftoverText(it.leftover));
+                QString msg = QCoreApplication::translate("slc", "%1 of %2: %3").arg(itemKindText(it.kind), a.name, leftoverText(it.leftover));
                 if (it.leftover == Leftover::OtherLibrary)
-                    msg += QStringLiteral(" Installed in %1.").arg(r.libraries[a.library].path);
-                problem(Problem::Info, QStringLiteral("Leftover data"), msg, it.path, a.appid);
+                    msg += QCoreApplication::translate("slc", " Installed in %1.").arg(r.libraries[a.library].path);
+                problem(Problem::Info, QCoreApplication::translate("slc", "Leftover data"), msg, it.path, a.appid);
             }
         }
         for (const AppEntry &a : r.apps)
             if (a.status == AppStatus::Unmanaged)
-                problem(Problem::Info, QStringLiteral("Leftover data"),
-                        QStringLiteral("Folder in common/ that no app manifest claims."), a.items.first().path);
+                problem(Problem::Info, QCoreApplication::translate("slc", "Leftover data"),
+                        QCoreApplication::translate("slc", "Folder in common/ that no app manifest claims."), a.items.first().path);
     }
 
     ScanOptions m_opt;
@@ -538,15 +544,15 @@ void measureSizes(ScanResult &r, const std::atomic_bool *cancel,
         i.sizePartial = s.partial();
         QStringList notes;
         if (s.unreadable)
-            notes << QStringLiteral("%1 entries could not be read").arg(s.unreadable);
+            notes << QCoreApplication::translate("slc", "%1 entries could not be read").arg(s.unreadable);
         if (s.otherMounts)
-            notes << QStringLiteral("%1 folder(s) on another filesystem not counted").arg(s.otherMounts);
+            notes << QCoreApplication::translate("slc", "%1 folder(s) on another filesystem not counted").arg(s.otherMounts);
         if (s.cancelled)
-            notes << QStringLiteral("measuring was stopped");
-        i.sizeNote = notes.join(QStringLiteral("; "));
+            notes << QCoreApplication::translate("slc", "measuring was stopped");
+        i.sizeNote = notes.join(QCoreApplication::translate("slc", "; "));
         if (s.unreadable)
-            r.problems.append({Problem::Warning, QStringLiteral("Size incomplete"),
-                               QStringLiteral("Size is incomplete: %1.").arg(i.sizeNote), i.path, 0});
+            r.problems.append({Problem::Warning, QCoreApplication::translate("slc", "Size incomplete"),
+                               QCoreApplication::translate("slc", "Size is incomplete: %1.").arg(i.sizeNote), i.path, 0});
     }
     if (progress)
         progress(int(todo.size()), int(todo.size()), {});
@@ -555,28 +561,28 @@ void measureSizes(ScanResult &r, const std::atomic_bool *cancel,
 QString stateFlagsText(quint32 f)
 {
     static const QList<QPair<quint32, const char *>> bits = {
-        {1, "uninstalled"}, {2, "update required"}, {4, "installed"}, {8, "encrypted"},
-        {16, "locked"}, {32, "files missing"}, {64, "running"}, {128, "files corrupt"},
-        {256, "updating"}, {512, "update paused"}, {1024, "update started"}, {2048, "uninstalling"},
-        {4096, "backup running"}, {65536, "reconfiguring"}, {131072, "validating"},
-        {262144, "adding files"}, {524288, "preallocating"}, {1048576, "downloading"},
-        {2097152, "staging"}, {4194304, "committing"}, {8388608, "update stopping"},
+        {1, QT_TRANSLATE_NOOP("slc", "uninstalled")}, {2, QT_TRANSLATE_NOOP("slc", "update required")}, {4, QT_TRANSLATE_NOOP("slc", "installed")}, {8, QT_TRANSLATE_NOOP("slc", "encrypted")},
+        {16, QT_TRANSLATE_NOOP("slc", "locked")}, {32, QT_TRANSLATE_NOOP("slc", "files missing")}, {64, QT_TRANSLATE_NOOP("slc", "running")}, {128, QT_TRANSLATE_NOOP("slc", "files corrupt")},
+        {256, QT_TRANSLATE_NOOP("slc", "updating")}, {512, QT_TRANSLATE_NOOP("slc", "update paused")}, {1024, QT_TRANSLATE_NOOP("slc", "update started")}, {2048, QT_TRANSLATE_NOOP("slc", "uninstalling")},
+        {4096, QT_TRANSLATE_NOOP("slc", "backup running")}, {65536, QT_TRANSLATE_NOOP("slc", "reconfiguring")}, {131072, QT_TRANSLATE_NOOP("slc", "validating")},
+        {262144, QT_TRANSLATE_NOOP("slc", "adding files")}, {524288, QT_TRANSLATE_NOOP("slc", "preallocating")}, {1048576, QT_TRANSLATE_NOOP("slc", "downloading")},
+        {2097152, QT_TRANSLATE_NOOP("slc", "staging")}, {4194304, QT_TRANSLATE_NOOP("slc", "committing")}, {8388608, QT_TRANSLATE_NOOP("slc", "update stopping")},
     };
     QStringList out;
     for (const auto &b : bits)
         if (f & b.first)
-            out << QString::fromLatin1(b.second);
-    return out.isEmpty() ? QStringLiteral("unknown") : out.join(QStringLiteral(", "));
+            out << QCoreApplication::translate("slc", b.second);
+    return out.isEmpty() ? QCoreApplication::translate("slc", "unknown") : out.join(QCoreApplication::translate("slc", ", "));
 }
 
 QString itemKindText(ItemKind k)
 {
     switch (k) {
-    case ItemKind::Install: return QStringLiteral("Game files");
-    case ItemKind::Prefix: return QStringLiteral("Proton prefix");
-    case ItemKind::ShaderCache: return QStringLiteral("Shader cache");
-    case ItemKind::Workshop: return QStringLiteral("Workshop content");
-    case ItemKind::Download: return QStringLiteral("Unfinished download");
+    case ItemKind::Install: return QCoreApplication::translate("slc", "Game files");
+    case ItemKind::Prefix: return QCoreApplication::translate("slc", "Proton prefix");
+    case ItemKind::ShaderCache: return QCoreApplication::translate("slc", "Shader cache");
+    case ItemKind::Workshop: return QCoreApplication::translate("slc", "Workshop content");
+    case ItemKind::Download: return QCoreApplication::translate("slc", "Unfinished download");
     }
     return {};
 }
@@ -585,11 +591,11 @@ QString leftoverText(Leftover l)
 {
     switch (l) {
     case Leftover::None: return {};
-    case Leftover::OtherLibrary: return QStringLiteral("not in the library where the app is installed; Steam uses the one next to the app.");
-    case Leftover::NotInstalled: return QStringLiteral("the game is not installed in any available library.");
-    case Leftover::UnknownShortcut: return QStringLiteral("no non-Steam shortcut has this ID any more.");
-    case Leftover::NoManifest: return QStringLiteral("no app manifest claims this folder.");
-    case Leftover::StaleManifest: return QStringLiteral("a second copy; Steam's library list points to another one.");
+    case Leftover::OtherLibrary: return QCoreApplication::translate("slc", "not in the library where the app is installed; Steam uses the one next to the app.");
+    case Leftover::NotInstalled: return QCoreApplication::translate("slc", "the game is not installed in any available library.");
+    case Leftover::UnknownShortcut: return QCoreApplication::translate("slc", "no non-Steam shortcut has this ID any more.");
+    case Leftover::NoManifest: return QCoreApplication::translate("slc", "no app manifest claims this folder.");
+    case Leftover::StaleManifest: return QCoreApplication::translate("slc", "a second copy; Steam's library list points to another one.");
     }
     return {};
 }
@@ -597,11 +603,11 @@ QString leftoverText(Leftover l)
 QString appKindText(AppKind k)
 {
     switch (k) {
-    case AppKind::Game: return QStringLiteral("Game");
-    case AppKind::Tool: return QStringLiteral("Tool");
-    case AppKind::Shortcut: return QStringLiteral("Non-Steam");
-    case AppKind::SteamInternal: return QStringLiteral("Steam");
-    case AppKind::Unknown: return QStringLiteral("Unknown");
+    case AppKind::Game: return QCoreApplication::translate("slc", "Game");
+    case AppKind::Tool: return QCoreApplication::translate("slc", "Tool");
+    case AppKind::Shortcut: return QCoreApplication::translate("slc", "Non-Steam");
+    case AppKind::SteamInternal: return QCoreApplication::translate("slc", "Steam");
+    case AppKind::Unknown: return QCoreApplication::translate("slc", "Unknown");
     }
     return {};
 }
@@ -609,10 +615,10 @@ QString appKindText(AppKind k)
 QString appStatusText(AppStatus s)
 {
     switch (s) {
-    case AppStatus::Installed: return QStringLiteral("Installed");
-    case AppStatus::Unverifiable: return QStringLiteral("On unavailable disk");
-    case AppStatus::NotInstalled: return QStringLiteral("Not installed");
-    case AppStatus::Unmanaged: return QStringLiteral("No manifest");
+    case AppStatus::Installed: return QCoreApplication::translate("slc", "Installed");
+    case AppStatus::Unverifiable: return QCoreApplication::translate("slc", "On unavailable disk");
+    case AppStatus::NotInstalled: return QCoreApplication::translate("slc", "Not installed");
+    case AppStatus::Unmanaged: return QCoreApplication::translate("slc", "No manifest");
     }
     return {};
 }
@@ -620,9 +626,9 @@ QString appStatusText(AppStatus s)
 QString severityText(Problem::Severity s)
 {
     switch (s) {
-    case Problem::Info: return QStringLiteral("Info");
-    case Problem::Warning: return QStringLiteral("Warning");
-    case Problem::Error: return QStringLiteral("Error");
+    case Problem::Info: return QCoreApplication::translate("slc", "Info");
+    case Problem::Warning: return QCoreApplication::translate("slc", "Warning");
+    case Problem::Error: return QCoreApplication::translate("slc", "Error");
     }
     return {};
 }

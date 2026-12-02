@@ -1,8 +1,16 @@
+// Copyright (c) 2026 re-v0
+// SPDX-License-Identifier: MPL-2.0
+//
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
 #include "proton.h"
 
 #include "appinfo.h"
 #include "vdf.h"
 
+#include <QCoreApplication>
 #include <QDateTime>
 #include <QDir>
 #include <QFile>
@@ -165,7 +173,7 @@ ProtonInfo readProtonInfo(const ScanResult &scan, const SteamRoot &root)
         if (t.appid == 0 && t.installed) {
             const QString v = readSmall(t.path + QStringLiteral("/version")).section(QLatin1Char(' '), -1);
             if (!v.isEmpty() && !t.displayName.contains(v))
-                t.displayName += QStringLiteral(" (%1)").arg(v);
+                t.displayName += QCoreApplication::translate("slc", " (%1)").arg(v);
         }
 
     const vdf::ParseResult pr = vdf::parseTextFile(p.configFile);
@@ -206,13 +214,13 @@ ConfigEdit editCompatMapping(const QByteArray &text, quint32 appid, const QStrin
     ConfigEdit e;
     const vdf::ParseResult pr = vdf::parseText(text);
     if (!pr.root) {
-        e.error = QStringLiteral("config.vdf cannot be read: %1 (line %2)").arg(pr.error).arg(pr.line);
+        e.error = QCoreApplication::translate("slc", "config.vdf cannot be read: %1 (line %2)").arg(pr.error, QString::number(pr.line));
         return e;
     }
     const vdf::Node *steam = pr.root->at({QStringLiteral("InstallConfigStore"), QStringLiteral("Software"),
                                           QStringLiteral("Valve"), QStringLiteral("Steam")});
     if (!steam || steam->end < 0) {
-        e.error = QStringLiteral("config.vdf has no InstallConfigStore/Software/Valve/Steam block");
+        e.error = QCoreApplication::translate("slc", "config.vdf has no InstallConfigStore/Software/Valve/Steam block");
         return e;
     }
     const vdf::Node *map = steam->child(QStringLiteral("CompatToolMapping"));
@@ -264,7 +272,7 @@ ConfigEdit editCompatMapping(const QByteArray &text, quint32 appid, const QStrin
     const vdf::Node *e2 = m2 ? m2->child(QString::number(appid)) : nullptr;
     const QString got = e2 ? e2->str(QStringLiteral("name")) : QString();
     if (!check.root || got != toolName) {
-        e.error = QStringLiteral("the edited config.vdf did not check out; nothing was written");
+        e.error = QCoreApplication::translate("slc", "the edited config.vdf did not check out; nothing was written");
         return e;
     }
     e.ok = true;
@@ -275,7 +283,7 @@ ConfigEdit editCompatMapping(const QByteArray &text, quint32 appid, const QStrin
 QString defaultConfigBackupDir()
 {
     return QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation)
-        + QStringLiteral("/steam-cartographer/config-backups");
+        + QStringLiteral("/cairn/config-backups");
 }
 
 ApplyResult applyCompatMapping(const QString &configFile, quint32 appid, const QString &toolName,
@@ -289,7 +297,7 @@ ApplyResult applyCompatMapping(const QString &configFile, quint32 appid, const Q
     }
     QFile in(configFile);
     if (!in.open(QIODevice::ReadOnly)) {
-        r.error = QStringLiteral("cannot read %1: %2").arg(configFile, in.errorString());
+        r.error = QCoreApplication::translate("slc", "cannot read %1: %2").arg(configFile, in.errorString());
         return r;
     }
     const QByteArray text = in.readAll();
@@ -304,25 +312,25 @@ ApplyResult applyCompatMapping(const QString &configFile, quint32 appid, const Q
         return r;
     }
     if (!QDir().mkpath(backupDir)) {
-        r.error = QStringLiteral("cannot create %1").arg(backupDir);
+        r.error = QCoreApplication::translate("slc", "cannot create %1").arg(backupDir);
         return r;
     }
     r.backup = backupDir + QStringLiteral("/config.vdf.") + QDateTime::currentDateTime().toString(QStringLiteral("yyyyMMdd-HHmmss-zzz"));
     QFile bak(r.backup);
     if (!bak.open(QIODevice::WriteOnly | QIODevice::NewOnly) || bak.write(text) != text.size() || !bak.flush()) {
-        r.error = QStringLiteral("cannot save a backup of config.vdf to %1; nothing was written").arg(r.backup);
+        r.error = QCoreApplication::translate("slc", "cannot save a backup of config.vdf to %1; nothing was written").arg(r.backup);
         r.backup.clear();
         return r;
     }
     bak.close();
     QSaveFile out(configFile);
     if (!out.open(QIODevice::WriteOnly)) {
-        r.error = QStringLiteral("cannot write %1: %2").arg(configFile, out.errorString());
+        r.error = QCoreApplication::translate("slc", "cannot write %1: %2").arg(configFile, out.errorString());
         return r;
     }
     out.write(e.newText);
     if (!out.commit()) {
-        r.error = QStringLiteral("cannot write %1: %2").arg(configFile, out.errorString());
+        r.error = QCoreApplication::translate("slc", "cannot write %1: %2").arg(configFile, out.errorString());
         return r;
     }
     r.ok = true;

@@ -1,3 +1,10 @@
+// Copyright (c) 2026 re-v0
+// SPDX-License-Identifier: MPL-2.0
+//
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
 #include "restorepanel.h"
 
 #include "progress.h"
@@ -114,7 +121,7 @@ QStringList RestorePanel::stores() const
     if (m_r)
         for (const Library &l : m_r->libraries)
             if (l.available)
-                s << l.path + QStringLiteral("/.cartographer/restore-points");
+                s << l.path + QStringLiteral("/.cairn/restore-points");
     return s;
 }
 
@@ -224,6 +231,10 @@ void RestorePanel::fillLog()
         {QStringLiteral("variant-rename"), tr("Rename game variant")},
         {QStringLiteral("variant-delete"), tr("Delete game variant")},
         {QStringLiteral("variant-recover"), tr("Finish interrupted switch")},
+        {QStringLiteral("save-backup"), tr("Back up saves")},
+        {QStringLiteral("save-restore"), tr("Restore saves")},
+        {QStringLiteral("save-delete"), tr("Delete save backup")},
+        {QStringLiteral("save-prune"), tr("Remove old save backup")},
         {QStringLiteral("delete-restore-point"), tr("Delete restore point")}};
     for (int i = 0; i < ops.size(); ++i) {
         const Operation &o = ops[i];
@@ -286,7 +297,7 @@ void RestorePanel::createFor(int app, int item)
     auto *form = new QFormLayout;
     auto *label = new QLineEdit;
     label->setPlaceholderText(tr("e.g. before installing mods"));
-    form->addRow(tr("Game:"), new QLabel(QStringLiteral("<b>%1</b> (%2)").arg(esc(a.name)).arg(a.appid)));
+    form->addRow(tr("Game:"), new QLabel(QStringLiteral("<b>%1</b> (%2)").arg(esc(a.name), QString::number(a.appid))));
     form->addRow(tr("Prefix:"), new QLabel(esc(path)));
     if (!prefix->protonVersion.isEmpty())
         form->addRow(tr("Proton:"), new QLabel(esc(prefix->protonVersion)));
@@ -311,7 +322,7 @@ void RestorePanel::createFor(int app, int item)
     if (use.inUse()) {
         QStringList who;
         for (const ProcessUse &p : use.users)
-            who << QStringLiteral("%1 (%2)").arg(p.name).arg(p.pid);
+            who << QStringLiteral("%1 (%2)").arg(p.name, QString::number(p.pid));
         auto *w = new QLabel(tr("<b>The game is running</b> (%1). Files may change while they are copied; "
                                 "closing the game first gives a clean copy.").arg(esc(who.join(QStringLiteral(", ")))));
         w->setWordWrap(true);
@@ -379,7 +390,7 @@ void RestorePanel::restoreSelected()
             break;
         QStringList who;
         for (const ProcessUse &u : use.users)
-            who << QStringLiteral("%1 (PID %2): %3").arg(u.name).arg(u.pid).arg(u.reason);
+            who << QStringLiteral("%1 (PID %2): %3").arg(u.name, QString::number(u.pid), u.reason);
         QMessageBox mb(QMessageBox::Warning, tr("Prefix in use"),
                        tr("These programs use the prefix of %1. Close the game, then check again.").arg(p.appName),
                        QMessageBox::Cancel, this);
