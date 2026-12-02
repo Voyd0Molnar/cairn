@@ -157,6 +157,20 @@ w opcjach uruchamiania.
   Linux build exists)”, gdy gra ma wersję linuksową, a w Steamie wymuszono Protona. Kolumna, filtr
   i licznik na pasku stanu.
 
+### 0.6 — widok biblioteki
+
+- Zakładka „Library”: siatka okładek jak w bibliotece Steama, z suwakiem rozmiaru i sortowaniem
+  (nazwa, rozmiar, czas gry). Na okładkach są oznaczenia: Linux/Proton, ★ ulubiony prefix,
+  „Leftovers”, „Proton missing”, „Not installed”. Pod okładką: nazwa, rozmiar na dysku i czas gry.
+  Filtry z paska działają także tutaj.
+- Okładki pochodzą najpierw z własnych grafik użytkownika (`userdata/*/config/grid`), potem z cache
+  Steama (`appcache/librarycache`, stary i nowy układ). Brakujące można pobrać na żądanie z serwera
+  obrazów Steama: opcja domyślnie wyłączona, przy pierwszym użyciu jest pytanie o zgodę, a wysyłany
+  jest tylko AppID. Pobrane okładki trafiają do `~/.cache/steam-cartographer/covers`.
+- Panel szczegółów po prawej stronie, z banerem gry. Dane gry są w blokach zamiast w tabeli.
+- Filtry w osobnym rzędzie paska. Kolumny tabeli można ukrywać prawym przyciskiem na nagłówku.
+  Menu kontekstowe ma pozycję „Show in Steam” (`steam://nav/games/details/<appid>`).
+
 ## Poza zakresem
 
 - **Menedżer modów** (load order, `plugins.txt`, LOOT, BSA/BA2, FOMOD, SKSE/F4SE/NVSE,

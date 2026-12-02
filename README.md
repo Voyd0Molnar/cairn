@@ -19,6 +19,8 @@ Modded) and switch between them by swapping two folders in one rename, so
 Steam always sees a plain folder. A prefix browser shows a prefix with Windows
 paths and quick links to saves and settings.
 
+The Library tab shows the games as a grid of covers, taken from Steam's own
+cache; missing covers can be downloaded from Steam's image server on request.
 Games are marked Linux native or Windows (Proton), with a filter for each.
 Themes: Native follows the desktop; the others are the same palettes as
 B.LAIR_QT, and a B.LAIR_QT theme.json works as a custom theme.

@@ -4,6 +4,7 @@
 #include "restorepanel.h"
 #include "telemetrypanel.h"
 #include "variantspanel.h"
+#include "libraryview.h"
 #include "localdb.h"
 #include "proton.h"
 #include "protondb.h"
@@ -83,6 +84,9 @@ private:
     void addSideProblems();
     void fillThemeMenu(QMenu *menu);
     void editCustomTheme();
+    void downloadCovers();
+    void fetchNextCover();
+    void columnMenu(const QPoint &pos);
     void browsePrefix(const QString &prefixPath, quint32 appid, const QString &appName);
 
     QStringList m_extraRoots;
@@ -104,6 +108,10 @@ private:
     RestorePanel *m_restore = nullptr;
     TelemetryPanel *m_telemetry = nullptr;
     VariantsPanel *m_variants = nullptr;
+    LibraryView *m_library = nullptr;
+    MapFilter *m_gridFilter = nullptr;
+    QList<quint32> m_coverQueue;
+    int m_coverFetched = 0;
     LocalDb m_db;
     QList<ProtonInfo> m_proton;
     AppExtras m_extras;

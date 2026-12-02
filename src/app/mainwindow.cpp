@@ -27,6 +27,7 @@
 #include <QHeaderView>
 #include <QLabel>
 #include <QLineEdit>
+#include <QListView>
 #include <QMenu>
 #include <QProgressBar>
 #include <QPushButton>
@@ -73,7 +74,11 @@ MainWindow::MainWindow(const QStringList &extraRoots, QWidget *parent)
 
     m_totalsTimer = new QTimer(this);
     m_totalsTimer->setInterval(300);
-    connect(m_totalsTimer, &QTimer::timeout, this, [this] { m_models.refreshTotals(); updateSummary(); });
+    connect(m_totalsTimer, &QTimer::timeout, this, [this] {
+        m_models.refreshTotals();
+        updateSummary();
+        m_library->view()->viewport()->update(); // sizes under the covers
+    });
     connect(&m_scanWatcher, &QFutureWatcher<ScanBundle>::finished, this, &MainWindow::scanFinished);
     connect(&m_measureWatcher, &QFutureWatcher<void>::finished, this, &MainWindow::measuringDone);
 
@@ -103,6 +108,8 @@ void MainWindow::buildUi()
     auto *tb = addToolBar(tr("Main"));
     tb->setObjectName(QStringLiteral("main"));
     tb->setMovable(false);
+    tb->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+    tb->setIconSize(QSize(18, 18));
     m_rescanAct = tb->addAction(QIcon::fromTheme(QStringLiteral("view-refresh")), tr("Rescan"), this, &MainWindow::rescan);
     m_rescanAct->setShortcut(QKeySequence::Refresh);
     m_stopAct = tb->addAction(QIcon::fromTheme(QStringLiteral("process-stop")), tr("Stop measuring"), this,
@@ -124,18 +131,27 @@ void MainWindow::buildUi()
     connect(themeMenu, &QMenu::aboutToShow, this, [this, themeMenu] { fillThemeMenu(themeMenu); });
     moreMenu->addAction(QIcon::fromTheme(QStringLiteral("download")), tr("Ask ProtonDB about all installed games"), this,
                         &MainWindow::fetchProtonDbAll);
+    moreMenu->addAction(QIcon::fromTheme(QStringLiteral("image-x-generic")), tr("Download missing covers"), this,
+                        &MainWindow::downloadCovers);
     moreMenu->addAction(QIcon::fromTheme(QStringLiteral("folder")), tr("Open Cartographer's data folder"), this, [] {
         QDesktopServices::openUrl(QUrl::fromLocalFile(QFileInfo(LocalDb::defaultPath()).path()));
     });
     more->setMenu(moreMenu);
     tb->addWidget(more);
-    tb->addSeparator();
+    // Filters get a row of their own under the actions.
+    addToolBarBreak();
+    tb = addToolBar(tr("Filters"));
+    tb->setObjectName(QStringLiteral("filters"));
+    tb->setMovable(false);
 
     m_search = new QLineEdit;
     m_search->setPlaceholderText(tr("Search name, AppID or path"));
     m_search->setClearButtonEnabled(true);
-    m_search->setMaximumWidth(280);
+    m_search->addAction(QIcon::fromTheme(QStringLiteral("edit-find")), QLineEdit::LeadingPosition);
+    m_search->setMinimumWidth(260);
+    m_search->setMaximumWidth(380);
     tb->addWidget(m_search);
+    tb->addSeparator();
     m_libraryCombo = new QComboBox;
     m_libraryCombo->setSizeAdjustPolicy(QComboBox::AdjustToContents);
     m_libraryCombo->setMaximumWidth(360);
@@ -178,6 +194,12 @@ void MainWindow::buildUi()
     m_tree->header()->setStretchLastSection(true);
     m_tree->sortByColumn(MapModels::TName, Qt::AscendingOrder);
 
+    m_gridFilter = new MapFilter(this);
+    m_gridFilter->setSourceModel(m_models.table());
+    m_gridFilter->setGamesOnly(true);
+    m_library = new LibraryView(m_gridFilter);
+    connect(m_library, &LibraryView::downloadCoversRequested, this, &MainWindow::downloadCovers);
+
     m_tableFilter = new MapFilter(this);
     m_tableFilter->setSourceModel(m_models.table());
     m_table = new QTableView;
@@ -207,6 +229,8 @@ void MainWindow::buildUi()
     connect(m_restore, &RestorePanel::prefixChanged, this, &MainWindow::rescan);
 
     m_tabs = new QTabWidget;
+    m_tabs->setDocumentMode(true);
+    m_tabs->addTab(m_library, QIcon::fromTheme(QStringLiteral("view-list-icons"), QIcon::fromTheme(QStringLiteral("applications-games"))), tr("Library"));
     m_tabs->addTab(m_tree, QIcon::fromTheme(QStringLiteral("folder-tree"), QIcon::fromTheme(QStringLiteral("view-list-tree"))), tr("Map"));
     m_tabs->addTab(m_table, QIcon::fromTheme(QStringLiteral("view-list-details")), tr("Table"));
     m_tabs->addTab(m_restore, QIcon::fromTheme(QStringLiteral("document-revert")), tr("Restore points"));
@@ -219,7 +243,13 @@ void MainWindow::buildUi()
             m_restore->refresh(); // other panels write to the log too
     });
 
-    for (QAbstractItemView *v : {static_cast<QAbstractItemView *>(m_tree), static_cast<QAbstractItemView *>(m_table)}) {
+    m_table->horizontalHeader()->setContextMenuPolicy(Qt::CustomContextMenu);
+    connect(m_table->horizontalHeader(), &QWidget::customContextMenuRequested, this, &MainWindow::columnMenu);
+    m_table->horizontalHeader()->setToolTip(tr("Right-click to choose columns"));
+    connect(m_library->view()->selectionModel(), &QItemSelectionModel::currentChanged, this,
+            [this](const QModelIndex &cur) { showDetails(cur); });
+    for (QAbstractItemView *v : {static_cast<QAbstractItemView *>(m_library->view()), static_cast<QAbstractItemView *>(m_tree),
+                                 static_cast<QAbstractItemView *>(m_table)}) {
         v->setContextMenuPolicy(Qt::CustomContextMenu);
         connect(v, &QWidget::customContextMenuRequested, this, [this, v](const QPoint &pos) { contextMenu(v, pos); });
     }
@@ -241,12 +271,23 @@ void MainWindow::buildUi()
     dl->addWidget(m_details);
     dl->addLayout(btns);
 
-    auto *split = new QSplitter(Qt::Vertical);
+    // Details on the right, like a game library's side panel.
+    auto *split = new QSplitter(Qt::Horizontal);
+    split->setObjectName(QStringLiteral("mainSplit"));
     split->addWidget(m_tabs);
     split->addWidget(detailBox);
     split->setStretchFactor(0, 3);
     split->setStretchFactor(1, 1);
+    split->setChildrenCollapsible(false);
+    detailBox->setMinimumWidth(320);
+    split->setSizes({1100, 400});
+    m_details->document()->setDocumentMargin(10);
+    m_details->setFrameShape(QFrame::NoFrame);
     setCentralWidget(split);
+    split->restoreState(QSettings().value(QStringLiteral("window/split")).toByteArray());
+    connect(split, &QSplitter::splitterMoved, this, [split] {
+        QSettings().setValue(QStringLiteral("window/split"), split->saveState());
+    });
 
     connect(m_tree->selectionModel(), &QItemSelectionModel::currentChanged, this,
             [this](const QModelIndex &cur) { showDetails(cur); });
@@ -262,6 +303,7 @@ void MainWindow::buildUi()
 
     m_summary = new QLabel;
     m_progress = new QProgressBar;
+    m_progress->setMinimumWidth(200);
     m_progress->setMaximumWidth(260);
     m_progress->setTextVisible(true);
     m_progress->hide();
@@ -300,6 +342,8 @@ void MainWindow::rescan()
 void MainWindow::scanFinished()
 {
     m_rescanAct->setEnabled(true);
+    m_library->setData(nullptr, nullptr);
+    m_gridFilter->setScan(nullptr);
     m_models.build(nullptr);
     m_restore->setScan(nullptr);
     m_variants->setScan(nullptr);
@@ -313,9 +357,12 @@ void MainWindow::scanFinished()
     addSideProblems();
     m_treeFilter->setScan(m_result.get(), &m_extras);
     m_tableFilter->setScan(m_result.get(), &m_extras);
+    m_gridFilter->setScan(m_result.get(), &m_extras);
     m_models.build(m_result.get(), &m_extras);
     m_restore->setScan(m_result.get());
     m_variants->setScan(m_result.get());
+    m_gridFilter->invalidate();
+    m_library->setData(m_result.get(), &m_extras);
     updateActions();
     fillFilterCombos();
     fillProblems();
@@ -355,7 +402,7 @@ void MainWindow::startMeasuring()
     m_cancel = std::make_shared<std::atomic_bool>(false);
     m_progress->setRange(0, m_measureTotal);
     m_progress->setValue(0);
-    m_progress->setFormat(tr("Measuring %v / %m"));
+    m_progress->setFormat(tr("Measuring %v/%m"));
     m_progress->show();
     m_stopAct->setEnabled(true);
     m_totalsTimer->start();
@@ -485,6 +532,8 @@ void MainWindow::applyFilter()
     f.platform = Filter::PlatformFilter(m_platformCombo->currentData().toInt());
     m_treeFilter->setFilter(f);
     m_tableFilter->setFilter(f);
+    m_gridFilter->setFilter(f);
+    m_library->updateCount();
     if (m_treeFilter->active())
         m_tree->expandAll();
     else
@@ -582,7 +631,17 @@ void MainWindow::showDetails(const QModelIndex &proxyIndex)
         }
     } else if (app >= 0 && app < m_result->apps.size()) {
         const AppEntry &a = m_result->apps[app];
-        html = QStringLiteral("<h3>%1</h3><table>").arg(esc(a.name));
+        html.clear();
+        if (a.status != AppStatus::Unmanaged) {
+            const GameArt art = findGameArt(m_result->roots, a.appid);
+            if (!art.header.isEmpty())
+                html += QStringLiteral("<p><img src='%1' width='%2'></p>")
+                            .arg(QUrl::fromLocalFile(art.header).toString())
+                            .arg(qMin(460, m_details->viewport()->width() - 24));
+            else if (!art.capsule.isEmpty())
+                html += QStringLiteral("<p><img src='%1' height='180'></p>").arg(QUrl::fromLocalFile(art.capsule).toString());
+        }
+        html += QStringLiteral("<h3>%1</h3><table>").arg(esc(a.name));
         if (a.status != AppStatus::Unmanaged)
             html += row(tr("AppID"), QString::number(a.appid));
         html += row(tr("Kind"), appKindText(a.kind)) + row(tr("Status"), appStatusText(a.status));
@@ -594,10 +653,9 @@ void MainWindow::showDetails(const QModelIndex &proxyIndex)
                 + row(tr("Last updated"), dateText(a.lastUpdated))
                 + row(tr("Last played"), dateText(a.lastPlayed));
         }
-        html += QStringLiteral("</table><table cellpadding='3' style='margin-top:8px'>"
-                               "<tr><th align='left'>%1</th><th align='left'>%2</th><th align='right'>%3</th>"
-                               "<th align='left'>%4</th></tr>")
-                    .arg(tr("Data"), tr("Where"), tr("Size"), tr("Notes"));
+        html += QStringLiteral("</table>");
+        // One block per piece of data: name and size, then where it is, then notes.
+        // Stacked rather than in columns so it reads well in a narrow side panel.
         for (int i = 0; i < a.items.size(); ++i) {
             const DataItem &d = a.items[i];
             QStringList notes;
@@ -613,15 +671,19 @@ void MainWindow::showDetails(const QModelIndex &proxyIndex)
                 notes << esc(d.sizeNote);
             if (d.library >= 0)
                 notes << esc(m_result->libraries[d.library].mount.describe());
-            QString size = d.bytes >= 0 ? formatBytes(d.bytes) : (d.exists ? QStringLiteral("…") : QString());
             if (d.apparentBytes >= 0 && d.apparentBytes != d.bytes)
-                size += QStringLiteral("<br><small>%1</small>").arg(tr("%1 apparent").arg(formatBytes(d.apparentBytes)));
+                notes << tr("%1 apparent").arg(formatBytes(d.apparentBytes));
+            const QString size = d.bytes >= 0 ? formatBytes(d.bytes) : (d.exists ? QStringLiteral("…") : QString());
             const bool sel = type == NodeType::Item && i == item;
-            html += QStringLiteral("<tr%5><td>%1</td><td><code>%2</code></td><td align='right'>%3</td><td>%4</td></tr>")
-                        .arg(esc(itemKindText(d.kind)), esc(d.path), size, notes.join(QStringLiteral(" · ")),
-                             sel ? QStringLiteral(" style='background-color:palette(highlight)'") : QString());
+            const QString colour = d.leftover != Leftover::None ? Theme::leftover().name() : QString();
+            html += QStringLiteral("<table width='100%' cellspacing='0' cellpadding='0' style='margin-top:8px%1'>"
+                                   "<tr><td><b%2>%3</b></td><td align='right'><b>%4</b></td></tr></table>")
+                        .arg(sel ? QStringLiteral("; background-color:palette(alternate-base)") : QString(),
+                             colour.isEmpty() ? QString() : QStringLiteral(" style='color:%1'").arg(colour),
+                             esc(itemKindText(d.kind)), size);
+            html += QStringLiteral("<div style='font-size:small'><code>%1</code><br>%2</div>")
+                        .arg(esc(d.path), notes.join(QStringLiteral(" · ")));
         }
-        html += QStringLiteral("</table>");
         for (const QString &n : a.notes)
             html += QStringLiteral("<p><i>%1</i></p>").arg(esc(n));
         if (a.status != AppStatus::Unmanaged) {
@@ -642,11 +704,12 @@ void MainWindow::showDetails(const QModelIndex &proxyIndex)
                 if (d.kind == ItemKind::Prefix && d.exists) {
                     const bool fav = m_extras.favPaths.contains(d.path);
                     html += QStringLiteral("<p>%1 <a href='slc:fav:%2:%3'>%4</a> · <a href='slc:drivec:%3'>%5</a></p>")
-                                .arg(fav ? QStringLiteral("★") : QString())
-                                .arg(a.appid)
-                                .arg(QString::fromLatin1(QUrl::toPercentEncoding(d.path)))
-                                .arg(fav ? tr("Remove prefix from favourites") : tr("Add prefix to favourites"))
-                                .arg(tr("Browse prefix (C:\\)"))
+                                // One multi-arg call: the encoded path is full of "%2F", which a
+                                // chained .arg() would treat as a placeholder.
+                                .arg(fav ? QStringLiteral("★") : QString(), QString::number(a.appid),
+                                     QString::fromLatin1(QUrl::toPercentEncoding(d.path)),
+                                     fav ? tr("Remove prefix from favourites") : tr("Add prefix to favourites"),
+                                     tr("Browse prefix (C:\\)"))
                         + (d.leftover != Leftover::None ? QStringLiteral(" <small>(%1)</small>").arg(esc(d.path)) : QString());
                 }
             const QString variants = m_variants->summaryFor(a.appid);
@@ -745,6 +808,13 @@ void MainWindow::contextMenu(QAbstractItemView *view, const QPoint &pos)
             const QString name = a.name;
             menu.addAction(QIcon::fromTheme(QStringLiteral("drive-harddisk")), tr("Browse prefix (C:\\)…"), this,
                            [this, path, id, name] { browsePrefix(path, id, name); });
+        }
+        if (a.kind == AppKind::Game && a.status != AppStatus::Unmanaged) {
+            const quint32 id = a.appid;
+            menu.addAction(QIcon::fromTheme(QStringLiteral("steam"), QIcon::fromTheme(QStringLiteral("applications-games"))),
+                           tr("Show in Steam"), this, [id] {
+                               QDesktopServices::openUrl(QUrl(QStringLiteral("steam://nav/games/details/%1").arg(id)));
+                           });
         }
         if (a.status == AppStatus::Installed && (a.kind == AppKind::Game || a.kind == AppKind::Shortcut)) {
             menu.addSeparator();
@@ -969,6 +1039,7 @@ void MainWindow::toggleFavourite(const QString &path, quint32 appid)
     m_models.favouritesChanged();
     m_treeFilter->invalidate();
     m_tableFilter->invalidate();
+    m_gridFilter->invalidate();
     showDetails(m_lastDetails);
 }
 
@@ -1138,6 +1209,11 @@ void MainWindow::openSettings()
                                   "game's AppID to protondb.com; nothing else leaves this computer. Answers are kept "
                                   "locally with their date."));
     pdbNote->setWordWrap(true);
+    auto *covers = new QCheckBox(tr("Download missing covers from Steam's image server"));
+    covers->setChecked(s.value(QStringLiteral("covers/download"), false).toBool());
+    auto *coverNote = new QLabel(tr("Most covers come from Steam's own cache on this computer. Only covers missing there "
+                                    "are downloaded, when you ask, and only the AppID is sent."));
+    coverNote->setWordWrap(true);
     auto *logs = new QPlainTextEdit(s.value(QStringLiteral("telemetry/logFolders")).toStringList().join(QLatin1Char('\n')));
     logs->setPlaceholderText(tr("One folder per line"));
     logs->setMaximumHeight(90);
@@ -1146,6 +1222,8 @@ void MainWindow::openSettings()
     auto *form = new QFormLayout;
     form->addRow(protonDb);
     form->addRow(pdbNote);
+    form->addRow(covers);
+    form->addRow(coverNote);
     form->addRow(tr("Log folders:"), logs);
     form->addRow(QString(), logNote);
     auto *box = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel);
@@ -1163,6 +1241,7 @@ void MainWindow::openSettings()
         if (!l.trimmed().isEmpty())
             newLogs << l.trimmed();
     s.setValue(QStringLiteral("protondb/enabled"), protonDb->isChecked());
+    s.setValue(QStringLiteral("covers/download"), covers->isChecked());
     s.setValue(QStringLiteral("telemetry/logFolders"), newLogs);
     if (newLogs != oldLogs)
         rescan();
@@ -1228,4 +1307,94 @@ void MainWindow::editCustomTheme()
                              tr("Edit the colours in\n%1\nthen pick \"Custom\" in the Theme menu (pick it again to reload "
                                 "after changes). A theme.json from B.LAIR_QT works here too.").arg(file));
     QDesktopServices::openUrl(QUrl::fromLocalFile(file));
+}
+
+void MainWindow::columnMenu(const QPoint &pos)
+{
+    QMenu menu(this);
+    QHeaderView *h = m_table->horizontalHeader();
+    for (int c = 0; c < m_models.table()->columnCount(); ++c) {
+        const QString name = m_models.table()->horizontalHeaderItem(c)->text();
+        QAction *a = menu.addAction(c == MapModels::CFav ? tr("★ Favourite") : name);
+        a->setCheckable(true);
+        a->setChecked(!h->isSectionHidden(c));
+        a->setEnabled(c != MapModels::CName);
+        connect(a, &QAction::toggled, this, [h, c](bool on) { h->setSectionHidden(c, !on); });
+    }
+    menu.exec(h->mapToGlobal(pos));
+}
+
+void MainWindow::downloadCovers()
+{
+    if (!m_result)
+        return;
+    QSettings s;
+    if (!s.value(QStringLiteral("covers/download"), false).toBool()) {
+        QMessageBox mb(QMessageBox::Question, tr("Download covers"),
+                       tr("Covers Steam has not cached on this computer can be fetched from Steam's image server "
+                          "(shared.steamstatic.com). Each request sends one AppID; nothing else leaves this computer. "
+                          "Covers are kept in %1.").arg(coverCacheDir()),
+                       QMessageBox::Cancel, this);
+        QPushButton *allow = mb.addButton(tr("Download"), QMessageBox::AcceptRole);
+        mb.exec();
+        if (mb.clickedButton() != allow)
+            return;
+        s.setValue(QStringLiteral("covers/download"), true);
+    }
+    m_coverQueue.clear();
+    m_coverFetched = 0;
+    for (const quint32 id : m_library->covers()->missingIds())
+        for (const AppEntry &a : m_result->apps)
+            if (a.appid == id && a.kind == AppKind::Game && a.status != AppStatus::Unmanaged && a.appid < 0x80000000u) {
+                m_coverQueue << id;
+                break;
+            }
+    if (m_coverQueue.isEmpty()) {
+        statusBar()->showMessage(tr("No covers missing."), 3000);
+        return;
+    }
+    QDir().mkpath(coverCacheDir());
+    fetchNextCover();
+}
+
+void MainWindow::fetchNextCover()
+{
+    if (m_coverQueue.isEmpty()) {
+        statusBar()->showMessage(tr("Downloaded %n cover(s).", nullptr, m_coverFetched), 5000);
+        m_library->updateCount();
+        return;
+    }
+    const quint32 appid = m_coverQueue.takeFirst();
+    statusBar()->showMessage(tr("Downloading covers… %n left", nullptr, int(m_coverQueue.size()) + 1));
+    const QList<QUrl> urls = coverUrls(appid);
+    auto tryUrl = std::make_shared<std::function<void(int)>>();
+    *tryUrl = [this, appid, urls, tryUrl](int i) {
+        if (i >= urls.size()) {
+            QTimer::singleShot(250, this, &MainWindow::fetchNextCover);
+            return;
+        }
+        QNetworkRequest req(urls[i]);
+        req.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("steam-cartographer/%1").arg(QStringLiteral(SLC_VERSION)));
+        req.setTransferTimeout(15000);
+        QNetworkReply *reply = m_net->get(req);
+        connect(reply, &QNetworkReply::finished, this, [this, reply, appid, i, tryUrl] {
+            reply->deleteLater();
+            const QByteArray data = reply->readAll();
+            QImage img;
+            if (reply->error() == QNetworkReply::NoError && img.loadFromData(data) && !img.isNull()) {
+                QSaveFile f(cachedCoverPath(appid));
+                if (f.open(QIODevice::WriteOnly)) {
+                    f.write(data);
+                    if (f.commit()) {
+                        ++m_coverFetched;
+                        m_library->covers()->reload(appid);
+                    }
+                }
+                QTimer::singleShot(250, this, &MainWindow::fetchNextCover); // be gentle with the server
+            } else {
+                (*tryUrl)(i + 1);
+            }
+        });
+    };
+    (*tryUrl)(0);
 }

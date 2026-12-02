@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(SteamLibraryCartographer VERSION 0.5.0 LANGUAGES CXX)
+project(SteamLibraryCartographer VERSION 0.6.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -26,6 +26,7 @@ add_library(slc_core STATIC
     src/core/telemetry.cpp
     src/core/protondb.cpp
     src/core/variants.cpp
+    src/core/covers.cpp
 )
 target_include_directories(slc_core PUBLIC src/core)
 target_link_libraries(slc_core PUBLIC Qt6::Core Qt6::Sql)
@@ -41,6 +42,7 @@ add_executable(steam-cartographer
     src/app/prefixbrowser.cpp
     src/app/variantspanel.cpp
     src/app/theme.cpp
+    src/app/libraryview.cpp
     resources/resources.qrc
 )
 target_link_libraries(steam-cartographer PRIVATE slc_core Qt6::Widgets Qt6::Concurrent Qt6::Network)

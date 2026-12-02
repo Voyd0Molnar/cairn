@@ -96,6 +96,8 @@ public:
         m_x = x;
     }
     void setFilter(const Filter &f);
+    // Only games (and non-Steam shortcuts); installed ones unless the filter asks for others.
+    void setGamesOnly(bool on) { m_gamesOnly = on; }
     bool active() const;
 
     QVariant data(const QModelIndex &index, int role) const override;
@@ -109,4 +111,5 @@ private:
     const ScanResult *m_r = nullptr;
     const AppExtras *m_x = nullptr;
     Filter m_f;
+    bool m_gamesOnly = false;
 };

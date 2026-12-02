@@ -440,6 +440,17 @@ bool MapFilter::appMatches(int ai, int ii) const
 
 bool MapFilter::filterAcceptsRow(int row, const QModelIndex &parent) const
 {
+    if (m_gamesOnly && m_r) {
+        const int ai = sourceModel()->index(row, 0, parent).data(Role::App).toInt();
+        if (ai < 0 || ai >= m_r->apps.size())
+            return false;
+        const AppEntry &a = m_r->apps[ai];
+        if (a.kind != AppKind::Game && a.kind != AppKind::Shortcut)
+            return false;
+        const bool wantsOthers = m_f.mode == Filter::Leftovers || m_f.mode == Filter::NotInstalled;
+        if (a.status != AppStatus::Installed && !wantsOthers)
+            return false;
+    }
     if (!m_r || !active())
         return true;
     const QModelIndex idx = sourceModel()->index(row, 0, parent);
