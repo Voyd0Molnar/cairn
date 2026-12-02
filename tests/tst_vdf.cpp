@@ -5,6 +5,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+#include "appinfo.h"
 #include "vdf.h"
 
 #include <QTest>
@@ -67,6 +68,27 @@ private slots:
         QCOMPARE(s->str(QStringLiteral("appname")), QStringLiteral("Game"));
         QCOMPARE(quint32(s->str(QStringLiteral("appid")).toLongLong()), 0xfffffffeu);
         QVERIFY(!vdf::parseBinary(d.left(20)).root);
+    }
+
+    void platformsFromLaunchOptions()
+    {
+        // Baldur's Gate 3: common/oslist says windows,macos; the Linux build is a launch option.
+        const vdf::ParseResult r = vdf::parseText(
+            "\"appinfo\" { \"common\" { \"oslist\" \"windows,macos\" }"
+            " \"config\" { \"launch\" {"
+            "   \"0\" { \"executable\" \"Launcher\\\\LariLauncher.exe\" \"config\" { \"oslist\" \"windows\" } }"
+            "   \"2\" { \"executable\" \"bin\\\\bg3\" \"config\" { \"oslist\" \"linux\" } } } }"
+            " \"depots\" { \"1086941\" { \"config\" { \"oslist\" \"windows\" } } } }");
+        QVERIFY2(r.root, qPrintable(r.error));
+        const QString os = slc::platformsOf(*r.root);
+        QVERIFY(os.split(QLatin1Char(',')).contains(QStringLiteral("linux")));
+        QVERIFY(os.split(QLatin1Char(',')).contains(QStringLiteral("windows")));
+        // A Linux depot alone counts too.
+        const vdf::ParseResult d = vdf::parseText(
+            "\"appinfo\" { \"common\" { \"oslist\" \"windows\" } \"depots\" { \"5\" { \"config\" { \"oslist\" \"linux\" } } } }");
+        QVERIFY(slc::platformsOf(*d.root).contains(QStringLiteral("linux")));
+        const vdf::ParseResult w = vdf::parseText("\"appinfo\" { \"common\" { \"oslist\" \"windows\" } }");
+        QCOMPARE(slc::platformsOf(*w.root), QStringLiteral("windows"));
     }
 
     void binaryKeyTable()

@@ -23,7 +23,7 @@ struct AppInfo {
     QString name;
     QString type;        // "game", "tool", "config", "application", ... (lower case)
     QString installDir;  // folder name under steamapps/common
-    QString oslist;      // "windows", "windows,linux", ...
+    QString oslist;      // every OS the app ships for, e.g. "windows,macos,linux" (see platformsOf)
 };
 
 // Reads names and types from Steam's cache (appcache/appinfo.vdf, formats v27-v29)
@@ -31,6 +31,11 @@ struct AppInfo {
 // and a message in `error`.
 QHash<quint32, AppInfo> readAppInfo(const QString &path, const QSet<quint32> &wanted, QString *error = nullptr);
 QHash<quint32, AppInfo> readAppInfo(const QByteArray &data, const QSet<quint32> &wanted, QString *error = nullptr);
+
+// Every OS an app ships for. common/oslist alone is not enough: some games
+// (Baldur's Gate 3) list only windows,macos there and add their Linux build
+// as a launch option or a depot with its own oslist.
+QString platformsOf(const vdf::Node &appinfoRoot);
 
 // Calls `fn(appid, tree)` for each wanted entry (all when `wanted` is empty);
 // the tree's root holds the "appinfo" block. Returns false on an unknown format.

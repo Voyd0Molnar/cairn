@@ -96,6 +96,27 @@ bool forEachAppInfo(const QByteArray &d, const QSet<quint32> &wanted,
     return true;
 }
 
+QString platformsOf(const vdf::Node &root)
+{
+    QStringList os;
+    auto add = [&os](const QString &list) {
+        for (const QString &o : list.toLower().split(QLatin1Char(','), Qt::SkipEmptyParts))
+            if (!os.contains(o.trimmed()))
+                os << o.trimmed();
+    };
+    if (const vdf::Node *common = root.at({QStringLiteral("appinfo"), QStringLiteral("common")}))
+        add(common->str(QStringLiteral("oslist")));
+    if (const vdf::Node *launch = root.at({QStringLiteral("appinfo"), QStringLiteral("config"), QStringLiteral("launch")}))
+        for (const vdf::Node &l : launch->children)
+            if (const vdf::Node *cfg = l.child(QStringLiteral("config")))
+                add(cfg->str(QStringLiteral("oslist")));
+    if (const vdf::Node *depots = root.at({QStringLiteral("appinfo"), QStringLiteral("depots")}))
+        for (const vdf::Node &dp : depots->children)
+            if (const vdf::Node *cfg = dp.child(QStringLiteral("config")))
+                add(cfg->str(QStringLiteral("oslist")));
+    return os.join(QLatin1Char(','));
+}
+
 QHash<quint32, AppInfo> readAppInfo(const QByteArray &d, const QSet<quint32> &wanted, QString *error)
 {
     QHash<quint32, AppInfo> out;
@@ -104,7 +125,7 @@ QHash<quint32, AppInfo> readAppInfo(const QByteArray &d, const QSet<quint32> &wa
         if (!common)
             return;
         AppInfo ai{common->str(QStringLiteral("name")), common->str(QStringLiteral("type")).toLower(), {},
-                   common->str(QStringLiteral("oslist")).toLower()};
+                   platformsOf(root)};
         if (const vdf::Node *config = root.at({QStringLiteral("appinfo"), QStringLiteral("config")}))
             ai.installDir = config->str(QStringLiteral("installdir"));
         if (!ai.name.isEmpty())
