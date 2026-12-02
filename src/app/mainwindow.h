@@ -1,0 +1,79 @@
+#pragma once
+
+#include "mapmodel.h"
+
+#include <QFutureWatcher>
+#include <QMainWindow>
+
+#include <atomic>
+#include <memory>
+
+class QCheckBox;
+class QComboBox;
+class QLabel;
+class QLineEdit;
+class QProgressBar;
+class QTabWidget;
+class QTableWidget;
+class QTextBrowser;
+class QTimer;
+class QTreeView;
+class QTableView;
+class QAction;
+
+class MainWindow : public QMainWindow {
+    Q_OBJECT
+public:
+    explicit MainWindow(const QStringList &extraRoots, QWidget *parent = nullptr);
+    ~MainWindow() override;
+
+protected:
+    void closeEvent(QCloseEvent *e) override;
+
+private:
+    void buildUi();
+    void rescan();
+    void scanFinished();
+    void startMeasuring();
+    void stopMeasuring();
+    void applyMeasurement(int app, int item, const DirSize &s);
+    void measuringDone();
+    void applyFilter();
+    void fillFilterCombos();
+    void fillProblems();
+    void updateSummary();
+    void fitSizeColumns();
+    void showDetails(const QModelIndex &proxyIndex);
+    QString selectedPath() const;
+    void openSelected();
+    void copySelected();
+
+    QStringList m_extraRoots;
+    std::unique_ptr<ScanResult> m_result;
+    MapModels m_models;
+    MapFilter *m_treeFilter = nullptr;
+    MapFilter *m_tableFilter = nullptr;
+
+    QFutureWatcher<ScanResult> m_scanWatcher;
+    QFutureWatcher<void> m_measureWatcher;
+    std::shared_ptr<std::atomic_bool> m_cancel;
+    int m_measureTotal = 0;
+    int m_measureDone = 0;
+    QTimer *m_totalsTimer = nullptr;
+
+    QAction *m_rescanAct = nullptr;
+    QAction *m_stopAct = nullptr;
+    QLineEdit *m_search = nullptr;
+    QComboBox *m_libraryCombo = nullptr;
+    QComboBox *m_fsCombo = nullptr;
+    QComboBox *m_modeCombo = nullptr;
+    QCheckBox *m_toolsCheck = nullptr;
+    QTabWidget *m_tabs = nullptr;
+    QTreeView *m_tree = nullptr;
+    QTableView *m_table = nullptr;
+    QTableWidget *m_problems = nullptr;
+    QTextBrowser *m_details = nullptr;
+    QLabel *m_summary = nullptr;
+    QProgressBar *m_progress = nullptr;
+    QString m_selectedPath;
+};

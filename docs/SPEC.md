@@ -1,0 +1,129 @@
+# Steam Library Cartographer — specyfikacja
+
+Wersja dokumentu: 2026-12-02 (po pierwszym przeglądzie).
+
+## Jednym zdaniem
+
+Natywna aplikacja Qt dla Linuksa, która mapuje biblioteki Steama, pliki gier,
+prefixy Protona i shader cache na dyskach i filesystemach, a potem — na wyraźne
+polecenie — robi punkty przywracania prefixów i katalogów gier.
+
+## Problem
+
+Steam rozrzuca dane jednej gry po kilku katalogach i dyskach. Lista gier nie mówi,
+ile zajmuje instalacja, prefix i shader cache, na jakim filesystemie leży każdy
+z tych elementów ani co zostało po grze przeniesionej lub odinstalowanej.
+
+## Zasady
+
+- **Najpierw obserwacja, potem akcja.** Skan niczego nie zmienia.
+- **Bez cichego sprzątania.** Usuwanie nigdy nie jest automatyczne.
+- **Lokalność.** Inwentaryzacja i historia operacji zostają na dysku użytkownika.
+  Sieć tylko dla danych ProtonDB, jeśli użytkownik to włączy.
+- **Jawne ograniczenia.** Aplikacja mówi, czego nie może zrobić i dlaczego.
+- **Wiele dysków.** Każda ścieżka jest rozpatrywana względem swojego mountu.
+- **Użytkownik sam jest swoim supportem.** Czytelne logi, raport tekstowy/JSON z CLI.
+
+## Zakres wersji
+
+### 0.1 — mapa (tylko odczyt)
+
+- Wykrycie instalacji Steama: natywna (`~/.local/share/Steam`, `~/.steam/root`),
+  Flatpak (`~/.var/app/com.valvesoftware.Steam`), Snap.
+- Biblioteki z `steamapps/libraryfolders.vdf`; biblioteki niedostępne (odmontowany
+  dysk) są pokazane razem z listą gier, które Steam tam zapisał.
+- Gry z `appmanifest_<appid>.acf`: nazwa, `installdir`, `StateFlags`, `SizeOnDisk`.
+- Dla każdej gry: `common/<installdir>`, `compatdata/<appid>`, `shadercache/<appid>`
+  — we wszystkich bibliotekach, nie tylko w tej, w której jest gra.
+- Wersja Protona zapisana w prefixie (`compatdata/<appid>/version`).
+- Mount i filesystem każdej ścieżki z `/proc/self/mountinfo` (z subvolume Btrfs),
+  wolne miejsce z `statvfs`.
+- Rozmiary: zajęte bloki (`st_blocks`), bez podążania za symlinkami, bez wychodzenia
+  poza filesystem, z deduplikacją hardlinków. Na CoW-FS opis mówi wprost, że
+  współdzielone extenty są liczone przy każdym pliku.
+- Klasyfikacja wpisów, których nie da się powiązać z zainstalowaną grą — bez
+  fałszywych alarmów dla:
+  - skrótów spoza Steama (AppID ≥ 2³¹, z binarnego `userdata/*/config/shortcuts.vdf`),
+  - narzędzi instalowanych jak gry (Proton, Steam Linux Runtime, Steamworks Common
+    Redistributables 228980),
+  - `compatdata/0` (wewnętrzny prefix Steama),
+  - gier zapisanych w niedostępnej bibliotece.
+- Pozostałości: prefix/cache w innej bibliotece niż gra (Steam używa tego obok gry),
+  katalog w `common/` bez manifestu, prefix/cache gry, która nie jest zainstalowana.
+- Widoki: Mapa (dysk → biblioteka → gra → elementy), Tabela (płaska, sortowalna),
+  Problemy. Filtry: biblioteka, filesystem, stan, tekst.
+- CLI: `steam-cartographer --report [--json]`.
+
+### 0.2 — punkty przywracania
+
+Jeden backend „punkt przywracania katalogu”, używany przez prefixy (0.2) i warianty
+katalogu gry (0.4). Kolejność metod:
+
+1. **Reflink** (`FICLONE` / `copy_file_range`) — Btrfs, XFS, bcachefs, OpenZFS ≥ 2.2
+   z block cloning. Natychmiastowy, CoW, bez roota. Metoda domyślna.
+2. **Natywny snapshot** — tylko gdy katalog już jest subvolume Btrfs / datasetem ZFS.
+   Cartographer nie zamienia katalogów w subvolume.
+3. **Zwykła kopia** — pozostałe filesystemy, z ostrzeżeniem o rozmiarze.
+
+Punkt przywracania prefixu zapisuje wersję Protona (`version`, `config_info`).
+Restore przy innej wersji Protona niż obecna daje ostrzeżenie.
+
+Restore tylko po potwierdzeniu i po sprawdzeniu, czy prefix jest wolny:
+`/proc/*/environ` (`WINEPREFIX`, `STEAM_COMPAT_DATA_PATH`), `wineserver`, proces Steama.
+
+Rejestr operacji i błędów w SQLite.
+
+### 0.3 — Proton i telemetria (panel tylko do odczytu + jawne akcje)
+
+- Aktualny Proton gry z `config/config.vdf` (`CompatToolMapping`).
+- Tier i link ProtonDB (zrzuty danych, licencja ODbL) — z datą i źródłem. Brak
+  danych = brak rekomendacji.
+- Lokalna historia „działało na wersji X” z punktów przywracania i sesji.
+- Zmiana wersji Protona tylko przy zamkniętym Steamie (inaczej Steam nadpisze
+  `config.vdf`), z podglądem zmiany.
+- Czas gry z `userdata/*/config/localconfig.vdf`; frametime z logów CSV MangoHud,
+  jeśli istnieją. Bez logów aplikacja nie pokazuje pomiaru.
+- Ulubione prefixy.
+
+### 0.4 — przeglądarka prefixu i warianty gry
+
+- Przeglądarka prefixu w stylu `C:\` (dosdevices, wyszukiwanie, podstawowe operacje).
+- Warianty katalogu gry jako punkty przywracania z backendu 0.2: wariant czysty
+  i nazwane warianty. Przełączanie przez zamianę katalogu (rename) na tym samym
+  filesystemie — Steam zawsze widzi zwykły katalog, nie symlink.
+- Alternatywa do zbadania: overlay na czas gry przez wrapper w opcjach uruchamiania
+  (`steam-cartographer-run %command%` + `fuse-overlayfs`).
+- Wykrywanie aktualizacji Steama (zmiana `buildid` w manifeście) względem wariantu.
+
+## Poza zakresem
+
+- **Menedżer modów** (load order, `plugins.txt`, LOOT, BSA/BA2, FOMOD, SKSE/F4SE/NVSE,
+  REDmod/CET). Osobny projekt, który może używać backendu wariantów Cartographera.
+  Istniejące narzędzia do porównania: Limo (C++/Qt), MO2 pod Protonem,
+  Nexus Mods App, Jackify (instalator modlist Wabbajacka na Linuksie).
+- Instalowanie i pobieranie gier, zamiennik klienta Steama.
+- Automatyczne kasowanie cache lub prefixów.
+- Gwarancja, że dana wersja Protona działa.
+- Backup plików gry w restore prefixu.
+
+## Ryzyka techniczne
+
+- Biblioteki na różnych dyskach, bind mountach, autofs, symlinkach.
+- Rozmiar przy CoW/reflinkach nie jest jedną dokładną liczbą.
+- Restore nie może kolidować z działającą grą ani Steamem.
+- Proton aktualizuje prefix przy zmianie wersji.
+- Steam przy „verify” i aktualizacji może nadpisać lub usunąć zawartość katalogu gry.
+
+## Kształt implementacji
+
+- C++20, Qt 6 (Widgets), CMake.
+- `slc_core` (tylko QtCore): parser VDF tekstowy i binarny, lokalizacja Steama,
+  skaner bibliotek, mounty, rozmiary. Bez zależności od GUI — testy i CLI na nim.
+- `steam-cartographer`: GUI + CLI.
+- SQLite od 0.2 (rejestr operacji); 0.1 nie trzyma stanu.
+
+## Kryterium sukcesu
+
+Użytkownik z kilkoma bibliotekami na różnych dyskach szybko odpowiada: co Steam
+trzyma gdzie, ile to zajmuje, co jest pozostałością, który prefix da się przywrócić
+— bez ręcznego przeklikiwania katalogów i bez ryzyka cichych zmian.

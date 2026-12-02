@@ -1,0 +1,50 @@
+#include "sizes.h"
+
+#include <QFile>
+#include <QTemporaryDir>
+#include <QTest>
+
+#include <unistd.h>
+
+class TstSizes : public QObject {
+    Q_OBJECT
+private slots:
+    void hardlinksAndSymlinks()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const QString root = dir.path() + QStringLiteral("/m");
+        QVERIFY(QDir().mkpath(root + QStringLiteral("/sub")));
+        QFile f(root + QStringLiteral("/sub/a.bin"));
+        QVERIFY(f.open(QIODevice::WriteOnly));
+        f.write(QByteArray(100000, 'x'));
+        f.close();
+        QVERIFY(::link(QFile::encodeName(f.fileName()).constData(),
+                       QFile::encodeName(root + QStringLiteral("/b.bin")).constData()) == 0);
+        QFile big(dir.path() + QStringLiteral("/outside.bin"));
+        QVERIFY(big.open(QIODevice::WriteOnly));
+        big.write(QByteArray(1000000, 'y'));
+        big.close();
+        QVERIFY(QFile::link(dir.path(), root + QStringLiteral("/loop")));
+
+        const slc::DirSize s = slc::measureDirectory(root);
+        QVERIFY(s.exists);
+        QCOMPARE(s.apparent - (s.apparent % 1000), qint64(100000)); // dirs and link add a little
+        QVERIFY(s.apparent < 200000);                               // hardlink counted once, symlink not followed
+        QCOMPARE(s.files, qint64(4)); // m, sub, loop and one of the two hardlinked names
+        QVERIFY(!s.partial());
+
+        QVERIFY(!slc::measureDirectory(dir.path() + QStringLiteral("/nope")).exists);
+    }
+
+    void cancel()
+    {
+        std::atomic_bool stop{true};
+        QTemporaryDir dir;
+        QVERIFY(QDir().mkpath(dir.path() + QStringLiteral("/x")));
+        QVERIFY(slc::measureDirectory(dir.path(), &stop).cancelled);
+    }
+};
+
+QTEST_GUILESS_MAIN(TstSizes)
+#include "tst_sizes.moc"
