@@ -14,6 +14,11 @@ that version is not installed), lets you change it while Steam is closed,
 shows Steam's local playtime, and reads MangoHud logs for frametime and 1%
 lows. ProtonDB summaries are off by default and fetched only when you ask.
 
+It can keep named variants of a game's install folder (say, Original and
+Modded) and switch between them by swapping two folders in one rename, so
+Steam always sees a plain folder. A prefix browser shows a prefix with Windows
+paths and quick links to saves and settings.
+
 It also finds leftovers: prefixes and caches of uninstalled games, data left
 in the old library after a game moved, folders in `common/` that no manifest
 claims, and second copies of a manifest that Steam no longer points to.
@@ -44,5 +49,5 @@ Restoring is done in the window, where it shows what will change and asks first.
 Sizes are blocks in use. On Btrfs, XFS and ZFS, blocks shared between copies
 (reflinks, snapshots) are counted in each copy.
 
-Plans for the prefix browser and game variants are in
+Design notes and what each version does are in
 [docs/SPEC.md](docs/SPEC.md).

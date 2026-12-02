@@ -1,5 +1,7 @@
 #include "mainwindow.h"
 
+#include "prefixbrowser.h"
+
 #include <QAction>
 #include <QApplication>
 #include <QCheckBox>
@@ -183,15 +185,22 @@ void MainWindow::buildUi()
 
     m_restore = new RestorePanel(&m_db);
     m_telemetry = new TelemetryPanel;
+    m_variants = new VariantsPanel(&m_db);
+    connect(m_variants, &VariantsPanel::gameFilesChanged, this, &MainWindow::rescan);
     connect(m_restore, &RestorePanel::prefixChanged, this, &MainWindow::rescan);
 
     m_tabs = new QTabWidget;
     m_tabs->addTab(m_tree, QIcon::fromTheme(QStringLiteral("folder-tree"), QIcon::fromTheme(QStringLiteral("view-list-tree"))), tr("Map"));
     m_tabs->addTab(m_table, QIcon::fromTheme(QStringLiteral("view-list-details")), tr("Table"));
     m_tabs->addTab(m_restore, QIcon::fromTheme(QStringLiteral("document-revert")), tr("Restore points"));
+    m_tabs->addTab(m_variants, QIcon::fromTheme(QStringLiteral("edit-copy")), tr("Game variants"));
     m_tabs->addTab(m_telemetry, QIcon::fromTheme(QStringLiteral("office-chart-line"), QIcon::fromTheme(QStringLiteral("utilities-system-monitor"))), tr("Telemetry"));
     m_tabs->addTab(m_problems, QIcon::fromTheme(QStringLiteral("dialog-warning")), tr("Problems"));
     m_tabs->addTab(m_restore->logWidget(), QIcon::fromTheme(QStringLiteral("view-history"), QIcon::fromTheme(QStringLiteral("document-open-recent"))), tr("Log"));
+    connect(m_tabs, &QTabWidget::currentChanged, this, [this](int i) {
+        if (m_tabs->widget(i) == m_restore->logWidget() || m_tabs->widget(i) == m_restore)
+            m_restore->refresh(); // other panels write to the log too
+    });
 
     for (QAbstractItemView *v : {static_cast<QAbstractItemView *>(m_tree), static_cast<QAbstractItemView *>(m_table)}) {
         v->setContextMenuPolicy(Qt::CustomContextMenu);
@@ -276,6 +285,7 @@ void MainWindow::scanFinished()
     m_rescanAct->setEnabled(true);
     m_models.build(nullptr);
     m_restore->setScan(nullptr);
+    m_variants->setScan(nullptr);
     m_telemetry->setData(nullptr, {}, {}, {});
     m_curApp = m_curItem = -1;
     ScanBundle b = m_scanWatcher.result();
@@ -288,6 +298,7 @@ void MainWindow::scanFinished()
     m_tableFilter->setScan(m_result.get(), &m_extras);
     m_models.build(m_result.get(), &m_extras);
     m_restore->setScan(m_result.get());
+    m_variants->setScan(m_result.get());
     updateActions();
     fillFilterCombos();
     fillProblems();
@@ -610,9 +621,12 @@ void MainWindow::showDetails(const QModelIndex &proxyIndex)
                                 .arg(a.appid)
                                 .arg(QString::fromLatin1(QUrl::toPercentEncoding(d.path)))
                                 .arg(fav ? tr("Remove prefix from favourites") : tr("Add prefix to favourites"))
-                                .arg(tr("Open drive C:"))
+                                .arg(tr("Browse prefix (C:\\)"))
                         + (d.leftover != Leftover::None ? QStringLiteral(" <small>(%1)</small>").arg(esc(d.path)) : QString());
                 }
+            const QString variants = m_variants->summaryFor(a.appid);
+            if (!variants.isEmpty())
+                html += QStringLiteral("<p>%1 <a href='slc:variants:%2'>%3</a></p>").arg(variants).arg(a.appid).arg(tr("Variants…"));
             const QList<RestorePoint> pts = m_restore->pointsFor(a.appid);
             if (!pts.isEmpty())
                 html += tr("<p><b>Restore points:</b> %n, newest from %1 (see the Restore points tab).</p>", nullptr,
@@ -703,9 +717,9 @@ void MainWindow::contextMenu(QAbstractItemView *view, const QPoint &pos)
             menu.addAction(QIcon::fromTheme(fav ? QStringLiteral("starred") : QStringLiteral("non-starred")),
                            fav ? tr("Remove prefix from favourites") : tr("Add prefix to favourites"), this,
                            [this, path, id] { toggleFavourite(path, id); });
-            menu.addAction(QIcon::fromTheme(QStringLiteral("drive-harddisk")), tr("Open drive C:"), this, [path] {
-                QDesktopServices::openUrl(QUrl::fromLocalFile(path + QStringLiteral("/pfx/drive_c")));
-            });
+            const QString name = a.name;
+            menu.addAction(QIcon::fromTheme(QStringLiteral("drive-harddisk")), tr("Browse prefix (C:\\)…"), this,
+                           [this, path, id, name] { browsePrefix(path, id, name); });
         }
         if (a.status == AppStatus::Installed && (a.kind == AppKind::Game || a.kind == AppKind::Shortcut)) {
             menu.addSeparator();
@@ -715,6 +729,10 @@ void MainWindow::contextMenu(QAbstractItemView *view, const QPoint &pos)
                 const quint32 id = a.appid;
                 menu.addAction(QIcon::fromTheme(QStringLiteral("download")), tr("Ask ProtonDB"), this,
                                [this, id] { fetchProtonDb(id, false); });
+                menu.addAction(QIcon::fromTheme(QStringLiteral("edit-copy")), tr("Game variants…"), this, [this, id] {
+                    m_variants->showApp(id);
+                    m_tabs->setCurrentWidget(m_variants);
+                });
             }
         }
         menu.addSeparator();
@@ -891,7 +909,18 @@ void MainWindow::detailsLink(const QUrl &url)
         toggleFavourite(QUrl::fromPercentEncoding(parts.mid(2).join(QLatin1Char(':')).toUtf8()), id);
     } else if (what == QLatin1String("drivec")) {
         const QString path = QUrl::fromPercentEncoding(parts.mid(1).join(QLatin1Char(':')).toUtf8());
-        QDesktopServices::openUrl(QUrl::fromLocalFile(path + QStringLiteral("/pfx/drive_c")));
+        QString name;
+        quint32 appid = 0;
+        for (const AppEntry &a : m_result->apps)
+            for (const DataItem &d : a.items)
+                if (d.path == path) {
+                    name = a.name;
+                    appid = a.appid;
+                }
+        browsePrefix(path, appid, name);
+    } else if (what == QLatin1String("variants")) {
+        m_variants->showApp(id);
+        m_tabs->setCurrentWidget(m_variants);
     }
 }
 
@@ -1108,4 +1137,14 @@ void MainWindow::openSettings()
         rescan();
     else
         showDetails(m_lastDetails);
+}
+
+void MainWindow::browsePrefix(const QString &prefixPath, quint32 appid, const QString &appName)
+{
+    if (!QFileInfo(prefixPath + QStringLiteral("/pfx")).isDir()) {
+        QMessageBox::information(this, tr("Browse prefix"), tr("%1 has no pfx folder yet.").arg(prefixPath));
+        return;
+    }
+    auto *b = new PrefixBrowser(prefixPath, appid, appName, &m_db, this);
+    b->show();
 }

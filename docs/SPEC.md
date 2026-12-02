@@ -127,6 +127,26 @@ czego żadne lokalne źródło dziś nie daje.
   (`steam-cartographer-run %command%` + `fuse-overlayfs`).
 - Wykrywanie aktualizacji Steama (zmiana `buildid` w manifeście) względem wariantu.
 
+**Stan (0.4.0):** zrobione:
+- Przeglądarka prefixu: dyski z `pfx/dosdevices`, pasek adresu w ścieżkach Windows (bez rozróżniania
+  wielkości liter), skróty do Documents, Saved Games, AppData itd., wyszukiwanie bez wchodzenia
+  w linki dysków. Zmiany są dozwolone tylko wewnątrz prefixu: nowy folder, zmiana nazwy,
+  kopiowanie plików do środka bez nadpisywania, usuwanie do kosza. Wszystko trafia do dziennika.
+  Programy Windows (.exe, .bat, .msi…) nie są uruchamiane z przeglądarki.
+- Warianty gry: pierwszy wariant to nazwane bieżące pliki (bez kopii), kolejne to reflinkowe kopie
+  w `<biblioteka>/.cartographer/variants/<appid>/data-<id>`. Przełączenie to `RENAME_EXCHANGE`
+  i rename z dziennikiem w `variants.json`. Przerwane przełączenie jest dokańczane przy następnym
+  otwarciu, rozpoznane po numerze i-węzła.
+- Blokady: gra uruchomiona (cwd, exe, argumenty, także ścieżki `Z:\` z Wine), Steam zajęty grą
+  (`StateFlags` ≠ 4), inny filesystem albo subvolume Btrfs (rename niemożliwy).
+- Ostrzeżenia o buildzie: żywy wariant starszy niż aktualizacja Steama, przełączenie na wariant
+  z innego buildu.
+- Pomiar na kopii Barony (13 904 pliki, 1,3 GiB): kopia wariantu 442 ms, przełączenie 1 ms,
+  0 B dodatkowego miejsca na Btrfs.
+
+Nie zrobione: overlay `fuse-overlayfs` na czas gry. Swap folderów wystarcza i nie wymaga wrappera
+w opcjach uruchamiania.
+
 ## Poza zakresem
 
 - **Menedżer modów** (load order, `plugins.txt`, LOOT, BSA/BA2, FOMOD, SKSE/F4SE/NVSE,

@@ -3,6 +3,7 @@
 #include "mapmodel.h"
 #include "restorepanel.h"
 #include "telemetrypanel.h"
+#include "variantspanel.h"
 #include "localdb.h"
 #include "proton.h"
 #include "protondb.h"
@@ -79,6 +80,7 @@ private:
     void detailsLink(const QUrl &url);
     void logOp(const Operation &op);
     void addSideProblems();
+    void browsePrefix(const QString &prefixPath, quint32 appid, const QString &appName);
 
     QStringList m_extraRoots;
     std::unique_ptr<ScanResult> m_result;
@@ -98,6 +100,7 @@ private:
     QAction *m_createPointAct = nullptr;
     RestorePanel *m_restore = nullptr;
     TelemetryPanel *m_telemetry = nullptr;
+    VariantsPanel *m_variants = nullptr;
     LocalDb m_db;
     QList<ProtonInfo> m_proton;
     AppExtras m_extras;

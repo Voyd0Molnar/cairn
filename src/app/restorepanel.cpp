@@ -1,5 +1,7 @@
 #include "restorepanel.h"
 
+#include "progress.h"
+
 #include <QComboBox>
 #include <QDesktopServices>
 #include <QDialog>
@@ -36,32 +38,6 @@ QString methodText(const QString &m)
     if (m == QLatin1String("reflink+copy"))
         return QObject::tr("reflink + copy");
     return QObject::tr("full copy");
-}
-
-// Runs `fn(cancel, progress)` in a worker thread behind a modal progress dialog.
-template<typename R, typename F>
-R runWithProgress(QWidget *parent, const QString &title, F fn)
-{
-    QProgressDialog dlg(title, QObject::tr("Cancel"), 0, 0, parent);
-    dlg.setWindowModality(Qt::WindowModal);
-    dlg.setMinimumDuration(300);
-    dlg.setAutoClose(false);
-    dlg.setAutoReset(false);
-    auto cancel = std::make_shared<std::atomic_bool>(false);
-    QObject::connect(&dlg, &QProgressDialog::canceled, [cancel] { cancel->store(true); });
-    QPointer<QProgressDialog> guard(&dlg);
-    CopyProgress progress = [guard, title](qint64 files, qint64 bytes) {
-        QMetaObject::invokeMethod(qApp, [guard, title, files, bytes] {
-            if (guard)
-                guard->setLabelText(QObject::tr("%1\n%n file(s), %2", nullptr, int(files)).arg(title, formatBytes(bytes)));
-        }, Qt::QueuedConnection);
-    };
-    QFutureWatcher<R> watcher;
-    QEventLoop loop;
-    QObject::connect(&watcher, &QFutureWatcher<R>::finished, &loop, &QEventLoop::quit);
-    watcher.setFuture(QtConcurrent::run([fn, cancel, progress] { return fn(cancel.get(), progress); }));
-    loop.exec(QEventLoop::ExcludeUserInputEvents);
-    return watcher.result();
 }
 
 } // namespace
@@ -241,6 +217,13 @@ void RestorePanel::fillLog()
         {QStringLiteral("create-restore-point"), tr("Create restore point")},
         {QStringLiteral("restore"), tr("Restore prefix")},
         {QStringLiteral("set-proton"), tr("Change Proton version")},
+        {QStringLiteral("prefix-file"), tr("File in prefix")},
+        {QStringLiteral("variant-start"), tr("Name game files")},
+        {QStringLiteral("variant-copy"), tr("New game variant")},
+        {QStringLiteral("variant-switch"), tr("Switch game variant")},
+        {QStringLiteral("variant-rename"), tr("Rename game variant")},
+        {QStringLiteral("variant-delete"), tr("Delete game variant")},
+        {QStringLiteral("variant-recover"), tr("Finish interrupted switch")},
         {QStringLiteral("delete-restore-point"), tr("Delete restore point")}};
     for (int i = 0; i < ops.size(); ++i) {
         const Operation &o = ops[i];
