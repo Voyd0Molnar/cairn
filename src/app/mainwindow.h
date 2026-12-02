@@ -2,6 +2,10 @@
 
 #include "mapmodel.h"
 #include "restorepanel.h"
+#include "telemetrypanel.h"
+#include "localdb.h"
+#include "proton.h"
+#include "protondb.h"
 
 #include <QFutureWatcher>
 #include <QMainWindow>
@@ -21,6 +25,17 @@ class QTimer;
 class QTreeView;
 class QTableView;
 class QAction;
+class QNetworkAccessManager;
+class QUrl;
+
+// Everything read in the background on a rescan.
+struct ScanBundle {
+    ScanResult scan;
+    QList<ProtonInfo> proton;
+    QList<Playtime> playtime;
+    QList<LogSource> logSources;
+    QList<Session> sessions;
+};
 class QAbstractItemView;
 
 class MainWindow : public QMainWindow {
@@ -53,6 +68,17 @@ private:
     void createRestorePoint();
     QPair<int, int> currentAppItem() const;
     void updateActions();
+    void computeExtras();
+    const ProtonInfo *protonFor(const AppEntry &a) const;
+    QString protonHtml(const AppEntry &a) const;
+    void changeProton(int app);
+    void fetchProtonDb(quint32 appid, bool quiet);
+    void fetchProtonDbAll();
+    void toggleFavourite(const QString &prefixPath, quint32 appid);
+    void openSettings();
+    void detailsLink(const QUrl &url);
+    void logOp(const Operation &op);
+    void addSideProblems();
 
     QStringList m_extraRoots;
     std::unique_ptr<ScanResult> m_result;
@@ -60,7 +86,7 @@ private:
     MapFilter *m_treeFilter = nullptr;
     MapFilter *m_tableFilter = nullptr;
 
-    QFutureWatcher<ScanResult> m_scanWatcher;
+    QFutureWatcher<ScanBundle> m_scanWatcher;
     QFutureWatcher<void> m_measureWatcher;
     std::shared_ptr<std::atomic_bool> m_cancel;
     int m_measureTotal = 0;
@@ -71,6 +97,14 @@ private:
     QAction *m_stopAct = nullptr;
     QAction *m_createPointAct = nullptr;
     RestorePanel *m_restore = nullptr;
+    TelemetryPanel *m_telemetry = nullptr;
+    LocalDb m_db;
+    QList<ProtonInfo> m_proton;
+    AppExtras m_extras;
+    QNetworkAccessManager *m_net = nullptr;
+    QSet<quint32> m_protonDbPending;
+    QList<quint32> m_protonDbQueue;
+    QModelIndex m_lastDetails;
     int m_curApp = -1;
     int m_curItem = -1;
     QLineEdit *m_search = nullptr;

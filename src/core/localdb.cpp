@@ -1,4 +1,4 @@
-#include "oplog.h"
+#include "localdb.h"
 
 #include <QDir>
 #include <QFileInfo>
@@ -10,9 +10,9 @@
 
 namespace slc {
 
-OpLog::OpLog() : m_connection(QStringLiteral("oplog-") + QUuid::createUuid().toString(QUuid::WithoutBraces)) {}
+LocalDb::LocalDb() : m_connection(QStringLiteral("localdb-") + QUuid::createUuid().toString(QUuid::WithoutBraces)) {}
 
-OpLog::~OpLog()
+LocalDb::~LocalDb()
 {
     {
         QSqlDatabase db = QSqlDatabase::database(m_connection, false);
@@ -23,13 +23,13 @@ OpLog::~OpLog()
         QSqlDatabase::removeDatabase(m_connection);
 }
 
-QString OpLog::defaultPath()
+QString LocalDb::defaultPath()
 {
     return QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation)
-        + QStringLiteral("/steam-cartographer/operations.sqlite");
+        + QStringLiteral("/steam-cartographer/cartographer.sqlite");
 }
 
-bool OpLog::open(const QString &path)
+bool LocalDb::open(const QString &path)
 {
     m_path = path;
     QDir().mkpath(QFileInfo(path).path());
@@ -45,19 +45,88 @@ bool OpLog::open(const QString &path)
                                " id INTEGER PRIMARY KEY AUTOINCREMENT,"
                                " at TEXT NOT NULL, action TEXT NOT NULL, appid INTEGER, app TEXT,"
                                " source TEXT, target TEXT, method TEXT, ok INTEGER NOT NULL,"
-                               " message TEXT, bytes INTEGER)"))) {
+                               " message TEXT, bytes INTEGER)"))
+        || !q.exec(QStringLiteral("CREATE TABLE IF NOT EXISTS favourites ("
+                                  " path TEXT PRIMARY KEY, appid INTEGER NOT NULL, added TEXT NOT NULL)"))
+        || !q.exec(QStringLiteral("CREATE TABLE IF NOT EXISTS protondb ("
+                                  " appid INTEGER PRIMARY KEY, fetched TEXT NOT NULL, json BLOB NOT NULL)"))) {
         m_error = q.lastError().text();
         return false;
     }
     return true;
 }
 
-bool OpLog::isOpen() const
+bool LocalDb::setFavourite(const QString &path, quint32 appid, bool on)
+{
+    QSqlDatabase db = QSqlDatabase::database(m_connection, false);
+    if (!db.isOpen())
+        return false;
+    QSqlQuery q(db);
+    if (on) {
+        q.prepare(QStringLiteral("INSERT OR REPLACE INTO favourites (path, appid, added) VALUES (?, ?, ?)"));
+        q.addBindValue(path);
+        q.addBindValue(qint64(appid));
+        q.addBindValue(QDateTime::currentDateTime().toString(Qt::ISODate));
+    } else {
+        q.prepare(QStringLiteral("DELETE FROM favourites WHERE path = ?"));
+        q.addBindValue(path);
+    }
+    if (!q.exec()) {
+        m_error = q.lastError().text();
+        return false;
+    }
+    return true;
+}
+
+QHash<QString, quint32> LocalDb::favourites() const
+{
+    QHash<QString, quint32> out;
+    QSqlDatabase db = QSqlDatabase::database(m_connection, false);
+    if (!db.isOpen())
+        return out;
+    QSqlQuery q(db);
+    if (q.exec(QStringLiteral("SELECT path, appid FROM favourites")))
+        while (q.next())
+            out.insert(q.value(0).toString(), quint32(q.value(1).toLongLong()));
+    return out;
+}
+
+bool LocalDb::storeProtonDb(quint32 appid, const QByteArray &json, const QDateTime &fetched)
+{
+    QSqlDatabase db = QSqlDatabase::database(m_connection, false);
+    if (!db.isOpen())
+        return false;
+    QSqlQuery q(db);
+    q.prepare(QStringLiteral("INSERT OR REPLACE INTO protondb (appid, fetched, json) VALUES (?, ?, ?)"));
+    q.addBindValue(qint64(appid));
+    q.addBindValue(fetched.toString(Qt::ISODate));
+    q.addBindValue(json);
+    if (!q.exec()) {
+        m_error = q.lastError().text();
+        return false;
+    }
+    return true;
+}
+
+QPair<QByteArray, QDateTime> LocalDb::protonDb(quint32 appid) const
+{
+    QSqlDatabase db = QSqlDatabase::database(m_connection, false);
+    if (!db.isOpen())
+        return {};
+    QSqlQuery q(db);
+    q.prepare(QStringLiteral("SELECT json, fetched FROM protondb WHERE appid = ?"));
+    q.addBindValue(qint64(appid));
+    if (!q.exec() || !q.next())
+        return {};
+    return {q.value(0).toByteArray(), QDateTime::fromString(q.value(1).toString(), Qt::ISODate)};
+}
+
+bool LocalDb::isOpen() const
 {
     return QSqlDatabase::database(m_connection, false).isOpen();
 }
 
-bool OpLog::add(const Operation &op)
+bool LocalDb::add(const Operation &op)
 {
     QSqlDatabase db = QSqlDatabase::database(m_connection, false);
     if (!db.isOpen())
@@ -82,7 +151,7 @@ bool OpLog::add(const Operation &op)
     return true;
 }
 
-QList<Operation> OpLog::recent(int limit) const
+QList<Operation> LocalDb::recent(int limit) const
 {
     QList<Operation> out;
     QSqlDatabase db = QSqlDatabase::database(m_connection, false);

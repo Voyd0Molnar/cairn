@@ -3,6 +3,7 @@
 #include "scanner.h"
 
 #include <QHash>
+#include <QSet>
 #include <QSortFilterProxyModel>
 #include <QStandardItemModel>
 
@@ -20,22 +21,31 @@ enum {
 
 enum class NodeType { Device, Library, App, Item };
 
+// Facts from outside the scan shown next to it: Proton setting, playtime, favourites.
+struct AppExtras {
+    QHash<quint32, QString> tool;        // what Steam runs the game with, as text
+    QSet<quint32> toolMissing;           // the configured tool is not installed
+    QHash<quint32, qint64> minutes;      // playtime
+    QSet<QString> favPaths;              // favourite prefixes
+};
+
 // Builds the Map tree (device -> library -> app -> data item) and the flat
 // Table from a ScanResult, and refreshes size cells as measurements come in.
 class MapModels {
 public:
     MapModels();
 
-    void build(const ScanResult *r);
+    void build(const ScanResult *r, const AppExtras *extras = nullptr);
     void itemMeasured(int app, int item);
+    void favouritesChanged();
     void refreshTotals();
 
     QStandardItemModel *tree() { return &m_tree; }
     QStandardItemModel *table() { return &m_table; }
 
     enum TreeCol { TName, TSize, TInfo, TPath, TreeColumns };
-    enum TableCol { CName, CAppId, CKind, CStatus, CLibrary, CFs, CGame, CPrefix, CCache, CWorkshop,
-                    CDownload, CLeftover, CTotal, CProton, TableColumns };
+    enum TableCol { CName, CFav, CAppId, CKind, CStatus, CLibrary, CFs, CGame, CPrefix, CCache, CWorkshop,
+                    CDownload, CLeftover, CTotal, CPlaytime, CTool, CProton, TableColumns };
 
 private:
     void setSize(QStandardItem *cell, qint64 bytes, bool partial = false, bool pending = false);
@@ -43,6 +53,7 @@ private:
     void fillAppRow(int app);
 
     const ScanResult *r = nullptr;
+    const AppExtras *m_x = nullptr;
     QStandardItemModel m_tree;
     QStandardItemModel m_table;
     // Size cells to refresh: (app, item) -> tree cell; app -> tree app cells (one per library);
@@ -57,14 +68,18 @@ struct Filter {
     QString text;
     int library = -1;            // -1 = all
     QString fsType;              // empty = all
-    enum Mode { All, Leftovers, Installed, NotInstalled } mode = All;
+    enum Mode { All, Leftovers, Installed, NotInstalled, Favourites } mode = All;
     bool showTools = true;
 };
 
 class MapFilter : public QSortFilterProxyModel {
 public:
     explicit MapFilter(QObject *parent = nullptr);
-    void setScan(const ScanResult *r) { m_r = r; }
+    void setScan(const ScanResult *r, const AppExtras *x = nullptr)
+    {
+        m_r = r;
+        m_x = x;
+    }
     void setFilter(const Filter &f);
     bool active() const;
 
@@ -75,5 +90,6 @@ private:
     bool appMatches(int app, int item) const;
 
     const ScanResult *m_r = nullptr;
+    const AppExtras *m_x = nullptr;
     Filter m_f;
 };

@@ -74,6 +74,7 @@ private:
     Tok next(QString &out)
     {
         skipSpaceAndComments();
+        m_tokStart = m_p;
         if (m_p >= m_d.size())
             return Tok::End;
         const char c = m_d[m_p];
@@ -158,18 +159,22 @@ private:
                 m_error = QStringLiteral("block without a key");
                 return false;
             }
+            const qsizetype keyStart = m_tokStart;
             skipConditional();
             Node n;
             n.key = key;
+            n.begin = keyStart;
             QString val;
             const Tok vt = next(val);
             if (vt == Tok::String) {
                 n.value = val;
+                n.end = m_p;
                 skipConditional();
             } else if (vt == Tok::Open) {
                 n.isObject = true;
                 if (!parseBody(n, false))
                     return false;
+                n.end = m_p; // just past the closing brace
             } else {
                 if (vt != Tok::Error)
                     m_error = QStringLiteral("key \"%1\" has no value").arg(key);
@@ -183,6 +188,7 @@ private:
 
     const QByteArray &m_d;
     qsizetype m_p = 0;
+    qsizetype m_tokStart = 0;
     int m_line = 1;
     int m_depth = 0;
     QString m_error;

@@ -97,6 +97,26 @@ subvolume, a usunięcie snapshotu bez roota wymaga opcji montowania
   jeśli istnieją. Bez logów aplikacja nie pokazuje pomiaru.
 - Ulubione prefixy.
 
+**Stan (0.3.0):** zrobione:
+- Mapa nazw narzędzi z `appinfo.vdf` (app 891390, np. `proton_11` → Proton 11.0-3) oraz własnych narzędzi
+  z `compatibilitytools.d`. Kolumna „Runs with” pokazuje ustawienie per gra, domyślne albo „native”.
+  Jeśli ustawione narzędzie nie jest zainstalowane, trafia to do Problemów.
+- Zmiana wersji Protona dotyka tylko pola `name` jednego wpisu w `config.vdf`; reszta pliku zostaje
+  bajt w bajt. Przed zapisem robiona jest kopia w `config-backups/`, a przy działającym Steamie
+  zmiana jest odrzucana. Operacja trafia do dziennika.
+- ProtonDB (endpoint `reports/summaries/<appid>.json`) jest domyślnie wyłączone i odpytywane tylko
+  na żądanie. Wyniki są cache'owane w SQLite razem z datą. Przy pewności low/inadequate albo poniżej
+  5 raportów aplikacja nie podaje werdyktu.
+- Czas gry per użytkownik z `localconfig.vdf`, ze źródłem i datą zapisu pliku.
+- Logi MangoHud z `output_folder` (i folderów dodanych w Ustawieniach). Statystyki to średni frametime,
+  mediana, średnie FPS, 1% i 0.1% low. Jeśli MangoHud zapisał `_summary.csv`, liczby pochodzą z niego
+  (z każdej klatki); w przeciwnym razie z próbek, z jawną adnotacją, że lowy są przybliżone.
+  Sesje są dopasowywane do gier po nazwie, katalogu instalacji albo `.exe` w środku.
+- Ulubione prefixy w SQLite, filtr „Favourite prefixes” i skrót „Open drive C:”.
+
+Nie zrobione: historia „działało na wersji X”. Wymaga zapisu sesji z wersją Protona,
+czego żadne lokalne źródło dziś nie daje.
+
 ### 0.4 — przeglądarka prefixu i warianty gry
 
 - Przeglądarka prefixu w stylu `C:\` (dosdevices, wyszukiwanie, podstawowe operacje).

@@ -9,6 +9,11 @@ Btrfs, XFS, bcachefs and ZFS 2.2+ the copy is a reflink: instant, and it takes
 no extra space until the prefix changes. Restoring is refused while the game
 runs, and the state it replaces is saved first. Every change goes to a log.
 
+For each game it shows the Proton version Steam is set to use (and warns when
+that version is not installed), lets you change it while Steam is closed,
+shows Steam's local playtime, and reads MangoHud logs for frametime and 1%
+lows. ProtonDB summaries are off by default and fetched only when you ask.
+
 It also finds leftovers: prefixes and caches of uninstalled games, data left
 in the old library after a game moved, folders in `common/` that no manifest
 claims, and second copies of a manifest that Steam no longer points to.
@@ -39,5 +44,5 @@ Restoring is done in the window, where it shows what will change and asks first.
 Sizes are blocks in use. On Btrfs, XFS and ZFS, blocks shared between copies
 (reflinks, snapshots) are counted in each copy.
 
-Plans for Proton info, telemetry and game variants are in
+Plans for the prefix browser and game variants are in
 [docs/SPEC.md](docs/SPEC.md).

@@ -5,6 +5,14 @@
 #include <QCheckBox>
 #include <QClipboard>
 #include <QCloseEvent>
+#include <QDialog>
+#include <QDialogButtonBox>
+#include <QFormLayout>
+#include <QMessageBox>
+#include <QNetworkAccessManager>
+#include <QNetworkReply>
+#include <QPlainTextEdit>
+#include <QToolButton>
 #include <QComboBox>
 #include <QDesktopServices>
 #include <QFileInfo>
@@ -51,12 +59,15 @@ MainWindow::MainWindow(const QStringList &extraRoots, QWidget *parent)
     setWindowTitle(tr("Steam Library Cartographer"));
     setWindowIcon(QIcon::fromTheme(QStringLiteral("io.github.re_v0.SteamLibraryCartographer"),
                                    QIcon::fromTheme(QStringLiteral("folder-games"))));
+    if (!m_db.open())
+        qWarning("Cannot open %s: %s", qPrintable(m_db.path()), qPrintable(m_db.error()));
+    m_net = new QNetworkAccessManager(this);
     buildUi();
 
     m_totalsTimer = new QTimer(this);
     m_totalsTimer->setInterval(300);
     connect(m_totalsTimer, &QTimer::timeout, this, [this] { m_models.refreshTotals(); updateSummary(); });
-    connect(&m_scanWatcher, &QFutureWatcher<ScanResult>::finished, this, &MainWindow::scanFinished);
+    connect(&m_scanWatcher, &QFutureWatcher<ScanBundle>::finished, this, &MainWindow::scanFinished);
     connect(&m_measureWatcher, &QFutureWatcher<void>::finished, this, &MainWindow::measuringDone);
 
     QSettings s;
@@ -94,6 +105,19 @@ void MainWindow::buildUi()
                                      this, &MainWindow::createRestorePoint);
     m_createPointAct->setEnabled(false);
     m_createPointAct->setToolTip(tr("Save a copy of the selected game's Proton prefix"));
+    auto *more = new QToolButton;
+    more->setIcon(QIcon::fromTheme(QStringLiteral("application-menu"), QIcon::fromTheme(QStringLiteral("open-menu"))));
+    more->setText(tr("More"));
+    more->setPopupMode(QToolButton::InstantPopup);
+    auto *moreMenu = new QMenu(more);
+    moreMenu->addAction(QIcon::fromTheme(QStringLiteral("configure")), tr("Settings…"), this, &MainWindow::openSettings);
+    moreMenu->addAction(QIcon::fromTheme(QStringLiteral("download")), tr("Ask ProtonDB about all installed games"), this,
+                        &MainWindow::fetchProtonDbAll);
+    moreMenu->addAction(QIcon::fromTheme(QStringLiteral("folder")), tr("Open Cartographer's data folder"), this, [] {
+        QDesktopServices::openUrl(QUrl::fromLocalFile(QFileInfo(LocalDb::defaultPath()).path()));
+    });
+    more->setMenu(moreMenu);
+    tb->addWidget(more);
     tb->addSeparator();
 
     m_search = new QLineEdit;
@@ -113,6 +137,7 @@ void MainWindow::buildUi()
     m_modeCombo->addItem(tr("Leftovers only"), int(Filter::Leftovers));
     m_modeCombo->addItem(tr("Installed"), int(Filter::Installed));
     m_modeCombo->addItem(tr("Not installed"), int(Filter::NotInstalled));
+    m_modeCombo->addItem(tr("Favourite prefixes"), int(Filter::Favourites));
     tb->addWidget(m_modeCombo);
     m_toolsCheck = new QCheckBox(tr("Proton and runtimes"));
     m_toolsCheck->setChecked(true);
@@ -156,13 +181,15 @@ void MainWindow::buildUi()
     m_problems->verticalHeader()->hide();
     m_problems->horizontalHeader()->setStretchLastSection(true);
 
-    m_restore = new RestorePanel;
+    m_restore = new RestorePanel(&m_db);
+    m_telemetry = new TelemetryPanel;
     connect(m_restore, &RestorePanel::prefixChanged, this, &MainWindow::rescan);
 
     m_tabs = new QTabWidget;
     m_tabs->addTab(m_tree, QIcon::fromTheme(QStringLiteral("folder-tree"), QIcon::fromTheme(QStringLiteral("view-list-tree"))), tr("Map"));
     m_tabs->addTab(m_table, QIcon::fromTheme(QStringLiteral("view-list-details")), tr("Table"));
     m_tabs->addTab(m_restore, QIcon::fromTheme(QStringLiteral("document-revert")), tr("Restore points"));
+    m_tabs->addTab(m_telemetry, QIcon::fromTheme(QStringLiteral("office-chart-line"), QIcon::fromTheme(QStringLiteral("utilities-system-monitor"))), tr("Telemetry"));
     m_tabs->addTab(m_problems, QIcon::fromTheme(QStringLiteral("dialog-warning")), tr("Problems"));
     m_tabs->addTab(m_restore->logWidget(), QIcon::fromTheme(QStringLiteral("view-history"), QIcon::fromTheme(QStringLiteral("document-open-recent"))), tr("Log"));
 
@@ -173,6 +200,7 @@ void MainWindow::buildUi()
 
     m_details = new QTextBrowser;
     m_details->setOpenLinks(false);
+    connect(m_details, &QTextBrowser::anchorClicked, this, &MainWindow::detailsLink);
     auto *openBtn = new QPushButton(QIcon::fromTheme(QStringLiteral("document-open-folder")), tr("Open folder"));
     auto *copyBtn = new QPushButton(QIcon::fromTheme(QStringLiteral("edit-copy")), tr("Copy path"));
     connect(openBtn, &QPushButton::clicked, this, &MainWindow::openSelected);
@@ -229,7 +257,18 @@ void MainWindow::rescan()
     m_summary->setText(tr("Reading Steam's files…"));
     ScanOptions opt;
     opt.extraRoots = m_extraRoots;
-    m_scanWatcher.setFuture(QtConcurrent::run([opt] { return scanSteam(opt); }));
+    const QStringList extraLogs = QSettings().value(QStringLiteral("telemetry/logFolders")).toStringList();
+    m_scanWatcher.setFuture(QtConcurrent::run([opt, extraLogs] {
+        ScanBundle b;
+        b.scan = scanSteam(opt);
+        for (const SteamRoot &root : b.scan.roots)
+            b.proton << readProtonInfo(b.scan, root);
+        b.playtime = readPlaytime(b.scan.roots);
+        b.logSources = mangoHudLogFolders(QDir::homePath(), extraLogs);
+        b.sessions = readMangoHudLogs(b.logSources);
+        matchSessions(b.sessions, b.scan);
+        return b;
+    }));
 }
 
 void MainWindow::scanFinished()
@@ -237,11 +276,17 @@ void MainWindow::scanFinished()
     m_rescanAct->setEnabled(true);
     m_models.build(nullptr);
     m_restore->setScan(nullptr);
+    m_telemetry->setData(nullptr, {}, {}, {});
     m_curApp = m_curItem = -1;
-    m_result = std::make_unique<ScanResult>(m_scanWatcher.result());
-    m_treeFilter->setScan(m_result.get());
-    m_tableFilter->setScan(m_result.get());
-    m_models.build(m_result.get());
+    ScanBundle b = m_scanWatcher.result();
+    m_result = std::make_unique<ScanResult>(std::move(b.scan));
+    m_proton = b.proton;
+    m_telemetry->setData(m_result.get(), b.playtime, b.logSources, b.sessions);
+    computeExtras();
+    addSideProblems();
+    m_treeFilter->setScan(m_result.get(), &m_extras);
+    m_tableFilter->setScan(m_result.get(), &m_extras);
+    m_models.build(m_result.get(), &m_extras);
     m_restore->setScan(m_result.get());
     updateActions();
     fillFilterCombos();
@@ -448,6 +493,7 @@ void MainWindow::updateSummary()
 
 void MainWindow::showDetails(const QModelIndex &proxyIndex)
 {
+    m_lastDetails = proxyIndex;
     m_selectedPath.clear();
     m_curApp = proxyIndex.isValid() ? proxyIndex.data(Role::App).toInt() : -1;
     m_curItem = proxyIndex.isValid() ? proxyIndex.data(Role::Item).toInt() : -1;
@@ -543,6 +589,30 @@ void MainWindow::showDetails(const QModelIndex &proxyIndex)
         for (const QString &n : a.notes)
             html += QStringLiteral("<p><i>%1</i></p>").arg(esc(n));
         if (a.status != AppStatus::Unmanaged) {
+            html += protonHtml(a);
+            const qint64 minutes = m_telemetry->minutesFor(a.appid);
+            const QList<Session> sessions = m_telemetry->sessionsFor(a.appid);
+            if (minutes > 0 || !sessions.isEmpty()) {
+                html += QStringLiteral("<p>");
+                if (minutes > 0)
+                    html += tr("<b>Playtime:</b> %1 (Steam's local record). ").arg(formatMinutes(minutes));
+                if (!sessions.isEmpty())
+                    html += tr("<b>MangoHud:</b> %n session(s), last %1 with %2 ms average frametime. ", nullptr, int(sessions.size()))
+                                .arg(QLocale().toString(sessions.first().started, QLocale::ShortFormat))
+                                .arg(QString::number(sessions.first().stats.avgFrametimeMs, 'f', 2));
+                html += QStringLiteral("<a href='slc:telemetry:%1'>%2</a></p>").arg(a.appid).arg(tr("Telemetry…"));
+            }
+            for (const DataItem &d : a.items)
+                if (d.kind == ItemKind::Prefix && d.exists) {
+                    const bool fav = m_extras.favPaths.contains(d.path);
+                    html += QStringLiteral("<p>%1 <a href='slc:fav:%2:%3'>%4</a> · <a href='slc:drivec:%3'>%5</a></p>")
+                                .arg(fav ? QStringLiteral("★") : QString())
+                                .arg(a.appid)
+                                .arg(QString::fromLatin1(QUrl::toPercentEncoding(d.path)))
+                                .arg(fav ? tr("Remove prefix from favourites") : tr("Add prefix to favourites"))
+                                .arg(tr("Open drive C:"))
+                        + (d.leftover != Leftover::None ? QStringLiteral(" <small>(%1)</small>").arg(esc(d.path)) : QString());
+                }
             const QList<RestorePoint> pts = m_restore->pointsFor(a.appid);
             if (!pts.isEmpty())
                 html += tr("<p><b>Restore points:</b> %n, newest from %1 (see the Restore points tab).</p>", nullptr,
@@ -619,6 +689,34 @@ void MainWindow::contextMenu(QAbstractItemView *view, const QPoint &pos)
                 m_tabs->setCurrentWidget(m_restore);
             });
         }
+        // The prefix this row is about: the item itself, or the app's active one.
+        const DataItem *prefix = nullptr;
+        if (item >= 0 && item < a.items.size() && a.items[item].kind == ItemKind::Prefix)
+            prefix = &a.items[item];
+        for (int i = 0; !prefix && i < a.items.size(); ++i)
+            if (a.items[i].kind == ItemKind::Prefix && a.items[i].leftover == Leftover::None)
+                prefix = &a.items[i];
+        if (prefix && prefix->exists) {
+            const QString path = prefix->path;
+            const quint32 id = a.appid;
+            const bool fav = m_extras.favPaths.contains(path);
+            menu.addAction(QIcon::fromTheme(fav ? QStringLiteral("starred") : QStringLiteral("non-starred")),
+                           fav ? tr("Remove prefix from favourites") : tr("Add prefix to favourites"), this,
+                           [this, path, id] { toggleFavourite(path, id); });
+            menu.addAction(QIcon::fromTheme(QStringLiteral("drive-harddisk")), tr("Open drive C:"), this, [path] {
+                QDesktopServices::openUrl(QUrl::fromLocalFile(path + QStringLiteral("/pfx/drive_c")));
+            });
+        }
+        if (a.status == AppStatus::Installed && (a.kind == AppKind::Game || a.kind == AppKind::Shortcut)) {
+            menu.addSeparator();
+            menu.addAction(QIcon::fromTheme(QStringLiteral("run-build-configure"), QIcon::fromTheme(QStringLiteral("configure"))),
+                           tr("Change Proton version…"), this, [this, app] { changeProton(app); });
+            if (a.kind == AppKind::Game) {
+                const quint32 id = a.appid;
+                menu.addAction(QIcon::fromTheme(QStringLiteral("download")), tr("Ask ProtonDB"), this,
+                               [this, id] { fetchProtonDb(id, false); });
+            }
+        }
         menu.addSeparator();
     }
     menu.addAction(QIcon::fromTheme(QStringLiteral("document-open-folder")), tr("Open folder"), this, &MainWindow::openSelected);
@@ -637,4 +735,377 @@ void MainWindow::copySelected()
 {
     if (!selectedPath().isEmpty())
         QApplication::clipboard()->setText(selectedPath());
+}
+
+// ---- 0.3: Proton, ProtonDB, favourites, settings -------------------------------------------
+
+const ProtonInfo *MainWindow::protonFor(const AppEntry &a) const
+{
+    if (!m_result || m_proton.isEmpty())
+        return nullptr;
+    int lib = a.library;
+    if (lib < 0)
+        for (const DataItem &d : a.items)
+            if (d.library >= 0)
+                lib = d.library;
+    if (lib >= 0)
+        for (const ProtonInfo &p : m_proton)
+            if (resolvePath(p.steamRoot) == resolvePath(m_result->libraries[lib].steamRoot))
+                return &p;
+    return &m_proton.first();
+}
+
+void MainWindow::computeExtras()
+{
+    m_extras = AppExtras();
+    if (!m_result)
+        return;
+    for (const AppEntry &a : m_result->apps) {
+        if (a.status == AppStatus::Unmanaged)
+            continue;
+        const qint64 min = m_telemetry->minutesFor(a.appid);
+        if (min >= 0)
+            m_extras.minutes.insert(a.appid, min);
+        if (a.status != AppStatus::Installed || (a.kind != AppKind::Game && a.kind != AppKind::Shortcut))
+            continue;
+        const ProtonInfo *p = protonFor(a);
+        if (!p)
+            continue;
+        bool isDefault = false;
+        const ToolChoice c = p->choiceFor(a.appid, &isDefault);
+        QString text;
+        if (!isDefault) {
+            text = p->displayName(c.name);
+        } else if (a.oslist.contains(QLatin1String("linux"))) {
+            text = tr("native");
+        } else if (!c.name.isEmpty()) {
+            text = tr("%1 (default)").arg(p->displayName(c.name));
+        }
+        m_extras.tool.insert(a.appid, text);
+        if (!c.name.isEmpty() && (isDefault ? !a.oslist.contains(QLatin1String("linux")) : true)) {
+            const CompatTool *t = p->tool(c.name);
+            if (!t || !t->installed)
+                m_extras.toolMissing.insert(a.appid);
+        }
+    }
+    m_extras.favPaths = QSet<QString>();
+    const QHash<QString, quint32> favs = m_db.favourites();
+    for (auto it = favs.constBegin(); it != favs.constEnd(); ++it)
+        m_extras.favPaths.insert(it.key());
+}
+
+void MainWindow::addSideProblems()
+{
+    for (const ProtonInfo &p : m_proton)
+        if (!p.error.isEmpty())
+            m_result->problems.append({Problem::Warning, tr("Unreadable file"),
+                                       tr("Cannot read Steam's Proton settings: %1").arg(p.error), p.configFile, 0});
+    for (const AppEntry &a : m_result->apps) {
+        if (!m_extras.toolMissing.contains(a.appid))
+            continue;
+        const ProtonInfo *p = protonFor(a);
+        bool isDefault = false;
+        const QString name = p ? p->choiceFor(a.appid, &isDefault).name : QString();
+        m_result->problems.append({Problem::Warning, tr("Proton missing"),
+                                   tr("%1 is set to run with %2, which is not installed. Steam may fall back to "
+                                      "another version or refuse to start the game.")
+                                       .arg(a.name, name),
+                                   p ? p->configFile : QString(), a.appid});
+    }
+}
+
+QString MainWindow::protonHtml(const AppEntry &a) const
+{
+    if (a.status != AppStatus::Installed || (a.kind != AppKind::Game && a.kind != AppKind::Shortcut))
+        return {};
+    const ProtonInfo *p = protonFor(a);
+    if (!p)
+        return {};
+    bool isDefault = false;
+    const ToolChoice c = p->choiceFor(a.appid, &isDefault);
+    QString s = QStringLiteral("<p><b>%1</b> ").arg(tr("Runs with:"));
+    if (!isDefault) {
+        const CompatTool *t = p->tool(c.name);
+        s += esc(p->displayName(c.name)) + QStringLiteral(" <small>(%1)</small>").arg(tr("set for this game in Steam"));
+        if (!t || !t->installed)
+            s += QStringLiteral(" — <b>%1</b>").arg(tr("not installed"));
+    } else if (a.oslist.contains(QLatin1String("linux"))) {
+        s += tr("native Linux version (no Proton unless you pick one)");
+    } else if (!c.name.isEmpty()) {
+        s += tr("%1 <small>(Steam's default for all games)</small>").arg(esc(p->displayName(c.name)));
+    } else {
+        s += tr("Steam decides <small>(no setting found)</small>");
+    }
+    for (const DataItem &d : a.items)
+        if (d.kind == ItemKind::Prefix && d.leftover == Leftover::None && !d.protonVersion.isEmpty())
+            s += QStringLiteral("<br>") + tr("The prefix was last used by Proton %1.").arg(esc(d.protonVersion));
+    s += QStringLiteral(" <a href='slc:proton:%1'>%2</a></p>").arg(a.appid).arg(tr("Change…"));
+
+    if (a.kind == AppKind::Game) {
+        const QPair<QByteArray, QDateTime> cached = m_db.protonDb(a.appid);
+        const bool enabled = QSettings().value(QStringLiteral("protondb/enabled"), false).toBool();
+        s += QStringLiteral("<p>");
+        if (!cached.second.isValid()) {
+            s += enabled ? tr("ProtonDB: not asked yet. <a href='slc:protondb:%1'>Ask ProtonDB</a>").arg(a.appid)
+                         : tr("ProtonDB is off. <a href='slc:settings'>Turn it on in Settings</a> to see what players "
+                              "report (sends the AppID to protondb.com).");
+        } else {
+            const ProtonDbSummary sum = parseProtonDbSummary(cached.first, cached.second);
+            s += esc(sum.verdict());
+            s += QStringLiteral(" <small>%1</small>").arg(tr("Fetched %1 from ProtonDB; it reports how players fared, "
+                                                              "not which version will work for you.")
+                                                               .arg(QLocale().toString(cached.second, QLocale::ShortFormat)));
+            if (enabled)
+                s += QStringLiteral(" <a href='slc:protondb:%1'>%2</a>").arg(a.appid).arg(tr("Refresh"));
+        }
+        s += QStringLiteral(" · <a href='%1'>%2</a></p>").arg(protonDbPageUrl(a.appid).toString(), tr("Open on protondb.com"));
+    }
+    return s;
+}
+
+void MainWindow::detailsLink(const QUrl &url)
+{
+    if (url.scheme() != QLatin1String("slc")) {
+        QDesktopServices::openUrl(url);
+        return;
+    }
+    const QStringList parts = url.path().split(QLatin1Char(':'));
+    const QString what = parts.value(0);
+    const quint32 id = parts.value(1).toUInt();
+    auto appIndex = [this](quint32 appid) {
+        for (int i = 0; m_result && i < m_result->apps.size(); ++i)
+            if (m_result->apps[i].appid == appid && m_result->apps[i].status != AppStatus::Unmanaged)
+                return i;
+        return -1;
+    };
+    if (what == QLatin1String("proton")) {
+        changeProton(appIndex(id));
+    } else if (what == QLatin1String("protondb")) {
+        fetchProtonDb(id, false);
+    } else if (what == QLatin1String("settings")) {
+        openSettings();
+    } else if (what == QLatin1String("telemetry")) {
+        m_telemetry->showApp(id);
+        m_tabs->setCurrentWidget(m_telemetry);
+    } else if (what == QLatin1String("fav")) {
+        toggleFavourite(QUrl::fromPercentEncoding(parts.mid(2).join(QLatin1Char(':')).toUtf8()), id);
+    } else if (what == QLatin1String("drivec")) {
+        const QString path = QUrl::fromPercentEncoding(parts.mid(1).join(QLatin1Char(':')).toUtf8());
+        QDesktopServices::openUrl(QUrl::fromLocalFile(path + QStringLiteral("/pfx/drive_c")));
+    }
+}
+
+void MainWindow::toggleFavourite(const QString &path, quint32 appid)
+{
+    const bool on = !m_extras.favPaths.contains(path);
+    if (!m_db.setFavourite(path, appid, on)) {
+        QMessageBox::warning(this, tr("Favourites"), tr("Could not save: %1").arg(m_db.error()));
+        return;
+    }
+    if (on)
+        m_extras.favPaths.insert(path);
+    else
+        m_extras.favPaths.remove(path);
+    m_models.favouritesChanged();
+    m_treeFilter->invalidate();
+    m_tableFilter->invalidate();
+    showDetails(m_lastDetails);
+}
+
+void MainWindow::logOp(const Operation &op)
+{
+    if (!m_db.add(op))
+        qWarning("Cannot write the operation log: %s", qPrintable(m_db.error()));
+    m_restore->refresh();
+}
+
+void MainWindow::changeProton(int appIdx)
+{
+    if (!m_result || appIdx < 0 || appIdx >= m_result->apps.size())
+        return;
+    const AppEntry &a = m_result->apps[appIdx];
+    const ProtonInfo *p = protonFor(a);
+    if (!p)
+        return;
+    bool isDefault = false;
+    const ToolChoice current = p->choiceFor(a.appid, &isDefault);
+
+    QDialog dlg(this);
+    dlg.setWindowTitle(tr("Change Proton version"));
+    auto *form = new QFormLayout;
+    form->addRow(tr("Game:"), new QLabel(QStringLiteral("<b>%1</b> (%2)").arg(esc(a.name)).arg(a.appid)));
+    form->addRow(tr("Now:"), new QLabel(isDefault ? tr("no setting for this game (Steam's default: %1)")
+                                                         .arg(esc(p->displayName(current.name).isEmpty() ? tr("none") : p->displayName(current.name)))
+                                                   : esc(p->displayName(current.name))));
+    auto *combo = new QComboBox;
+    combo->addItem(tr("No setting for this game (Steam decides)"), QString());
+    for (const CompatTool &t : p->tools) {
+        if (!t.installed)
+            continue;
+        combo->addItem(t.displayName + (t.appid ? QString() : QStringLiteral("  — %1").arg(QFileInfo(t.source).fileName())), t.name);
+    }
+    if (!isDefault) {
+        const int i = combo->findData(current.name);
+        if (i < 0)
+            combo->addItem(tr("%1 (not installed)").arg(current.name), current.name);
+        combo->setCurrentIndex(i >= 0 ? i : combo->count() - 1);
+    }
+    form->addRow(tr("Run with:"), combo);
+    auto *preview = new QLabel;
+    preview->setWordWrap(true);
+    preview->setTextInteractionFlags(Qt::TextSelectableByMouse);
+    form->addRow(tr("Change:"), preview);
+    const bool steamRunning = !steamPids().isEmpty();
+    auto *note = new QLabel(steamRunning
+                                ? tr("<b>Steam is running.</b> Close Steam first: it rewrites config.vdf when it exits and "
+                                     "would undo this change.")
+                                : tr("A copy of config.vdf is saved to %1 first. Only this game's entry changes.")
+                                      .arg(esc(defaultConfigBackupDir())));
+    note->setWordWrap(true);
+    form->addRow(QString(), note);
+    auto *box = new QDialogButtonBox(QDialogButtonBox::Cancel);
+    QPushButton *apply = box->addButton(tr("Apply"), QDialogButtonBox::AcceptRole);
+    QPushButton *recheck = steamRunning ? box->addButton(tr("Check again"), QDialogButtonBox::ActionRole) : nullptr;
+    auto update = [&] {
+        const QString to = combo->currentData().toString();
+        const QString from = isDefault ? QString() : current.name;
+        preview->setText(QStringLiteral("<code>%1</code><br>CompatToolMapping / %2 / name: <code>%3</code> → <code>%4</code>")
+                             .arg(esc(p->configFile))
+                             .arg(a.appid)
+                             .arg(from.isEmpty() ? tr("(none)") : esc(from), to.isEmpty() ? tr("(removed)") : esc(to)));
+        apply->setEnabled(to != from && steamPids().isEmpty());
+    };
+    connect(combo, &QComboBox::currentIndexChanged, &dlg, update);
+    if (recheck)
+        connect(recheck, &QPushButton::clicked, &dlg, [&] {
+            const bool running = !steamPids().isEmpty();
+            note->setText(running ? tr("<b>Steam is still running.</b> Close it (Steam → Exit), then check again.")
+                                  : tr("Steam is closed. A copy of config.vdf is saved to %1 first.").arg(esc(defaultConfigBackupDir())));
+            update();
+        });
+    update();
+    connect(box, &QDialogButtonBox::accepted, &dlg, &QDialog::accept);
+    connect(box, &QDialogButtonBox::rejected, &dlg, &QDialog::reject);
+    auto *lay = new QVBoxLayout(&dlg);
+    lay->addLayout(form);
+    lay->addWidget(box);
+    dlg.setMinimumWidth(620);
+    if (dlg.exec() != QDialog::Accepted)
+        return;
+
+    const QString to = combo->currentData().toString();
+    const ApplyResult res = applyCompatMapping(p->configFile, a.appid, to, defaultConfigBackupDir());
+    Operation op;
+    op.action = QStringLiteral("set-proton");
+    op.appid = a.appid;
+    op.app = a.name;
+    op.source = isDefault ? QString() : current.name;
+    op.target = to;
+    op.ok = res.ok;
+    op.message = res.ok ? (res.backup.isEmpty() ? QString() : tr("backup: %1").arg(res.backup)) : res.error;
+    logOp(op);
+    if (!res.ok) {
+        QMessageBox::warning(this, tr("Proton not changed"), res.error);
+        return;
+    }
+    QMessageBox::information(this, tr("Proton changed"),
+                             tr("%1 will run with %2 the next time Steam starts it.%3")
+                                 .arg(a.name, to.isEmpty() ? tr("Steam's choice") : p->displayName(to),
+                                      res.backup.isEmpty() ? QString() : QStringLiteral("\n\n") + tr("Previous config.vdf: %1").arg(res.backup)));
+    rescan();
+}
+
+void MainWindow::fetchProtonDb(quint32 appid, bool quiet)
+{
+    if (!QSettings().value(QStringLiteral("protondb/enabled"), false).toBool()) {
+        if (!quiet)
+            openSettings();
+        if (!QSettings().value(QStringLiteral("protondb/enabled"), false).toBool())
+            return;
+    }
+    if (m_protonDbPending.contains(appid))
+        return;
+    m_protonDbPending.insert(appid);
+    QNetworkRequest req(protonDbSummaryUrl(appid));
+    req.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("steam-cartographer/%1").arg(QStringLiteral(SLC_VERSION)));
+    req.setTransferTimeout(15000);
+    QNetworkReply *reply = m_net->get(req);
+    connect(reply, &QNetworkReply::finished, this, [this, reply, appid, quiet] {
+        reply->deleteLater();
+        m_protonDbPending.remove(appid);
+        const int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+        if (reply->error() == QNetworkReply::NoError || status == 404) {
+            // 404: ProtonDB has no reports for this game; remember that too.
+            m_db.storeProtonDb(appid, status == 404 ? QByteArray("{}") : reply->readAll(), QDateTime::currentDateTime());
+        } else if (!quiet) {
+            QMessageBox::warning(this, tr("ProtonDB"), tr("Could not reach ProtonDB: %1").arg(reply->errorString()));
+        }
+        if (!m_protonDbQueue.isEmpty()) {
+            const quint32 next = m_protonDbQueue.takeFirst();
+            statusBar()->showMessage(tr("Asking ProtonDB… %n left", nullptr, int(m_protonDbQueue.size())), 3000);
+            QTimer::singleShot(400, this, [this, next] { fetchProtonDb(next, true); }); // be gentle with the site
+        }
+        showDetails(m_lastDetails);
+    });
+}
+
+void MainWindow::fetchProtonDbAll()
+{
+    if (!m_result)
+        return;
+    if (!QSettings().value(QStringLiteral("protondb/enabled"), false).toBool()) {
+        openSettings();
+        if (!QSettings().value(QStringLiteral("protondb/enabled"), false).toBool())
+            return;
+    }
+    m_protonDbQueue.clear();
+    for (const AppEntry &a : m_result->apps)
+        if (a.status == AppStatus::Installed && a.kind == AppKind::Game && !a.oslist.contains(QLatin1String("linux")))
+            m_protonDbQueue << a.appid;
+    if (m_protonDbQueue.isEmpty())
+        return;
+    fetchProtonDb(m_protonDbQueue.takeFirst(), true);
+}
+
+void MainWindow::openSettings()
+{
+    QSettings s;
+    QDialog dlg(this);
+    dlg.setWindowTitle(tr("Settings"));
+    auto *protonDb = new QCheckBox(tr("Ask ProtonDB about games"));
+    protonDb->setChecked(s.value(QStringLiteral("protondb/enabled"), false).toBool());
+    auto *pdbNote = new QLabel(tr("Only when you ask (per game, or for all installed games). Each request sends the "
+                                  "game's AppID to protondb.com; nothing else leaves this computer. Answers are kept "
+                                  "locally with their date."));
+    pdbNote->setWordWrap(true);
+    auto *logs = new QPlainTextEdit(s.value(QStringLiteral("telemetry/logFolders")).toStringList().join(QLatin1Char('\n')));
+    logs->setPlaceholderText(tr("One folder per line"));
+    logs->setMaximumHeight(90);
+    auto *logNote = new QLabel(tr("MangoHud log folders besides output_folder from MangoHud's own config."));
+    logNote->setWordWrap(true);
+    auto *form = new QFormLayout;
+    form->addRow(protonDb);
+    form->addRow(pdbNote);
+    form->addRow(tr("Log folders:"), logs);
+    form->addRow(QString(), logNote);
+    auto *box = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel);
+    connect(box, &QDialogButtonBox::accepted, &dlg, &QDialog::accept);
+    connect(box, &QDialogButtonBox::rejected, &dlg, &QDialog::reject);
+    auto *lay = new QVBoxLayout(&dlg);
+    lay->addLayout(form);
+    lay->addWidget(box);
+    dlg.setMinimumWidth(520);
+    if (dlg.exec() != QDialog::Accepted)
+        return;
+    const QStringList oldLogs = s.value(QStringLiteral("telemetry/logFolders")).toStringList();
+    QStringList newLogs;
+    for (const QString &l : logs->toPlainText().split(QLatin1Char('\n')))
+        if (!l.trimmed().isEmpty())
+            newLogs << l.trimmed();
+    s.setValue(QStringLiteral("protondb/enabled"), protonDb->isChecked());
+    s.setValue(QStringLiteral("telemetry/logFolders"), newLogs);
+    if (newLogs != oldLogs)
+        rescan();
+    else
+        showDetails(m_lastDetails);
 }

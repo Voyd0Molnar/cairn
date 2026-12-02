@@ -4,12 +4,19 @@
 #include <QSet>
 #include <QString>
 
+#include <functional>
+
+namespace vdf {
+struct Node;
+}
+
 namespace slc {
 
 struct AppInfo {
     QString name;
     QString type;        // "game", "tool", "config", "application", ... (lower case)
     QString installDir;  // folder name under steamapps/common
+    QString oslist;      // "windows", "windows,linux", ...
 };
 
 // Reads names and types from Steam's cache (appcache/appinfo.vdf, formats v27-v29)
@@ -17,5 +24,10 @@ struct AppInfo {
 // and a message in `error`.
 QHash<quint32, AppInfo> readAppInfo(const QString &path, const QSet<quint32> &wanted, QString *error = nullptr);
 QHash<quint32, AppInfo> readAppInfo(const QByteArray &data, const QSet<quint32> &wanted, QString *error = nullptr);
+
+// Calls `fn(appid, tree)` for each wanted entry (all when `wanted` is empty);
+// the tree's root holds the "appinfo" block. Returns false on an unknown format.
+bool forEachAppInfo(const QByteArray &data, const QSet<quint32> &wanted,
+                    const std::function<void(quint32, const vdf::Node &)> &fn, QString *error = nullptr);
 
 } // namespace slc

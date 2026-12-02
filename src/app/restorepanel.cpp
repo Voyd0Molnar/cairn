@@ -66,11 +66,8 @@ R runWithProgress(QWidget *parent, const QString &title, F fn)
 
 } // namespace
 
-RestorePanel::RestorePanel(QWidget *parent) : QWidget(parent)
+RestorePanel::RestorePanel(LocalDb *db, QWidget *parent) : QWidget(parent), m_db(db)
 {
-    if (!m_log.open())
-        qWarning("Cannot open the operation log %s: %s", qPrintable(m_log.path()), qPrintable(m_log.error()));
-
     m_appFilter = new QComboBox;
     m_appFilter->setSizeAdjustPolicy(QComboBox::AdjustToContents);
     m_restoreBtn = new QPushButton(QIcon::fromTheme(QStringLiteral("document-revert")), tr("Restore…"));
@@ -238,11 +235,12 @@ void RestorePanel::fillList()
 
 void RestorePanel::fillLog()
 {
-    const QList<Operation> ops = m_log.recent();
+    const QList<Operation> ops = m_db->recent();
     m_logTable->setRowCount(int(ops.size()));
     static const QHash<QString, QString> names{
         {QStringLiteral("create-restore-point"), tr("Create restore point")},
         {QStringLiteral("restore"), tr("Restore prefix")},
+        {QStringLiteral("set-proton"), tr("Change Proton version")},
         {QStringLiteral("delete-restore-point"), tr("Delete restore point")}};
     for (int i = 0; i < ops.size(); ++i) {
         const Operation &o = ops[i];
@@ -264,8 +262,8 @@ void RestorePanel::fillLog()
 
 void RestorePanel::log(const Operation &op)
 {
-    if (!m_log.add(op))
-        qWarning("Cannot write the operation log: %s", qPrintable(m_log.error()));
+    if (!m_db->add(op))
+        qWarning("Cannot write the operation log: %s", qPrintable(m_db->error()));
 }
 
 const RestorePoint *RestorePanel::selected() const

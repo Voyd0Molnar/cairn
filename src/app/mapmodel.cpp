@@ -1,5 +1,7 @@
 #include "mapmodel.h"
 
+#include "telemetry.h"
+
 #include <QApplication>
 #include <QFont>
 #include <QPalette>
@@ -49,11 +51,15 @@ MapModels::MapModels()
 {
     m_tree.setHorizontalHeaderLabels({QObject::tr("Name"), QObject::tr("Size"), QObject::tr("Details"),
                                       QObject::tr("Path")});
-    m_table.setHorizontalHeaderLabels({QObject::tr("Name"), QObject::tr("AppID"), QObject::tr("Kind"),
+    m_table.setHorizontalHeaderLabels({QObject::tr("Name"), QStringLiteral("★"), QObject::tr("AppID"), QObject::tr("Kind"),
                                        QObject::tr("Status"), QObject::tr("Library"), QObject::tr("Filesystem"),
                                        QObject::tr("Game files"), QObject::tr("Prefix"), QObject::tr("Shader cache"),
                                        QObject::tr("Workshop"), QObject::tr("Downloads"), QObject::tr("Leftovers"),
-                                       QObject::tr("Total"), QObject::tr("Proton")});
+                                       QObject::tr("Total"), QObject::tr("Playtime"), QObject::tr("Runs with"),
+                                       QObject::tr("Prefix made by")});
+    m_table.horizontalHeaderItem(CFav)->setToolTip(QObject::tr("Favourite prefix"));
+    m_table.horizontalHeaderItem(CTool)->setToolTip(QObject::tr("Compatibility tool set in Steam (config.vdf)"));
+    m_table.horizontalHeaderItem(CProton)->setToolTip(QObject::tr("Proton version written in the prefix by its last run"));
 }
 
 void MapModels::setSize(QStandardItem *c, qint64 bytes, bool partial, bool pending)
@@ -84,9 +90,10 @@ void MapModels::setItemSize(QStandardItem *c, const DataItem &d)
     }
 }
 
-void MapModels::build(const ScanResult *res)
+void MapModels::build(const ScanResult *res, const AppExtras *extras)
 {
     r = res;
+    m_x = extras;
     m_tree.removeRows(0, m_tree.rowCount());
     m_table.removeRows(0, m_table.rowCount());
     m_itemCells.clear();
@@ -234,6 +241,21 @@ void MapModels::build(const ScanResult *res)
         }
         row[CProton]->setText(proton);
         row[CProton]->setData(proton, Role::Sort);
+        if (m_x && a.status != AppStatus::Unmanaged) {
+            const QString tool = m_x->tool.value(a.appid);
+            row[CTool]->setText(tool);
+            row[CTool]->setData(tool.toLower(), Role::Sort);
+            if (m_x->toolMissing.contains(a.appid)) {
+                row[CTool]->setForeground(leftoverColor());
+                row[CTool]->setToolTip(QObject::tr("This tool is set for the game but is not installed."));
+            }
+            const qint64 min = m_x->minutes.value(a.appid, -1);
+            if (min > 0) {
+                row[CPlaytime]->setText(formatMinutes(min));
+                row[CPlaytime]->setTextAlignment(Qt::AlignRight | Qt::AlignVCenter);
+            }
+            row[CPlaytime]->setData(min, Role::Sort);
+        }
         if (a.hasLeftovers())
             row[CName]->setForeground(leftoverColor());
         tag(row, NodeType::App, ai, -1, lib);
@@ -242,6 +264,7 @@ void MapModels::build(const ScanResult *res)
         fillAppRow(ai);
     }
     refreshTotals();
+    favouritesChanged();
 }
 
 void MapModels::fillAppRow(int ai)
@@ -275,6 +298,29 @@ void MapModels::fillAppRow(int ai)
         setSize(row[cols[k]], perKind[k].bytes, perKind[k].partial, perKind[k].pending && perKind[k].bytes < 0);
     setSize(row[CLeftover], leftover.bytes, leftover.partial, leftover.pending && leftover.bytes < 0);
     setSize(row[CTotal], total.bytes, total.partial, total.pending && total.bytes < 0);
+}
+
+void MapModels::favouritesChanged()
+{
+    if (!r)
+        return;
+    for (auto it = m_itemCells.constBegin(); it != m_itemCells.constEnd(); ++it) {
+        const DataItem &d = r->apps[it.key().first].items[it.key().second];
+        if (d.kind != ItemKind::Prefix)
+            continue;
+        QStandardItem *sizeCell = it.value();
+        QStandardItem *nameCell = sizeCell->parent() ? sizeCell->parent()->child(sizeCell->row(), TName) : nullptr;
+        if (nameCell)
+            nameCell->setText((m_x && m_x->favPaths.contains(d.path) ? QStringLiteral("★ ") : QString()) + itemKindText(d.kind));
+    }
+    for (auto it = m_tableRows.constBegin(); it != m_tableRows.constEnd(); ++it) {
+        bool fav = false;
+        for (const DataItem &d : r->apps[it.key()].items)
+            fav = fav || (m_x && d.kind == ItemKind::Prefix && m_x->favPaths.contains(d.path));
+        it.value()[CFav]->setText(fav ? QStringLiteral("★") : QString());
+        it.value()[CFav]->setData(fav ? 1 : 0, Role::Sort);
+        it.value()[CFav]->setTextAlignment(Qt::AlignCenter);
+    }
 }
 
 void MapModels::itemMeasured(int app, int item)
@@ -351,6 +397,15 @@ bool MapFilter::appMatches(int ai, int ii) const
         if (a.status == AppStatus::Installed)
             return false;
         break;
+    case Filter::Favourites: {
+        bool fav = false;
+        for (int i = 0; i < a.items.size(); ++i)
+            if ((ii < 0 || i == ii) && a.items[i].kind == ItemKind::Prefix && m_x && m_x->favPaths.contains(a.items[i].path))
+                fav = true;
+        if (!fav)
+            return false;
+        break;
+    }
     }
     if (m_f.library >= 0 || !m_f.fsType.isEmpty()) {
         bool any = false;

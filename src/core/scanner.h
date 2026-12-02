@@ -76,6 +76,7 @@ struct AppEntry {
     QString buildId;
     QDateTime lastUpdated;
     QDateTime lastPlayed;
+    QString oslist;                // from Steam's app cache: "windows", "windows,linux", ...
     QList<DataItem> items;
     QStringList notes;
 
@@ -103,6 +104,7 @@ struct ScanResult {
     QList<Library> libraries;
     QList<AppEntry> apps;
     QList<Problem> problems;
+    QHash<quint32, QString> appNames;   // every app in Steam's cache, for apps not on disk
     QDateTime finished;
 };
 

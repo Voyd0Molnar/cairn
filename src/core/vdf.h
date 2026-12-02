@@ -17,6 +17,10 @@ struct Node {
     QString value;            // leaf value (binary ints are stored as decimal text)
     QList<Node> children;     // non-empty or isObject=true for { ... } blocks
     bool isObject = false;
+    // Text form only: byte range of `"key" value` or `"key" { ... }` in the source,
+    // so a file can be edited in place without rewriting the rest.
+    qsizetype begin = -1;
+    qsizetype end = -1;
 
     // Keys are case-insensitive in Valve's files ("AppName" vs "appname").
     const Node *child(const QString &k) const;

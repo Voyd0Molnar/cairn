@@ -1,6 +1,6 @@
 #pragma once
 
-#include "oplog.h"
+#include "localdb.h"
 #include "restore.h"
 #include "scanner.h"
 
@@ -15,7 +15,7 @@ class QTableWidget;
 class RestorePanel : public QWidget {
     Q_OBJECT
 public:
-    explicit RestorePanel(QWidget *parent = nullptr);
+    explicit RestorePanel(slc::LocalDb *db, QWidget *parent = nullptr);
 
     void setScan(const slc::ScanResult *r);
     void refresh();
@@ -42,7 +42,7 @@ private:
     void log(const slc::Operation &op);
 
     const slc::ScanResult *m_r = nullptr;
-    slc::OpLog m_log;
+    slc::LocalDb *m_db = nullptr;
     QList<slc::RestorePoint> m_points;
     QComboBox *m_appFilter = nullptr;
     QTableWidget *m_list = nullptr;

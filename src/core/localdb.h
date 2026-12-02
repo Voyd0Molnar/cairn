@@ -1,6 +1,8 @@
 #pragma once
 
 #include <QDateTime>
+#include <QHash>
+#include <QPair>
 #include <QList>
 #include <QString>
 
@@ -20,14 +22,14 @@ struct Operation {
     qint64 bytes = -1;
 };
 
-// Every operation that writes to disk, kept in a small SQLite file so the user
-// can see later what was done, when, and whether it worked.
-class OpLog {
+// Cartographer's own small SQLite file: the log of every operation that wrote
+// to disk, favourite prefixes, and cached ProtonDB summaries.
+class LocalDb {
 public:
-    OpLog();
-    ~OpLog();
-    OpLog(const OpLog &) = delete;
-    OpLog &operator=(const OpLog &) = delete;
+    LocalDb();
+    ~LocalDb();
+    LocalDb(const LocalDb &) = delete;
+    LocalDb &operator=(const LocalDb &) = delete;
 
     bool open(const QString &path = defaultPath());
     bool isOpen() const;
@@ -36,6 +38,14 @@ public:
 
     bool add(const Operation &op);
     QList<Operation> recent(int limit = 500) const;
+
+    // Favourite prefixes, by path (an app may have more than one prefix).
+    bool setFavourite(const QString &prefixPath, quint32 appid, bool on);
+    QHash<QString, quint32> favourites() const;
+
+    bool storeProtonDb(quint32 appid, const QByteArray &json, const QDateTime &fetched);
+    // Raw JSON and fetch time; empty json if never fetched.
+    QPair<QByteArray, QDateTime> protonDb(quint32 appid) const;
 
     static QString defaultPath();
 

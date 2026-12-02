@@ -72,6 +72,8 @@ public:
             readDataDirs(i, QStringLiteral("downloading"), ItemKind::Download);
         }
         readAppNames();
+        for (auto it = m_appInfo.constBegin(); it != m_appInfo.constEnd(); ++it)
+            r.appNames.insert(it.key(), it->name);
         for (int i = 0; i < r.libraries.size(); ++i)
             if (r.libraries[i].available)
                 readCommon(i);
@@ -453,6 +455,7 @@ private:
                 a.kind = kindOf(a);
                 dataLeftover = Leftover::NotInstalled;
             }
+            a.oslist = m_appInfo.value(a.appid).oslist;
             if (a.name.isEmpty())
                 a.name = m_appInfo.value(a.appid).name;
             if (a.name.isEmpty())

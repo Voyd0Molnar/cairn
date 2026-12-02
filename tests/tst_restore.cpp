@@ -1,4 +1,4 @@
-#include "oplog.h"
+#include "localdb.h"
 #include "restore.h"
 
 #include <QDir>
@@ -236,7 +236,7 @@ private slots:
     void opLog()
     {
         QTemporaryDir t;
-        OpLog log;
+        LocalDb log;
         QVERIFY2(log.open(t.path() + QStringLiteral("/sub/ops.sqlite")), qPrintable(log.error()));
         Operation o;
         o.action = QStringLiteral("restore");

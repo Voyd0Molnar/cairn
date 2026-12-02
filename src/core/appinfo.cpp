@@ -42,13 +42,13 @@ bool readStringTable(const QByteArray &d, qint64 offset, QStringList &out)
 
 } // namespace
 
-QHash<quint32, AppInfo> readAppInfo(const QByteArray &d, const QSet<quint32> &wanted, QString *error)
+bool forEachAppInfo(const QByteArray &d, const QSet<quint32> &wanted,
+                    const std::function<void(quint32, const vdf::Node &)> &fn, QString *error)
 {
-    QHash<quint32, AppInfo> out;
     auto fail = [&](const QString &e) {
         if (error)
             *error = e;
-        return out;
+        return false;
     };
     quint32 magic = 0;
     if (!readAt(d, 0, magic))
@@ -81,18 +81,28 @@ QHash<quint32, AppInfo> readAppInfo(const QByteArray &d, const QSet<quint32> &wa
         if (wanted.isEmpty() || wanted.contains(appid)) {
             const QByteArray kv = d.mid(body + headerAfterSize, size - headerAfterSize);
             const vdf::ParseResult pr = vdf::parseBinary(kv, magic == kV29 ? &keys : nullptr);
-            if (pr.root) {
-                if (const vdf::Node *common = pr.root->at({QStringLiteral("appinfo"), QStringLiteral("common")})) {
-                    AppInfo ai{common->str(QStringLiteral("name")), common->str(QStringLiteral("type")).toLower(), {}};
-                    if (const vdf::Node *config = pr.root->at({QStringLiteral("appinfo"), QStringLiteral("config")}))
-                        ai.installDir = config->str(QStringLiteral("installdir"));
-                    if (!ai.name.isEmpty())
-                        out.insert(appid, ai);
-                }
-            }
+            if (pr.root)
+                fn(appid, *pr.root);
         }
         p = body + size;
     }
+    return true;
+}
+
+QHash<quint32, AppInfo> readAppInfo(const QByteArray &d, const QSet<quint32> &wanted, QString *error)
+{
+    QHash<quint32, AppInfo> out;
+    forEachAppInfo(d, wanted, [&out](quint32 appid, const vdf::Node &root) {
+        const vdf::Node *common = root.at({QStringLiteral("appinfo"), QStringLiteral("common")});
+        if (!common)
+            return;
+        AppInfo ai{common->str(QStringLiteral("name")), common->str(QStringLiteral("type")).toLower(), {},
+                   common->str(QStringLiteral("oslist")).toLower()};
+        if (const vdf::Node *config = root.at({QStringLiteral("appinfo"), QStringLiteral("config")}))
+            ai.installDir = config->str(QStringLiteral("installdir"));
+        if (!ai.name.isEmpty())
+            out.insert(appid, ai);
+    }, error);
     return out;
 }
 

@@ -1,7 +1,7 @@
 #include "mainwindow.h"
 #include "report.h"
 #include "restore.h"
-#include "oplog.h"
+#include "localdb.h"
 
 #include <QApplication>
 #include <QCommandLineParser>
@@ -87,7 +87,7 @@ int main(int argc, char *argv[])
             const StoreChoice where = storeFor(prefix->path, r.libraries[prefix->library].path, mounts);
             const CreateResult cr = createRestorePoint(prefix->path, appid, app->name, p.value(label),
                                                        QStringLiteral("manual"), where.store);
-            OpLog log;
+            LocalDb log;
             if (log.open()) {
                 Operation op;
                 op.action = QStringLiteral("create-restore-point");
