@@ -98,6 +98,7 @@ struct Problem {
     QString message;
     QString path;
     quint32 appid = 0;
+    QString code;   // stable id for code to match on, e.g. "proton-missing"; the texts are translated
 };
 
 struct ScanOptions {

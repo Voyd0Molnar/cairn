@@ -217,6 +217,19 @@ zmienia oceny platformy.
   kafelki, najczęściej grane z okładkami, oś czasu ostatniego grania, czas klatki sesji MangoHud
   z linią średniej i 1% low, histogram FPS. Tabele pod przyciskiem.
 
+### 0.9.1 — poprawki
+
+- Wersja linuksowa wykrywana także z opcji uruchomienia i depotów (BG3, Deadlock, IXION, OMORI…);
+  znika fałszywe „Złe narzędzie” dla BG3 ze Steam Linux Runtime.
+- Problemy mają stały kod (`proton-missing`, `wrong-tool`, …); Przegląd nie dopasowuje już po
+  przetłumaczonym tekście.
+- Gry z wersją linuksową: folder w `~/.local/share` itd. o dokładnie tej nazwie jest od razu
+  zaznaczony jako zapisy (BG3 natywnie trzyma je w `~/.local/share/Larian Studios/Baldur's Gate 3`).
+- Kopia w tle nie blokuje już wątku GUI i jest przerywana przy zamknięciu okna.
+- Menu pod prawym przyciskiem gry: kopia zapisów teraz, przywróć ostatnie, przełącznik
+  „Kopiuj zapisy po zamknięciu gry”, Zapisy…; przejścia do ukrytych zakładek pokazują je.
+- Pakiet nie wymienia już MangoHud w zależnościach.
+
 ## Poza zakresem
 
 - **Menedżer modów** (load order, `plugins.txt`, LOOT, BSA/BA2, FOMOD, SKSE/F4SE/NVSE,

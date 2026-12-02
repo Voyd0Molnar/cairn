@@ -13,6 +13,10 @@
 
 #include <QFutureWatcher>
 #include <QSet>
+
+#include <atomic>
+#include <functional>
+#include <memory>
 #include <QWidget>
 
 class QLabel;
@@ -27,6 +31,7 @@ class SavesPanel : public QWidget {
     Q_OBJECT
 public:
     explicit SavesPanel(slc::LocalDb *db, QWidget *parent = nullptr);
+    ~SavesPanel() override;
 
     void setScan(const slc::ScanResult *r);
     void showApp(quint32 appid);
@@ -41,6 +46,7 @@ public:
     bool isAuto(quint32 appid) const;
     void setAuto(quint32 appid, bool on);
     bool hasBackups(quint32 appid) const;
+    bool knows(quint32 appid) const { return rowFor(appid) != nullptr; }
 
 signals:
     void status(const QString &message);
@@ -101,4 +107,6 @@ private:
     class QCheckBox *m_autoCheck = nullptr;
     QPushButton *m_restoreLatest = nullptr;
     QFutureWatcher<QString> m_auto;
+    std::function<void()> m_autoDone;              // runs on the GUI thread when the background backup ends
+    std::shared_ptr<std::atomic_bool> m_autoCancel;
 };

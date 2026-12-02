@@ -92,6 +92,14 @@ private slots:
         }
         QVERIFY(cloud);
         QVERIFY(native);
+
+        // With a Linux build, a folder named exactly like the game is taken as its saves.
+        g.hasLinuxBuild = true;
+        bool on = false;
+        for (const SaveSource &x : discoverSaveSources(g, {SteamRoot{steam, steam, QStringLiteral("native")}}, home))
+            if (x.path.endsWith(QStringLiteral("Supergiant/Hades")))
+                on = x.enabled;
+        QVERIFY(on);
         QCOMPARE(steamSaveKey(0x80000001u), QStringLiteral("shortcut-2147483649"));
     }
 

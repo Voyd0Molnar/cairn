@@ -823,4 +823,6 @@ PL = {
 "Game folder no manifest claims. Check it: it may be a game copied in by hand.": "Folder gry, do którego nie przyznaje się żaden manifest. Sprawdź go: może to gra skopiowana ręcznie.",
 "%1 is not in one of Steam's own folders; not touching it": "%1 nie leży w żadnym z folderów Steama; nie ruszam go",
 "the trash did not take %1 (a disk without a trash folder?)": "kosz nie przyjął %1 (dysk bez folderu kosza?)",
+"Back up saves now": "Zrób kopię zapisów teraz",
+"Restore latest saves…": "Przywróć ostatnie zapisy…",
 }

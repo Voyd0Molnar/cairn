@@ -250,12 +250,25 @@ SavesPanel::SavesPanel(LocalDb *db, QWidget *parent) : QWidget(parent), m_db(db)
     m_timer = new QTimer(this);
     connect(m_timer, &QTimer::timeout, this, [this] { backUpAll(true); });
     connect(&m_auto, &QFutureWatcher<QString>::finished, this, [this] {
-        emit status(m_auto.result());
+        if (m_autoDone) {
+            const auto done = std::move(m_autoDone);
+            m_autoDone = {};
+            done();
+        }
         fillGames();
         fillBackups();
     });
     scheduleAuto();
     select(-1);
+}
+
+SavesPanel::~SavesPanel()
+{
+    // A background backup must not outlive the panel it reports to.
+    if (m_autoCancel)
+        m_autoCancel->store(true);
+    m_auto.waitForFinished();
+    m_autoDone = {};
 }
 
 QString SavesPanel::store() const
@@ -284,6 +297,7 @@ void SavesPanel::rebuildGames()
             g.name = a.name;
             g.appid = a.appid;
             g.installDir = a.installDir;
+            g.hasLinuxBuild = a.oslist.contains(QLatin1String("linux"));
             for (const DataItem &d : a.items)
                 if (d.kind == ItemKind::Prefix && d.exists && (g.prefix.isEmpty() || d.leftover == Leftover::None))
                     g.prefix = d.path;
@@ -842,12 +856,15 @@ void SavesPanel::backUpGames(const QStringList &keys, bool quiet, const QString 
         return summary;
     };
     if (quiet) {
-        // In the background, without a dialog; the status bar gets one line.
-        m_auto.setFuture(QtConcurrent::run([work, finish]() mutable {
-            const Outcome o = work(nullptr, {});
-            QString summary;
-            QMetaObject::invokeMethod(qApp, [finish, o, &summary] { summary = finish(o); }, Qt::BlockingQueuedConnection);
-            return summary;
+        // In the background, without a dialog. The worker only copies; logging and the
+        // status line happen here on the GUI thread once it has finished.
+        auto outcome = std::make_shared<Outcome>();
+        m_autoCancel = std::make_shared<std::atomic_bool>(false);
+        auto cancel = m_autoCancel;
+        m_autoDone = [this, outcome, finish] { emit status(finish(*outcome)); };
+        m_auto.setFuture(QtConcurrent::run([work, outcome, cancel] {
+            *outcome = work(cancel.get(), {});
+            return QString();
         }));
         return;
     }

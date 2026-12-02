@@ -189,7 +189,7 @@ void OverviewPanel::rebuild()
     {
         QList<QPair<int, QString>> broken;
         for (const Problem &p : s->problems) {
-            if (!p.appid || (p.category != tr("Proton missing", "MainWindow") && p.category != tr("Wrong tool", "MainWindow")))
+            if (!p.appid || (p.code != QLatin1String("proton-missing") && p.code != QLatin1String("wrong-tool")))
                 continue;
             for (int i = 0; i < s->apps.size(); ++i)
                 if (s->apps[i].appid == p.appid && s->apps[i].status == AppStatus::Installed)

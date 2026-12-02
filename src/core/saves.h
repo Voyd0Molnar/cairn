@@ -25,6 +25,7 @@ struct SaveGame {
     QString prefix;       // compatdata/<id>, if it has one
     QString installDir;   // steamapps/common/<dir> folder name, for guessing native save folders
     bool custom = false;
+    bool hasLinuxBuild = false;  // a folder named exactly like it is then most likely its native saves
 };
 
 // One folder with saves in it.
@@ -41,8 +42,9 @@ QString steamSaveKey(quint32 appid);       // steam-<appid> or shortcut-<appid>
 //  - inside its Proton prefix: steamuser's Documents, Saved Games, My Games and
 //    AppData folders, minus Windows' own (Temp, Microsoft, D3DSCache, ...);
 //  - Steam's local copy of its Cloud files (userdata/<account>/<appid>);
-//  - folders in ~/.local/share, ~/.config, unity3d and godot named like the game
-//    (offered switched off: the name match is only a guess).
+//  - folders in ~/.local/share, ~/.config, unity3d and godot named like the game.
+//    Switched on when the name matches exactly and the game has a Linux build;
+//    looser matches are offered switched off.
 QList<SaveSource> discoverSaveSources(const SaveGame &game, const QList<SteamRoot> &roots, const QString &home);
 
 struct SaveBackup {

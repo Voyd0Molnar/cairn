@@ -106,6 +106,8 @@ void addNativeGuesses(const SaveGame &g, const QString &home, QList<SaveSource> 
                 return true;
         return false;
     };
+    // An exact name match for a game that ships for Linux is almost surely its saves.
+    auto sure = [&names, &g](const QString &folder) { return g.hasLinuxBuild && names.contains(norm(folder)); };
     // Folders that belong to launchers and runtimes, never a game's saves.
     static const QSet<QString> skip{QStringLiteral("steam"), QStringLiteral("valve"), QStringLiteral("cairn"),
                                     QStringLiteral("lutris"), QStringLiteral("heroicgameslauncher"), QStringLiteral("bottles")};
@@ -118,14 +120,14 @@ void addNativeGuesses(const SaveGame &g, const QString &home, QList<SaveSource> 
                 continue;
             if (matches(n)) {
                 if (hasFiles(p))
-                    out.append({p, QString(p).replace(home, QStringLiteral("~")), origin, false});
+                    out.append({p, QString(p).replace(home, QStringLiteral("~")), origin, sure(n)});
             } else if (depth > 0) {
                 // Developer/Game layouts: ~/.local/share/<Studio>/<Game>
                 QDirIterator inner(p, QDir::Dirs | QDir::NoDotAndDotDot | QDir::NoSymLinks);
                 while (inner.hasNext()) {
                     const QString q = inner.next();
                     if (matches(inner.fileName()) && hasFiles(q))
-                        out.append({q, QString(q).replace(home, QStringLiteral("~")), origin, false});
+                        out.append({q, QString(q).replace(home, QStringLiteral("~")), origin, sure(inner.fileName())});
                 }
             }
         }

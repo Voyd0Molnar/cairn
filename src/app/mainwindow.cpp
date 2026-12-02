@@ -258,7 +258,11 @@ void MainWindow::buildUi()
     m_telemetry = new TelemetryPanel;
     m_variants = new VariantsPanel(&m_db);
     m_saves = new SavesPanel(&m_db);
-    connect(m_saves, &SavesPanel::status, this, [this](const QString &s) { statusBar()->showMessage(s, 10000); });
+    connect(m_saves, &SavesPanel::status, this, [this](const QString &s) {
+        statusBar()->showMessage(s, 10000);
+        updateOverview(); // backups changed: the saves card counts them
+        updateGameButtons();
+    });
     connect(m_variants, &VariantsPanel::gameFilesChanged, this, &MainWindow::rescan);
     connect(m_restore, &RestorePanel::prefixChanged, this, &MainWindow::rescan);
 
@@ -422,6 +426,7 @@ void MainWindow::rescan()
             g.name = a.name;
             g.appid = a.appid;
             g.installDir = a.installDir;
+            g.hasLinuxBuild = a.oslist.contains(QLatin1String("linux"));
             for (const DataItem &d : a.items)
                 if (d.kind == ItemKind::Prefix && d.exists && (g.prefix.isEmpty() || d.leftover == Leftover::None))
                     g.prefix = d.path;
@@ -556,7 +561,7 @@ void MainWindow::applyMeasurement(int app, int item, const DirSize &s)
     d.sizeNote = notes.join(QStringLiteral("; "));
     if (s.unreadable) {
         m_result->problems.append({Problem::Warning, tr("Size incomplete"),
-                                   tr("Size is incomplete: %1.").arg(d.sizeNote), d.path, m_result->apps[app].appid});
+                                   tr("Size is incomplete: %1.").arg(d.sizeNote), d.path, m_result->apps[app].appid, QStringLiteral("size-incomplete")});
         fillProblems();
     }
     m_models.itemMeasured(app, item);
@@ -891,7 +896,11 @@ void MainWindow::updateGameButtons()
         w->setVisible(game);
     if (!game)
         return;
-    m_bRestoreSaves->setEnabled(m_saves->hasBackups(a->appid));
+    const bool saves = m_saves->knows(a->appid);
+    m_bSaves->setVisible(saves);
+    m_bRestoreSaves->setVisible(saves);
+    m_bAuto->setVisible(saves);
+    m_bRestoreSaves->setEnabled(saves && m_saves->hasBackups(a->appid));
     {
         const QSignalBlocker b(m_bAuto);
         m_bAuto->setChecked(m_saves->isAuto(a->appid));
@@ -900,6 +909,14 @@ void MainWindow::updateGameButtons()
     m_bPrefix->setEnabled(prefix);
     m_bProton->setEnabled(a->status == AppStatus::Installed);
     m_bSteam->setEnabled(a->kind == AppKind::Game);
+}
+
+// Opens a tab, showing all tools first if the tab is one of the hidden ones.
+void MainWindow::showTab(QWidget *w)
+{
+    if (!m_tabs->isTabVisible(m_tabs->indexOf(w)))
+        m_advancedAct->setChecked(true);
+    m_tabs->setCurrentWidget(w);
 }
 
 void MainWindow::setAdvanced(bool on)
@@ -971,6 +988,30 @@ void MainWindow::contextMenu(QAbstractItemView *view, const QPoint &pos)
     const int item = idx.data(Role::Item).toInt();
     if (app >= 0 && app < m_result->apps.size()) {
         const AppEntry &a = m_result->apps[app];
+        // Saves first: the thing people reach for most.
+        if (m_saves->knows(a.appid)) {
+            const quint32 id = a.appid;
+            menu.addAction(QIcon::fromTheme(QStringLiteral("document-save")), tr("Back up saves now"), this, [this, id] {
+                m_saves->quickBackup(id);
+                updateGameButtons();
+                updateOverview();
+            });
+            QAction *restore = menu.addAction(QIcon::fromTheme(QStringLiteral("document-revert")), tr("Restore latest saves…"),
+                                              this, [this, id] { m_saves->restoreLatest(id); });
+            restore->setEnabled(m_saves->hasBackups(id));
+            QAction *autoAct = menu.addAction(tr("Back up saves when the game closes"));
+            autoAct->setCheckable(true);
+            autoAct->setChecked(m_saves->isAuto(id));
+            connect(autoAct, &QAction::toggled, this, [this, id](bool on) {
+                m_saves->setAuto(id, on);
+                updateGameButtons();
+            });
+            menu.addAction(QIcon::fromTheme(QStringLiteral("document-save-all")), tr("Saves…"), this, [this, id] {
+                m_saves->showApp(id);
+                showTab(m_saves);
+            });
+            menu.addSeparator();
+        }
         QAction *create = menu.addAction(QIcon::fromTheme(QStringLiteral("document-save-as")), tr("Create restore point…"),
                                          this, [this, app, item] { m_restore->createFor(app, item); });
         create->setEnabled(hasPrefix(a, item));
@@ -978,7 +1019,7 @@ void MainWindow::contextMenu(QAbstractItemView *view, const QPoint &pos)
             const quint32 id = a.appid;
             menu.addAction(QIcon::fromTheme(QStringLiteral("document-revert")), tr("Show restore points"), this, [this, id] {
                 m_restore->showApp(id);
-                m_tabs->setCurrentWidget(m_restore);
+                showTab(m_restore);
             });
         }
         // The prefix this row is about: the item itself, or the app's active one.
@@ -1016,11 +1057,7 @@ void MainWindow::contextMenu(QAbstractItemView *view, const QPoint &pos)
                                [this, id] { fetchProtonDb(id, false); });
                 menu.addAction(QIcon::fromTheme(QStringLiteral("edit-copy")), tr("Game variants…"), this, [this, id] {
                     m_variants->showApp(id);
-                    m_tabs->setCurrentWidget(m_variants);
-                });
-                menu.addAction(QIcon::fromTheme(QStringLiteral("document-save-all")), tr("Back up saves…"), this, [this, id] {
-                    m_saves->showApp(id);
-                    m_tabs->setCurrentWidget(m_saves);
+                    showTab(m_variants);
                 });
             }
         }
@@ -1113,7 +1150,7 @@ void MainWindow::addSideProblems()
     for (const ProtonInfo &p : m_proton)
         if (!p.error.isEmpty())
             m_result->problems.append({Problem::Warning, tr("Unreadable file"),
-                                       tr("Cannot read Steam's Proton settings: %1").arg(p.error), p.configFile, 0});
+                                       tr("Cannot read Steam's Proton settings: %1").arg(p.error), p.configFile, 0, QStringLiteral("unreadable-file")});
     for (const AppEntry &a : m_result->apps) {
         // A Linux runtime set for a game that has no Linux build cannot start it.
         if (a.status == AppStatus::Installed && a.kind == AppKind::Game && !a.oslist.isEmpty()
@@ -1126,7 +1163,7 @@ void MainWindow::addSideProblems()
                                                tr("%1 has no Linux version but is set to run with %2, a Linux runtime, "
                                                   "not Proton. Pick a Proton version for it.")
                                                    .arg(a.name, p->displayName(c.name)),
-                                               p->configFile, a.appid});
+                                               p->configFile, a.appid, QStringLiteral("wrong-tool")});
             }
         }
         if (!m_extras.toolMissing.contains(a.appid))
@@ -1138,7 +1175,7 @@ void MainWindow::addSideProblems()
                                    tr("%1 is set to run with %2, which is not installed. Steam may fall back to "
                                       "another version or refuse to start the game.")
                                        .arg(a.name, name),
-                                   p ? p->configFile : QString(), a.appid});
+                                   p ? p->configFile : QString(), a.appid, QStringLiteral("proton-missing")});
     }
 }
 
@@ -1214,7 +1251,7 @@ void MainWindow::detailsLink(const QUrl &url)
         openSettings();
     } else if (what == QLatin1String("telemetry")) {
         m_telemetry->showApp(id);
-        m_tabs->setCurrentWidget(m_telemetry);
+        showTab(m_telemetry);
     } else if (what == QLatin1String("fav")) {
         toggleFavourite(QUrl::fromPercentEncoding(parts.mid(2).join(QLatin1Char(':')).toUtf8()), id);
     } else if (what == QLatin1String("drivec")) {
@@ -1230,7 +1267,7 @@ void MainWindow::detailsLink(const QUrl &url)
         browsePrefix(path, appid, name);
     } else if (what == QLatin1String("variants")) {
         m_variants->showApp(id);
-        m_tabs->setCurrentWidget(m_variants);
+        showTab(m_variants);
     }
 }
 

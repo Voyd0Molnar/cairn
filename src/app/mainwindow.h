@@ -102,6 +102,7 @@ private:
     void fetchNextCover();
     void columnMenu(const QPoint &pos);
     void setAdvanced(bool on);
+    void showTab(QWidget *w);
     void openCleanup(bool quick);
     void updateOverview();
     void updateGameButtons();

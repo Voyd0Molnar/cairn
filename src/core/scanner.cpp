@@ -95,10 +95,24 @@ public:
     }
 
 private:
+    static QString codeOf(const QString &category)
+    {
+        static const QHash<QString, QString> codes{
+            {QCoreApplication::translate("slc", "Library unavailable"), QStringLiteral("library-unavailable")},
+            {QCoreApplication::translate("slc", "Leftover data"), QStringLiteral("leftover")},
+            {QCoreApplication::translate("slc", "Duplicate install"), QStringLiteral("duplicate-install")},
+            {QCoreApplication::translate("slc", "Missing files"), QStringLiteral("missing-files")},
+            {QCoreApplication::translate("slc", "Unreadable file"), QStringLiteral("unreadable-file")},
+            {QCoreApplication::translate("slc", "Unexpected entry"), QStringLiteral("unexpected-entry")},
+            {QStringLiteral("Steam"), QStringLiteral("no-steam")}};
+        return codes.value(category);
+    }
+
     void problem(Problem::Severity s, const QString &cat, const QString &msg, const QString &path = {},
                  quint32 appid = 0)
     {
-        r.problems.append({s, cat, msg, path, appid});
+        // The code is the untranslated category, so it can be matched on whatever the language.
+        r.problems.append({s, cat, msg, path, appid, codeOf(cat)});
     }
 
     AppEntry &app(quint32 appid)
@@ -552,7 +566,8 @@ void measureSizes(ScanResult &r, const std::atomic_bool *cancel,
         i.sizeNote = notes.join(QCoreApplication::translate("slc", "; "));
         if (s.unreadable)
             r.problems.append({Problem::Warning, QCoreApplication::translate("slc", "Size incomplete"),
-                               QCoreApplication::translate("slc", "Size is incomplete: %1.").arg(i.sizeNote), i.path, 0});
+                               QCoreApplication::translate("slc", "Size is incomplete: %1.").arg(i.sizeNote), i.path, 0,
+                               QStringLiteral("size-incomplete")});
     }
     if (progress)
         progress(int(todo.size()), int(todo.size()), {});

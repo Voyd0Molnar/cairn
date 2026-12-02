@@ -598,6 +598,18 @@
             <translation>&lt;p&gt;&lt;small&gt;Rozmiary to zajęte bloki. Na Btrfs, XFS i ZFS bloki współdzielone przez kopie (reflinki, snapshoty) są liczone w każdej kopii.&lt;/small&gt;&lt;/p&gt;</translation>
         </message>
         <message>
+            <source>Back up saves now</source>
+            <translation>Zrób kopię zapisów teraz</translation>
+        </message>
+        <message>
+            <source>Restore latest saves…</source>
+            <translation>Przywróć ostatnie zapisy…</translation>
+        </message>
+        <message>
+            <source>Saves…</source>
+            <translation>Zapisy…</translation>
+        </message>
+        <message>
             <source>Show restore points</source>
             <translation>Pokaż punkty przywracania</translation>
         </message>
@@ -664,10 +676,6 @@
         <message>
             <source>Game variants…</source>
             <translation>Warianty gry…</translation>
-        </message>
-        <message>
-            <source>Back up saves…</source>
-            <translation>Kopia zapisów…</translation>
         </message>
         <message>
             <source>native</source>
@@ -1095,16 +1103,6 @@ a potem wybierz „Custom” w menu Motyw (wybierz ponownie po zmianach, żeby w
         <message>
             <source>Saves</source>
             <translation>Zapisy</translation>
-        </message>
-        <message>
-            <source>Proton missing</source>
-            <comment>MainWindow</comment>
-            <translation>Brak Protona</translation>
-        </message>
-        <message>
-            <source>Wrong tool</source>
-            <comment>MainWindow</comment>
-            <translation>Złe narzędzie</translation>
         </message>
         <message>
             <source>Every game points at a compatibility tool that is installed.</source>
