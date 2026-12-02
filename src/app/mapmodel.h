@@ -17,6 +17,7 @@ enum {
     Library,    // index into ScanResult::libraries, -1 if none
     Node,       // NodeType
     Mark,       // Mark: how the row is coloured; the colour itself comes from the current theme
+    Bold,       // drawn in bold of whatever the app font is
 };
 }
 

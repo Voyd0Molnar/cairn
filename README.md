@@ -23,7 +23,8 @@ The Library tab shows the games as a grid of covers, taken from Steam's own
 cache; missing covers can be downloaded from Steam's image server on request.
 Games are marked Linux native or Windows (Proton), with a filter for each.
 Themes: Native follows the desktop; the others are the same palettes as
-B.LAIR_QT, and a B.LAIR_QT theme.json works as a custom theme.
+B.LAIR_QT, and a B.LAIR_QT theme.json works as a custom theme. The interface
+font and the font for paths can be changed under More → Font.
 
 It also finds leftovers: prefixes and caches of uninstalled games, data left
 in the old library after a game moved, folders in `common/` that no manifest

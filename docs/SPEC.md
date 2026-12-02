@@ -171,6 +171,10 @@ w opcjach uruchamiania.
 - Filtry w osobnym rzędzie paska. Kolumny tabeli można ukrywać prawym przyciskiem na nagłówku.
   Menu kontekstowe ma pozycję „Show in Steam” (`steam://nav/games/details/<appid>`).
 
+Czcionki (More → Font…): czcionka interfejsu (rodzina i rozmiar) oraz osobna czcionka stałej
+szerokości dla ścieżek. Domyślnie obie biorą się z pulpitu. Zmiany widać od razu w całym oknie,
+a Anuluj przywraca poprzednie. Wysokość podpisów w siatce dopasowuje się do czcionki.
+
 ## Poza zakresem
 
 - **Menedżer modów** (load order, `plugins.txt`, LOOT, BSA/BA2, FOMOD, SKSE/F4SE/NVSE,

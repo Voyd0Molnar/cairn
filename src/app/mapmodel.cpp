@@ -117,9 +117,7 @@ void MapModels::build(const ScanResult *res, const AppExtras *extras)
             // Unavailable libraries sort below the real disks.
             QList<QStandardItem *> row{cell(name, l.available ? key : QStringLiteral("\uffff")), cell(), cell(info),
                                        cell(l.available ? l.mount.mountPoint : QString())};
-            QFont f = row[0]->font();
-            f.setBold(true);
-            row[0]->setFont(f);
+            row[0]->setData(true, Role::Bold); // the font itself comes from the app font at paint time
             row[0]->setIcon(QIcon::fromTheme(l.available ? QStringLiteral("drive-harddisk") : QStringLiteral("drive-removable-media")));
             tag(row, NodeType::Device, -1, -1, -1);
             m_tree.appendRow(row);
@@ -472,6 +470,11 @@ bool MapFilter::filterAcceptsRow(int row, const QModelIndex &parent) const
 
 QVariant MapFilter::data(const QModelIndex &index, int role) const
 {
+    if (role == Qt::FontRole && QSortFilterProxyModel::data(index, Role::Bold).toBool()) {
+        QFont f = QApplication::font();
+        f.setBold(true);
+        return f;
+    }
     if (role == Qt::ForegroundRole) {
         // Asked at paint time, so a theme change recolours the views at once.
         switch (Mark(QSortFilterProxyModel::data(index, Role::Mark).toInt())) {

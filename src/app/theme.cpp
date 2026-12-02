@@ -1,6 +1,7 @@
 #include "theme.h"
 
 #include <QApplication>
+#include <QFontDatabase>
 #include <QFile>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -38,6 +39,8 @@ constexpr RoleEntry kRoles[] = {
 QPalette g_system;
 QString g_systemStyle;
 QString g_current;
+QFont g_systemFont;
+FontChoice g_font;
 
 QColor blend(const QColor &a, const QColor &b)
 {
@@ -96,7 +99,14 @@ void init()
 {
     g_system = QApplication::palette();
     g_systemStyle = QApplication::style() ? QApplication::style()->name() : QString();
+    g_systemFont = QApplication::font();
     apply(QSettings().value(QStringLiteral("ui/theme"), kNative).toString());
+    QSettings s;
+    FontChoice f;
+    f.family = s.value(QStringLiteral("ui/fontFamily")).toString();
+    f.pointSize = s.value(QStringLiteral("ui/fontSize"), 0).toInt();
+    f.monoFamily = s.value(QStringLiteral("ui/monoFamily")).toString();
+    applyFont(f, false);
 }
 
 QStringList names()
@@ -132,6 +142,38 @@ void apply(const QString &name)
         g_current = name;
     }
     QSettings().setValue(QStringLiteral("ui/theme"), g_current);
+}
+
+FontChoice fontChoice() { return g_font; }
+
+QFont systemFont() { return g_systemFont; }
+
+QFont systemMonoFont() { return QFontDatabase::systemFont(QFontDatabase::FixedFont); }
+
+void applyFont(const FontChoice &c, bool save)
+{
+    g_font = c;
+    QFont f = g_systemFont;
+    if (!c.family.isEmpty())
+        f.setFamily(c.family);
+    if (c.pointSize > 0)
+        f.setPointSize(c.pointSize);
+    QApplication::setFont(f);
+    if (save) {
+        QSettings s;
+        s.setValue(QStringLiteral("ui/fontFamily"), c.family);
+        s.setValue(QStringLiteral("ui/fontSize"), c.pointSize);
+        s.setValue(QStringLiteral("ui/monoFamily"), c.monoFamily);
+    }
+}
+
+QFont monoFont()
+{
+    QFont m = systemMonoFont();
+    if (!g_font.monoFamily.isEmpty())
+        m.setFamily(g_font.monoFamily);
+    m.setPointSizeF(QApplication::font().pointSizeF() * 0.92);
+    return m;
 }
 
 QColor leftover()

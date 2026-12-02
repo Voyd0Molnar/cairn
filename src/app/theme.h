@@ -1,6 +1,7 @@
 #pragma once
 
 #include <QColor>
+#include <QFont>
 #include <QString>
 #include <QStringList>
 
@@ -20,6 +21,18 @@ QStringList names();              // Native, the built-in themes, Custom if its 
 QString current();
 void apply(const QString &name);  // applies live and saves the choice
 QString customFile();             // <config>/steam-cartographer/theme.json
+
+// Fonts. An empty family means the desktop's own font.
+struct FontChoice {
+    QString family;
+    int pointSize = 0;      // 0 = the desktop's size
+    QString monoFamily;     // for paths; empty = the desktop's fixed-width font
+};
+FontChoice fontChoice();
+QFont systemFont();
+QFont systemMonoFont();
+void applyFont(const FontChoice &c, bool save = true);
+QFont monoFont();           // the font for paths, at the interface size
 
 // Colours for marks in the views, readable on the current palette.
 QColor leftover();

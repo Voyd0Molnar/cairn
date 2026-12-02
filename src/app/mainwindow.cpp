@@ -10,7 +10,10 @@
 #include <QCloseEvent>
 #include <QDialog>
 #include <QDialogButtonBox>
+#include <QFontComboBox>
 #include <QFormLayout>
+#include <QRadioButton>
+#include <QSpinBox>
 #include <QMessageBox>
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
@@ -129,6 +132,8 @@ void MainWindow::buildUi()
                                                           QIcon::fromTheme(QStringLiteral("color-management"))),
                                          tr("Theme"));
     connect(themeMenu, &QMenu::aboutToShow, this, [this, themeMenu] { fillThemeMenu(themeMenu); });
+    moreMenu->addAction(QIcon::fromTheme(QStringLiteral("preferences-desktop-font")), tr("Font…"), this,
+                        &MainWindow::openFontDialog);
     moreMenu->addAction(QIcon::fromTheme(QStringLiteral("download")), tr("Ask ProtonDB about all installed games"), this,
                         &MainWindow::fetchProtonDbAll);
     moreMenu->addAction(QIcon::fromTheme(QStringLiteral("image-x-generic")), tr("Download missing covers"), this,
@@ -282,6 +287,7 @@ void MainWindow::buildUi()
     detailBox->setMinimumWidth(320);
     split->setSizes({1100, 400});
     m_details->document()->setDocumentMargin(10);
+    fontChanged();
     m_details->setFrameShape(QFrame::NoFrame);
     setCentralWidget(split);
     split->restoreState(QSettings().value(QStringLiteral("window/split")).toByteArray());
@@ -1397,4 +1403,116 @@ void MainWindow::fetchNextCover()
         });
     };
     (*tryUrl)(0);
+}
+
+void MainWindow::changeEvent(QEvent *e)
+{
+    if (e->type() == QEvent::FontChange)
+        fontChanged();
+    QMainWindow::changeEvent(e);
+}
+
+void MainWindow::fontChanged()
+{
+    if (!m_details)
+        return;
+    // Paths in the details panel use the chosen fixed-width font.
+    m_details->document()->setDefaultStyleSheet(
+        QStringLiteral("code { font-family: '%1'; }").arg(Theme::monoFont().family()));
+    if (m_library)
+        m_library->view()->doItemsLayout();
+    if (m_lastDetails.isValid())
+        showDetails(m_lastDetails);
+}
+
+void MainWindow::openFontDialog()
+{
+    const Theme::FontChoice before = Theme::fontChoice();
+    QDialog dlg(this);
+    dlg.setWindowTitle(tr("Font"));
+
+    const QFont sys = Theme::systemFont();
+    auto *useSystem = new QRadioButton(tr("Desktop font (%1, %2 pt)").arg(sys.family()).arg(sys.pointSize()));
+    auto *useCustom = new QRadioButton(tr("This font:"));
+    auto *family = new QFontComboBox;
+    family->setFontFilters(QFontComboBox::ScalableFonts | QFontComboBox::ProportionalFonts);
+    auto *size = new QSpinBox;
+    size->setRange(7, 24);
+    size->setSuffix(tr(" pt"));
+    auto *customRow = new QHBoxLayout;
+    customRow->addWidget(useCustom);
+    customRow->addWidget(family, 1);
+    customRow->addWidget(size);
+
+    const QFont sysMono = Theme::systemMonoFont();
+    auto *monoSystem = new QRadioButton(tr("Desktop fixed-width font (%1)").arg(sysMono.family()));
+    auto *monoCustom = new QRadioButton(tr("This font:"));
+    auto *mono = new QFontComboBox;
+    mono->setFontFilters(QFontComboBox::MonospacedFonts);
+    auto *monoRow = new QHBoxLayout;
+    monoRow->addWidget(monoCustom);
+    monoRow->addWidget(mono, 1);
+
+    auto *preview = new QLabel;
+    preview->setWordWrap(true);
+    preview->setFrameShape(QFrame::StyledPanel);
+    preview->setMargin(10);
+
+    auto *form = new QVBoxLayout;
+    auto *uiTitle = new QLabel(tr("<b>Interface</b>"));
+    form->addWidget(uiTitle);
+    form->addWidget(useSystem);
+    form->addLayout(customRow);
+    form->addSpacing(8);
+    form->addWidget(new QLabel(tr("<b>Paths</b>")));
+    form->addWidget(monoSystem);
+    form->addLayout(monoRow);
+    form->addSpacing(8);
+    form->addWidget(new QLabel(tr("<b>Preview</b>")));
+    form->addWidget(preview);
+
+    (before.family.isEmpty() ? useSystem : useCustom)->setChecked(true);
+    family->setCurrentFont(QFont(before.family.isEmpty() ? sys.family() : before.family));
+    size->setValue(before.pointSize > 0 ? before.pointSize : sys.pointSize());
+    (before.monoFamily.isEmpty() ? monoSystem : monoCustom)->setChecked(true);
+    mono->setCurrentFont(QFont(before.monoFamily.isEmpty() ? sysMono.family() : before.monoFamily));
+
+    auto current = [=] {
+        Theme::FontChoice c;
+        if (useCustom->isChecked()) {
+            c.family = family->currentFont().family();
+            c.pointSize = size->value();
+        }
+        if (monoCustom->isChecked())
+            c.monoFamily = mono->currentFont().family();
+        return c;
+    };
+    // Applied live, so the whole window is the preview; Cancel puts it back.
+    auto update = [=] {
+        family->setEnabled(useCustom->isChecked());
+        size->setEnabled(useCustom->isChecked());
+        mono->setEnabled(monoCustom->isChecked());
+        Theme::applyFont(current(), false);
+        preview->setText(tr("Cyberpunk 2077 · 79.0 GiB · 84 h · Proton 11.0-3<br>"
+                            "<code style='font-family:\"%1\"'>/mnt/adata/SteamLibrary/steamapps/compatdata/1091500</code>")
+                             .arg(Theme::monoFont().family()));
+    };
+    for (QRadioButton *b : {useSystem, useCustom, monoSystem, monoCustom})
+        connect(b, &QRadioButton::toggled, &dlg, update);
+    connect(family, &QFontComboBox::currentFontChanged, &dlg, update);
+    connect(size, &QSpinBox::valueChanged, &dlg, update);
+    connect(mono, &QFontComboBox::currentFontChanged, &dlg, update);
+    update();
+
+    auto *box = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel);
+    connect(box, &QDialogButtonBox::accepted, &dlg, &QDialog::accept);
+    connect(box, &QDialogButtonBox::rejected, &dlg, &QDialog::reject);
+    auto *lay = new QVBoxLayout(&dlg);
+    lay->addLayout(form);
+    lay->addWidget(box);
+    dlg.setMinimumWidth(520);
+    if (dlg.exec() == QDialog::Accepted)
+        Theme::applyFont(current(), true);
+    else
+        Theme::applyFont(before, false);
 }

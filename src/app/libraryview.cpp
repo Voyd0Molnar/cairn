@@ -25,7 +25,6 @@ using namespace slc;
 
 namespace {
 
-constexpr int kTextHeight = 44;
 constexpr int kPad = 6;
 
 QColor nameColor(const QString &name, int shift)
@@ -131,9 +130,19 @@ QImage CoverCache::cover(quint32 appid)
 
 GameDelegate::GameDelegate(CoverCache *covers, QObject *parent) : QStyledItemDelegate(parent), m_covers(covers) {}
 
-QSize GameDelegate::sizeHint(const QStyleOptionViewItem &, const QModelIndex &) const
+// Room for the title and one line of facts, in whatever font the app uses now.
+static int textHeight(const QFont &f)
 {
-    return QSize(m_w + 2 * kPad, m_w * 3 / 2 + kTextHeight + 2 * kPad);
+    QFont b = f;
+    b.setBold(true);
+    QFont s = f;
+    s.setPointSizeF(s.pointSizeF() * 0.88);
+    return 8 + QFontMetrics(b).height() + 1 + QFontMetrics(s).height() + 4;
+}
+
+QSize GameDelegate::sizeHint(const QStyleOptionViewItem &opt, const QModelIndex &) const
+{
+    return QSize(m_w + 2 * kPad, m_w * 3 / 2 + textHeight(opt.font) + 2 * kPad);
 }
 
 void GameDelegate::paint(QPainter *p, const QStyleOptionViewItem &opt, const QModelIndex &index) const
@@ -226,7 +235,7 @@ void GameDelegate::paint(QPainter *p, const QStyleOptionViewItem &opt, const QMo
     }
 
     // Title and one line of facts.
-    const QRect text(cell.left(), cover.bottom() + 6, m_w, kTextHeight - 6);
+    const QRect text(cell.left(), cover.bottom() + 6, m_w, textHeight(opt.font) - 6);
     QFont tf = opt.font;
     tf.setBold(true);
     p->setFont(tf);

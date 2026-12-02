@@ -49,6 +49,7 @@ public:
 
 protected:
     void closeEvent(QCloseEvent *e) override;
+    void changeEvent(QEvent *e) override;
 
 private:
     void buildUi();
@@ -84,6 +85,8 @@ private:
     void addSideProblems();
     void fillThemeMenu(QMenu *menu);
     void editCustomTheme();
+    void openFontDialog();
+    void fontChanged();
     void downloadCovers();
     void fetchNextCover();
     void columnMenu(const QPoint &pos);
