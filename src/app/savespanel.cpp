@@ -72,6 +72,8 @@ QString kindText(const QString &k)
         return QCoreApplication::translate("SavesPanel", "automatic");
     if (k == QLatin1String("before-restore"))
         return QCoreApplication::translate("SavesPanel", "before a restore");
+    if (k == QLatin1String("before-cleanup"))
+        return QCoreApplication::translate("SavesPanel", "before a cleanup");
     return QCoreApplication::translate("SavesPanel", "manual");
 }
 
@@ -111,7 +113,7 @@ SavesPanel::SavesPanel(LocalDb *db, QWidget *parent) : QWidget(parent), m_db(db)
     top->addWidget(allBtn);
     top->addWidget(optBtn);
 
-    m_gameTable = makeTable({tr("Game"), tr("Backups"), tr("Last backup")});
+    m_gameTable = makeTable({tr("Game"), tr("Auto"), tr("Backups"), tr("Last backup")});
 
     m_title = new QLabel;
     QFont tf = m_title->font();
@@ -135,21 +137,27 @@ SavesPanel::SavesPanel(LocalDb *db, QWidget *parent) : QWidget(parent), m_db(db)
 
     m_backupTable = makeTable({tr("Made"), tr("Kind"), tr("Note"), tr("Files"), tr("Size"), tr("Method")});
     m_backup = new QPushButton(QIcon::fromTheme(QStringLiteral("document-save")), tr("Back up now"));
-    m_restore = new QPushButton(QIcon::fromTheme(QStringLiteral("document-revert")), tr("Restore…"));
+    m_restoreLatest = new QPushButton(QIcon::fromTheme(QStringLiteral("document-revert")), tr("Restore latest"));
+    m_restore = new QPushButton(tr("Restore selected…"));
     m_delete = new QPushButton(QIcon::fromTheme(QStringLiteral("edit-delete")), tr("Delete…"));
     auto *openBackupBtn = new QPushButton(QIcon::fromTheme(QStringLiteral("document-open-folder")), tr("Open"));
     auto *bakBar = new QHBoxLayout;
     bakBar->addWidget(new QLabel(tr("<b>Backups</b>")));
     bakBar->addStretch();
     bakBar->addWidget(m_backup);
+    bakBar->addWidget(m_restoreLatest);
     bakBar->addWidget(m_restore);
     bakBar->addWidget(m_delete);
     bakBar->addWidget(openBackupBtn);
 
+    m_autoCheck = new QCheckBox(tr("Back up automatically when the game closes"));
+    m_autoCheck->setToolTip(tr("CAIRN looks once a minute whether the game runs; when it stops, the saves are backed "
+                               "up if they changed. Works while CAIRN is open."));
     auto *right = new QWidget;
     auto *rl = new QVBoxLayout(right);
     rl->setContentsMargins(0, 0, 0, 0);
     rl->addWidget(m_title);
+    rl->addWidget(m_autoCheck);
     rl->addWidget(m_info);
     rl->addLayout(srcBar);
     rl->addWidget(m_sourceTable, 1);
@@ -211,6 +219,21 @@ SavesPanel::SavesPanel(LocalDb *db, QWidget *parent) : QWidget(parent), m_db(db)
             QDesktopServices::openUrl(QUrl::fromLocalFile(m_sources[m_sourceTable->item(sel.first()->row(), 0)->data(Qt::UserRole).toInt()].path));
     });
     connect(m_backup, &QPushButton::clicked, this, &SavesPanel::backUpNow);
+    connect(m_restoreLatest, &QPushButton::clicked, this, [this] {
+        if (const SaveGame *g = current())
+            for (const SaveBackup &b : m_backups)
+                if (b.kind != QLatin1String("before-restore") && b.kind != QLatin1String("before-cleanup")) {
+                    restoreBackup(*g, b);
+                    return;
+                }
+    });
+    connect(m_autoCheck, &QCheckBox::toggled, this, [this](bool on) {
+        if (const SaveGame *g = current()) {
+            m_db->setAutoBackup(g->key, on);
+            m_autoKeys = m_db->autoBackupKeys();
+            fillGames();
+        }
+    });
     connect(m_restore, &QPushButton::clicked, this, &SavesPanel::restoreSelected);
     connect(m_delete, &QPushButton::clicked, this, &SavesPanel::deleteSelected);
     connect(openBackupBtn, &QPushButton::clicked, this, [this] {
@@ -219,6 +242,11 @@ SavesPanel::SavesPanel(LocalDb *db, QWidget *parent) : QWidget(parent), m_db(db)
             QDesktopServices::openUrl(QUrl::fromLocalFile(m_backups[m_backupTable->item(sel.first()->row(), 0)->data(Qt::UserRole).toInt()].dir));
     });
 
+    m_autoKeys = m_db->autoBackupKeys();
+    m_watch = new QTimer(this);
+    m_watch->setInterval(60 * 1000);
+    connect(m_watch, &QTimer::timeout, this, &SavesPanel::watchGames);
+    m_watch->start();
     m_timer = new QTimer(this);
     connect(m_timer, &QTimer::timeout, this, [this] { backUpAll(true); });
     connect(&m_auto, &QFutureWatcher<QString>::finished, this, [this] {
@@ -262,7 +290,11 @@ void SavesPanel::rebuildGames()
             // Uninstalled games are listed only if something of theirs is left to save.
             if (a.status != AppStatus::Installed && g.prefix.isEmpty())
                 continue;
-            m_games.append({g});
+            QString install;
+            for (const DataItem &d : a.items)
+                if (d.kind == ItemKind::Install && d.leftover == Leftover::None)
+                    install = d.path;
+            m_games.append({g, install});
         }
     }
     for (const auto &c : m_db->customGames()) {
@@ -270,7 +302,7 @@ void SavesPanel::rebuildGames()
         g.key = c.first;
         g.name = c.second;
         g.custom = true;
-        m_games.append({g});
+        m_games.append({g, QString()});
     }
     std::sort(m_games.begin(), m_games.end(), [](const Row &a, const Row &b) {
         return a.game.name.compare(b.game.name, Qt::CaseInsensitive) < 0;
@@ -305,8 +337,11 @@ void SavesPanel::fillGames()
         name->setData(Qt::UserRole, i);
         m_gameTable->setItem(row, 0, name);
         const auto s = stats.value(g.key);
-        m_gameTable->setItem(row, 1, new QTableWidgetItem(s.first ? QString::number(s.first) : QString()));
-        m_gameTable->setItem(row, 2, new QTableWidgetItem(when(s.second)));
+        auto *autoItem = new QTableWidgetItem(m_autoKeys.contains(g.key) ? QStringLiteral("✓") : QString());
+        autoItem->setTextAlignment(Qt::AlignCenter);
+        m_gameTable->setItem(row, 1, autoItem);
+        m_gameTable->setItem(row, 2, new QTableWidgetItem(s.first ? QString::number(s.first) : QString()));
+        m_gameTable->setItem(row, 3, new QTableWidgetItem(when(s.second)));
         if (i == m_current)
             m_gameTable->selectRow(row);
     }
@@ -339,6 +374,7 @@ void SavesPanel::select(int i)
     if (!g) {
         m_title->setText(tr("Saves"));
         m_info->setText(tr("Select a game on the left."));
+        m_autoCheck->setEnabled(false);
         m_sources.clear();
         fillSources();
         m_backups.clear();
@@ -346,6 +382,11 @@ void SavesPanel::select(int i)
         return;
     }
     m_title->setText(g->name);
+    {
+        const QSignalBlocker b(m_autoCheck);
+        m_autoCheck->setChecked(m_autoKeys.contains(g->key));
+    }
+    m_autoCheck->setEnabled(true);
     loadSources();
     fillBackups();
 }
@@ -424,6 +465,10 @@ void SavesPanel::fillBackups()
     m_backupTable->resizeColumnsToContents();
     m_restore->setEnabled(false);
     m_delete->setEnabled(false);
+    bool any = false;
+    for (const SaveBackup &b : m_backups)
+        any = any || (b.kind != QLatin1String("before-restore") && b.kind != QLatin1String("before-cleanup"));
+    m_restoreLatest->setEnabled(any);
 }
 
 void SavesPanel::log(const QString &action, const SaveGame &g, const QString &source, const QString &target, bool ok,
@@ -496,8 +541,11 @@ void SavesPanel::restoreSelected()
     const QList<QTableWidgetItem *> sel = m_backupTable->selectedItems();
     if (!cg || sel.isEmpty())
         return;
-    const SaveGame g = *cg;
-    const SaveBackup b = m_backups[m_backupTable->item(sel.first()->row(), 0)->data(Qt::UserRole).toInt()];
+    restoreBackup(*cg, m_backups[m_backupTable->item(sel.first()->row(), 0)->data(Qt::UserRole).toInt()]);
+}
+
+void SavesPanel::restoreBackup(const SaveGame &g, const SaveBackup &b)
+{
 
     // Never under a running game.
     while (true) {
@@ -721,6 +769,11 @@ void SavesPanel::scheduleAuto()
 
 void SavesPanel::backUpAll(bool quiet)
 {
+    backUpGames({}, quiet, quiet ? QStringLiteral("auto") : QStringLiteral("manual"));
+}
+
+void SavesPanel::backUpGames(const QStringList &keys, bool quiet, const QString &kind)
+{
     if (!m_r || m_auto.isRunning())
         return;
     // Settings come from the database here, on the GUI thread; the work runs in the background.
@@ -730,10 +783,10 @@ void SavesPanel::backUpAll(bool quiet)
     };
     QList<Job> jobs;
     for (const Row &r : m_games)
-        jobs.append({r.game, m_db->saveSourceSettings(r.game.key)});
+        if (keys.isEmpty() || keys.contains(r.game.key))
+            jobs.append({r.game, m_db->saveSourceSettings(r.game.key)});
     const QList<SteamRoot> roots = m_r->roots;
     const QString st = store();
-    const QString kind = quiet ? QStringLiteral("auto") : QStringLiteral("manual");
 
     struct Outcome {
         QList<SaveBackup> made;
@@ -802,4 +855,110 @@ void SavesPanel::backUpAll(bool quiet)
     emit status(finish(o));
     fillGames();
     fillBackups();
+}
+
+const SavesPanel::Row *SavesPanel::rowFor(quint32 appid) const
+{
+    const QString key = steamSaveKey(appid);
+    for (const Row &r : m_games)
+        if (r.game.key == key)
+            return &r;
+    return nullptr;
+}
+
+bool SavesPanel::isAuto(quint32 appid) const { return m_autoKeys.contains(steamSaveKey(appid)); }
+
+void SavesPanel::setAuto(quint32 appid, bool on)
+{
+    m_db->setAutoBackup(steamSaveKey(appid), on);
+    m_autoKeys = m_db->autoBackupKeys();
+    fillGames();
+    if (const SaveGame *g = current()) {
+        const QSignalBlocker b(m_autoCheck);
+        m_autoCheck->setChecked(m_autoKeys.contains(g->key));
+    }
+    emit status(on ? tr("Saves will be backed up when the game closes.") : tr("Automatic save backups are off for this game."));
+}
+
+bool SavesPanel::hasBackups(quint32 appid) const
+{
+    for (const SaveBackup &b : listSaveBackups(store(), steamSaveKey(appid)))
+        if (b.kind != QLatin1String("before-restore") && b.kind != QLatin1String("before-cleanup"))
+            return true;
+    return false;
+}
+
+void SavesPanel::quickBackup(quint32 appid)
+{
+    const Row *r = rowFor(appid);
+    if (!r)
+        return;
+    const SaveGame g = r->game;
+    const QList<SaveSource> sources = sourcesFor(g);
+    bool any = false;
+    for (const SaveSource &s : sources)
+        any = any || s.enabled;
+    if (!any) {
+        QMessageBox::information(this, tr("Back up saves"),
+                                 tr("No save folders are known for %1 yet. Open the Saves tab to add one.").arg(g.name));
+        return;
+    }
+    const QString st = store();
+    const SaveBackupResult res = runWithProgress<SaveBackupResult>(
+        this, tr("Backing up the saves of %1…").arg(g.name), [=](const std::atomic_bool *cancel, CopyProgress progress) {
+            return backupSaves(g, sources, st, QStringLiteral("manual"), QString(), true, cancel, progress);
+        });
+    if (!res.ok) {
+        log(QStringLiteral("save-backup"), g, QString(), st, false, res.error);
+        QMessageBox::warning(this, tr("Backup failed"), res.error);
+        return;
+    }
+    if (res.skipped) {
+        emit status(tr("Saves of %1 have not changed since %2; nothing to do.")
+                        .arg(g.name, QLocale().toString(res.backup.created, QLocale::ShortFormat)));
+        return;
+    }
+    log(QStringLiteral("save-backup"), g, QString(), res.backup.dir, true, QString(), res.backup.bytes, res.backup.method);
+    prune(g);
+    fillGames();
+    fillBackups();
+    emit status(tr("Saves of %1 backed up: %n file(s), %2.", nullptr, int(res.backup.files)).arg(g.name, formatBytes(res.backup.bytes)));
+}
+
+void SavesPanel::restoreLatest(quint32 appid)
+{
+    const Row *r = rowFor(appid);
+    if (!r)
+        return;
+    for (const SaveBackup &b : listSaveBackups(store(), r->game.key))
+        if (b.kind != QLatin1String("before-restore") && b.kind != QLatin1String("before-cleanup")) {
+            restoreBackup(r->game, b);
+            return;
+        }
+    QMessageBox::information(this, tr("Restore saves"), tr("%1 has no save backups yet.").arg(r->game.name));
+}
+
+bool SavesPanel::running(const Row &r) const
+{
+    if (!r.game.prefix.isEmpty() && checkPrefixUse(r.game.prefix).inUse())
+        return true;
+    return !r.installPath.isEmpty() && checkPathUse(r.installPath).inUse();
+}
+
+void SavesPanel::watchGames()
+{
+    if (m_autoKeys.isEmpty())
+        return;
+    QStringList closed;
+    for (const Row &r : m_games) {
+        if (!m_autoKeys.contains(r.game.key) || r.game.custom)
+            continue;
+        const bool now = running(r);
+        if (now)
+            m_running.insert(r.game.key);
+        else if (m_running.remove(r.game.key))
+            closed << r.game.key; // was running at the last look, is not now
+    }
+    if (!closed.isEmpty())
+        backUpGames(closed, true, QStringLiteral("auto"));
 }

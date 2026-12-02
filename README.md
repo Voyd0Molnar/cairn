@@ -10,11 +10,22 @@ caches, workshop content and unfinished downloads, across every library, disk
 and filesystem. Scanning only reads; anything that writes asks first and goes
 to a log.
 
+It opens on an overview that says what needs doing, each with its button:
+leftovers that can go (the safe ones in one click, to the trash by default),
+games with saves never backed up, games set to a Proton that is not
+installed, and free space per disk. The map, table, restore points, variants,
+telemetry and log are one click away under "Show all tools".
+
 It backs up game saves on its own, apart from Steam Cloud: for Steam games
 (found in each game's Proton prefix and in Steam's local Cloud folder),
 non-Steam shortcuts, and games added by hand with their save folders. Backups
 skip unchanged saves, can go to another disk, and restoring first backs up
-what is there now.
+what is there now. Any game can back up its saves by itself when it closes,
+and the newest backup goes back with one click.
+
+Telemetry is drawn as charts: most played games with their covers, when
+each was last played, and for MangoHud sessions the frametime over time with
+the average and 1% low, plus an FPS histogram.
 
 It can save a Proton prefix as a restore point and put it back later. On
 Btrfs, XFS, bcachefs and ZFS 2.2+ the copy is a reflink: instant, and it takes

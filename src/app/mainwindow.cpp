@@ -8,6 +8,7 @@
 #include "mainwindow.h"
 
 #include "prefixbrowser.h"
+#include "cleanupdialog.h"
 #include "theme.h"
 
 #include <QAction>
@@ -33,6 +34,7 @@
 #include <QComboBox>
 #include <QDesktopServices>
 #include <QFileInfo>
+#include <QGridLayout>
 #include <QHBoxLayout>
 #include <QHeaderView>
 #include <QLabel>
@@ -128,11 +130,19 @@ void MainWindow::buildUi()
                                      this, &MainWindow::createRestorePoint);
     m_createPointAct->setEnabled(false);
     m_createPointAct->setToolTip(tr("Save a copy of the selected game's Proton prefix"));
+    m_advancedActions << m_createPointAct;
     auto *more = new QToolButton;
     more->setIcon(QIcon::fromTheme(QStringLiteral("application-menu"), QIcon::fromTheme(QStringLiteral("open-menu"))));
     more->setText(tr("More"));
     more->setPopupMode(QToolButton::InstantPopup);
     auto *moreMenu = new QMenu(more);
+    m_advancedAct = moreMenu->addAction(QIcon::fromTheme(QStringLiteral("view-more-symbolic"), QIcon::fromTheme(QStringLiteral("view-list-details"))),
+                                        tr("Show all tools"));
+    m_advancedAct->setCheckable(true);
+    connect(m_advancedAct, &QAction::toggled, this, &MainWindow::setAdvanced);
+    moreMenu->addAction(QIcon::fromTheme(QStringLiteral("edit-clear-all")), tr("Clean up leftovers…"), this,
+                        [this] { openCleanup(false); });
+    moreMenu->addSeparator();
     moreMenu->addAction(QIcon::fromTheme(QStringLiteral("configure")), tr("Settings…"), this, &MainWindow::openSettings);
     QMenu *themeMenu = moreMenu->addMenu(QIcon::fromTheme(QStringLiteral("preferences-desktop-theme"),
                                                           QIcon::fromTheme(QStringLiteral("color-management"))),
@@ -162,21 +172,21 @@ void MainWindow::buildUi()
     m_search->setMinimumWidth(260);
     m_search->setMaximumWidth(380);
     tb->addWidget(m_search);
-    tb->addSeparator();
+    m_advancedActions << tb->addSeparator();
     m_libraryCombo = new QComboBox;
     m_libraryCombo->setSizeAdjustPolicy(QComboBox::AdjustToContents);
     m_libraryCombo->setMaximumWidth(360);
-    tb->addWidget(m_libraryCombo);
+    m_advancedActions << tb->addWidget(m_libraryCombo);
     m_fsCombo = new QComboBox;
     m_fsCombo->setSizeAdjustPolicy(QComboBox::AdjustToContents);
-    tb->addWidget(m_fsCombo);
+    m_advancedActions << tb->addWidget(m_fsCombo);
     m_modeCombo = new QComboBox;
     m_modeCombo->addItem(tr("Everything"), int(Filter::All));
     m_modeCombo->addItem(tr("Leftovers only"), int(Filter::Leftovers));
     m_modeCombo->addItem(tr("Installed"), int(Filter::Installed));
     m_modeCombo->addItem(tr("Not installed"), int(Filter::NotInstalled));
     m_modeCombo->addItem(tr("Favourite prefixes"), int(Filter::Favourites));
-    tb->addWidget(m_modeCombo);
+    m_advancedActions << tb->addWidget(m_modeCombo);
     m_platformCombo = new QComboBox;
     m_platformCombo->addItem(tr("All platforms"), int(Filter::AnyPlatform));
     m_platformCombo->addItem(QIcon::fromTheme(QStringLiteral("tux"), QIcon::fromTheme(QStringLiteral("distributor-logo-linux"))),
@@ -186,7 +196,7 @@ void MainWindow::buildUi()
     tb->addWidget(m_platformCombo);
     m_toolsCheck = new QCheckBox(tr("Proton and runtimes"));
     m_toolsCheck->setChecked(true);
-    tb->addWidget(m_toolsCheck);
+    m_advancedActions << tb->addWidget(m_toolsCheck);
 
     connect(m_search, &QLineEdit::textChanged, this, &MainWindow::applyFilter);
     connect(m_libraryCombo, &QComboBox::currentIndexChanged, this, &MainWindow::applyFilter);
@@ -233,6 +243,17 @@ void MainWindow::buildUi()
     m_problems->verticalHeader()->hide();
     m_problems->horizontalHeader()->setStretchLastSection(true);
 
+    m_overview = new OverviewPanel;
+    connect(m_overview, &OverviewPanel::cleanUpSafe, this, [this] { openCleanup(true); });
+    connect(m_overview, &OverviewPanel::cleanUpReview, this, [this] { openCleanup(false); });
+    connect(m_overview, &OverviewPanel::backUpAllSaves, this, [this] { m_saves->backUpAll(false); updateOverview(); });
+    connect(m_overview, &OverviewPanel::openSaves, this, [this] { m_tabs->setCurrentWidget(m_saves); });
+    connect(m_overview, &OverviewPanel::changeProton, this, &MainWindow::changeProton);
+    connect(m_overview, &OverviewPanel::showLibraryMap, this, [this] {
+        m_advancedAct->setChecked(true);
+        m_tabs->setCurrentWidget(m_tree);
+    });
+    connect(m_overview, &OverviewPanel::showAllTools, this, [this] { m_advancedAct->setChecked(true); });
     m_restore = new RestorePanel(&m_db);
     m_telemetry = new TelemetryPanel;
     m_variants = new VariantsPanel(&m_db);
@@ -243,15 +264,17 @@ void MainWindow::buildUi()
 
     m_tabs = new QTabWidget;
     m_tabs->setDocumentMode(true);
+    m_tabs->addTab(m_overview, QIcon::fromTheme(QStringLiteral("go-home")), tr("Overview"));
     m_tabs->addTab(m_library, QIcon::fromTheme(QStringLiteral("view-list-icons"), QIcon::fromTheme(QStringLiteral("applications-games"))), tr("Library"));
+    m_tabs->addTab(m_saves, QIcon::fromTheme(QStringLiteral("document-save-all"), QIcon::fromTheme(QStringLiteral("document-save"))), tr("Saves"));
     m_tabs->addTab(m_tree, QIcon::fromTheme(QStringLiteral("folder-tree"), QIcon::fromTheme(QStringLiteral("view-list-tree"))), tr("Map"));
     m_tabs->addTab(m_table, QIcon::fromTheme(QStringLiteral("view-list-details")), tr("Table"));
     m_tabs->addTab(m_restore, QIcon::fromTheme(QStringLiteral("document-revert")), tr("Restore points"));
     m_tabs->addTab(m_variants, QIcon::fromTheme(QStringLiteral("edit-copy")), tr("Game variants"));
-    m_tabs->addTab(m_saves, QIcon::fromTheme(QStringLiteral("document-save-all"), QIcon::fromTheme(QStringLiteral("document-save"))), tr("Saves"));
     m_tabs->addTab(m_telemetry, QIcon::fromTheme(QStringLiteral("office-chart-line"), QIcon::fromTheme(QStringLiteral("utilities-system-monitor"))), tr("Telemetry"));
     m_tabs->addTab(m_problems, QIcon::fromTheme(QStringLiteral("dialog-warning")), tr("Problems"));
     m_tabs->addTab(m_restore->logWidget(), QIcon::fromTheme(QStringLiteral("view-history"), QIcon::fromTheme(QStringLiteral("document-open-recent"))), tr("Log"));
+    m_advancedTabs = {m_tree, m_table, m_restore, m_variants, m_problems, m_restore->logWidget()};
     connect(m_tabs, &QTabWidget::currentChanged, this, [this](int i) {
         if (m_tabs->widget(i) == m_restore->logWidget() || m_tabs->widget(i) == m_restore || m_tabs->widget(i) == m_saves)
             m_restore->refresh(); // other panels write to the log too
@@ -271,18 +294,56 @@ void MainWindow::buildUi()
     m_details = new QTextBrowser;
     m_details->setOpenLinks(false);
     connect(m_details, &QTextBrowser::anchorClicked, this, &MainWindow::detailsLink);
-    auto *openBtn = new QPushButton(QIcon::fromTheme(QStringLiteral("document-open-folder")), tr("Open folder"));
-    auto *copyBtn = new QPushButton(QIcon::fromTheme(QStringLiteral("edit-copy")), tr("Copy path"));
-    connect(openBtn, &QPushButton::clicked, this, &MainWindow::openSelected);
-    connect(copyBtn, &QPushButton::clicked, this, &MainWindow::copySelected);
-    auto *btns = new QHBoxLayout;
-    btns->addWidget(openBtn);
-    btns->addWidget(copyBtn);
-    btns->addStretch();
+    // The usual things to do with the selected game, one click each.
+    auto button = [](const QString &icon, const QString &text) {
+        auto *b = new QPushButton(QIcon::fromTheme(icon), text);
+        b->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+        return b;
+    };
+    m_bSaves = button(QStringLiteral("document-save"), tr("Back up saves"));
+    m_bRestoreSaves = button(QStringLiteral("document-revert"), tr("Restore latest saves"));
+    m_bAuto = new QCheckBox(tr("Back up saves when the game closes"));
+    m_bPoint = button(QStringLiteral("document-save-as"), tr("Prefix restore point"));
+    m_bProton = button(QStringLiteral("run-build-configure"), tr("Proton version…"));
+    m_bPrefix = button(QStringLiteral("drive-harddisk"), tr("Browse C:\\"));
+    m_bSteam = button(QStringLiteral("applications-games"), tr("Show in Steam"));
+    m_bOpen = button(QStringLiteral("document-open-folder"), tr("Open folder"));
+    m_bCopy = button(QStringLiteral("edit-copy"), tr("Copy path"));
+    auto *btns = new QGridLayout;
+    btns->addWidget(m_bSaves, 0, 0);
+    btns->addWidget(m_bRestoreSaves, 0, 1);
+    btns->addWidget(m_bAuto, 1, 0, 1, 2);
+    btns->addWidget(m_bPoint, 2, 0);
+    btns->addWidget(m_bProton, 2, 1);
+    btns->addWidget(m_bPrefix, 3, 0);
+    btns->addWidget(m_bSteam, 3, 1);
+    btns->addWidget(m_bOpen, 4, 0);
+    btns->addWidget(m_bCopy, 4, 1);
+    auto currentId = [this]() -> quint32 {
+        return m_result && m_curApp >= 0 && m_curApp < m_result->apps.size() ? m_result->apps[m_curApp].appid : 0;
+    };
+    connect(m_bSaves, &QPushButton::clicked, this, [this, currentId] { m_saves->quickBackup(currentId()); updateGameButtons(); });
+    connect(m_bRestoreSaves, &QPushButton::clicked, this, [this, currentId] { m_saves->restoreLatest(currentId()); });
+    connect(m_bAuto, &QCheckBox::toggled, this, [this, currentId](bool on) { m_saves->setAuto(currentId(), on); });
+    connect(m_bPoint, &QPushButton::clicked, this, &MainWindow::createRestorePoint);
+    connect(m_bProton, &QPushButton::clicked, this, [this] { changeProton(m_curApp); });
+    connect(m_bPrefix, &QPushButton::clicked, this, [this] {
+        if (!m_result || m_curApp < 0)
+            return;
+        const AppEntry &a = m_result->apps[m_curApp];
+        for (const DataItem &d : a.items)
+            if (d.kind == ItemKind::Prefix && d.leftover == Leftover::None && d.exists)
+                browsePrefix(d.path, a.appid, a.name);
+    });
+    connect(m_bSteam, &QPushButton::clicked, this, [currentId] {
+        QDesktopServices::openUrl(QUrl(QStringLiteral("steam://nav/games/details/%1").arg(currentId())));
+    });
+    connect(m_bOpen, &QPushButton::clicked, this, &MainWindow::openSelected);
+    connect(m_bCopy, &QPushButton::clicked, this, &MainWindow::copySelected);
     auto *detailBox = new QWidget;
     auto *dl = new QVBoxLayout(detailBox);
     dl->setContentsMargins(0, 0, 0, 0);
-    dl->addWidget(m_details);
+    dl->addWidget(m_details, 1);
     dl->addLayout(btns);
 
     // Details on the right, like a game library's side panel.
@@ -329,6 +390,8 @@ void MainWindow::buildUi()
     QSettings s;
     m_tree->header()->restoreState(s.value(QStringLiteral("window/tree")).toByteArray());
     m_table->horizontalHeader()->restoreState(s.value(QStringLiteral("window/table")).toByteArray());
+    setAdvanced(s.value(QStringLiteral("ui/advanced"), false).toBool());
+    updateGameButtons();
 }
 
 void MainWindow::rescan()
@@ -350,6 +413,26 @@ void MainWindow::rescan()
         b.logSources = mangoHudLogFolders(QDir::homePath(), extraLogs);
         b.sessions = readMangoHudLogs(b.logSources);
         matchSessions(b.sessions, b.scan);
+        // Which games have save folders: for the overview's save card.
+        for (const AppEntry &a : b.scan.apps) {
+            if ((a.kind != AppKind::Game && a.kind != AppKind::Shortcut) || a.status == AppStatus::Unmanaged)
+                continue;
+            SaveGame g;
+            g.key = steamSaveKey(a.appid);
+            g.name = a.name;
+            g.appid = a.appid;
+            g.installDir = a.installDir;
+            for (const DataItem &d : a.items)
+                if (d.kind == ItemKind::Prefix && d.exists && (g.prefix.isEmpty() || d.leftover == Leftover::None))
+                    g.prefix = d.path;
+            if (a.status != AppStatus::Installed && g.prefix.isEmpty())
+                continue;
+            for (const SaveSource &s : discoverSaveSources(g, b.scan.roots, QDir::homePath()))
+                if (s.enabled) {
+                    b.gamesWithSaves << g.key;
+                    break;
+                }
+        }
         return b;
     }));
 }
@@ -369,6 +452,8 @@ void MainWindow::scanFinished()
     m_result = std::make_unique<ScanResult>(std::move(b.scan));
     m_proton = b.proton;
     m_telemetry->setData(m_result.get(), b.playtime, b.logSources, b.sessions);
+    m_gamesWithSaves = b.gamesWithSaves;
+    m_logSources = b.logSources;
     computeExtras();
     addSideProblems();
     m_treeFilter->setScan(m_result.get(), &m_extras);
@@ -378,6 +463,8 @@ void MainWindow::scanFinished()
     m_restore->setScan(m_result.get());
     m_variants->setScan(m_result.get());
     m_saves->setScan(m_result.get());
+    updateOverview();
+    updateGameButtons();
     if (!m_startupBackupDone) {
         m_startupBackupDone = true;
         if (QSettings().value(QStringLiteral("saves/onStart"), false).toBool())
@@ -488,6 +575,7 @@ void MainWindow::measuringDone()
         if (m_tableFilter)
             m_tableFilter->invalidate();
         fitSizeColumns();
+        updateOverview(); // leftover sizes are known now
     });
 }
 
@@ -784,6 +872,86 @@ void MainWindow::updateActions()
     const bool ok = m_result && m_curApp >= 0 && m_curApp < m_result->apps.size()
         && hasPrefix(m_result->apps[m_curApp], m_curItem);
     m_createPointAct->setEnabled(ok);
+    updateGameButtons();
+}
+
+void MainWindow::updateGameButtons()
+{
+    if (!m_bSaves)
+        return;
+    const AppEntry *a = m_result && m_curApp >= 0 && m_curApp < m_result->apps.size() ? &m_result->apps[m_curApp] : nullptr;
+    const bool game = a && a->status != AppStatus::Unmanaged && (a->kind == AppKind::Game || a->kind == AppKind::Shortcut);
+    bool prefix = false;
+    if (a)
+        for (const DataItem &d : a->items)
+            prefix = prefix || (d.kind == ItemKind::Prefix && d.leftover == Leftover::None && d.exists);
+    for (QWidget *w : {static_cast<QWidget *>(m_bSaves), static_cast<QWidget *>(m_bRestoreSaves), static_cast<QWidget *>(m_bAuto),
+                       static_cast<QWidget *>(m_bPoint), static_cast<QWidget *>(m_bProton), static_cast<QWidget *>(m_bPrefix),
+                       static_cast<QWidget *>(m_bSteam)})
+        w->setVisible(game);
+    if (!game)
+        return;
+    m_bRestoreSaves->setEnabled(m_saves->hasBackups(a->appid));
+    {
+        const QSignalBlocker b(m_bAuto);
+        m_bAuto->setChecked(m_saves->isAuto(a->appid));
+    }
+    m_bPoint->setEnabled(prefix);
+    m_bPrefix->setEnabled(prefix);
+    m_bProton->setEnabled(a->status == AppStatus::Installed);
+    m_bSteam->setEnabled(a->kind == AppKind::Game);
+}
+
+void MainWindow::setAdvanced(bool on)
+{
+    QSettings().setValue(QStringLiteral("ui/advanced"), on);
+    for (QAction *a : m_advancedActions)
+        a->setVisible(on);
+    for (QWidget *w : m_advancedTabs)
+        m_tabs->setTabVisible(m_tabs->indexOf(w), on);
+    if (m_advancedAct->isChecked() != on) {
+        const QSignalBlocker b(m_advancedAct);
+        m_advancedAct->setChecked(on);
+    }
+    if (!on && !m_tabs->isTabVisible(m_tabs->currentIndex()))
+        m_tabs->setCurrentWidget(m_overview);
+    if (!on) {
+        // Filters that only the hidden views use go back to showing everything.
+        m_libraryCombo->setCurrentIndex(0);
+        m_fsCombo->setCurrentIndex(0);
+        m_modeCombo->setCurrentIndex(0);
+        m_toolsCheck->setChecked(true);
+    }
+}
+
+void MainWindow::updateOverview()
+{
+    OverviewPanel::Data d;
+    d.scan = m_result.get();
+    d.extras = &m_extras;
+    d.gamesWithSaves = m_gamesWithSaves;
+    d.logSources = m_logSources;
+    d.saveStore = m_saves->store();
+    d.measuring = m_measureWatcher.isRunning();
+    m_overview->setData(d);
+}
+
+void MainWindow::openCleanup(bool quick)
+{
+    if (!m_result)
+        return;
+    if (m_measureWatcher.isRunning()
+        && QMessageBox::question(this, tr("Clean up"),
+                                 tr("Sizes are still being measured, so some items show no size yet. Continue anyway?"))
+               != QMessageBox::Yes)
+        return;
+    CleanupDialog dlg(m_result.get(), &m_db, m_saves->store(), this);
+    if (quick)
+        dlg.runRecommended();
+    if (!dlg.changedDisk())
+        dlg.exec();
+    if (dlg.changedDisk())
+        rescan();
 }
 
 void MainWindow::createRestorePoint()

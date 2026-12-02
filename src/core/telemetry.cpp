@@ -263,6 +263,46 @@ Session parseMangoHudLog(const QString &csvPath)
     return s;
 }
 
+QVector<QPointF> readFrametimes(const QString &csvPath)
+{
+    QVector<QPointF> out;
+    QFile f(csvPath);
+    if (!f.open(QIODevice::ReadOnly))
+        return out;
+    int ftCol = -1, elCol = -1;
+    bool inFrames = false;
+    double t = 0, firstEl = -1;
+    while (!f.atEnd()) {
+        const QByteArray line = f.readLine();
+        if (!inFrames) {
+            if (line.startsWith("fps,") || line.contains(",frametime,") || line.startsWith("frametime,")) {
+                const QList<QByteArray> h = splitCsv(line);
+                ftCol = int(h.indexOf("frametime"));
+                elCol = int(h.indexOf("elapsed"));
+                inFrames = ftCol >= 0;
+            }
+            continue;
+        }
+        const QList<QByteArray> v = splitCsv(line);
+        if (v.size() <= ftCol)
+            continue;
+        bool ok = false;
+        const double ft = v[ftCol].toDouble(&ok);
+        if (!ok || ft <= 0)
+            continue;
+        if (elCol >= 0 && elCol < v.size()) {
+            const double el = v[elCol].toDouble();
+            if (firstEl < 0)
+                firstEl = el;
+            t = (el - firstEl) / 1e9;
+        } else {
+            t += ft / 1000.0;
+        }
+        out << QPointF(t, ft);
+    }
+    return out;
+}
+
 QList<Session> readMangoHudLogs(const QList<LogSource> &folders)
 {
     QList<Session> out;

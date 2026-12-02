@@ -197,6 +197,26 @@ Poprawki w tej wersji: łańcuchowe `.arg()` z tekstem mogącym zawierać `%`; p
 Steam Linux Runtime ustawione dla gry bez wersji linuksowej jest zgłaszane jako problem i nie
 zmienia oceny platformy.
 
+### 0.9 — mniej kokpitu, więcej podpowiedzi
+
+- Tryb prosty domyślnie: Przegląd, Biblioteka, Zapisy, Telemetria. Mapa, Tabela, Punkty
+  przywracania, Warianty, Problemy i Dziennik pod „Pokaż wszystkie narzędzia”.
+- Przegląd: karty z liczbą i przyciskiem — pozostałości (bezpieczne jednym kliknięciem),
+  zapisy bez kopii, gry z nieuruchamialnym Protonem, wolne miejsce na dyskach, niedostępne
+  biblioteki, brakujący folder logów MangoHud.
+- Sprzątanie z podpowiedzi: lista z powodem i rozmiarem, bezpieczne zaznaczone (cache, niedokończone
+  pobrania, puste foldery, druga kopia gry razem z jej nieaktualnym manifestem), prefixy z możliwymi
+  zapisami odznaczone i — jeśli zaznaczone — z automatyczną kopią zapisów przed usunięciem. Kosz albo
+  trwałe usunięcie; tylko wewnątrz folderów Steama; pomijane, gdy gra działa, a drugie kopie gier —
+  gdy działa Steam. Nic nie dzieje się bez potwierdzenia.
+- Zapisy jednym kliknięciem z panelu gry: „Kopia zapisów”, „Przywróć ostatnie zapisy” i przełącznik
+  „Kopiuj zapisy po zamknięciu gry” (sprawdzanie co minutę, kopia tylko gdy coś się zmieniło).
+- Panel gry: przyciski zamiast linków (kopia zapisów, punkt przywracania, Proton, C:\, Steam,
+  folder, ścieżka).
+- Telemetria jako wykresy rysowane QPainterem w kolorach motywu, z animacją i podpowiedziami:
+  kafelki, najczęściej grane z okładkami, oś czasu ostatniego grania, czas klatki sesji MangoHud
+  z linią średniej i 1% low, histogram FPS. Tabele pod przyciskiem.
+
 ## Poza zakresem
 
 - **Menedżer modów** (load order, `plugins.txt`, LOOT, BSA/BA2, FOMOD, SKSE/F4SE/NVSE,

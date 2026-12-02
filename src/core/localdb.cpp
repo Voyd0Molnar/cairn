@@ -62,7 +62,8 @@ bool LocalDb::open(const QString &path)
                                   " key TEXT NOT NULL, path TEXT NOT NULL, label TEXT, origin TEXT,"
                                   " enabled INTEGER NOT NULL, PRIMARY KEY (key, path))"))
         || !q.exec(QStringLiteral("CREATE TABLE IF NOT EXISTS custom_games ("
-                                  " key TEXT PRIMARY KEY, name TEXT NOT NULL, added TEXT NOT NULL)"))) {
+                                  " key TEXT PRIMARY KEY, name TEXT NOT NULL, added TEXT NOT NULL)"))
+        || !q.exec(QStringLiteral("CREATE TABLE IF NOT EXISTS save_auto (key TEXT PRIMARY KEY)"))) {
         m_error = q.lastError().text();
         return false;
     }
@@ -242,6 +243,35 @@ bool LocalDb::removeSaveSource(const QString &key, const QString &path)
     q.addBindValue(key);
     q.addBindValue(path);
     return q.exec();
+}
+
+QStringList LocalDb::autoBackupKeys() const
+{
+    QStringList out;
+    QSqlDatabase db = QSqlDatabase::database(m_connection, false);
+    if (!db.isOpen())
+        return out;
+    QSqlQuery q(db);
+    if (q.exec(QStringLiteral("SELECT key FROM save_auto")))
+        while (q.next())
+            out << q.value(0).toString();
+    return out;
+}
+
+bool LocalDb::setAutoBackup(const QString &key, bool on)
+{
+    QSqlDatabase db = QSqlDatabase::database(m_connection, false);
+    if (!db.isOpen())
+        return false;
+    QSqlQuery q(db);
+    q.prepare(on ? QStringLiteral("INSERT OR REPLACE INTO save_auto (key) VALUES (?)")
+                 : QStringLiteral("DELETE FROM save_auto WHERE key = ?"));
+    q.addBindValue(key);
+    if (!q.exec()) {
+        m_error = q.lastError().text();
+        return false;
+    }
+    return true;
 }
 
 QList<QPair<QString, QString>> LocalDb::customGames() const

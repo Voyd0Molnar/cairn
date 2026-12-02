@@ -13,6 +13,7 @@
 #include "variantspanel.h"
 #include "libraryview.h"
 #include "savespanel.h"
+#include "overviewpanel.h"
 #include "localdb.h"
 #include "proton.h"
 #include "protondb.h"
@@ -35,6 +36,7 @@ class QTimer;
 class QTreeView;
 class QTableView;
 class QAction;
+class QPushButton;
 class QMenu;
 class QNetworkAccessManager;
 class QUrl;
@@ -46,6 +48,7 @@ struct ScanBundle {
     QList<Playtime> playtime;
     QList<LogSource> logSources;
     QList<Session> sessions;
+    QStringList gamesWithSaves;   // save keys of games where save folders were found
 };
 class QAbstractItemView;
 
@@ -98,6 +101,10 @@ private:
     void downloadCovers();
     void fetchNextCover();
     void columnMenu(const QPoint &pos);
+    void setAdvanced(bool on);
+    void openCleanup(bool quick);
+    void updateOverview();
+    void updateGameButtons();
     void browsePrefix(const QString &prefixPath, quint32 appid, const QString &appName);
 
     QStringList m_extraRoots;
@@ -121,6 +128,16 @@ private:
     VariantsPanel *m_variants = nullptr;
     LibraryView *m_library = nullptr;
     SavesPanel *m_saves = nullptr;
+    OverviewPanel *m_overview = nullptr;
+    QList<QAction *> m_advancedActions;   // toolbar items only shown with all tools
+    QList<QWidget *> m_advancedTabs;
+    QAction *m_advancedAct = nullptr;
+    QStringList m_gamesWithSaves;
+    QList<LogSource> m_logSources;
+    // Buttons under the details panel, for the selected game.
+    QPushButton *m_bSaves = nullptr, *m_bRestoreSaves = nullptr, *m_bPoint = nullptr, *m_bProton = nullptr,
+                *m_bPrefix = nullptr, *m_bSteam = nullptr, *m_bOpen = nullptr, *m_bCopy = nullptr;
+    QCheckBox *m_bAuto = nullptr;
     bool m_startupBackupDone = false;
     MapFilter *m_gridFilter = nullptr;
     QList<quint32> m_coverQueue;

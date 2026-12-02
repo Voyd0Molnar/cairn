@@ -2,6 +2,157 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="pl_PL">
     <context>
+        <name>CleanupDialog</name>
+        <message>
+            <source>Clean up leftovers</source>
+            <translation>Sprzątanie pozostałości</translation>
+        </message>
+        <message>
+            <source>Things Steam left behind: data of games that are gone or moved, caches and unfinished downloads. The safe ones are ticked. Prefixes that may hold saves are not ticked; if you tick one, its saves are backed up before it goes.</source>
+            <translation>To, co zostawił Steam: dane gier usuniętych albo przeniesionych, cache i niedokończone pobrania. Bezpieczne są zaznaczone. Prefixy, w których mogą być zapisy, nie są zaznaczone; jeśli taki zaznaczysz, jego zapisy trafią do kopii, zanim zniknie.</translation>
+        </message>
+        <message>
+            <source>What</source>
+            <translation>Co</translation>
+        </message>
+        <message>
+            <source>Size</source>
+            <translation>Rozmiar</translation>
+        </message>
+        <message>
+            <source>Why it can go</source>
+            <translation>Dlaczego może zniknąć</translation>
+        </message>
+        <message>
+            <source>Where</source>
+            <translation>Gdzie</translation>
+        </message>
+        <message>
+            <source>Tick the safe ones</source>
+            <translation>Zaznacz bezpieczne</translation>
+        </message>
+        <message>
+            <source>Untick all</source>
+            <translation>Odznacz wszystko</translation>
+        </message>
+        <message>
+            <source>Move to the trash (can be undone; space is freed when the trash is emptied)</source>
+            <translation>Przenieś do kosza (da się cofnąć; miejsce zwalnia się po opróżnieniu kosza)</translation>
+        </message>
+        <message>
+            <source>Delete for good (frees the space now; cannot be undone)</source>
+            <translation>Usuń na stałe (miejsce zwalnia się od razu; nie da się cofnąć)</translation>
+        </message>
+        <message>
+            <source>Clean up</source>
+            <translation>Posprzątaj</translation>
+        </message>
+        <message>
+            <source>Close</source>
+            <translation>Zamknij</translation>
+        </message>
+        <message>
+            <source>empty</source>
+            <translation>pusty</translation>
+        </message>
+        <message numerus="yes">
+            <source>Ticked: %n item(s), %1 of %2</source>
+            <translation>
+                <numerusform>Zaznaczono: %n pozycja, %1 z %2</numerusform>
+                <numerusform>Zaznaczono: %n pozycje, %1 z %2</numerusform>
+                <numerusform>Zaznaczono: %n pozycji, %1 z %2</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>Clean up %1</source>
+            <translation>Posprzątaj %1</translation>
+        </message>
+        <message numerus="yes">
+            <source>&lt;p&gt;Move %n item(s) (%1) to the trash?&lt;/p&gt;</source>
+            <translation>
+                <numerusform>&lt;p&gt;Przenieść %n pozycję (%1) do kosza?&lt;/p&gt;</numerusform>
+                <numerusform>&lt;p&gt;Przenieść %n pozycje (%1) do kosza?&lt;/p&gt;</numerusform>
+                <numerusform>&lt;p&gt;Przenieść %n pozycji (%1) do kosza?&lt;/p&gt;</numerusform>
+            </translation>
+        </message>
+        <message numerus="yes">
+            <source>&lt;p&gt;&lt;b&gt;Delete %n item(s) (%1) for good?&lt;/b&gt; This cannot be undone.&lt;/p&gt;</source>
+            <translation>
+                <numerusform>&lt;p&gt;&lt;b&gt;Usunąć na stałe %n pozycję (%1)?&lt;/b&gt; Tego nie da się cofnąć.&lt;/p&gt;</numerusform>
+                <numerusform>&lt;p&gt;&lt;b&gt;Usunąć na stałe %n pozycje (%1)?&lt;/b&gt; Tego nie da się cofnąć.&lt;/p&gt;</numerusform>
+                <numerusform>&lt;p&gt;&lt;b&gt;Usunąć na stałe %n pozycji (%1)?&lt;/b&gt; Tego nie da się cofnąć.&lt;/p&gt;</numerusform>
+            </translation>
+        </message>
+        <message numerus="yes">
+            <source>&lt;p&gt;%n prefix(es) may hold saves; whatever saves are found in them are backed up first.&lt;/p&gt;</source>
+            <translation>
+                <numerusform>&lt;p&gt;%n prefix może zawierać zapisy; znalezione zapisy najpierw trafią do kopii.&lt;/p&gt;</numerusform>
+                <numerusform>&lt;p&gt;%n prefixy mogą zawierać zapisy; znalezione zapisy najpierw trafią do kopii.&lt;/p&gt;</numerusform>
+                <numerusform>&lt;p&gt;%n prefixów może zawierać zapisy; znalezione zapisy najpierw trafią do kopii.&lt;/p&gt;</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>&lt;p&gt;Steam is running: second copies of games and their manifests are skipped until Steam is closed.&lt;/p&gt;</source>
+            <translation>&lt;p&gt;Steam działa: drugie kopie gier i ich manifesty zostaną pominięte, dopóki Steam nie zostanie zamknięty.&lt;/p&gt;</translation>
+        </message>
+        <message>
+            <source>Move to trash</source>
+            <translation>Przenieś do kosza</translation>
+        </message>
+        <message>
+            <source>Delete</source>
+            <translation>Usuń</translation>
+        </message>
+        <message>
+            <source>Cleaning up…</source>
+            <translation>Sprzątam…</translation>
+        </message>
+        <message>
+            <source>skipped: Steam is running</source>
+            <translation>pominięto: Steam działa</translation>
+        </message>
+        <message>
+            <source>skipped: in use by %1</source>
+            <translation>pominięto: używa tego %1</translation>
+        </message>
+        <message>
+            <source>before cleaning up %1</source>
+            <translation>przed sprzątaniem %1</translation>
+        </message>
+        <message>
+            <source>kept: its saves could not be backed up (%1)</source>
+            <translation>zostawiono: nie udało się skopiować zapisów (%1)</translation>
+        </message>
+        <message>
+            <source>saves backed up to %1</source>
+            <translation>zapisy skopiowane do %1</translation>
+        </message>
+        <message numerus="yes">
+            <source>Moved %n item(s) to the trash (%1).</source>
+            <translation>
+                <numerusform>Przeniesiono %n pozycję do kosza (%1).</numerusform>
+                <numerusform>Przeniesiono %n pozycje do kosza (%1).</numerusform>
+                <numerusform>Przeniesiono %n pozycji do kosza (%1).</numerusform>
+            </translation>
+        </message>
+        <message numerus="yes">
+            <source>Deleted %n item(s) (%1).</source>
+            <translation>
+                <numerusform>Usunięto %n pozycję (%1).</numerusform>
+                <numerusform>Usunięto %n pozycje (%1).</numerusform>
+                <numerusform>Usunięto %n pozycji (%1).</numerusform>
+            </translation>
+        </message>
+        <message numerus="yes">
+            <source>%n item(s) were left as they are.</source>
+            <translation>
+                <numerusform>%n pozycja została bez zmian.</numerusform>
+                <numerusform>%n pozycje zostały bez zmian.</numerusform>
+                <numerusform>%n pozycji zostało bez zmian.</numerusform>
+            </translation>
+        </message>
+    </context>
+    <context>
         <name>LibraryView</name>
         <message>
             <source>Sort: Name</source>
@@ -459,6 +610,50 @@
             <translation>Pokaż w Steamie</translation>
         </message>
         <message>
+            <source>Show all tools</source>
+            <translation>Pokaż wszystkie narzędzia</translation>
+        </message>
+        <message>
+            <source>Clean up leftovers…</source>
+            <translation>Posprzątaj pozostałości…</translation>
+        </message>
+        <message>
+            <source>Overview</source>
+            <translation>Przegląd</translation>
+        </message>
+        <message>
+            <source>Back up saves</source>
+            <translation>Kopia zapisów</translation>
+        </message>
+        <message>
+            <source>Restore latest saves</source>
+            <translation>Przywróć ostatnie zapisy</translation>
+        </message>
+        <message>
+            <source>Back up saves when the game closes</source>
+            <translation>Kopiuj zapisy po zamknięciu gry</translation>
+        </message>
+        <message>
+            <source>Prefix restore point</source>
+            <translation>Punkt przywracania prefixu</translation>
+        </message>
+        <message>
+            <source>Proton version…</source>
+            <translation>Wersja Protona…</translation>
+        </message>
+        <message>
+            <source>Browse C:\</source>
+            <translation>Przeglądaj C:\</translation>
+        </message>
+        <message>
+            <source>Clean up</source>
+            <translation>Posprzątaj</translation>
+        </message>
+        <message>
+            <source>Sizes are still being measured, so some items show no size yet. Continue anyway?</source>
+            <translation>Rozmiary wciąż są mierzone, więc część pozycji nie ma jeszcze rozmiaru. Kontynuować?</translation>
+        </message>
+        <message>
             <source>Change Proton version…</source>
             <translation>Zmień wersję Protona…</translation>
         </message>
@@ -825,6 +1020,159 @@ a potem wybierz „Custom” w menu Motyw (wybierz ponownie po zmianach, żeby w
         <message>
             <source>Cyberpunk 2077 · 79.0 GiB · 84 h · Proton 11.0-3&lt;br&gt;&lt;code style='font-family:"%1"'&gt;/mnt/adata/SteamLibrary/steamapps/compatdata/1091500&lt;/code&gt;</source>
             <translation>Cyberpunk 2077 · 79.0 GiB · 84 h · Proton 11.0-3&lt;br&gt;&lt;code style='font-family:"%1"'&gt;/mnt/adata/SteamLibrary/steamapps/compatdata/1091500&lt;/code&gt;</translation>
+        </message>
+    </context>
+    <context>
+        <name>OverviewPanel</name>
+        <message>
+            <source>Reading Steam's files…</source>
+            <translation>Czytam pliki Steama…</translation>
+        </message>
+        <message>
+            <source>Nothing left behind. Every prefix, cache and download folder belongs to a game that is here.</source>
+            <translation>Nic nie zostało. Każdy prefix, cache i folder pobierania należy do gry, która tu jest.</translation>
+        </message>
+        <message>
+            <source>Measuring…</source>
+            <translation>Mierzę…</translation>
+        </message>
+        <message numerus="yes">
+            <source>left behind in %n place(s): data of games that are gone or moved, caches, unfinished downloads.</source>
+            <translation>
+                <numerusform>zostało w %n miejscu: dane gier usuniętych albo przeniesionych, cache, niedokończone pobrania.</numerusform>
+                <numerusform>zostało w %n miejscach: dane gier usuniętych albo przeniesionych, cache, niedokończone pobrania.</numerusform>
+                <numerusform>zostało w %n miejscach: dane gier usuniętych albo przeniesionych, cache, niedokończone pobrania.</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>Still measuring…</source>
+            <translation>Pomiar trwa…</translation>
+        </message>
+        <message numerus="yes">
+            <source>%1 of it (%n item(s)) is safe to remove right away. Prefixes that may hold saves are left for you to decide.</source>
+            <translation>
+                <numerusform>%1 z tego (%n pozycja) można bezpiecznie usunąć od razu. O prefixach, w których mogą być zapisy, decydujesz sam.</numerusform>
+                <numerusform>%1 z tego (%n pozycje) można bezpiecznie usunąć od razu. O prefixach, w których mogą być zapisy, decydujesz sam.</numerusform>
+                <numerusform>%1 z tego (%n pozycji) można bezpiecznie usunąć od razu. O prefixach, w których mogą być zapisy, decydujesz sam.</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>Clean up the safe ones (%1)</source>
+            <translation>Posprzątaj bezpieczne (%1)</translation>
+        </message>
+        <message>
+            <source>Review all…</source>
+            <translation>Przejrzyj wszystkie…</translation>
+        </message>
+        <message>
+            <source>Leftovers</source>
+            <translation>Pozostałości</translation>
+        </message>
+        <message>
+            <source>games with saves found on this computer.</source>
+            <translation>gier z zapisami na tym komputerze.</translation>
+        </message>
+        <message numerus="yes">
+            <source>%n of them have never been backed up.</source>
+            <translation>
+                <numerusform>%n z nich nie ma jeszcze kopii.</numerusform>
+                <numerusform>%n z nich nie mają jeszcze kopii.</numerusform>
+                <numerusform>%n z nich nie ma jeszcze kopii.</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>Newest backup: %1.</source>
+            <translation>Najnowsza kopia: %1.</translation>
+        </message>
+        <message>
+            <source>Back up all changed</source>
+            <translation>Kopia wszystkich zmienionych</translation>
+        </message>
+        <message>
+            <source>Saves…</source>
+            <translation>Zapisy…</translation>
+        </message>
+        <message>
+            <source>Saves</source>
+            <translation>Zapisy</translation>
+        </message>
+        <message>
+            <source>Proton missing</source>
+            <comment>MainWindow</comment>
+            <translation>Brak Protona</translation>
+        </message>
+        <message>
+            <source>Wrong tool</source>
+            <comment>MainWindow</comment>
+            <translation>Złe narzędzie</translation>
+        </message>
+        <message>
+            <source>Every game points at a compatibility tool that is installed.</source>
+            <translation>Każda gra wskazuje na zainstalowane narzędzie zgodności.</translation>
+        </message>
+        <message numerus="yes">
+            <source>%n game(s) will not start as set up:</source>
+            <translation>
+                <numerusform>%n gra nie ruszy przy obecnych ustawieniach:</numerusform>
+                <numerusform>%n gry nie ruszą przy obecnych ustawieniach:</numerusform>
+                <numerusform>%n gier nie ruszy przy obecnych ustawieniach:</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>Change Proton…</source>
+            <translation>Zmień Protona…</translation>
+        </message>
+        <message>
+            <source>Proton</source>
+            <translation>Proton</translation>
+        </message>
+        <message>
+            <source>%1 free of %2</source>
+            <translation>wolne %1 z %2</translation>
+        </message>
+        <message numerus="yes">
+            <source>Steam also lists %n library folder(s) that cannot be reached. If those disks are gone for good, remove them in Steam → Settings → Storage.</source>
+            <translation>
+                <numerusform>Steam wymienia też %n folder biblioteki, do którego nie ma dostępu. Jeśli tego dysku już nie ma, usuń go w Steam → Ustawienia → Pamięć.</numerusform>
+                <numerusform>Steam wymienia też %n foldery bibliotek, do których nie ma dostępu. Jeśli tych dysków już nie ma, usuń je w Steam → Ustawienia → Pamięć.</numerusform>
+                <numerusform>Steam wymienia też %n folderów bibliotek, do których nie ma dostępu. Jeśli tych dysków już nie ma, usuń je w Steam → Ustawienia → Pamięć.</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>Show on the map</source>
+            <translation>Pokaż na mapie</translation>
+        </message>
+        <message>
+            <source>Disks</source>
+            <translation>Dyski</translation>
+        </message>
+        <message>
+            <source>MangoHud is set to write its logs to &lt;code&gt;%1&lt;/code&gt;, which does not exist, so there is no frametime data. Point output_folder somewhere real, e.g. &lt;code&gt;~/mangologs&lt;/code&gt;.</source>
+            <translation>MangoHud ma zapisywać logi do &lt;code&gt;%1&lt;/code&gt;, który nie istnieje, więc nie ma danych o czasie klatek. Ustaw output_folder na istniejący folder, np. &lt;code&gt;~/mangologs&lt;/code&gt;.</translation>
+        </message>
+        <message>
+            <source>Open MangoHud.conf</source>
+            <translation>Otwórz MangoHud.conf</translation>
+        </message>
+        <message>
+            <source>Frametime logs</source>
+            <translation>Logi czasu klatek</translation>
+        </message>
+        <message>
+            <source>Show all tools (map, table, restore points, variants, telemetry, log)</source>
+            <translation>Pokaż wszystkie narzędzia (mapa, tabela, punkty przywracania, warianty, telemetria, dziennik)</translation>
+        </message>
+        <message numerus="yes">
+            <source>%n game(s) in %1 libraries.</source>
+            <translation>
+                <numerusform>%n gra w bibliotekach: %1.</numerusform>
+                <numerusform>%n gry w bibliotekach: %1.</numerusform>
+                <numerusform>%n gier w bibliotekach: %1.</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>Measuring sizes…</source>
+            <translation>Mierzę rozmiary…</translation>
         </message>
     </context>
     <context>
@@ -1607,6 +1955,10 @@ a potem wybierz „Custom” w menu Motyw (wybierz ponownie po zmianach, żeby w
             <translation>przed przywróceniem</translation>
         </message>
         <message>
+            <source>before a cleanup</source>
+            <translation>przed sprzątaniem</translation>
+        </message>
+        <message>
             <source>manual</source>
             <translation>ręczna</translation>
         </message>
@@ -1645,6 +1997,10 @@ a potem wybierz „Custom” w menu Motyw (wybierz ponownie po zmianach, żeby w
         <message>
             <source>Last backup</source>
             <translation>Ostatnia kopia</translation>
+        </message>
+        <message>
+            <source>Auto</source>
+            <translation>Auto</translation>
         </message>
         <message>
             <source>Back up</source>
@@ -1703,8 +2059,12 @@ a potem wybierz „Custom” w menu Motyw (wybierz ponownie po zmianach, żeby w
             <translation>Zrób kopię</translation>
         </message>
         <message>
-            <source>Restore…</source>
-            <translation>Przywróć…</translation>
+            <source>Restore latest</source>
+            <translation>Przywróć ostatnią</translation>
+        </message>
+        <message>
+            <source>Restore selected…</source>
+            <translation>Przywróć zaznaczoną…</translation>
         </message>
         <message>
             <source>Delete…</source>
@@ -1717,6 +2077,14 @@ a potem wybierz „Custom” w menu Motyw (wybierz ponownie po zmianach, żeby w
         <message>
             <source>&lt;b&gt;Backups&lt;/b&gt;</source>
             <translation>&lt;b&gt;Kopie&lt;/b&gt;</translation>
+        </message>
+        <message>
+            <source>Back up automatically when the game closes</source>
+            <translation>Kopiuj automatycznie po zamknięciu gry</translation>
+        </message>
+        <message>
+            <source>CAIRN looks once a minute whether the game runs; when it stops, the saves are backed up if they changed. Works while CAIRN is open.</source>
+            <translation>CAIRN co minutę sprawdza, czy gra działa; gdy się zamknie, zapisy trafiają do kopii, jeśli się zmieniły. Działa, gdy CAIRN jest otwarty.</translation>
         </message>
         <message>
             <source>Backups are copies CAIRN keeps itself, apart from Steam Cloud. Found folders are a starting point: tick what holds the saves, and add folders for games that keep them elsewhere.</source>
@@ -1946,6 +2314,26 @@ Nazwa:</translation>
             <source>Backing up saves…</source>
             <translation>Kopiuję zapisy…</translation>
         </message>
+        <message>
+            <source>Saves will be backed up when the game closes.</source>
+            <translation>Zapisy będą kopiowane po zamknięciu gry.</translation>
+        </message>
+        <message>
+            <source>Automatic save backups are off for this game.</source>
+            <translation>Automatyczne kopie zapisów tej gry są wyłączone.</translation>
+        </message>
+        <message>
+            <source>No save folders are known for %1 yet. Open the Saves tab to add one.</source>
+            <translation>Nie znam jeszcze folderów z zapisami gry %1. Dodaj folder w zakładce Zapisy.</translation>
+        </message>
+        <message>
+            <source>Saves of %1 have not changed since %2; nothing to do.</source>
+            <translation>Zapisy gry %1 nie zmieniły się od %2; nie ma czego kopiować.</translation>
+        </message>
+        <message>
+            <source>%1 has no save backups yet.</source>
+            <translation>%1 nie ma jeszcze kopii zapisów.</translation>
+        </message>
     </context>
     <context>
         <name>TelemetryPanel</name>
@@ -2022,6 +2410,46 @@ Nazwa:</translation>
             <translation>Plik</translation>
         </message>
         <message>
+            <source>Played in total</source>
+            <translation>Łącznie grane</translation>
+        </message>
+        <message>
+            <source>Games played</source>
+            <translation>Gry</translation>
+        </message>
+        <message>
+            <source>Last two weeks</source>
+            <translation>Ostatnie dwa tygodnie</translation>
+        </message>
+        <message>
+            <source>MangoHud sessions</source>
+            <translation>Sesje MangoHud</translation>
+        </message>
+        <message>
+            <source>Frametime</source>
+            <translation>Czas klatki</translation>
+        </message>
+        <message>
+            <source>Click a game above. Frametime shows for sessions MangoHud logged; set its output_folder and press Shift+F2 in a game to start logging.</source>
+            <translation>Kliknij grę powyżej. Czas klatki pojawia się dla sesji zapisanych przez MangoHud; ustaw jego output_folder i w grze naciśnij Shift+F2, żeby zacząć logowanie.</translation>
+        </message>
+        <message>
+            <source>Show tables</source>
+            <translation>Pokaż tabele</translation>
+        </message>
+        <message>
+            <source>Hide tables</source>
+            <translation>Ukryj tabele</translation>
+        </message>
+        <message>
+            <source>Most played</source>
+            <translation>Najczęściej grane</translation>
+        </message>
+        <message>
+            <source>When you last played</source>
+            <translation>Kiedy ostatnio grano</translation>
+        </message>
+        <message>
             <source>&lt;b&gt;Playtime:&lt;/b&gt; no localconfig.vdf with playtime found.</source>
             <translation>&lt;b&gt;Czas gry:&lt;/b&gt; nie znaleziono localconfig.vdf z czasem gry.</translation>
         </message>
@@ -2088,6 +2516,60 @@ Nazwa:</translation>
         <message>
             <source>%1 has no MangoHud sessions. Frametime appears only for sessions logged by MangoHud.</source>
             <translation>%1 nie ma sesji MangoHud. Czas klatki pojawia się tylko dla sesji zapisanych przez MangoHud.</translation>
+        </message>
+        <message numerus="yes">
+            <source>about %n day(s) of play</source>
+            <translation>
+                <numerusform>ok. %n dzień grania</numerusform>
+                <numerusform>ok. %n dni grania</numerusform>
+                <numerusform>ok. %n dni grania</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>most: %1</source>
+            <translation>najwięcej: %1</translation>
+        </message>
+        <message>
+            <source>no MangoHud logs yet</source>
+            <translation>brak logów MangoHud</translation>
+        </message>
+        <message>
+            <source>%1 — %2, last played %3</source>
+            <translation>%1 — %2, ostatnio %3</translation>
+        </message>
+        <message>
+            <source>%1
+%2 played, last %3</source>
+            <translation>%1
+%2 grania, ostatnio %3</translation>
+        </message>
+        <message>
+            <source>Frametime — %1</source>
+            <translation>Czas klatki — %1</translation>
+        </message>
+        <message>
+            <source>%1 · %2</source>
+            <translation>%1 · %2</translation>
+        </message>
+        <message>
+            <source>average %1 ms</source>
+            <translation>średnio %1 ms</translation>
+        </message>
+        <message>
+            <source>1% low %1 FPS</source>
+            <translation>1% low %1 FPS</translation>
+        </message>
+        <message>
+            <source>Average %1 FPS · 1% low %2 · 0.1% low %3 · %4</source>
+            <translation>Średnio %1 FPS · 1% low %2 · 0.1% low %3 · %4</translation>
+        </message>
+        <message>
+            <source>from MangoHud's per-frame summary</source>
+            <translation>z podsumowania MangoHud (każda klatka)</translation>
+        </message>
+        <message>
+            <source>from samples every %1 ms, lows approximate</source>
+            <translation>z próbek co %1 ms, lowy przybliżone</translation>
         </message>
     </context>
     <context>
@@ -2902,6 +3384,46 @@ Nazwa:</translation>
         <message>
             <source>moving %1 into place failed: %2</source>
             <translation>przeniesienie %1 na miejsce nie powiodło się: %2</translation>
+        </message>
+        <message>
+            <source>Empty Proton prefix.</source>
+            <translation>Pusty prefix Protona.</translation>
+        </message>
+        <message>
+            <source>Proton prefix Steam no longer uses. It may hold saves: they are backed up first.</source>
+            <translation>Prefix Protona, którego Steam już nie używa. Mogą w nim być zapisy: najpierw trafią do kopii.</translation>
+        </message>
+        <message>
+            <source>Shader cache Steam no longer uses; it is rebuilt if the game comes back.</source>
+            <translation>Shader cache, którego Steam już nie używa; odbuduje się, jeśli gra wróci.</translation>
+        </message>
+        <message>
+            <source>Leftover of a download or update that did not finish here.</source>
+            <translation>Pozostałość pobierania albo aktualizacji, która się tu nie dokończyła.</translation>
+        </message>
+        <message>
+            <source>Workshop items of a game that is not here; Steam downloads them again if needed.</source>
+            <translation>Elementy Warsztatu gry, której tu nie ma; Steam pobierze je ponownie w razie potrzeby.</translation>
+        </message>
+        <message>
+            <source>Second copy of the game; Steam uses the one in its library list. Its old manifest goes too.</source>
+            <translation>Druga kopia gry; Steam używa tej z listy bibliotek. Jej stary manifest też zniknie.</translation>
+        </message>
+        <message>
+            <source>Empty game folder no manifest claims.</source>
+            <translation>Pusty folder gry, do którego nie przyznaje się żaden manifest.</translation>
+        </message>
+        <message>
+            <source>Game folder no manifest claims. Check it: it may be a game copied in by hand.</source>
+            <translation>Folder gry, do którego nie przyznaje się żaden manifest. Sprawdź go: może to gra skopiowana ręcznie.</translation>
+        </message>
+        <message>
+            <source>%1 is not in one of Steam's own folders; not touching it</source>
+            <translation>%1 nie leży w żadnym z folderów Steama; nie ruszam go</translation>
+        </message>
+        <message>
+            <source>the trash did not take %1 (a disk without a trash folder?)</source>
+            <translation>kosz nie przyjął %1 (dysk bez folderu kosza?)</translation>
         </message>
     </context>
 </TS>

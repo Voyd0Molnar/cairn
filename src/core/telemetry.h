@@ -12,7 +12,9 @@
 #include <QDateTime>
 #include <QHash>
 #include <QList>
+#include <QPointF>
 #include <QString>
+#include <QVector>
 
 namespace slc {
 
@@ -67,6 +69,8 @@ struct LogSource {
 QList<LogSource> mangoHudLogFolders(const QString &home, const QStringList &extra = {});
 
 Session parseMangoHudLog(const QString &csvPath);
+// The log's samples as (seconds since start, frametime in ms), for charts.
+QVector<QPointF> readFrametimes(const QString &csvPath);
 QList<Session> readMangoHudLogs(const QList<LogSource> &folders);
 
 // Ties each session to an installed game: by the game's name, its install

@@ -12,6 +12,7 @@
 #include "scanner.h"
 
 #include <QFutureWatcher>
+#include <QSet>
 #include <QWidget>
 
 class QLabel;
@@ -33,13 +34,27 @@ public:
     void backUpAll(bool quiet);
     QString store() const;
 
+    // One click from the game's panel: back up now (skipped if nothing changed),
+    // put the newest backup back, and switch automatic backups on or off.
+    void quickBackup(quint32 appid);
+    void restoreLatest(quint32 appid);
+    bool isAuto(quint32 appid) const;
+    void setAuto(quint32 appid, bool on);
+    bool hasBackups(quint32 appid) const;
+
 signals:
     void status(const QString &message);
 
 private:
     struct Row {
         slc::SaveGame game;
+        QString installPath;  // to see whether the game is running
     };
+    const Row *rowFor(quint32 appid) const;
+    void backUpGames(const QStringList &keys, bool quiet, const QString &kind);
+    void restoreBackup(const slc::SaveGame &g, const slc::SaveBackup &b);
+    bool running(const Row &r) const;
+    void watchGames();
     void rebuildGames();
     void fillGames();
     void select(int row);
@@ -80,5 +95,10 @@ private:
     QPushButton *m_removeFolder = nullptr;
     QPushButton *m_removeGame = nullptr;
     QTimer *m_timer = nullptr;
+    QTimer *m_watch = nullptr;
+    QSet<QString> m_running;          // auto-backup games seen running at the last look
+    QStringList m_autoKeys;
+    class QCheckBox *m_autoCheck = nullptr;
+    QPushButton *m_restoreLatest = nullptr;
     QFutureWatcher<QString> m_auto;
 };

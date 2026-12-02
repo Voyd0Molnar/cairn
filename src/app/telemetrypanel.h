@@ -12,8 +12,15 @@
 
 #include <QWidget>
 
+class BarChart;
+class Histogram;
+class LineChart;
+class QComboBox;
 class QLabel;
+class QPushButton;
 class QTableWidget;
+class StatTile;
+class TimelineChart;
 
 // The "Telemetry" tab: Steam's own playtime per game and MangoHud sessions,
 // each with where the numbers come from. Shows nothing it cannot back up.
@@ -33,6 +40,10 @@ public:
 private:
     void fillGames();
     void fillSessions(quint32 appid, bool unassigned);
+    void fillCharts();
+    void focusGame(quint32 appid);
+    void showSession(int index);
+    QString nameOf(quint32 appid) const;
 
     const slc::ScanResult *m_scan = nullptr;
     QList<slc::Playtime> m_playtime;
@@ -42,4 +53,16 @@ private:
     QTableWidget *m_games = nullptr;
     QTableWidget *m_sessionTable = nullptr;
     QLabel *m_sessionTitle = nullptr;
+
+    StatTile *m_tTotal = nullptr, *m_tGames = nullptr, *m_tRecent = nullptr, *m_tSessions = nullptr;
+    BarChart *m_top = nullptr;
+    TimelineChart *m_timeline = nullptr;
+    QLabel *m_focusTitle = nullptr;
+    QComboBox *m_sessionPick = nullptr;
+    LineChart *m_frametime = nullptr;
+    Histogram *m_fpsHist = nullptr;
+    QLabel *m_sessionStats = nullptr;
+    QWidget *m_tables = nullptr;
+    QPushButton *m_tablesBtn = nullptr;
+    QList<slc::Session> m_focusSessions;
 };

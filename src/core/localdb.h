@@ -61,6 +61,10 @@ public:
     bool setSaveSource(const QString &key, const SaveSourceSetting &s);
     bool removeSaveSource(const QString &key, const QString &path);
 
+    // Games whose saves are backed up by themselves when the game closes.
+    QStringList autoBackupKeys() const;
+    bool setAutoBackup(const QString &key, bool on);
+
     // Games added by hand (not in Steam at all).
     QList<QPair<QString, QString>> customGames() const;   // key, name
     QString addCustomGame(const QString &name);           // returns its key

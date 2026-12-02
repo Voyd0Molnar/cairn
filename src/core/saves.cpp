@@ -387,7 +387,7 @@ QList<SaveBackup> pruneSaveBackups(const QString &store, const QString &key, int
         return gone;
     int kept = 0;
     for (const SaveBackup &b : listSaveBackups(store, key)) { // newest first
-        if (b.kind == QLatin1String("before-restore"))
+        if (b.kind == QLatin1String("before-restore") || b.kind == QLatin1String("before-cleanup"))
             continue;
         if (++kept <= keepLast)
             continue;

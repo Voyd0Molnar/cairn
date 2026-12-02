@@ -7,7 +7,14 @@
 
 #include "telemetrypanel.h"
 
+#include "charts.h"
+#include "covers.h"
+
+#include <QComboBox>
+#include <QGridLayout>
 #include <QHeaderView>
+#include <QPushButton>
+#include <QScrollArea>
 #include <QLabel>
 #include <QSplitter>
 #include <QTableWidget>
@@ -69,9 +76,83 @@ TelemetryPanel::TelemetryPanel(QWidget *parent) : QWidget(parent)
     split->addWidget(bottom);
     split->setStretchFactor(0, 2);
     split->setStretchFactor(1, 1);
+    split->setMinimumHeight(420);
+
+    // Tiles across the top.
+    m_tTotal = new StatTile(tr("Played in total"));
+    m_tGames = new StatTile(tr("Games played"));
+    m_tRecent = new StatTile(tr("Last two weeks"));
+    m_tSessions = new StatTile(tr("MangoHud sessions"));
+    auto *tiles = new QHBoxLayout;
+    for (StatTile *t : {m_tTotal, m_tGames, m_tRecent, m_tSessions})
+        tiles->addWidget(t);
+
+    auto heading = [](const QString &t) {
+        auto *l = new QLabel(QStringLiteral("<b>%1</b>").arg(t));
+        QFont f = l->font();
+        f.setPointSizeF(f.pointSizeF() * 1.15);
+        l->setFont(f);
+        return l;
+    };
+    m_top = new BarChart;
+    m_timeline = new TimelineChart;
+    m_focusTitle = heading(tr("Frametime"));
+    m_sessionPick = new QComboBox;
+    m_sessionPick->setSizeAdjustPolicy(QComboBox::AdjustToContents);
+    m_frametime = new LineChart;
+    m_frametime->setEmptyText(tr("Click a game above. Frametime shows for sessions MangoHud logged; set its "
+                                 "output_folder and press Shift+F2 in a game to start logging."));
+    m_fpsHist = new Histogram;
+    m_sessionStats = new QLabel;
+    m_sessionStats->setWordWrap(true);
+    auto *sessionRow = new QHBoxLayout;
+    sessionRow->addWidget(m_focusTitle, 1);
+    sessionRow->addWidget(m_sessionPick);
+    auto *charts = new QGridLayout;
+    charts->addWidget(m_frametime, 0, 0);
+    charts->addWidget(m_fpsHist, 0, 1);
+    charts->setColumnStretch(0, 3);
+    charts->setColumnStretch(1, 1);
+
+    m_tablesBtn = new QPushButton(tr("Show tables"));
+    m_tablesBtn->setCheckable(true);
+    m_tables = new QWidget;
+    auto *tl = new QVBoxLayout(m_tables);
+    tl->setContentsMargins(0, 0, 0, 0);
+    tl->addWidget(split);
+    m_tables->hide();
+    connect(m_tablesBtn, &QPushButton::toggled, this, [this](bool on) {
+        m_tables->setVisible(on);
+        m_tablesBtn->setText(on ? tr("Hide tables") : tr("Show tables"));
+    });
+
+    auto *page = new QWidget;
+    auto *pl = new QVBoxLayout(page);
+    pl->setContentsMargins(14, 12, 14, 12);
+    pl->setSpacing(10);
+    pl->addLayout(tiles);
+    pl->addWidget(heading(tr("Most played")));
+    pl->addWidget(m_top);
+    pl->addWidget(heading(tr("When you last played")));
+    pl->addWidget(m_timeline);
+    pl->addLayout(sessionRow);
+    pl->addLayout(charts);
+    pl->addWidget(m_sessionStats);
+    pl->addWidget(m_sourceLabel);
+    pl->addWidget(m_tablesBtn, 0, Qt::AlignLeft);
+    pl->addWidget(m_tables);
+    pl->addStretch();
+    auto *scroll = new QScrollArea;
+    scroll->setWidget(page);
+    scroll->setWidgetResizable(true);
+    scroll->setFrameShape(QFrame::NoFrame);
     auto *lay = new QVBoxLayout(this);
-    lay->addWidget(m_sourceLabel);
-    lay->addWidget(split);
+    lay->setContentsMargins(0, 0, 0, 0);
+    lay->addWidget(scroll);
+
+    connect(m_top, &BarChart::barClicked, this, &TelemetryPanel::focusGame);
+    connect(m_timeline, &TimelineChart::dotClicked, this, &TelemetryPanel::focusGame);
+    connect(m_sessionPick, &QComboBox::currentIndexChanged, this, &TelemetryPanel::showSession);
 
     connect(m_games, &QTableWidget::itemSelectionChanged, this, [this] {
         const QList<QTableWidgetItem *> sel = m_games->selectedItems();
@@ -120,9 +201,10 @@ void TelemetryPanel::setData(const ScanResult *scan, const QList<Playtime> &play
                         "exist, so MangoHud cannot write logs there.")
                          .arg(esc(s.folder), esc(s.origin));
     }
-    m_sourceLabel->setText(lines.join(QStringLiteral("<br>")));
+    m_sourceLabel->setText(QStringLiteral("<small>") + lines.join(QStringLiteral("<br>")) + QStringLiteral("</small>"));
     fillGames();
     fillSessions(0, false);
+    fillCharts();
 }
 
 qint64 TelemetryPanel::minutesFor(quint32 appid) const
@@ -276,4 +358,139 @@ void TelemetryPanel::showApp(quint32 appid)
             m_games->scrollToItem(m_games->item(r, 0));
             return;
         }
+}
+
+QString TelemetryPanel::nameOf(quint32 appid) const
+{
+    QString name = m_scan ? m_scan->appNames.value(appid) : QString();
+    if (m_scan)
+        for (const AppEntry &a : m_scan->apps)
+            if (a.appid == appid && a.status != AppStatus::Unmanaged)
+                name = a.name;
+    return name.isEmpty() ? tr("AppID %1").arg(appid) : name;
+}
+
+void TelemetryPanel::fillCharts()
+{
+    struct Agg {
+        qint64 minutes = 0, recent = 0;
+        QDateTime last;
+    };
+    QHash<quint32, Agg> agg;
+    for (const Playtime &p : m_playtime) {
+        Agg &a = agg[p.appid];
+        a.minutes += p.minutes;
+        a.recent += p.minutesTwoWeeks;
+        if (p.lastPlayed > a.last)
+            a.last = p.lastPlayed;
+    }
+    qint64 total = 0, recent = 0;
+    int played = 0;
+    QList<QPair<qint64, quint32>> order;
+    for (auto it = agg.constBegin(); it != agg.constEnd(); ++it) {
+        total += it->minutes;
+        recent += it->recent;
+        if (it->minutes > 0) {
+            ++played;
+            order << qMakePair(it->minutes, it.key());
+        }
+    }
+    std::sort(order.begin(), order.end(), [](const auto &a, const auto &b) { return a.first > b.first; });
+    int logged = 0;
+    for (const Session &s : m_sessions)
+        logged += s.error.isEmpty();
+
+    m_tTotal->setValue(formatMinutes(total), total >= 60 * 24 ? tr("about %n day(s) of play", nullptr, int(total / 60 / 24)) : QString());
+    m_tGames->setValue(QString::number(played), order.isEmpty() ? QString() : tr("most: %1").arg(nameOf(order.first().second)));
+    m_tRecent->setValue(recent > 0 ? formatMinutes(recent) : QStringLiteral("—"));
+    m_tSessions->setValue(QString::number(logged), logged ? QString() : tr("no MangoHud logs yet"));
+
+    QList<BarChart::Bar> bars;
+    for (const auto &o : order.mid(0, 12)) {
+        BarChart::Bar b;
+        b.id = o.second;
+        b.label = nameOf(o.second);
+        b.value = double(o.first);
+        b.valueText = formatMinutes(o.first);
+        if (m_scan) {
+            const QString cover = findGameArt(m_scan->roots, o.second).capsule;
+            if (!cover.isEmpty())
+                b.picture = QImage(cover).scaledToHeight(72, Qt::SmoothTransformation);
+        }
+        const Agg &a = agg[o.second];
+        b.tooltip = tr("%1 — %2, last played %3").arg(b.label, b.valueText, when(a.last));
+        bars << b;
+    }
+    m_top->setBars(bars);
+
+    QList<TimelineChart::Dot> dots;
+    for (auto it = agg.constBegin(); it != agg.constEnd(); ++it) {
+        if (!it->last.isValid() || it->minutes <= 0)
+            continue;
+        dots << TimelineChart::Dot{it->last, double(it->minutes),
+                                   tr("%1\n%2 played, last %3").arg(nameOf(it.key()), formatMinutes(it->minutes), when(it->last)),
+                                   it.key()};
+    }
+    m_timeline->setDots(dots);
+    m_timeline->setVisible(!dots.isEmpty());
+    // Open on the most played game that has MangoHud sessions, else the most played one.
+    quint32 focus = order.isEmpty() ? 0 : order.first().second;
+    for (const auto &o : order) {
+        bool has = false;
+        for (const Session &s : m_sessions)
+            has = has || (s.appid == o.second && s.error.isEmpty());
+        if (has) {
+            focus = o.second;
+            break;
+        }
+    }
+    focusGame(focus);
+}
+
+void TelemetryPanel::focusGame(quint32 appid)
+{
+    m_focusSessions.clear();
+    for (const Session &s : m_sessions)
+        if (s.appid == appid && appid && s.error.isEmpty())
+            m_focusSessions << s;
+    m_focusTitle->setText(QStringLiteral("<b>%1</b>").arg(appid ? tr("Frametime — %1").arg(nameOf(appid)).toHtmlEscaped()
+                                                                 : tr("Frametime")));
+    {
+        const QSignalBlocker b(m_sessionPick);
+        m_sessionPick->clear();
+        for (const Session &s : m_focusSessions)
+            m_sessionPick->addItem(tr("%1 · %2").arg(when(s.started), formatMinutes(qint64(s.seconds / 60))));
+        m_sessionPick->setVisible(!m_focusSessions.isEmpty());
+    }
+    showSession(m_focusSessions.isEmpty() ? -1 : 0);
+    if (appid)
+        showApp(appid);
+}
+
+void TelemetryPanel::showSession(int i)
+{
+    if (i < 0 || i >= m_focusSessions.size()) {
+        m_frametime->setSeries({}, QStringLiteral("ms"));
+        m_fpsHist->setValues({}, 0, QString());
+        m_fpsHist->hide();
+        m_sessionStats->clear();
+        return;
+    }
+    const Session &s = m_focusSessions[i];
+    const QVector<QPointF> pts = readFrametimes(s.file);
+    m_frametime->setSeries(pts, QStringLiteral("ms"));
+    QList<QPair<double, QString>> refs{{s.stats.avgFrametimeMs, tr("average %1 ms").arg(QString::number(s.stats.avgFrametimeMs, 'f', 1))}};
+    if (s.stats.low1Fps > 0)
+        refs << qMakePair(1000.0 / s.stats.low1Fps, tr("1% low %1 FPS").arg(QString::number(s.stats.low1Fps, 'f', 0)));
+    m_frametime->setReferences(refs);
+    QVector<double> fps;
+    for (const QPointF &p : pts)
+        fps << 1000.0 / p.y();
+    m_fpsHist->setValues(fps, 24, QStringLiteral("FPS"));
+    m_fpsHist->show();
+    m_sessionStats->setText(tr("Average %1 FPS · 1% low %2 · 0.1% low %3 · %4")
+                                .arg(QString::number(s.stats.avgFps, 'f', 1), QString::number(s.stats.low1Fps, 'f', 1),
+                                     QString::number(s.stats.low01Fps, 'f', 1),
+                                     s.fromSummary ? tr("from MangoHud's per-frame summary")
+                                                   : tr("from samples every %1 ms, lows approximate").arg(s.sampleIntervalMs)));
 }
