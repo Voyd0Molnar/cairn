@@ -26,6 +26,7 @@ class QTimer;
 class QTreeView;
 class QTableView;
 class QAction;
+class QMenu;
 class QNetworkAccessManager;
 class QUrl;
 
@@ -80,6 +81,8 @@ private:
     void detailsLink(const QUrl &url);
     void logOp(const Operation &op);
     void addSideProblems();
+    void fillThemeMenu(QMenu *menu);
+    void editCustomTheme();
     void browsePrefix(const QString &prefixPath, quint32 appid, const QString &appName);
 
     QStringList m_extraRoots;
@@ -115,6 +118,7 @@ private:
     QComboBox *m_fsCombo = nullptr;
     QComboBox *m_modeCombo = nullptr;
     QCheckBox *m_toolsCheck = nullptr;
+    QComboBox *m_platformCombo = nullptr;
     QTabWidget *m_tabs = nullptr;
     QTreeView *m_tree = nullptr;
     QTableView *m_table = nullptr;

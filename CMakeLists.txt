@@ -1,9 +1,10 @@
 cmake_minimum_required(VERSION 3.21)
-project(SteamLibraryCartographer VERSION 0.4.0 LANGUAGES CXX)
+project(SteamLibraryCartographer VERSION 0.5.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_AUTOMOC ON)
+set(CMAKE_AUTORCC ON)
 
 find_package(Qt6 6.10 REQUIRED COMPONENTS Core Sql Network Widgets Concurrent Test)
 
@@ -39,6 +40,8 @@ add_executable(steam-cartographer
     src/app/telemetrypanel.cpp
     src/app/prefixbrowser.cpp
     src/app/variantspanel.cpp
+    src/app/theme.cpp
+    resources/resources.qrc
 )
 target_link_libraries(steam-cartographer PRIVATE slc_core Qt6::Widgets Qt6::Concurrent Qt6::Network)
 target_compile_options(steam-cartographer PRIVATE -Wall -Wextra)

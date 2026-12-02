@@ -147,6 +147,16 @@ czego żadne lokalne źródło dziś nie daje.
 Nie zrobione: overlay `fuse-overlayfs` na czas gry. Swap folderów wystarcza i nie wymaga wrappera
 w opcjach uruchamiania.
 
+### 0.5 — wygląd i platformy
+
+- Motywy jak w B.LAIR_QT i HOARD. „Native” zachowuje styl i paletę pulpitu, a pozostałe to palety
+  nakładane na systemową (te same 20 schematów co w B.LAIR_QT). „Custom” to `theme.json` w formacie
+  B.LAIR_QT. Przełączanie działa na żywo: kolory oznaczeń (pozostałości, przygaszone wiersze)
+  są liczone z bieżącej palety przy rysowaniu.
+- Platforma gry z `oslist` w `appinfo.vdf`: „Linux native”, „Windows (Proton)” albo „Windows (Proton,
+  Linux build exists)”, gdy gra ma wersję linuksową, a w Steamie wymuszono Protona. Kolumna, filtr
+  i licznik na pasku stanu.
+
 ## Poza zakresem
 
 - **Menedżer modów** (load order, `plugins.txt`, LOOT, BSA/BA2, FOMOD, SKSE/F4SE/NVSE,

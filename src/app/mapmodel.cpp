@@ -1,6 +1,7 @@
 #include "mapmodel.h"
 
 #include "telemetry.h"
+#include "theme.h"
 
 #include <QApplication>
 #include <QFont>
@@ -33,17 +34,7 @@ void tag(const QList<QStandardItem *> &row, NodeType t, int app, int item, int l
     }
 }
 
-QColor dimmed()
-{
-    return QApplication::palette().color(QPalette::Disabled, QPalette::Text);
-}
-
-QColor leftoverColor()
-{
-    // Readable on light and dark palettes.
-    return QApplication::palette().color(QPalette::Base).lightness() > 128 ? QColor(0xb4, 0x5f, 0x06)
-                                                                           : QColor(0xf0, 0xa4, 0x4b);
-}
+void mark(QStandardItem *c, Mark m) { c->setData(int(m), Role::Mark); }
 
 } // namespace
 
@@ -52,7 +43,7 @@ MapModels::MapModels()
     m_tree.setHorizontalHeaderLabels({QObject::tr("Name"), QObject::tr("Size"), QObject::tr("Details"),
                                       QObject::tr("Path")});
     m_table.setHorizontalHeaderLabels({QObject::tr("Name"), QStringLiteral("★"), QObject::tr("AppID"), QObject::tr("Kind"),
-                                       QObject::tr("Status"), QObject::tr("Library"), QObject::tr("Filesystem"),
+                                       QObject::tr("Platform"), QObject::tr("Status"), QObject::tr("Library"), QObject::tr("Filesystem"),
                                        QObject::tr("Game files"), QObject::tr("Prefix"), QObject::tr("Shader cache"),
                                        QObject::tr("Workshop"), QObject::tr("Downloads"), QObject::tr("Leftovers"),
                                        QObject::tr("Total"), QObject::tr("Playtime"), QObject::tr("Runs with"),
@@ -150,7 +141,7 @@ void MapModels::build(const ScanResult *res, const AppExtras *extras)
         row[0]->setIcon(QIcon::fromTheme(QStringLiteral("folder")));
         if (!l.available)
             for (QStandardItem *c : row)
-                c->setForeground(dimmed());
+                mark(c, Mark::Dimmed);
         tag(row, NodeType::Library, -1, -1, li);
         dev->appendRow(row);
         libRows.insert(li, row[0]);
@@ -170,6 +161,8 @@ void MapModels::build(const ScanResult *res, const AppExtras *extras)
             if (!appRow) {
                 const bool home = a.library == d.library;
                 QString info = slc::appKindText(a.kind) + QStringLiteral(" · ") + slc::appStatusText(a.status);
+                if (m_x && m_x->platform.value(a.appid, Platform::Unknown) != Platform::Unknown)
+                    info += QStringLiteral(" · ") + platformText(m_x->platform.value(a.appid));
                 if (!home && a.library >= 0)
                     info += QObject::tr(" · installed in %1").arg(r->libraries[a.library].path);
                 const QString id = a.status == AppStatus::Unmanaged ? QString() : QString::number(a.appid);
@@ -200,7 +193,7 @@ void MapModels::build(const ScanResult *res, const AppExtras *extras)
             row[0]->setIcon(QIcon::fromTheme(icons.value(d.kind), QIcon::fromTheme(QStringLiteral("folder"))));
             if (d.leftover != Leftover::None) {
                 for (QStandardItem *c : row)
-                    c->setForeground(leftoverColor());
+                    mark(c, Mark::Leftover);
             }
             tag(row, NodeType::Item, ai, ii, d.library);
             appRow->appendRow(row);
@@ -209,7 +202,7 @@ void MapModels::build(const ScanResult *res, const AppExtras *extras)
         }
         if (a.hasLeftovers())
             for (QStandardItem *ar : std::as_const(appRowInLib))
-                ar->setForeground(leftoverColor());
+                mark(ar, Mark::Leftover);
 
         // Table row.
         int lib = a.library;
@@ -242,11 +235,16 @@ void MapModels::build(const ScanResult *res, const AppExtras *extras)
         row[CProton]->setText(proton);
         row[CProton]->setData(proton, Role::Sort);
         if (m_x && a.status != AppStatus::Unmanaged) {
+            const Platform pf = m_x->platform.value(a.appid, Platform::Unknown);
+            row[CPlatform]->setText(platformText(pf));
+            row[CPlatform]->setData(int(pf), Role::Sort);
+            if (pf == Platform::WindowsByChoice)
+                row[CPlatform]->setToolTip(QObject::tr("A Linux version exists, but this game is set to run with Proton."));
             const QString tool = m_x->tool.value(a.appid);
             row[CTool]->setText(tool);
             row[CTool]->setData(tool.toLower(), Role::Sort);
             if (m_x->toolMissing.contains(a.appid)) {
-                row[CTool]->setForeground(leftoverColor());
+                mark(row[CTool], Mark::Leftover);
                 row[CTool]->setToolTip(QObject::tr("This tool is set for the game but is not installed."));
             }
             const qint64 min = m_x->minutes.value(a.appid, -1);
@@ -257,7 +255,7 @@ void MapModels::build(const ScanResult *res, const AppExtras *extras)
             row[CPlaytime]->setData(min, Role::Sort);
         }
         if (a.hasLeftovers())
-            row[CName]->setForeground(leftoverColor());
+            mark(row[CName], Mark::Leftover);
         tag(row, NodeType::App, ai, -1, lib);
         m_table.appendRow(row);
         m_tableRows.insert(ai, row);
@@ -374,7 +372,7 @@ void MapFilter::setFilter(const Filter &f)
 bool MapFilter::active() const
 {
     return !m_f.text.isEmpty() || m_f.library >= 0 || !m_f.fsType.isEmpty() || m_f.mode != Filter::All
-        || !m_f.showTools;
+        || !m_f.showTools || m_f.platform != Filter::AnyPlatform;
 }
 
 bool MapFilter::appMatches(int ai, int ii) const
@@ -406,6 +404,12 @@ bool MapFilter::appMatches(int ai, int ii) const
             return false;
         break;
     }
+    }
+    if (m_f.platform != Filter::AnyPlatform) {
+        const Platform pf = m_x ? m_x->platform.value(a.appid, Platform::Unknown) : Platform::Unknown;
+        if (m_f.platform == Filter::LinuxOnly ? pf != Platform::Linux
+                                              : (pf != Platform::Windows && pf != Platform::WindowsByChoice))
+            return false;
     }
     if (m_f.library >= 0 || !m_f.fsType.isEmpty()) {
         bool any = false;
@@ -444,7 +448,7 @@ bool MapFilter::filterAcceptsRow(int row, const QModelIndex &parent) const
         // Shown when a child matches (recursive filtering); a library filter also
         // keeps an empty library visible so its row and space stay readable.
         return type == NodeType::Library && m_f.library >= 0 && idx.data(Role::Library).toInt() == m_f.library
-            && m_f.mode == Filter::All && m_f.text.isEmpty() && m_f.showTools;
+            && m_f.mode == Filter::All && m_f.text.isEmpty() && m_f.showTools && m_f.platform == Filter::AnyPlatform;
     }
     const int app = idx.data(Role::App).toInt();
     if (app < 0 || app >= m_r->apps.size())
@@ -453,4 +457,31 @@ bool MapFilter::filterAcceptsRow(int row, const QModelIndex &parent) const
     if (type == NodeType::App && idx.model()->hasChildren(idx))
         return false; // decided by its item rows (recursive filtering)
     return appMatches(app, item);
+}
+
+QVariant MapFilter::data(const QModelIndex &index, int role) const
+{
+    if (role == Qt::ForegroundRole) {
+        // Asked at paint time, so a theme change recolours the views at once.
+        switch (Mark(QSortFilterProxyModel::data(index, Role::Mark).toInt())) {
+        case Mark::Leftover:
+            return Theme::leftover();
+        case Mark::Dimmed:
+            return Theme::dimmed();
+        case Mark::None:
+            break;
+        }
+    }
+    return QSortFilterProxyModel::data(index, role);
+}
+
+QString platformText(Platform p)
+{
+    switch (p) {
+    case Platform::Linux: return QObject::tr("Linux native");
+    case Platform::Windows: return QObject::tr("Windows (Proton)");
+    case Platform::WindowsByChoice: return QObject::tr("Windows (Proton, Linux build exists)");
+    case Platform::Unknown: break;
+    }
+    return {};
 }

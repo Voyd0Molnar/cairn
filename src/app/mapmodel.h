@@ -16,10 +16,23 @@ enum {
     Item,       // index into AppEntry::items, -1 for app rows
     Library,    // index into ScanResult::libraries, -1 if none
     Node,       // NodeType
+    Mark,       // Mark: how the row is coloured; the colour itself comes from the current theme
 };
 }
 
 enum class NodeType { Device, Library, App, Item };
+
+enum class Mark { None, Leftover, Dimmed };
+
+// What kind of build a game has and what Steam runs.
+enum class Platform {
+    Unknown,          // Steam's app cache says nothing
+    Linux,            // native Linux build, run natively
+    Windows,          // Windows only: runs through Proton
+    WindowsByChoice,  // a Linux build exists, but a Proton version is set for it
+};
+
+QString platformText(Platform p);
 
 // Facts from outside the scan shown next to it: Proton setting, playtime, favourites.
 struct AppExtras {
@@ -27,6 +40,7 @@ struct AppExtras {
     QSet<quint32> toolMissing;           // the configured tool is not installed
     QHash<quint32, qint64> minutes;      // playtime
     QSet<QString> favPaths;              // favourite prefixes
+    QHash<quint32, Platform> platform;
 };
 
 // Builds the Map tree (device -> library -> app -> data item) and the flat
@@ -44,7 +58,7 @@ public:
     QStandardItemModel *table() { return &m_table; }
 
     enum TreeCol { TName, TSize, TInfo, TPath, TreeColumns };
-    enum TableCol { CName, CFav, CAppId, CKind, CStatus, CLibrary, CFs, CGame, CPrefix, CCache, CWorkshop,
+    enum TableCol { CName, CFav, CAppId, CKind, CPlatform, CStatus, CLibrary, CFs, CGame, CPrefix, CCache, CWorkshop,
                     CDownload, CLeftover, CTotal, CPlaytime, CTool, CProton, TableColumns };
 
 private:
@@ -70,6 +84,7 @@ struct Filter {
     QString fsType;              // empty = all
     enum Mode { All, Leftovers, Installed, NotInstalled, Favourites } mode = All;
     bool showTools = true;
+    enum PlatformFilter { AnyPlatform, LinuxOnly, WindowsOnly } platform = AnyPlatform;
 };
 
 class MapFilter : public QSortFilterProxyModel {
@@ -82,6 +97,8 @@ public:
     }
     void setFilter(const Filter &f);
     bool active() const;
+
+    QVariant data(const QModelIndex &index, int role) const override;
 
 protected:
     bool filterAcceptsRow(int row, const QModelIndex &parent) const override;

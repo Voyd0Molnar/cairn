@@ -19,6 +19,10 @@ Modded) and switch between them by swapping two folders in one rename, so
 Steam always sees a plain folder. A prefix browser shows a prefix with Windows
 paths and quick links to saves and settings.
 
+Games are marked Linux native or Windows (Proton), with a filter for each.
+Themes: Native follows the desktop; the others are the same palettes as
+B.LAIR_QT, and a B.LAIR_QT theme.json works as a custom theme.
+
 It also finds leftovers: prefixes and caches of uninstalled games, data left
 in the old library after a game moved, folders in `common/` that no manifest
 claims, and second copies of a manifest that Steam no longer points to.

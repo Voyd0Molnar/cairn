@@ -1,6 +1,7 @@
 #include "mainwindow.h"
 
 #include "prefixbrowser.h"
+#include "theme.h"
 
 #include <QAction>
 #include <QApplication>
@@ -15,6 +16,10 @@
 #include <QNetworkReply>
 #include <QPlainTextEdit>
 #include <QToolButton>
+#include <QActionGroup>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QSaveFile>
 #include <QComboBox>
 #include <QDesktopServices>
 #include <QFileInfo>
@@ -113,6 +118,10 @@ void MainWindow::buildUi()
     more->setPopupMode(QToolButton::InstantPopup);
     auto *moreMenu = new QMenu(more);
     moreMenu->addAction(QIcon::fromTheme(QStringLiteral("configure")), tr("Settings…"), this, &MainWindow::openSettings);
+    QMenu *themeMenu = moreMenu->addMenu(QIcon::fromTheme(QStringLiteral("preferences-desktop-theme"),
+                                                          QIcon::fromTheme(QStringLiteral("color-management"))),
+                                         tr("Theme"));
+    connect(themeMenu, &QMenu::aboutToShow, this, [this, themeMenu] { fillThemeMenu(themeMenu); });
     moreMenu->addAction(QIcon::fromTheme(QStringLiteral("download")), tr("Ask ProtonDB about all installed games"), this,
                         &MainWindow::fetchProtonDbAll);
     moreMenu->addAction(QIcon::fromTheme(QStringLiteral("folder")), tr("Open Cartographer's data folder"), this, [] {
@@ -141,6 +150,13 @@ void MainWindow::buildUi()
     m_modeCombo->addItem(tr("Not installed"), int(Filter::NotInstalled));
     m_modeCombo->addItem(tr("Favourite prefixes"), int(Filter::Favourites));
     tb->addWidget(m_modeCombo);
+    m_platformCombo = new QComboBox;
+    m_platformCombo->addItem(tr("All platforms"), int(Filter::AnyPlatform));
+    m_platformCombo->addItem(QIcon::fromTheme(QStringLiteral("tux"), QIcon::fromTheme(QStringLiteral("distributor-logo-linux"))),
+                             tr("Linux native"), int(Filter::LinuxOnly));
+    m_platformCombo->addItem(QIcon::fromTheme(QStringLiteral("wine")), tr("Windows (Proton)"), int(Filter::WindowsOnly));
+    m_platformCombo->setToolTip(tr("Native Linux builds or Windows builds that run through Proton"));
+    tb->addWidget(m_platformCombo);
     m_toolsCheck = new QCheckBox(tr("Proton and runtimes"));
     m_toolsCheck->setChecked(true);
     tb->addWidget(m_toolsCheck);
@@ -150,6 +166,7 @@ void MainWindow::buildUi()
     connect(m_fsCombo, &QComboBox::currentIndexChanged, this, &MainWindow::applyFilter);
     connect(m_modeCombo, &QComboBox::currentIndexChanged, this, &MainWindow::applyFilter);
     connect(m_toolsCheck, &QCheckBox::toggled, this, &MainWindow::applyFilter);
+    connect(m_platformCombo, &QComboBox::currentIndexChanged, this, &MainWindow::applyFilter);
 
     m_treeFilter = new MapFilter(this);
     m_treeFilter->setSourceModel(m_models.tree());
@@ -465,6 +482,7 @@ void MainWindow::applyFilter()
     f.fsType = m_fsCombo->currentData().toString();
     f.mode = Filter::Mode(m_modeCombo->currentData().toInt());
     f.showTools = m_toolsCheck->isChecked();
+    f.platform = Filter::PlatformFilter(m_platformCombo->currentData().toInt());
     m_treeFilter->setFilter(f);
     m_tableFilter->setFilter(f);
     if (m_treeFilter->active())
@@ -496,6 +514,13 @@ void MainWindow::updateSummary()
     if (unavailable)
         s += tr(" (%1 unavailable)").arg(unavailable);
     s += tr(" · %n installed game(s)", nullptr, installed);
+    int nativeCount = 0, protonCount = 0;
+    for (auto it = m_extras.platform.constBegin(); it != m_extras.platform.constEnd(); ++it) {
+        nativeCount += it.value() == Platform::Linux;
+        protonCount += it.value() == Platform::Windows || it.value() == Platform::WindowsByChoice;
+    }
+    if (nativeCount || protonCount)
+        s += tr(" (%1 Linux native, %2 through Proton)").arg(nativeCount).arg(protonCount);
     s += tr(" · %1 measured").arg(formatBytes(total));
     s += tr(" · leftovers %1").arg(formatBytes(leftovers));
     s += tr(" · scanned %1").arg(QLocale().toString(m_result->finished.time(), QLocale::ShortFormat));
@@ -791,6 +816,12 @@ void MainWindow::computeExtras()
             continue;
         bool isDefault = false;
         const ToolChoice c = p->choiceFor(a.appid, &isDefault);
+        if (a.kind == AppKind::Game && !a.oslist.isEmpty()) {
+            const bool hasLinux = a.oslist.contains(QLatin1String("linux"));
+            const bool forced = !isDefault && !c.name.isEmpty();
+            m_extras.platform.insert(a.appid, !hasLinux ? Platform::Windows
+                                                        : forced ? Platform::WindowsByChoice : Platform::Linux);
+        }
         QString text;
         if (!isDefault) {
             text = p->displayName(c.name);
@@ -1147,4 +1178,54 @@ void MainWindow::browsePrefix(const QString &prefixPath, quint32 appid, const QS
     }
     auto *b = new PrefixBrowser(prefixPath, appid, appName, &m_db, this);
     b->show();
+}
+
+void MainWindow::fillThemeMenu(QMenu *menu)
+{
+    menu->clear();
+    auto *group = new QActionGroup(menu);
+    for (const QString &name : Theme::names()) {
+        QAction *a = menu->addAction(name == Theme::kNative ? tr("Native (follow the desktop)") : name);
+        a->setCheckable(true);
+        a->setChecked(name == Theme::current());
+        group->addAction(a);
+        connect(a, &QAction::triggered, this, [name] { Theme::apply(name); });
+        if (name == Theme::kNative)
+            menu->addSeparator();
+    }
+    menu->addSeparator();
+    menu->addAction(QIcon::fromTheme(QStringLiteral("document-edit")), tr("Edit custom theme…"), this,
+                    &MainWindow::editCustomTheme);
+}
+
+void MainWindow::editCustomTheme()
+{
+    const QString file = Theme::customFile();
+    if (!QFileInfo::exists(file)) {
+        // Start from the colours on screen now, in B.LAIR_QT's format.
+        static const QList<QPair<const char *, QPalette::ColorRole>> roles{
+            {"window", QPalette::Window}, {"windowText", QPalette::WindowText}, {"base", QPalette::Base},
+            {"alternateBase", QPalette::AlternateBase}, {"text", QPalette::Text}, {"button", QPalette::Button},
+            {"buttonText", QPalette::ButtonText}, {"brightText", QPalette::BrightText},
+            {"highlight", QPalette::Highlight}, {"highlightedText", QPalette::HighlightedText},
+            {"link", QPalette::Link}, {"linkVisited", QPalette::LinkVisited},
+            {"placeholderText", QPalette::PlaceholderText}, {"toolTipBase", QPalette::ToolTipBase},
+            {"toolTipText", QPalette::ToolTipText}, {"light", QPalette::Light}, {"midlight", QPalette::Midlight},
+            {"dark", QPalette::Dark}, {"mid", QPalette::Mid}, {"shadow", QPalette::Shadow}};
+        QJsonObject colors;
+        for (const auto &r : roles)
+            colors[QLatin1String(r.first)] = QApplication::palette().color(r.second).name();
+        QDir().mkpath(QFileInfo(file).path());
+        QSaveFile f(file);
+        if (!f.open(QIODevice::WriteOnly)) {
+            QMessageBox::warning(this, tr("Custom theme"), tr("Cannot create %1.").arg(file));
+            return;
+        }
+        f.write(QJsonDocument(QJsonObject{{QStringLiteral("colors"), colors}}).toJson());
+        f.commit();
+    }
+    QMessageBox::information(this, tr("Custom theme"),
+                             tr("Edit the colours in\n%1\nthen pick \"Custom\" in the Theme menu (pick it again to reload "
+                                "after changes). A theme.json from B.LAIR_QT works here too.").arg(file));
+    QDesktopServices::openUrl(QUrl::fromLocalFile(file));
 }

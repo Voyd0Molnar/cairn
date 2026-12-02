@@ -1,4 +1,5 @@
 #include "mainwindow.h"
+#include "theme.h"
 #include "report.h"
 #include "restore.h"
 #include "localdb.h"
@@ -124,6 +125,7 @@ int main(int argc, char *argv[])
         return 0;
     }
 
+    Theme::init();
     MainWindow w(p.values(root));
     w.show();
     return app->exec();
