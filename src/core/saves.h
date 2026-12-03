@@ -113,6 +113,10 @@ SaveBackupResult backupSaves(const SaveGame &game, const QList<SaveSource> &sour
                              const QString &kind, const QString &note, bool skipIfUnchanged,
                              const std::atomic_bool *cancel = nullptr, const CopyProgress &progress = {});
 
+// Backups and restores of one game wait for each other (also across processes), up to
+// this long (60 s by default), then give up with an error.
+void setSavesLockWait(int ms);
+
 QList<SaveBackup> listSaveBackups(const QString &store, const QString &key = {});
 bool deleteSaveBackup(const SaveBackup &b, QString *error = nullptr);
 

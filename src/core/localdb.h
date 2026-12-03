@@ -9,6 +9,7 @@
 
 #include <QDateTime>
 #include <QHash>
+#include <QSet>
 #include <QPair>
 #include <QList>
 #include <QString>
@@ -80,6 +81,11 @@ public:
     // An empty name: the store does not know the app either (removed from Steam).
     QHash<quint32, QString> appNames() const;
     bool storeAppName(quint32 appid, const QString &name);
+
+    // Problems the user dismissed from the Problems list, by problemKey().
+    QSet<QString> dismissedProblems() const;
+    bool dismissProblems(const QStringList &keys);
+    bool clearDismissedProblems();
 
     bool storeProtonDb(quint32 appid, const QByteArray &json, const QDateTime &fetched);
     // Raw JSON and fetch time; empty json if never fetched.

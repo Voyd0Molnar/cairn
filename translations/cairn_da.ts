@@ -670,6 +670,18 @@
             <translation> · scannet %1</translation>
         </message>
         <message>
+            <source>Dismiss</source>
+            <translation>Afvis</translation>
+        </message>
+        <message>
+            <source>Takes the selected problems off the list, also after a rescan. Nothing on disk changes.</source>
+            <translation>Fjerner de valgte problemer fra listen, også efter en ny scanning. Intet på disken ændres.</translation>
+        </message>
+        <message>
+            <source>Puts every dismissed problem back on the list.</source>
+            <translation>Sætter alle afviste problemer tilbage på listen.</translation>
+        </message>
+        <message>
             <source>Game logs</source>
             <translation>Spillogge</translation>
         </message>
@@ -678,12 +690,47 @@
             <translation>Historik</translation>
         </message>
         <message>
+            <source>Move to another disk…</source>
+            <translation>Flyt til en anden disk…</translation>
+        </message>
+        <message>
+            <source>Moves the game to another Steam library together with its Proton prefix (saves, settings), shader cache and workshop content, which Steam's own move leaves behind</source>
+            <translation>Flytter spillet til et andet Steam-bibliotek sammen med dets Proton-præfiks (gemte spil, indstillinger), shader-cache og workshop-indhold, som Steams egen flytning efterlader</translation>
+        </message>
+        <message>
             <source>Play</source>
             <translation>Spil</translation>
         </message>
         <message>
             <source>Manage</source>
             <translation>Administrer</translation>
+        </message>
+        <message>
+            <source>Bring back dismissed (%1)</source>
+            <translation>Hent afviste tilbage (%1)</translation>
+        </message>
+        <message>
+            <source>Nothing to look at.</source>
+            <translation>Intet at se på.</translation>
+        </message>
+        <message>
+            <source>Select problems and press Dismiss (or Delete) to take them off the list.</source>
+            <translation>Vælg problemer og tryk Afvis (eller Delete) for at fjerne dem fra listen.</translation>
+        </message>
+        <message>
+            <source>Dismiss problems</source>
+            <translation>Afvis problemer</translation>
+        </message>
+        <message numerus="yes">
+            <source>Take %n problem(s) off the list? They stay away after a rescan until you bring them back; nothing on disk changes.</source>
+            <translation>
+                <numerusform>Fjern %n problem fra listen? Det bliver væk efter en ny scanning, indtil du henter det tilbage; intet på disken ændres.</numerusform>
+                <numerusform>Fjern %n problemer fra listen? De bliver væk efter en ny scanning, indtil du henter dem tilbage; intet på disken ændres.</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>Could not remember them: %1</source>
+            <translation>Kunne ikke huske dem: %1</translation>
         </message>
         <message numerus="yes">
             <source>%n game(s) installed</source>
@@ -1235,6 +1282,109 @@ og vælg så "Eget" i menuen Tema (vælg det igen for at genindlæse efter ændr
             <source>Steam's store did not answer (%1); try again later.</source>
             <translation>Steams butik svarede ikke (%1); prøv igen senere.</translation>
         </message>
+        <message>
+            <source>Move %1</source>
+            <translation>Flyt %1</translation>
+        </message>
+        <message>
+            <source>%1  (%2 free)</source>
+            <translation>%1  (%2 ledig)</translation>
+        </message>
+        <message>
+            <source>Move</source>
+            <translation>Flyt</translation>
+        </message>
+        <message>
+            <source>Cannot be moved: %1.</source>
+            <translation>Kan ikke flyttes: %1.</translation>
+        </message>
+        <message>
+            <source>From &lt;code&gt;%1&lt;/code&gt; to &lt;code&gt;%2&lt;/code&gt;:</source>
+            <translation>Fra &lt;code&gt;%1&lt;/code&gt; til &lt;code&gt;%2&lt;/code&gt;:</translation>
+        </message>
+        <message>
+            <source>game files</source>
+            <translation>spilfiler</translation>
+        </message>
+        <message>
+            <source>Proton prefix (saves, settings)</source>
+            <translation>Proton-præfiks (gemte spil, indstillinger)</translation>
+        </message>
+        <message>
+            <source>shader cache</source>
+            <translation>shader-cache</translation>
+        </message>
+        <message>
+            <source>workshop content</source>
+            <translation>workshop-indhold</translation>
+        </message>
+        <message>
+            <source>Same filesystem: each folder is renamed, which takes a moment.</source>
+            <translation>Samme filsystem: hver mappe omdøbes, det tager et øjeblik.</translation>
+        </message>
+        <message>
+            <source>Another filesystem: %1 is copied, then the old copy is deleted. The game stays where it is until all of it is in place.</source>
+            <translation>Et andet filsystem: %1 kopieres, derefter slettes den gamle kopi. Spillet bliver, hvor det er, indtil alt er på plads.</translation>
+        </message>
+        <message>
+            <source>Another filesystem: everything is copied, then the old copy is deleted. The game stays where it is until all of it is in place.</source>
+            <translation>Et andet filsystem: alt kopieres, derefter slettes den gamle kopi. Spillet bliver, hvor det er, indtil alt er på plads.</translation>
+        </message>
+        <message>
+            <source>Steam finds the game in its new library the next time it starts.</source>
+            <translation>Steam finder spillet i dets nye bibliotek, næste gang det starter.</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Steam is running.&lt;/b&gt; Close it first (Steam → Exit): it keeps its own list of what is where, and would write it back.</source>
+            <translation>&lt;b&gt;Steam kører.&lt;/b&gt; Luk det først (Steam → Afslut): det har sin egen liste over, hvad der ligger hvor, og ville skrive den tilbage.</translation>
+        </message>
+        <message>
+            <source>Move to:</source>
+            <translation>Flyt til:</translation>
+        </message>
+        <message>
+            <source>Not moved</source>
+            <translation>Ikke flyttet</translation>
+        </message>
+        <message>
+            <source>%1 is running. Close it first.</source>
+            <translation>%1 kører. Luk det først.</translation>
+        </message>
+        <message>
+            <source>Steam has started in the meantime. Close it first.</source>
+            <translation>Steam er startet i mellemtiden. Luk det først.</translation>
+        </message>
+        <message>
+            <source>Moving %1…</source>
+            <translation>Flytter %1…</translation>
+        </message>
+        <message>
+            <source>Moved</source>
+            <translation>Flyttet</translation>
+        </message>
+        <message>
+            <source>%1 is now in %2.</source>
+            <translation>%1 ligger nu i %2.</translation>
+        </message>
+        <message>
+            <source>Move not finished</source>
+            <translation>Flytning ikke afsluttet</translation>
+        </message>
+        <message numerus="yes">
+            <source>Moving a game to another library stopped half-way (%n move(s)). Finish now? Steam has to be closed.</source>
+            <translation>
+                <numerusform>Flytningen af et spil til et andet bibliotek stoppede halvvejs (%n flytning). Afslut nu? Steam skal være lukket.</numerusform>
+                <numerusform>Flytningen af et spil til et andet bibliotek stoppede halvvejs (%n flytninger). Afslut nu? Steam skal være lukket.</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>Close Steam first, then rescan.</source>
+            <translation>Luk Steam først, og scan så igen.</translation>
+        </message>
+        <message>
+            <source>The interrupted move is finished.</source>
+            <translation>Den afbrudte flytning er afsluttet.</translation>
+        </message>
     </context>
     <context>
         <name>MetricGraph</name>
@@ -1517,6 +1667,10 @@ og vælg så "Eget" i menuen Tema (vælg det igen for at genindlæse efter ændr
             <translation>RAM</translation>
         </message>
         <message>
+            <source>AppID %1</source>
+            <translation>AppID %1</translation>
+        </message>
+        <message>
             <source>%1 (asleep)</source>
             <translation>%1 (sover)</translation>
         </message>
@@ -1531,6 +1685,10 @@ og vælg så "Eget" i menuen Tema (vælg det igen for at genindlæse efter ændr
         <message>
             <source>&lt;b&gt;%1&lt;/b&gt; is being recorded%2</source>
             <translation>&lt;b&gt;%1&lt;/b&gt; optages%2</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;%1&lt;/b&gt; is running · CPU and GPU are recorded · FPS needs &lt;code&gt;%2&lt;/code&gt;</source>
+            <translation>&lt;b&gt;%1&lt;/b&gt; kører · CPU og GPU optages · FPS kræver &lt;code&gt;%2&lt;/code&gt;</translation>
         </message>
         <message>
             <source>No game is being recorded. Start one with &lt;code&gt;%1&lt;/code&gt; to see its FPS here.</source>
@@ -2726,6 +2884,10 @@ og vælg så "Eget" i menuen Tema (vælg det igen for at genindlæse efter ændr
             </translation>
         </message>
         <message>
+            <source>runs the game's program</source>
+            <translation>kører spillets program</translation>
+        </message>
+        <message>
             <source>Game running</source>
             <translation>Spillet kører</translation>
         </message>
@@ -3219,6 +3381,30 @@ Navn:</translation>
             </translation>
         </message>
         <message>
+            <source>Delete this run</source>
+            <translation>Slet denne kørsel</translation>
+        </message>
+        <message>
+            <source>Deletes the recorded logs of the chosen run (its frame times and CPU/GPU) for good.</source>
+            <translation>Sletter de optagne logs for den valgte kørsel (frametider og CPU/GPU) for altid.</translation>
+        </message>
+        <message>
+            <source>Proton versions compared</source>
+            <translation>Proton-versioner sammenlignet</translation>
+        </message>
+        <message>
+            <source>Compare two runs</source>
+            <translation>Sammenlign to kørsler</translation>
+        </message>
+        <message>
+            <source>Clean up…</source>
+            <translation>Ryd op…</translation>
+        </message>
+        <message>
+            <source>Deletes recorded runs: older ones, one game's, or all of them.</source>
+            <translation>Sletter optagne kørsler: ældre, ét spils eller dem alle.</translation>
+        </message>
+        <message>
             <source>AppID %1 (no longer on Steam)</source>
             <translation>AppID %1 (ikke længere på Steam)</translation>
         </message>
@@ -3302,6 +3488,148 @@ Navn:</translation>
         <message>
             <source>System during this session · %1</source>
             <translation>System under denne session · %1</translation>
+        </message>
+        <message>
+            <source>Proton not recorded</source>
+            <translation>Proton ikke registreret</translation>
+        </message>
+        <message numerus="yes">
+            <source>%1 FPS · 1% low %2 · %n run(s)</source>
+            <translation>
+                <numerusform>%1 FPS · 1% low %2 · %n kørsel</numerusform>
+                <numerusform>%1 FPS · 1% low %2 · %n kørsler</numerusform>
+            </translation>
+        </message>
+        <message numerus="yes">
+            <source>%1: %2 played over %n recorded run(s)</source>
+            <translation>
+                <numerusform>%1: %2 spillet over %n optaget kørsel</numerusform>
+                <numerusform>%1: %2 spillet over %n optagede kørsler</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>All runs on %1</source>
+            <translation>Alle kørsler på %1</translation>
+        </message>
+        <message>
+            <source>%1 · %2 · %3</source>
+            <translation>%1 · %2 · %3</translation>
+        </message>
+        <message>
+            <source>B vs A</source>
+            <translation>B mod A</translation>
+        </message>
+        <message>
+            <source>Proton</source>
+            <translation>Proton</translation>
+        </message>
+        <message>
+            <source>Length</source>
+            <translation>Længde</translation>
+        </message>
+        <message>
+            <source> min</source>
+            <translation> min</translation>
+        </message>
+        <message>
+            <source>Average FPS</source>
+            <translation>Gennemsnitlig FPS</translation>
+        </message>
+        <message>
+            <source>1% low</source>
+            <translation>1% low</translation>
+        </message>
+        <message>
+            <source>0.1% low</source>
+            <translation>0,1% low</translation>
+        </message>
+        <message>
+            <source>Median frame time</source>
+            <translation>Median billedtid</translation>
+        </message>
+        <message>
+            <source> ms</source>
+            <translation> ms</translation>
+        </message>
+        <message>
+            <source>GPU power</source>
+            <translation>GPU-effekt</translation>
+        </message>
+        <message>
+            <source>A and B are the same run.</source>
+            <translation>A og B er den samme kørsel.</translation>
+        </message>
+        <message>
+            <source>Both runs used the same Proton; differences come from the scene, settings or updates.</source>
+            <translation>Begge kørsler brugte samme Proton; forskelle kommer fra scenen, indstillinger eller opdateringer.</translation>
+        </message>
+        <message>
+            <source>nothing</source>
+            <translation>intet</translation>
+        </message>
+        <message numerus="yes">
+            <source>%1 in %n file(s)</source>
+            <translation>
+                <numerusform>%1 i %n fil</numerusform>
+                <numerusform>%1 i %n filer</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>No recorded runs are kept on disk.</source>
+            <translation>Ingen optagne kørsler ligger på disken.</translation>
+        </message>
+        <message numerus="yes">
+            <source>Recorded runs take &lt;b&gt;%1&lt;/b&gt; on disk (%n file(s)).</source>
+            <translation>
+                <numerusform>Optagne kørsler fylder &lt;b&gt;%1&lt;/b&gt; på disken (%n fil).</numerusform>
+                <numerusform>Optagne kørsler fylder &lt;b&gt;%1&lt;/b&gt; på disken (%n filer).</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>Clean up recorded runs</source>
+            <translation>Ryd op i optagne kørsler</translation>
+        </message>
+        <message>
+            <source>Frame times and CPU/GPU logs of past runs. Deleted for good, not moved to the trash; Steam's playtime stays.</source>
+            <translation>Frametider og CPU/GPU-logs fra tidligere kørsler. Slettes for altid, ikke til papirkurven; Steams spilletid bliver.</translation>
+        </message>
+        <message>
+            <source> days</source>
+            <translation> dage</translation>
+        </message>
+        <message>
+            <source>Delete</source>
+            <translation>Slet</translation>
+        </message>
+        <message>
+            <source>Runs older than</source>
+            <translation>Kørsler ældre end</translation>
+        </message>
+        <message>
+            <source>Every run of %1 (%2)</source>
+            <translation>Hver kørsel af %1 (%2)</translation>
+        </message>
+        <message>
+            <source>Everything, recordings made with Record too (%1)</source>
+            <translation>Alt, også optagelser lavet med Optag (%1)</translation>
+        </message>
+        <message numerus="yes">
+            <source>%n file(s) could not be deleted:</source>
+            <translation>
+                <numerusform>%n fil kunne ikke slettes:</numerusform>
+                <numerusform>%n filer kunne ikke slettes:</numerusform>
+            </translation>
+        </message>
+        <message numerus="yes">
+            <source>Deleted %n file(s), %1 freed.</source>
+            <translation>
+                <numerusform>Slettede %n fil, %1 frigjort.</numerusform>
+                <numerusform>Slettede %n filer, %1 frigjort.</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>Delete the run of %1 from %2 (%3)? Its logs are deleted for good.</source>
+            <translation>Slet kørslen af %1 fra %2 (%3)? Dens logs slettes for altid.</translation>
         </message>
         <message>
             <source>average %1 ms</source>
@@ -3735,6 +4063,94 @@ Navn:</translation>
             <translation>kan ikke skrive %1: %2</translation>
         </message>
         <message>
+            <source>moving %1 failed: %2</source>
+            <translation>flytning af %1 mislykkedes: %2</translation>
+        </message>
+        <message>
+            <source>neither %1 nor its copy is there any more</source>
+            <translation>hverken %1 eller dets kopi er der længere</translation>
+        </message>
+        <message>
+            <source>cannot write %1</source>
+            <translation>kan ikke skrive %1</translation>
+        </message>
+        <message>
+            <source>%1 (%2)</source>
+            <translation>%1 (%2)</translation>
+        </message>
+        <message>
+            <source>the game was moved, but these old folders are still there: %1</source>
+            <translation>spillet blev flyttet, men disse gamle mapper er der stadig: %1</translation>
+        </message>
+        <message>
+            <source>the game is not installed</source>
+            <translation>spillet er ikke installeret</translation>
+        </message>
+        <message>
+            <source>only Steam games can be moved</source>
+            <translation>kun Steam-spil kan flyttes</translation>
+        </message>
+        <message>
+            <source>pick another library</source>
+            <translation>vælg et andet bibliotek</translation>
+        </message>
+        <message>
+            <source>%1 is not available</source>
+            <translation>%1 er ikke tilgængelig</translation>
+        </message>
+        <message>
+            <source>Steam is busy with the game or it needs an update (%1); let Steam finish first</source>
+            <translation>Steam er optaget af spillet, eller det kræver en opdatering (%1); lad Steam blive færdig først</translation>
+        </message>
+        <message>
+            <source>the game has variants, which live in its library; delete them or keep the game where it is</source>
+            <translation>spillet har varianter, som ligger i dets bibliotek; slet dem, eller lad spillet blive, hvor det er</translation>
+        </message>
+        <message>
+            <source>%1 is not inside the library's steamapps folder</source>
+            <translation>%1 ligger ikke i bibliotekets steamapps-mappe</translation>
+        </message>
+        <message>
+            <source>%1 is a link; move what it points at by hand</source>
+            <translation>%1 er et link; flyt det, det peger på, manuelt</translation>
+        </message>
+        <message>
+            <source>%1 is already there; clean it up first (it may be a leftover)</source>
+            <translation>%1 er der allerede; ryd op i det først (det kan være en rest)</translation>
+        </message>
+        <message>
+            <source>the game's folder was not found</source>
+            <translation>spillets mappe blev ikke fundet</translation>
+        </message>
+        <message>
+            <source>%1 is missing</source>
+            <translation>%1 mangler</translation>
+        </message>
+        <message>
+            <source>the target library already has a manifest for this game</source>
+            <translation>målbiblioteket har allerede et manifest for dette spil</translation>
+        </message>
+        <message>
+            <source>not enough space in %1: %2 needed, %3 free</source>
+            <translation>ikke nok plads i %1: %2 kræves, %3 ledig</translation>
+        </message>
+        <message>
+            <source>an earlier move of this game was interrupted; finish it first</source>
+            <translation>en tidligere flytning af dette spil blev afbrudt; afslut den først</translation>
+        </message>
+        <message>
+            <source>copying %1 failed: %2</source>
+            <translation>kopiering af %1 mislykkedes: %2</translation>
+        </message>
+        <message>
+            <source>%1. The move is half done; CAIRN offers to finish it on the next scan.</source>
+            <translation>%1. Flytningen er halvt færdig; CAIRN tilbyder at afslutte den ved næste scanning.</translation>
+        </message>
+        <message>
+            <source>%1 cannot be read</source>
+            <translation>%1 kan ikke læses</translation>
+        </message>
+        <message>
             <source>No ProtonDB data.</source>
             <translation>Ingen ProtonDB-data.</translation>
         </message>
@@ -3821,6 +4237,10 @@ Navn:</translation>
         <message>
             <source>Steam Cloud files of account %1</source>
             <translation>Steam Cloud-filer for konto %1</translation>
+        </message>
+        <message>
+            <source>another backup or restore of these saves is running; try again when it is done</source>
+            <translation>en anden sikkerhedskopiering eller gendannelse af disse gemte spil kører; prøv igen, når den er færdig</translation>
         </message>
         <message>
             <source>no save folder is selected for this game</source>

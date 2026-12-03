@@ -14,6 +14,8 @@
 #include <QHash>
 #include <QSet>
 #include <QImage>
+#include <QDateTime>
+#include <QFutureWatcher>
 #include <QWidget>
 
 class BarChart;
@@ -40,6 +42,7 @@ public:
                  const QList<slc::Session> &sessions);
     void setPlatforms(const QHash<quint32, Platform> &platforms) { m_platforms = platforms; }
     void setWatchGames(const QList<slc::WatchGame> &games);
+    void setNames(const QHash<quint32, QString> &names);
     // Apps the store does not know either (looked up, removed from Steam).
     void setGone(const QSet<quint32> &gone) { m_gone = gone; }
     // Names were added to the scan's appNames: draw again.
@@ -59,6 +62,7 @@ signals:
 
 protected:
     void changeEvent(QEvent *e) override;
+    void showEvent(QShowEvent *e) override;
 
 private:
     struct GameRow {
@@ -118,4 +122,25 @@ private:
     QLabel *m_sysTitle = nullptr;
     QList<LineChart *> m_sysCharts;
     QList<slc::Session> m_focusSessions;
+    // Proton A/B: the game's runs by compatibility tool, and two runs side by side.
+    void fillCompare();
+    void showAB();
+    QWidget *m_compareBox = nullptr;
+    QLabel *m_byToolTitle = nullptr;
+    BarChart *m_byTool = nullptr;
+    QComboBox *m_runA = nullptr;
+    QComboBox *m_runB = nullptr;
+    QLabel *m_ab = nullptr;
+    QList<slc::Session> m_frameRuns;
+    // Recorded logs take room after long sessions: how much, and cleaning them up.
+    void updateStorage();
+    void cleanUp();
+    void deleteRun();
+    void reloadSessions();
+    QLabel *m_storage = nullptr;
+    class QPushButton *m_cleanUp = nullptr;
+    class QPushButton *m_deleteRun = nullptr;     // the focused game's runs with frame times, newest first
+    // Runs recorded since the scan (by the game monitor or the frame layer) show when the tab opens.
+    QFutureWatcher<QList<slc::Session>> *m_reload = nullptr;
+    QDateTime m_sessionsRead;
 };

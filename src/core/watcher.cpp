@@ -224,6 +224,7 @@ QList<RunningGame> runningGames(const QList<WatchGame> &games, const MetricSampl
                 r.key = g.game.key;
                 r.name = g.game.name;
                 r.program = QFileInfo(g.program).fileName();
+                r.sure = true; // the user named the program
                 out << r;
             }
     }

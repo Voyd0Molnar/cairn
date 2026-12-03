@@ -93,6 +93,9 @@ private:
     const ProtonInfo *protonFor(const AppEntry &a) const;
     QString protonHtml(const AppEntry &a) const;
     void changeProton(int app);
+    void moveToLibrary(int app);       // to another Steam library, with its prefix and caches
+    void offerToFinishMoves();         // a move that stopped half-way
+    bool m_movesOffered = false;
     void fetchProtonDb(quint32 appid, bool quiet);
     void fetchProtonDbAll();
     void lookUpNames(QList<quint32> appids, int named = 0, int gone = 0);
@@ -152,7 +155,8 @@ private:
     QStringList m_gamesWithSaves;
     // Buttons under the details panel, for the selected game.
     QPushButton *m_bSaves = nullptr, *m_bRestoreSaves = nullptr, *m_bPoint = nullptr, *m_bProton = nullptr,
-                *m_bPrefix = nullptr, *m_bSteam = nullptr, *m_bOpen = nullptr, *m_bCopy = nullptr;
+                *m_bPrefix = nullptr, *m_bSteam = nullptr, *m_bOpen = nullptr, *m_bCopy = nullptr,
+                *m_bMove = nullptr;
     QCheckBox *m_bAuto = nullptr;
     bool m_startupBackupDone = false;
     MapFilter *m_gridFilter = nullptr;
@@ -181,6 +185,11 @@ private:
     QTreeView *m_tree = nullptr;
     QTableView *m_table = nullptr;
     QTableWidget *m_problems = nullptr;
+    QWidget *m_problemsPage = nullptr;      // the list with its bar
+    class QPushButton *m_dismiss = nullptr;
+    class QPushButton *m_undismiss = nullptr;
+    QLabel *m_problemsNote = nullptr;
+    void dismissProblems();
     QTextBrowser *m_details = nullptr;
     QLabel *m_summary = nullptr;
     QProgressBar *m_progress = nullptr;

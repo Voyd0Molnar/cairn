@@ -101,6 +101,10 @@ struct Problem {
     QString code;   // stable id for code to match on, e.g. "proton-missing"; the texts are translated
 };
 
+// Stays the same from one scan to the next (and in any language): what a dismissed
+// problem is remembered by.
+QString problemKey(const Problem &p);
+
 struct ScanOptions {
     QString home;                  // defaults to $HOME
     QStringList extraRoots;

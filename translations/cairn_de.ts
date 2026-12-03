@@ -670,6 +670,18 @@
             <translation> · eingelesen %1</translation>
         </message>
         <message>
+            <source>Dismiss</source>
+            <translation>Verwerfen</translation>
+        </message>
+        <message>
+            <source>Takes the selected problems off the list, also after a rescan. Nothing on disk changes.</source>
+            <translation>Nimmt die ausgewählten Probleme von der Liste, auch nach einem neuen Scan. Auf der Festplatte ändert sich nichts.</translation>
+        </message>
+        <message>
+            <source>Puts every dismissed problem back on the list.</source>
+            <translation>Holt alle verworfenen Probleme zurück auf die Liste.</translation>
+        </message>
+        <message>
             <source>Game logs</source>
             <translation>Spielprotokolle</translation>
         </message>
@@ -678,12 +690,47 @@
             <translation>Verlauf</translation>
         </message>
         <message>
+            <source>Move to another disk…</source>
+            <translation>Auf eine andere Platte verschieben…</translation>
+        </message>
+        <message>
+            <source>Moves the game to another Steam library together with its Proton prefix (saves, settings), shader cache and workshop content, which Steam's own move leaves behind</source>
+            <translation>Verschiebt das Spiel samt Proton-Präfix (Spielstände, Einstellungen), Shader-Cache und Workshop-Inhalten in eine andere Steam-Bibliothek – das, was Steams eigenes Verschieben zurücklässt</translation>
+        </message>
+        <message>
             <source>Play</source>
             <translation>Spielen</translation>
         </message>
         <message>
             <source>Manage</source>
             <translation>Verwalten</translation>
+        </message>
+        <message>
+            <source>Bring back dismissed (%1)</source>
+            <translation>Verworfene zurückholen (%1)</translation>
+        </message>
+        <message>
+            <source>Nothing to look at.</source>
+            <translation>Nichts zu prüfen.</translation>
+        </message>
+        <message>
+            <source>Select problems and press Dismiss (or Delete) to take them off the list.</source>
+            <translation>Wähle Probleme aus und drücke Verwerfen (oder Entf), um sie von der Liste zu nehmen.</translation>
+        </message>
+        <message>
+            <source>Dismiss problems</source>
+            <translation>Probleme verwerfen</translation>
+        </message>
+        <message numerus="yes">
+            <source>Take %n problem(s) off the list? They stay away after a rescan until you bring them back; nothing on disk changes.</source>
+            <translation>
+                <numerusform>%n Problem von der Liste nehmen? Es bleibt auch nach einem neuen Scan weg, bis du es zurückholst; auf der Festplatte ändert sich nichts.</numerusform>
+                <numerusform>%n Probleme von der Liste nehmen? Sie bleiben auch nach einem neuen Scan weg, bis du sie zurückholst; auf der Festplatte ändert sich nichts.</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>Could not remember them: %1</source>
+            <translation>Konnte sie nicht speichern: %1</translation>
         </message>
         <message numerus="yes">
             <source>%n game(s) installed</source>
@@ -1235,6 +1282,109 @@ und wähle dann „Eigenes“ im Menü Design (nach Änderungen erneut wählen, 
             <source>Steam's store did not answer (%1); try again later.</source>
             <translation>Der Steam-Shop hat nicht geantwortet (%1); versuche es später noch einmal.</translation>
         </message>
+        <message>
+            <source>Move %1</source>
+            <translation>%1 verschieben</translation>
+        </message>
+        <message>
+            <source>%1  (%2 free)</source>
+            <translation>%1  (%2 frei)</translation>
+        </message>
+        <message>
+            <source>Move</source>
+            <translation>Verschieben</translation>
+        </message>
+        <message>
+            <source>Cannot be moved: %1.</source>
+            <translation>Kann nicht verschoben werden: %1.</translation>
+        </message>
+        <message>
+            <source>From &lt;code&gt;%1&lt;/code&gt; to &lt;code&gt;%2&lt;/code&gt;:</source>
+            <translation>Von &lt;code&gt;%1&lt;/code&gt; nach &lt;code&gt;%2&lt;/code&gt;:</translation>
+        </message>
+        <message>
+            <source>game files</source>
+            <translation>Spieldateien</translation>
+        </message>
+        <message>
+            <source>Proton prefix (saves, settings)</source>
+            <translation>Proton-Präfix (Spielstände, Einstellungen)</translation>
+        </message>
+        <message>
+            <source>shader cache</source>
+            <translation>Shader-Cache</translation>
+        </message>
+        <message>
+            <source>workshop content</source>
+            <translation>Workshop-Inhalte</translation>
+        </message>
+        <message>
+            <source>Same filesystem: each folder is renamed, which takes a moment.</source>
+            <translation>Dasselbe Dateisystem: Jeder Ordner wird umbenannt, das dauert einen Moment.</translation>
+        </message>
+        <message>
+            <source>Another filesystem: %1 is copied, then the old copy is deleted. The game stays where it is until all of it is in place.</source>
+            <translation>Anderes Dateisystem: %1 wird kopiert, danach wird die alte Kopie gelöscht. Das Spiel bleibt, wo es ist, bis alles an seinem Platz ist.</translation>
+        </message>
+        <message>
+            <source>Another filesystem: everything is copied, then the old copy is deleted. The game stays where it is until all of it is in place.</source>
+            <translation>Anderes Dateisystem: Alles wird kopiert, danach wird die alte Kopie gelöscht. Das Spiel bleibt, wo es ist, bis alles an seinem Platz ist.</translation>
+        </message>
+        <message>
+            <source>Steam finds the game in its new library the next time it starts.</source>
+            <translation>Steam findet das Spiel beim nächsten Start in seiner neuen Bibliothek.</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Steam is running.&lt;/b&gt; Close it first (Steam → Exit): it keeps its own list of what is where, and would write it back.</source>
+            <translation>&lt;b&gt;Steam läuft.&lt;/b&gt; Schließe es zuerst (Steam → Beenden): Es führt eine eigene Liste, was wo liegt, und würde sie zurückschreiben.</translation>
+        </message>
+        <message>
+            <source>Move to:</source>
+            <translation>Verschieben nach:</translation>
+        </message>
+        <message>
+            <source>Not moved</source>
+            <translation>Nicht verschoben</translation>
+        </message>
+        <message>
+            <source>%1 is running. Close it first.</source>
+            <translation>%1 läuft. Schließe es zuerst.</translation>
+        </message>
+        <message>
+            <source>Steam has started in the meantime. Close it first.</source>
+            <translation>Steam wurde inzwischen gestartet. Schließe es zuerst.</translation>
+        </message>
+        <message>
+            <source>Moving %1…</source>
+            <translation>Verschiebe %1…</translation>
+        </message>
+        <message>
+            <source>Moved</source>
+            <translation>Verschoben</translation>
+        </message>
+        <message>
+            <source>%1 is now in %2.</source>
+            <translation>%1 liegt jetzt in %2.</translation>
+        </message>
+        <message>
+            <source>Move not finished</source>
+            <translation>Verschieben nicht abgeschlossen</translation>
+        </message>
+        <message numerus="yes">
+            <source>Moving a game to another library stopped half-way (%n move(s)). Finish now? Steam has to be closed.</source>
+            <translation>
+                <numerusform>Das Verschieben eines Spiels in eine andere Bibliothek blieb auf halbem Weg stehen (%n Vorgang). Jetzt abschließen? Steam muss geschlossen sein.</numerusform>
+                <numerusform>Das Verschieben eines Spiels in eine andere Bibliothek blieb auf halbem Weg stehen (%n Vorgänge). Jetzt abschließen? Steam muss geschlossen sein.</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>Close Steam first, then rescan.</source>
+            <translation>Schließe zuerst Steam und lies dann neu ein.</translation>
+        </message>
+        <message>
+            <source>The interrupted move is finished.</source>
+            <translation>Das unterbrochene Verschieben ist abgeschlossen.</translation>
+        </message>
     </context>
     <context>
         <name>MetricGraph</name>
@@ -1517,6 +1667,10 @@ und wähle dann „Eigenes“ im Menü Design (nach Änderungen erneut wählen, 
             <translation>RAM</translation>
         </message>
         <message>
+            <source>AppID %1</source>
+            <translation>AppID %1</translation>
+        </message>
+        <message>
             <source>%1 (asleep)</source>
             <translation>%1 (schläft)</translation>
         </message>
@@ -1531,6 +1685,10 @@ und wähle dann „Eigenes“ im Menü Design (nach Änderungen erneut wählen, 
         <message>
             <source>&lt;b&gt;%1&lt;/b&gt; is being recorded%2</source>
             <translation>&lt;b&gt;%1&lt;/b&gt; wird aufgezeichnet%2</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;%1&lt;/b&gt; is running · CPU and GPU are recorded · FPS needs &lt;code&gt;%2&lt;/code&gt;</source>
+            <translation>&lt;b&gt;%1&lt;/b&gt; läuft · CPU und GPU werden aufgezeichnet · FPS braucht &lt;code&gt;%2&lt;/code&gt;</translation>
         </message>
         <message>
             <source>No game is being recorded. Start one with &lt;code&gt;%1&lt;/code&gt; to see its FPS here.</source>
@@ -2726,6 +2884,10 @@ und wähle dann „Eigenes“ im Menü Design (nach Änderungen erneut wählen, 
             </translation>
         </message>
         <message>
+            <source>runs the game's program</source>
+            <translation>führt das Programm des Spiels aus</translation>
+        </message>
+        <message>
             <source>Game running</source>
             <translation>Spiel läuft</translation>
         </message>
@@ -3219,6 +3381,30 @@ Name:</translation>
             </translation>
         </message>
         <message>
+            <source>Delete this run</source>
+            <translation>Diesen Lauf löschen</translation>
+        </message>
+        <message>
+            <source>Deletes the recorded logs of the chosen run (its frame times and CPU/GPU) for good.</source>
+            <translation>Löscht die aufgezeichneten Logs des gewählten Laufs (Frametimes und CPU/GPU) endgültig.</translation>
+        </message>
+        <message>
+            <source>Proton versions compared</source>
+            <translation>Proton-Versionen im Vergleich</translation>
+        </message>
+        <message>
+            <source>Compare two runs</source>
+            <translation>Zwei Läufe vergleichen</translation>
+        </message>
+        <message>
+            <source>Clean up…</source>
+            <translation>Aufräumen…</translation>
+        </message>
+        <message>
+            <source>Deletes recorded runs: older ones, one game's, or all of them.</source>
+            <translation>Löscht aufgezeichnete Läufe: ältere, die eines Spiels oder alle.</translation>
+        </message>
+        <message>
             <source>AppID %1 (no longer on Steam)</source>
             <translation>AppID %1 (nicht mehr auf Steam)</translation>
         </message>
@@ -3302,6 +3488,148 @@ Name:</translation>
         <message>
             <source>System during this session · %1</source>
             <translation>System während dieser Sitzung · %1</translation>
+        </message>
+        <message>
+            <source>Proton not recorded</source>
+            <translation>Proton nicht erfasst</translation>
+        </message>
+        <message numerus="yes">
+            <source>%1 FPS · 1% low %2 · %n run(s)</source>
+            <translation>
+                <numerusform>%1 FPS · 1%-Tief %2 · %n Lauf</numerusform>
+                <numerusform>%1 FPS · 1%-Tief %2 · %n Läufe</numerusform>
+            </translation>
+        </message>
+        <message numerus="yes">
+            <source>%1: %2 played over %n recorded run(s)</source>
+            <translation>
+                <numerusform>%1: %2 gespielt in %n aufgezeichnetem Lauf</numerusform>
+                <numerusform>%1: %2 gespielt in %n aufgezeichneten Läufen</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>All runs on %1</source>
+            <translation>Alle Läufe mit %1</translation>
+        </message>
+        <message>
+            <source>%1 · %2 · %3</source>
+            <translation>%1 · %2 · %3</translation>
+        </message>
+        <message>
+            <source>B vs A</source>
+            <translation>B gegenüber A</translation>
+        </message>
+        <message>
+            <source>Proton</source>
+            <translation>Proton</translation>
+        </message>
+        <message>
+            <source>Length</source>
+            <translation>Dauer</translation>
+        </message>
+        <message>
+            <source> min</source>
+            <translation> min</translation>
+        </message>
+        <message>
+            <source>Average FPS</source>
+            <translation>Durchschnittliche FPS</translation>
+        </message>
+        <message>
+            <source>1% low</source>
+            <translation>1%-Tief</translation>
+        </message>
+        <message>
+            <source>0.1% low</source>
+            <translation>0,1%-Tief</translation>
+        </message>
+        <message>
+            <source>Median frame time</source>
+            <translation>Median der Frame-Zeit</translation>
+        </message>
+        <message>
+            <source> ms</source>
+            <translation> ms</translation>
+        </message>
+        <message>
+            <source>GPU power</source>
+            <translation>GPU-Leistung</translation>
+        </message>
+        <message>
+            <source>A and B are the same run.</source>
+            <translation>A und B sind derselbe Lauf.</translation>
+        </message>
+        <message>
+            <source>Both runs used the same Proton; differences come from the scene, settings or updates.</source>
+            <translation>Beide Läufe nutzten dasselbe Proton; Unterschiede kommen von der Szene, den Einstellungen oder Updates.</translation>
+        </message>
+        <message>
+            <source>nothing</source>
+            <translation>nichts</translation>
+        </message>
+        <message numerus="yes">
+            <source>%1 in %n file(s)</source>
+            <translation>
+                <numerusform>%1 in %n Datei</numerusform>
+                <numerusform>%1 in %n Dateien</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>No recorded runs are kept on disk.</source>
+            <translation>Auf der Festplatte sind keine aufgezeichneten Läufe.</translation>
+        </message>
+        <message numerus="yes">
+            <source>Recorded runs take &lt;b&gt;%1&lt;/b&gt; on disk (%n file(s)).</source>
+            <translation>
+                <numerusform>Aufgezeichnete Läufe belegen &lt;b&gt;%1&lt;/b&gt; auf der Festplatte (%n Datei).</numerusform>
+                <numerusform>Aufgezeichnete Läufe belegen &lt;b&gt;%1&lt;/b&gt; auf der Festplatte (%n Dateien).</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>Clean up recorded runs</source>
+            <translation>Aufgezeichnete Läufe aufräumen</translation>
+        </message>
+        <message>
+            <source>Frame times and CPU/GPU logs of past runs. Deleted for good, not moved to the trash; Steam's playtime stays.</source>
+            <translation>Frametimes und CPU/GPU-Logs vergangener Läufe. Endgültig gelöscht, nicht in den Papierkorb; Steams Spielzeit bleibt.</translation>
+        </message>
+        <message>
+            <source> days</source>
+            <translation> Tage</translation>
+        </message>
+        <message>
+            <source>Delete</source>
+            <translation>Löschen</translation>
+        </message>
+        <message>
+            <source>Runs older than</source>
+            <translation>Läufe älter als</translation>
+        </message>
+        <message>
+            <source>Every run of %1 (%2)</source>
+            <translation>Jeder Lauf von %1 (%2)</translation>
+        </message>
+        <message>
+            <source>Everything, recordings made with Record too (%1)</source>
+            <translation>Alles, auch Aufnahmen mit „Aufzeichnen“ (%1)</translation>
+        </message>
+        <message numerus="yes">
+            <source>%n file(s) could not be deleted:</source>
+            <translation>
+                <numerusform>%n Datei konnte nicht gelöscht werden:</numerusform>
+                <numerusform>%n Dateien konnten nicht gelöscht werden:</numerusform>
+            </translation>
+        </message>
+        <message numerus="yes">
+            <source>Deleted %n file(s), %1 freed.</source>
+            <translation>
+                <numerusform>%n Datei gelöscht, %1 frei geworden.</numerusform>
+                <numerusform>%n Dateien gelöscht, %1 frei geworden.</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>Delete the run of %1 from %2 (%3)? Its logs are deleted for good.</source>
+            <translation>Den Lauf von %1 vom %2 (%3) löschen? Seine Logs werden endgültig gelöscht.</translation>
         </message>
         <message>
             <source>average %1 ms</source>
@@ -3735,6 +4063,94 @@ Name:</translation>
             <translation>%1 kann nicht geschrieben werden: %2</translation>
         </message>
         <message>
+            <source>moving %1 failed: %2</source>
+            <translation>das Verschieben von %1 schlug fehl: %2</translation>
+        </message>
+        <message>
+            <source>neither %1 nor its copy is there any more</source>
+            <translation>weder %1 noch seine Kopie ist noch da</translation>
+        </message>
+        <message>
+            <source>cannot write %1</source>
+            <translation>%1 kann nicht geschrieben werden</translation>
+        </message>
+        <message>
+            <source>%1 (%2)</source>
+            <translation>%1 (%2)</translation>
+        </message>
+        <message>
+            <source>the game was moved, but these old folders are still there: %1</source>
+            <translation>das Spiel wurde verschoben, aber diese alten Ordner sind noch da: %1</translation>
+        </message>
+        <message>
+            <source>the game is not installed</source>
+            <translation>das Spiel ist nicht installiert</translation>
+        </message>
+        <message>
+            <source>only Steam games can be moved</source>
+            <translation>nur Steam-Spiele lassen sich verschieben</translation>
+        </message>
+        <message>
+            <source>pick another library</source>
+            <translation>wähle eine andere Bibliothek</translation>
+        </message>
+        <message>
+            <source>%1 is not available</source>
+            <translation>%1 ist nicht verfügbar</translation>
+        </message>
+        <message>
+            <source>Steam is busy with the game or it needs an update (%1); let Steam finish first</source>
+            <translation>Steam ist mit dem Spiel beschäftigt oder es braucht ein Update (%1); lass Steam erst fertig werden</translation>
+        </message>
+        <message>
+            <source>the game has variants, which live in its library; delete them or keep the game where it is</source>
+            <translation>das Spiel hat Varianten, die in seiner Bibliothek liegen; lösche sie oder lass das Spiel, wo es ist</translation>
+        </message>
+        <message>
+            <source>%1 is not inside the library's steamapps folder</source>
+            <translation>%1 liegt nicht im steamapps-Ordner der Bibliothek</translation>
+        </message>
+        <message>
+            <source>%1 is a link; move what it points at by hand</source>
+            <translation>%1 ist eine Verknüpfung; verschiebe von Hand, worauf sie zeigt</translation>
+        </message>
+        <message>
+            <source>%1 is already there; clean it up first (it may be a leftover)</source>
+            <translation>%1 ist schon da; räume es zuerst auf (vielleicht ein Rest)</translation>
+        </message>
+        <message>
+            <source>the game's folder was not found</source>
+            <translation>der Ordner des Spiels wurde nicht gefunden</translation>
+        </message>
+        <message>
+            <source>%1 is missing</source>
+            <translation>%1 fehlt</translation>
+        </message>
+        <message>
+            <source>the target library already has a manifest for this game</source>
+            <translation>die Zielbibliothek hat schon ein Manifest für dieses Spiel</translation>
+        </message>
+        <message>
+            <source>not enough space in %1: %2 needed, %3 free</source>
+            <translation>nicht genug Platz in %1: %2 nötig, %3 frei</translation>
+        </message>
+        <message>
+            <source>an earlier move of this game was interrupted; finish it first</source>
+            <translation>ein früheres Verschieben dieses Spiels wurde unterbrochen; schließe es zuerst ab</translation>
+        </message>
+        <message>
+            <source>copying %1 failed: %2</source>
+            <translation>das Kopieren von %1 schlug fehl: %2</translation>
+        </message>
+        <message>
+            <source>%1. The move is half done; CAIRN offers to finish it on the next scan.</source>
+            <translation>%1. Das Verschieben ist halb fertig; CAIRN bietet beim nächsten Einlesen an, es abzuschließen.</translation>
+        </message>
+        <message>
+            <source>%1 cannot be read</source>
+            <translation>%1 kann nicht gelesen werden</translation>
+        </message>
+        <message>
             <source>No ProtonDB data.</source>
             <translation>Keine ProtonDB-Daten.</translation>
         </message>
@@ -3821,6 +4237,10 @@ Name:</translation>
         <message>
             <source>Steam Cloud files of account %1</source>
             <translation>Steam-Cloud-Dateien von Konto %1</translation>
+        </message>
+        <message>
+            <source>another backup or restore of these saves is running; try again when it is done</source>
+            <translation>gerade läuft eine andere Sicherung oder Wiederherstellung dieser Spielstände; versuche es danach noch einmal</translation>
         </message>
         <message>
             <source>no save folder is selected for this game</source>

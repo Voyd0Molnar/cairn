@@ -376,6 +376,73 @@ zmienia oceny platformy.
   a przywracanie podmieniłoby dowiązanie na folder.
 - „Graj dalej” znajduje grę także wtedy, gdy wyszukiwanie lub filtr platformy ją ukrywa (czyści je).
 
+### 0.15.2 — poprawki
+
+- Kopia i przywracanie zapisów jednej gry nie biegną naraz: blokada w `<magazyn>/.locks/<klucz>.lock`
+  (także między oknem a usługą cairn-watch); kopia zrobiona w trakcie podmiany folderów miałaby po
+  połowie z każdego. Kopia bezpieczeństwa przed przywracaniem bierze tę samą blokadę bez czekania na
+  siebie. Druga operacja czeka do 60 s, potem zgłasza błąd.
+- Przywracanie zapisów sprawdza też folder instalacji gry i program gry dodanej ręcznie: gra
+  natywna (bez prefiksu) działająca w tle wcześniej nie blokowała przywracania.
+- Podsumowanie logu Protona składane jednym `arg()` (nazwa z logu z „%2” psuła liczby).
+
+### 0.16 — przenoszenie gier, porównanie Protonów
+
+- **Przenoszenie gry do innej biblioteki** (Zarządzaj → „Przenieś na inny dysk…”, menu gry): pliki
+  gry, prefiks Protona, cache shaderów, zawartość Warsztatu oraz manifesty (`appmanifest`,
+  `appworkshop`). Ten sam system plików: rename każdego folderu. Inny: kopia obok miejsca docelowego
+  (`<nazwa>.cairn-moving`), potem rename na miejsce, na końcu usunięcie starej kopii. Dziennik
+  `steamapps/.cairn-move-<appid>.json` w bibliotece docelowej, zapisany przed jakąkolwiek zmianą:
+  przerwane w fazie kopiowania — cofnięte (stan nietknięty), później — dokończone; CAIRN proponuje to
+  po skanie. Odmowa, gdy: Steam działa, gra działa, StateFlags ≠ 4 (aktualizacja itp.), gra ma
+  warianty, coś z gry już jest w docelowej bibliotece, brak miejsca (z 5% zapasu), element to
+  dowiązanie. Steam znajduje grę w nowej bibliotece po manifeście przy następnym starcie.
+- **Proton A/B:** warstwa klatek i monitor gier zapisują `# tool=` (pierwszy element
+  `STEAM_COMPAT_TOOL_PATHS`, który nie jest Steam Linux Runtime; bez niego „native”). Gry → wybrana
+  gra: „Porównanie wersji Protona” (średnie FPS ważone długością uruchomień, 1% low, liczba
+  uruchomień) i „Porównaj dwa uruchomienia” (A/B: FPS, 1% i 0,1% low, mediana czasu klatki, obciążenie,
+  temperatura i moc GPU, obciążenie CPU, różnica w %, kolor lepiej/gorzej).
+
+### 0.16.1 — poprawki po Alice: Madness Returns
+
+- **Warstwa klatek 32-bit** (`/usr/lib32/libcairn_frames.so`, budowana z `-m32`, gdy kompilator
+  umie): gry 32-bitowe pod Protonem (Alice: Madness Returns) nie miały czasów klatek. Ten sam manifest
+  warstwy; każdy loader bierze bibliotekę swojej architektury.
+- **Awaria warstwy w procesach 32-bit:** jej `vkGetInstanceProcAddr` podany loaderowi wskazywał na
+  funkcję loadera o tej samej nazwie (interpozycja symboli) i warstwa wołała samą siebie bez końca.
+  Teraz loader dostaje wewnętrzne (ukryte) funkcje, a biblioteka jest linkowana z `-Bsymbolic`.
+- **Monitor gier:** pomocnicy Steam Runtime i Wine (`*-linux-gnu-capsule-*`, `pressure-vessel`,
+  `srt-*`, `wine*`, …) nie są brani za grę; nowy log czeka do 30 s na właściwy program gry
+  (`.exe` albo z `steamapps/common`). Usługa zna nazwy gier (z plików Steama), więc dziennik i logi
+  mówią „Alice: Madness Returns”, nie nazwę pomocnika.
+- **Wydajność:** gdy gra działa bez nagrywanych klatek, nagłówek mówi, że działa i że CPU/GPU są
+  nagrywane, a FPS wymaga `CAIRN_FRAMES=1` — zamiast „Żadna gra nie jest nagrywana”.
+- **Telemetria** wczytuje uruchomienia ponownie przy otwarciu zakładki (najwyżej co 20 s), więc
+  właśnie zakończona gra pojawia się bez ponownego skanowania.
+
+### 0.16.2 — poprawka
+
+- Monitor gier: programy Windows z `windows/system32` i `syswow64` uruchamiane przez Wine
+  (`lsass.exe`, `services.exe`, …) nie są brane za grę; program z folderu gry (`steamapps/common`)
+  wygrywa z każdym innym `.exe`. Wcześniej trzecie uruchomienie Alice: Madness Returns dostało log
+  nazwany `lsass.exe`.
+
+### 0.16.3 — sprzątanie logów, odrzucanie problemów
+
+- **Telemetria → Gry:** linia z miejscem zajmowanym przez nagrane uruchomienia (logi klatek, logi
+  CPU/GPU, nagrania przyciskiem Nagrywaj) i **Wyczyść…**: uruchomienia starsze niż N dni (domyślnie
+  30, zapamiętywane), wszystkie uruchomienia wybranej gry albo wszystko — z rozmiarem każdej opcji.
+  Usuwa trwale (cel to zwolnić miejsce), po potwierdzeniu w oknie. Pliki zapisane w ostatnich 2 min
+  (gra działa) zostają. **Usuń to uruchomienie** obok wyboru uruchomienia, z potwierdzeniem.
+  Rdzeń (`deleteRecordings`) usuwa tylko pliki `.csv` leżące bezpośrednio w jednym z dwóch folderów
+  CAIRN (ścieżki kanoniczne, bez dowiązań); resztę odrzuca.
+- **Problemy:** przycisk **Odrzuć** (i klawisz Delete, menu kontekstowe), wielokrotne zaznaczanie,
+  potwierdzenie. Odrzucone są pamiętane w bazie (`dismissed_problems`, klucz `problemKey`: kod,
+  AppID, ścieżka — niezależny od języka) i nie wracają po ponownym skanowaniu; **Przywróć odrzucone
+  (N)** przywraca wszystkie. Licznik w zakładce liczy tylko widoczne.
+- **Wykresy procentowe** (użycie GPU/CPU w uruchomieniu) kończą się na 100 %, zamiast zaokrąglać
+  zapas w górę do 200 %.
+
 ## Poza zakresem
 
 - **Menedżer modów** (load order, `plugins.txt`, LOOT, BSA/BA2, FOMOD, SKSE/F4SE/NVSE,

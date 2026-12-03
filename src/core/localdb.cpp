@@ -67,7 +67,9 @@ bool LocalDb::open(const QString &path)
                                   " key TEXT PRIMARY KEY, name TEXT NOT NULL, added TEXT NOT NULL)"))
         || !q.exec(QStringLiteral("CREATE TABLE IF NOT EXISTS save_auto (key TEXT PRIMARY KEY)"))
         || !q.exec(QStringLiteral("CREATE TABLE IF NOT EXISTS app_names ("
-                                  " appid INTEGER PRIMARY KEY, name TEXT NOT NULL, fetched TEXT NOT NULL)"))) {
+                                  " appid INTEGER PRIMARY KEY, name TEXT NOT NULL, fetched TEXT NOT NULL)"))
+        || !q.exec(QStringLiteral("CREATE TABLE IF NOT EXISTS dismissed_problems ("
+                                  " key TEXT PRIMARY KEY, dismissed TEXT NOT NULL)"))) {
         m_error = q.lastError().text();
         return false;
     }
@@ -354,6 +356,53 @@ QHash<quint32, QString> LocalDb::appNames() const
         while (q.next())
             out.insert(q.value(0).toUInt(), q.value(1).toString());
     return out;
+}
+
+QSet<QString> LocalDb::dismissedProblems() const
+{
+    QSet<QString> out;
+    QSqlDatabase db = QSqlDatabase::database(m_connection, false);
+    if (!db.isOpen())
+        return out;
+    QSqlQuery q(db);
+    if (q.exec(QStringLiteral("SELECT key FROM dismissed_problems")))
+        while (q.next())
+            out.insert(q.value(0).toString());
+    return out;
+}
+
+bool LocalDb::dismissProblems(const QStringList &keys)
+{
+    QSqlDatabase db = QSqlDatabase::database(m_connection, false);
+    if (!db.isOpen())
+        return false;
+    db.transaction();
+    QSqlQuery q(db);
+    q.prepare(QStringLiteral("INSERT OR REPLACE INTO dismissed_problems (key, dismissed) VALUES (?, ?)"));
+    const QString now = QDateTime::currentDateTime().toString(Qt::ISODate);
+    for (const QString &k : keys) {
+        q.addBindValue(k);
+        q.addBindValue(now);
+        if (!q.exec()) {
+            m_error = q.lastError().text();
+            db.rollback();
+            return false;
+        }
+    }
+    return db.commit();
+}
+
+bool LocalDb::clearDismissedProblems()
+{
+    QSqlDatabase db = QSqlDatabase::database(m_connection, false);
+    if (!db.isOpen())
+        return false;
+    QSqlQuery q(db);
+    if (!q.exec(QStringLiteral("DELETE FROM dismissed_problems"))) {
+        m_error = q.lastError().text();
+        return false;
+    }
+    return true;
 }
 
 bool LocalDb::storeAppName(quint32 appid, const QString &name)

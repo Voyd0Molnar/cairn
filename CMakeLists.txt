@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(cairn VERSION 0.15.1 LANGUAGES CXX)
+project(cairn VERSION 0.16.3 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -32,6 +32,7 @@ add_library(slc_core STATIC
     src/core/watcher.cpp
     src/core/sysmetrics.cpp
     src/core/gamelogs.cpp
+    src/core/move.cpp
     src/core/cleanup.cpp
 )
 target_include_directories(slc_core PUBLIC src/core)
@@ -81,7 +82,7 @@ install(FILES README.md docs/SPEC.md DESTINATION ${CMAKE_INSTALL_DOCDIR})
 install(FILES packaging/systemd/cairn-watch.service packaging/systemd/cairn-monitor.service DESTINATION ${CMAKE_INSTALL_PREFIX}/lib/systemd/user)
 install(PROGRAMS packaging/openrc/cairn-watch packaging/openrc/cairn-monitor DESTINATION ${CMAKE_INSTALL_FULL_SYSCONFDIR}/user/init.d)
 
-foreach(t vdf scanner mounts sizes restore proton telemetry variants saves cleanup manifest sysmetrics gamelogs)
+foreach(t vdf scanner mounts sizes restore proton telemetry variants saves cleanup manifest sysmetrics gamelogs move)
     add_executable(tst_${t} tests/tst_${t}.cpp)
     target_link_libraries(tst_${t} PRIVATE slc_core Qt6::Test)
     add_test(NAME ${t} COMMAND tst_${t})
@@ -96,13 +97,41 @@ if(CAIRN_FRAME_LAYER)
     target_include_directories(cairn_frames PRIVATE ${VULKAN_LAYER_HEADER})
     set_target_properties(cairn_frames PROPERTIES CXX_VISIBILITY_PRESET hidden VISIBILITY_INLINES_HIDDEN ON)
     target_compile_options(cairn_frames PRIVATE -Wall -Wextra)
-    target_link_options(cairn_frames PRIVATE -Wl,--no-undefined -Wl,-z,defs)
+    # -Bsymbolic: calls inside the layer stay inside it, whatever the game links.
+    target_link_options(cairn_frames PRIVATE -Wl,--no-undefined -Wl,-z,defs -Wl,-Bsymbolic)
     # Installed: found by name in the library path. In the build tree: by full path, for tests.
     set(LAYER_PATH "libcairn_frames.so")
     configure_file(packaging/vulkan/cairn_frames.json.in ${CMAKE_CURRENT_BINARY_DIR}/layer/install/cairn_frames.json @ONLY)
     set(LAYER_PATH "${CMAKE_CURRENT_BINARY_DIR}/libcairn_frames.so")
     configure_file(packaging/vulkan/cairn_frames.json.in ${CMAKE_CURRENT_BINARY_DIR}/layer/build/cairn_frames.json @ONLY)
     install(TARGETS cairn_frames LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR})
+
+    # The same layer for 32-bit games (many older Windows games under Proton are): built with
+    # -m32 when the compiler can, installed to lib32. The layer manifest names the library
+    # without a path, so each loader picks the one that fits its process.
+    option(CAIRN_FRAME_LAYER32 "Also build the frame time layer for 32-bit games" ON)
+    if(CAIRN_FRAME_LAYER32)
+        include(CheckCXXSourceCompiles)
+        set(CMAKE_REQUIRED_FLAGS -m32)
+        set(CMAKE_REQUIRED_LINK_OPTIONS -m32)
+        check_cxx_source_compiles("#include <mutex>\nint main() { std::mutex m; m.lock(); m.unlock(); return 0; }" CAIRN_HAVE_M32)
+        unset(CMAKE_REQUIRED_FLAGS)
+        unset(CMAKE_REQUIRED_LINK_OPTIONS)
+        if(CAIRN_HAVE_M32)
+            add_library(cairn_frames32 SHARED src/layer/cairn_frames.cpp)
+            target_include_directories(cairn_frames32 PRIVATE ${VULKAN_LAYER_HEADER})
+            set_target_properties(cairn_frames32 PROPERTIES OUTPUT_NAME cairn_frames
+                                  LIBRARY_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/lib32
+                                  CXX_VISIBILITY_PRESET hidden VISIBILITY_INLINES_HIDDEN ON)
+            target_compile_options(cairn_frames32 PRIVATE -m32 -Wall -Wextra)
+            target_link_options(cairn_frames32 PRIVATE -m32 -Wl,--no-undefined -Wl,-z,defs -Wl,-Bsymbolic)
+            set(LAYER_PATH "${CMAKE_CURRENT_BINARY_DIR}/lib32/libcairn_frames.so")
+            configure_file(packaging/vulkan/cairn_frames.json.in ${CMAKE_CURRENT_BINARY_DIR}/layer/build32/cairn_frames.json @ONLY)
+            install(TARGETS cairn_frames32 LIBRARY DESTINATION ${CMAKE_INSTALL_PREFIX}/lib32)
+        else()
+            message(STATUS "No 32-bit compiler support (lib32-glibc, lib32-gcc-libs): the frame layer is 64-bit only")
+        endif()
+    endif()
     install(FILES ${CMAKE_CURRENT_BINARY_DIR}/layer/install/cairn_frames.json
             DESTINATION ${CMAKE_INSTALL_DATADIR}/vulkan/implicit_layer.d)
 endif()

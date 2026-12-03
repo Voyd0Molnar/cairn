@@ -129,7 +129,13 @@ struct RunningGame {
     QString key;               // what identifies it across looks: "steam-<appid>" or a custom game's key
     QString name;              // a custom game's name; Steam games are named by the caller
     QString program;           // the game's own program, e.g. bg3.exe
+    QString tool;              // the compatibility tool running it, "native" without one
+    bool sure = true;          // the program is the game's own (an .exe, or from steamapps/common), not a guess
 };
+
+// The compatibility tool in STEAM_COMPAT_TOOL_PATHS (the first that is not a Steam Linux
+// Runtime), "native" when there is none.
+QString toolFromPaths(const QString &paths);
 
 // Games Steam started: every process of this user with SteamAppId/SteamGameId
 // in its environment (Steam passes it to the whole game, Proton and Wine
@@ -156,6 +162,7 @@ private:
         std::shared_ptr<MetricsRecorder> rec;
     };
     QHash<QString, Log> m_logs;
+    QHash<QString, QDateTime> m_waiting;   // games seen, waiting for their own program to show
 };
 
 // The running game a live frame log belongs to (appid and program from its header).
@@ -167,6 +174,7 @@ struct MetricsLog {
     QString frameLog;
     quint32 appid = 0;
     QString program;
+    QString tool;
     QString gameName;
     QStringList gpuNames;
     QVector<double> t;                          // seconds since start
@@ -175,6 +183,21 @@ struct MetricsLog {
     QVector<QPointF> series(const QString &column) const;   // (t, value), NaN rows left out
 };
 MetricsLog readMetricsLog(const QString &path);
+
+// What CAIRN has recorded and keeps on disk: frame logs, metrics logs and manual recordings.
+struct RecordingFile {
+    QString path;
+    QDateTime modified;
+    qint64 size = 0;
+    quint32 appid = 0;      // from the file name; 0 when not a game's (manual recordings)
+    bool manual = false;    // made with the Record button
+};
+QList<RecordingFile> recordingFiles(const QString &frameFolder, const QString &metricsFolder);
+
+// Deletes recorded logs for good (to free the space). Only .csv files lying directly in one
+// of the two folders are touched; anything else is refused. Returns how many went.
+int deleteRecordings(const QStringList &paths, const QString &frameFolder, const QString &metricsFolder,
+                     qint64 *freed = nullptr, QStringList *failed = nullptr);
 
 // Every recorded game session, newest first: frame logs (with the metrics
 // recorded while they ran, matched by game and time) and metrics logs of games

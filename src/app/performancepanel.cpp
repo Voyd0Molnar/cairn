@@ -553,12 +553,18 @@ void PerformancePanel::look()
 {
     m_serviceOn = monitorServiceRunning();
     m_gameLive = !m_sampler->liveFrameLog().isEmpty();
-    // Without the service, the window monitors games itself while it is open.
-    m_steam = !m_serviceOn && monitorEveryGame() ? runningSteamGames() : QList<RunningGame>();
+    // What runs, for the header (always) and for recording (when the service is not there to).
+    const QList<RunningGame> steam = runningSteamGames();
+    m_steam = !m_serviceOn && monitorEveryGame() ? steam : QList<RunningGame>();
+    m_runningNames.clear();
+    for (const RunningGame &g : steam)
+        m_runningNames << m_names.value(g.appid, g.program.isEmpty() ? tr("AppID %1").arg(g.appid) : g.program);
     bool custom = false;
-    if (!m_serviceOn && monitorEveryGame())
-        for (const WatchGame &g : std::as_const(m_games))
-            custom = custom || (g.game.custom && !g.program.isEmpty() && gameRunning(g));
+    for (const WatchGame &g : std::as_const(m_games))
+        if (g.game.custom && !g.program.isEmpty() && gameRunning(g)) {
+            m_runningNames << g.game.name;
+            custom = custom || (!m_serviceOn && monitorEveryGame());
+        }
     m_gamesRunning = !m_steam.isEmpty() || custom;
     updateTimer();
     if (!m_visible)
@@ -646,6 +652,11 @@ void PerformancePanel::refresh()
         m_live->setText(QStringLiteral("<span style='color:%1'>●</span> %2").arg(accent.name(),
                             tr("<b>%1</b> is being recorded%2").arg(m_last.liveProgram.toHtmlEscaped(),
                                 m_last.liveAppId ? QStringLiteral(" · AppID %1").arg(m_last.liveAppId) : QString())));
+    else if (!m_runningNames.isEmpty())
+        // Running, recorded without frames: CPU and GPU yes, FPS needs the frame recorder.
+        m_live->setText(QStringLiteral("<span style='color:%1'>●</span> %2").arg(accent.name(),
+                            tr("<b>%1</b> is running · CPU and GPU are recorded · FPS needs <code>%2</code>")
+                                .arg(m_runningNames.join(QStringLiteral(", ")).toHtmlEscaped(), frameLaunchOption())));
     else
         m_live->setText(tr("No game is being recorded. Start one with <code>%1</code> to see its FPS here.").arg(frameLaunchOption()));
     if (m_manual.recording()) {

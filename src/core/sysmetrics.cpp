@@ -490,6 +490,8 @@ bool MetricsRecorder::start(const QString &path, const MetricSample &first, cons
         head += "# appid=" + QByteArray::number(game->appid) + '\n';
         if (!game->program.isEmpty())
             head += "# program=" + game->program.toUtf8() + '\n';
+        if (!game->tool.isEmpty())
+            head += "# tool=" + game->tool.toUtf8() + '\n';
         if (!game->name.isEmpty())
             head += "# game=" + game->name.toUtf8() + '\n';
     }
@@ -547,8 +549,23 @@ bool helperProgram(const QString &name)
         QStringLiteral("unitycrashhandler64.exe"), QStringLiteral("unitycrashhandler32.exe"), QStringLiteral("easyanticheat.exe"),
         QStringLiteral("easyanticheat_eos.exe"), QStringLiteral("iscriptevaluator.exe"), QStringLiteral("xalia.exe"),
         QStringLiteral("steamerrorreporter.exe"), QStringLiteral("steamerrorreporter64.exe"), QStringLiteral("cat"),
+        QStringLiteral("lsass.exe"), QStringLiteral("wineboot.exe"), QStringLiteral("winedbg.exe"), QStringLiteral("msiexec.exe"),
+        QStringLiteral("regsvr32.exe"), QStringLiteral("ngen.exe"), QStringLiteral("mscorsvw.exe"), QStringLiteral("iexplore.exe"),
+        QStringLiteral("dxsetup.exe"), QStringLiteral("dotnetfx.exe"), QStringLiteral("crashreportclient.exe"),
         QStringLiteral("sleep"), QStringLiteral("timeout"), QStringLiteral("env"), QStringLiteral("gamemoderun")};
-    return helpers.contains(name.toLower());
+    const QString n = name.toLower();
+    if (helpers.contains(n))
+        return true;
+    // The Steam Runtime's own pieces (pressure-vessel, its library capsule tools) and Wine's.
+    static const QStringList prefixes{QStringLiteral("i386-linux-gnu-"), QStringLiteral("x86_64-linux-gnu-"),
+                                      QStringLiteral("aarch64-linux-gnu-"), QStringLiteral("pressure-vessel"),
+                                      QStringLiteral("steam-runtime"), QStringLiteral("srt-"), QStringLiteral("pv-"),
+                                      QStringLiteral("ld-linux"), QStringLiteral("wine"), QStringLiteral("steam-launch"),
+                                      QStringLiteral("steamwebhelper"), QStringLiteral("proton")};
+    for (const QString &p : prefixes)
+        if (n.startsWith(p))
+            return true;
+    return n.contains(QLatin1String("capsule"));
 }
 
 QString baseOf(QString p)
@@ -567,10 +584,23 @@ QString safeName(QString s)
 
 } // namespace
 
+QString toolFromPaths(const QString &paths)
+{
+    for (QString part : paths.split(QLatin1Char(':'), Qt::SkipEmptyParts)) {
+        while (part.endsWith(QLatin1Char('/')))
+            part.chop(1);
+        const QString base = part.mid(part.lastIndexOf(QLatin1Char('/')) + 1);
+        if (!base.isEmpty() && !base.contains(QLatin1String("steamlinuxruntime"), Qt::CaseInsensitive))
+            return base;
+    }
+    return QStringLiteral("native");
+}
+
 QList<RunningGame> runningSteamGames(const QString &procRoot)
 {
     struct Best {
         QString program;
+        QString tool;
         int score = -1;
     };
     QHash<quint32, Best> found;
@@ -584,31 +614,46 @@ QList<RunningGame> runningSteamGames(const QString &procRoot)
         if (!env.open(QIODevice::ReadOnly))
             continue; // other users' processes
         quint64 appid = 0, gameId = 0;
+        QString toolPaths;
+        bool hasToolPaths = false;
         for (const QByteArray &kv : env.readAll().split('\0')) {
             if (kv.startsWith("SteamAppId="))
                 appid = kv.mid(11).toULongLong();
             else if (kv.startsWith("SteamGameId="))
                 gameId = kv.mid(12).toULongLong();
+            else if (kv.startsWith("STEAM_COMPAT_TOOL_PATHS=")) {
+                toolPaths = QString::fromLocal8Bit(kv.mid(24));
+                hasToolPaths = true;
+            }
         }
         if (!appid && gameId) // a non-Steam shortcut: its 32-bit ID is in the top half
             appid = gameId > 0xffffffffull ? gameId >> 32 : gameId;
         if (!appid || appid > 0xffffffffull)
             continue;
         QFile cmd(proc.filePath(pidText + QStringLiteral("/cmdline")));
-        QString argv0;
+        QString argv0Path;
         if (cmd.open(QIODevice::ReadOnly))
-            argv0 = baseOf(QString::fromUtf8(cmd.read(4096).split('\0').value(0)));
+            argv0Path = QString::fromUtf8(cmd.read(4096).split('\0').value(0));
+        const QString argv0 = baseOf(argv0Path);
         const QString exe = QFileInfo(proc.filePath(pidText + QStringLiteral("/exe"))).symLinkTarget();
         QString program = argv0.isEmpty() ? baseOf(exe) : argv0;
+        // Wine shows Windows programs by their Windows path (Z:\…\steamapps\common\Game\game.exe).
+        QString where = argv0Path.toLower();
+        where.replace(QLatin1Char('\\'), QLatin1Char('/'));
+        // 3: the game's own folder; 2: some other .exe; 1: some other program; 0: a helper.
         int score = 1;
-        if (helperProgram(program) || program.isEmpty())
-            score = 0;
-        else if (program.endsWith(QLatin1String(".exe"), Qt::CaseInsensitive) || exe.contains(QLatin1String("/steamapps/common/")))
+        if (helperProgram(program) || program.isEmpty()
+            || where.contains(QLatin1String("/windows/system32/")) || where.contains(QLatin1String("/windows/syswow64/")))
+            score = 0; // Steam's and Proton's helpers, and Windows' own programs under Wine (lsass.exe, services.exe, …)
+        else if (where.contains(QLatin1String("/steamapps/common/")) || exe.contains(QLatin1String("/steamapps/common/")))
+            score = 3;
+        else if (program.endsWith(QLatin1String(".exe"), Qt::CaseInsensitive))
             score = 2;
         Best &b = found[quint32(appid)];
         if (score > b.score) {
             b.score = score;
             b.program = score ? program : QString();
+            b.tool = hasToolPaths ? toolFromPaths(toolPaths) : QStringLiteral("native");
         }
     }
     QList<RunningGame> out;
@@ -617,6 +662,8 @@ QList<RunningGame> runningSteamGames(const QString &procRoot)
         g.appid = it.key();
         g.key = QStringLiteral("steam-") + QString::number(it.key());
         g.program = it->program;
+        g.tool = it->tool;
+        g.sure = it->score >= 2;
         out << g;
     }
     return out;
@@ -631,6 +678,7 @@ RunningGame gameOfFrameLog(const MetricSample &s)
     g.appid = s.liveAppId;
     g.program = s.liveProgram;
     g.key = s.liveAppId ? QStringLiteral("steam-") + QString::number(s.liveAppId) : QStringLiteral("frames-") + s.liveProgram;
+    g.sure = true; // the frame layer runs inside the game itself
     return g;
 }
 
@@ -643,6 +691,18 @@ void GameMonitor::feed(const MetricSample &s, const QList<RunningGame> &running)
         now.insert(g.key);
         auto it = m_logs.find(g.key);
         if (it == m_logs.end()) {
+            // At its first moments a game shows only Steam's and Proton's helpers: give its own
+            // program up to 30 s to appear, so the log is named after the game, not a helper.
+            if (!g.sure) {
+                const QDateTime first = m_waiting.value(g.key);
+                if (!first.isValid()) {
+                    m_waiting.insert(g.key, s.when);
+                    continue;
+                }
+                if (first.secsTo(s.when) < 30)
+                    continue;
+            }
+            m_waiting.remove(g.key);
             const QString who = g.appid ? QString::number(g.appid) : safeName(g.name.isEmpty() ? g.key : g.name);
             const QString path = metricsLogFolder() + QLatin1Char('/') + who + QLatin1Char('_')
                 + safeName(g.program.isEmpty() ? QStringLiteral("game") : g.program) + QLatin1Char('_')
@@ -654,6 +714,8 @@ void GameMonitor::feed(const MetricSample &s, const QList<RunningGame> &running)
         }
         it->rec->append(s);
     }
+    for (auto it = m_waiting.begin(); it != m_waiting.end();)
+        it = now.contains(it.key()) ? std::next(it) : m_waiting.erase(it);
     for (auto it = m_logs.begin(); it != m_logs.end();)
         if (!now.contains(it.key())) {
             it->rec->stop();
@@ -667,7 +729,9 @@ QStringList GameMonitor::recordingNames() const
 {
     QStringList out;
     for (const Log &l : m_logs)
-        out << (l.game.name.isEmpty() ? l.game.program : l.game.name);
+        out << (!l.game.name.isEmpty() ? l.game.name
+                : !l.game.program.isEmpty() ? QStringLiteral("AppID %1 (%2)").arg(l.game.appid).arg(l.game.program)
+                                            : QStringLiteral("AppID %1").arg(l.game.appid));
     return out;
 }
 
@@ -676,6 +740,7 @@ void GameMonitor::stopAll()
     for (Log &l : m_logs)
         l.rec->stop();
     m_logs.clear();
+    m_waiting.clear();
 }
 
 MetricsLog readMetricsLog(const QString &path)
@@ -706,6 +771,8 @@ MetricsLog readMetricsLog(const QString &path)
                 log.appid = line.mid(8).toUInt();
             else if (line.startsWith("# program="))
                 log.program = QString::fromUtf8(line.mid(10));
+            else if (line.startsWith("# tool="))
+                log.tool = QString::fromUtf8(line.mid(7));
             else if (line.startsWith("# game="))
                 log.gameName = QString::fromUtf8(line.mid(7));
             continue;
@@ -750,6 +817,7 @@ struct MetricsHead {
     QString frames;
     quint32 appid = 0;
     QString program;
+    QString tool;
     double seconds = 0;
     bool used = false;
 };
@@ -774,6 +842,8 @@ MetricsHead readHead(const QString &path)
             h.appid = line.mid(8).toUInt();
         else if (line.startsWith("# program="))
             h.program = QString::fromUtf8(line.mid(10));
+        else if (line.startsWith("# tool="))
+            h.tool = QString::fromUtf8(line.mid(7));
     }
     f.seek(qMax<qint64>(0, f.size() - 4096));
     const QList<QByteArray> tail = f.readAll().trimmed().split('\n');
@@ -808,6 +878,8 @@ QList<Session> readGameSessions(const QString &frameFolder, const QString &metri
                 && h.started.addSecs(qint64(h.seconds) + 10) >= s.started;
             if (named || (sameGame && overlaps)) {
                 s.metricsFile = h.file;
+                if (s.tool.isEmpty())
+                    s.tool = h.tool;
                 h.used = true;
                 break;
             }
@@ -823,12 +895,65 @@ QList<Session> readGameSessions(const QString &frameFolder, const QString &metri
         s.hasFrames = false;
         s.appid = h.appid;
         s.program = h.program;
+        s.tool = h.tool;
         s.started = h.started;
         s.seconds = h.seconds;
         out << s;
     }
     std::sort(out.begin(), out.end(), [](const Session &a, const Session &b) { return a.started > b.started; });
     return out;
+}
+
+QList<RecordingFile> recordingFiles(const QString &frameFolder, const QString &metricsFolder)
+{
+    QList<RecordingFile> out;
+    for (const QString &folder : {frameFolder, metricsFolder}) {
+        const QDir d(folder);
+        for (const QFileInfo &fi : d.entryInfoList({QStringLiteral("*.csv")}, QDir::Files)) {
+            RecordingFile f;
+            f.path = fi.absoluteFilePath();
+            f.modified = fi.lastModified();
+            f.size = fi.size();
+            f.manual = fi.fileName().startsWith(QLatin1String("manual_"));
+            // <appid>_<program>_<time>…: the AppID leads the name of a game's logs.
+            bool ok = false;
+            const quint32 id = fi.fileName().section(QLatin1Char('_'), 0, 0).toUInt(&ok);
+            f.appid = ok && !f.manual ? id : 0;
+            out << f;
+        }
+    }
+    std::sort(out.begin(), out.end(), [](const RecordingFile &a, const RecordingFile &b) { return a.modified > b.modified; });
+    return out;
+}
+
+int deleteRecordings(const QStringList &paths, const QString &frameFolder, const QString &metricsFolder, qint64 *freed,
+                     QStringList *failed)
+{
+    const QString frames = QDir(frameFolder).canonicalPath(), metrics = QDir(metricsFolder).canonicalPath();
+    int gone = 0;
+    qint64 bytes = 0;
+    for (const QString &p : paths) {
+        const QFileInfo fi(p);
+        // Only CAIRN's own recordings: a .csv directly in one of its two folders, not a link.
+        const QString dir = QFileInfo(fi.absolutePath()).canonicalFilePath();
+        const bool ours = fi.isFile() && !fi.isSymLink() && fi.suffix() == QLatin1String("csv")
+            && !dir.isEmpty() && (dir == frames || dir == metrics);
+        if (!ours) {
+            if (failed && QFileInfo::exists(p))
+                *failed << p;
+            continue;
+        }
+        const qint64 size = fi.size();
+        if (QFile::remove(p)) {
+            ++gone;
+            bytes += size;
+        } else if (failed) {
+            *failed << p;
+        }
+    }
+    if (freed)
+        *freed = bytes;
+    return gone;
 }
 
 } // namespace slc

@@ -635,6 +635,14 @@ void SavesPanel::restoreBackup(const SaveGame &g, const SaveBackup &b)
             use.users += checkPathUse(e.path).users;
         if (!g.prefix.isEmpty())
             use.users += checkPrefixUse(g.prefix).users;
+        // A native game runs from its install folder, not from its saves or a prefix.
+        for (const Row &r : std::as_const(m_games))
+            if (r.game.key == g.key) {
+                if (!r.installPath.isEmpty())
+                    use.users += checkPathUse(r.installPath).users;
+                if (use.users.isEmpty() && gameRunning(r))
+                    use.users << ProcessUse{0, QFileInfo(r.program).fileName(), tr("runs the game's program")};
+            }
         if (!use.inUse())
             break;
         QStringList who;

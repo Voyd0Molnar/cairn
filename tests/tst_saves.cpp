@@ -12,6 +12,7 @@
 #include <QTemporaryDir>
 #include <QTest>
 #include <QThread>
+#include <QLockFile>
 
 using namespace slc;
 
@@ -209,6 +210,33 @@ private slots:
         QVERIFY2(r.ok, qPrintable(r.error));
         QVERIFY(QFileInfo(link).isSymLink());                  // the link is still a link
         QCOMPARE(read(real + QStringLiteral("/slot.sav")), QByteArray("one"));
+    }
+
+    void oneAtATime()
+    {
+        QTemporaryDir t;
+        write(t.path() + QStringLiteral("/s/slot.sav"), "x");
+        SaveGame g;
+        g.key = QStringLiteral("steam-42");
+        g.name = QStringLiteral("G");
+        const QString store = t.path() + QStringLiteral("/store");
+        const QList<SaveSource> src{{t.path() + QStringLiteral("/s"), QStringLiteral("s"), QStringLiteral("manual"), true}};
+        // Another backup or restore of this game holds the lock (here: by hand, as another process would).
+        QDir().mkpath(store + QStringLiteral("/.locks"));
+        QLockFile other(store + QStringLiteral("/.locks/steam-42.lock"));
+        QVERIFY(other.tryLock(0));
+        setSavesLockWait(200);
+        const SaveBackupResult busy = backupSaves(g, src, store, QStringLiteral("manual"), {}, false);
+        QVERIFY(!busy.ok);
+        QVERIFY(!busy.error.isEmpty());
+        other.unlock();
+        const SaveBackupResult b = backupSaves(g, src, store, QStringLiteral("manual"), {}, false);
+        QVERIFY2(b.ok, qPrintable(b.error));
+        // A restore makes its own safety backup under the same lock, without waiting on itself.
+        const SaveRestoreResult r = restoreSaves(b.backup, g, store);
+        QVERIFY2(r.ok, qPrintable(r.error));
+        QCOMPARE(listSaveBackups(store, g.key).size(), 2); // the backup and the one made before restoring
+        setSavesLockWait(60 * 1000);
     }
 
     void nothingSelected()

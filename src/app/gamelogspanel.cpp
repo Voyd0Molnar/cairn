@@ -337,9 +337,10 @@ void GameLogsPanel::open(int index)
     if (l.kind == LogFile::Proton) {
         const ProtonSummary s = summarizeProtonLog(m_text);
         QStringList parts;
+        // One arg() call: a name from the log could hold "%2" and take the next number's place.
         parts << tr("%1 · %2 error(s), %3 warning(s), %4 fixme(s)")
-                     .arg(s.proton.isEmpty() ? tr("Proton version not in the log") : esc(s.proton))
-                     .arg(s.errors).arg(s.warnings).arg(s.fixmes);
+                     .arg(s.proton.isEmpty() ? tr("Proton version not in the log") : esc(s.proton), QString::number(s.errors),
+                          QString::number(s.warnings), QString::number(s.fixmes));
         auto list = [](const QString &title, const QStringList &items, const QString &hint) {
             if (items.isEmpty())
                 return QString();

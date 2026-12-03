@@ -10,11 +10,17 @@
 #include "charts.h"
 #include "covers.h"
 #include "performancepanel.h"
+#include "sizes.h"
 #include "sysmetrics.h"
 
 #include <QButtonGroup>
 #include <QClipboard>
 #include <QComboBox>
+#include <QDialog>
+#include <QDialogButtonBox>
+#include <QMessageBox>
+#include <QRadioButton>
+#include <QSpinBox>
 #include <QEvent>
 #include <QGridLayout>
 #include <QGuiApplication>
@@ -26,9 +32,11 @@
 #include <QSettings>
 #include <QStackedWidget>
 #include <QToolButton>
+#include <QtConcurrent>
 #include <QVBoxLayout>
 
 #include <algorithm>
+#include <cmath>
 
 using namespace slc;
 
@@ -141,6 +149,11 @@ TelemetryPanel::TelemetryPanel(QWidget *parent) : QWidget(parent)
                               "the next time you play, CAIRN records every frame.").arg(frameLaunchOption()));
     connect(copyLaunch, &QPushButton::clicked, this, [] { QGuiApplication::clipboard()->setText(frameLaunchOption()); });
     sessionRow->addWidget(copyLaunch);
+    m_deleteRun = new QPushButton(QIcon::fromTheme(QStringLiteral("edit-delete")), tr("Delete this run"));
+    m_deleteRun->setToolTip(tr("Deletes the recorded logs of the chosen run (its frame times and CPU/GPU) for good."));
+    m_deleteRun->hide();
+    connect(m_deleteRun, &QPushButton::clicked, this, &TelemetryPanel::deleteRun);
+    sessionRow->addWidget(m_deleteRun);
     auto *charts = new QGridLayout;
     charts->addWidget(m_frametime, 0, 0);
     charts->addWidget(m_fpsHist, 0, 1);
@@ -175,6 +188,47 @@ TelemetryPanel::TelemetryPanel(QWidget *parent) : QWidget(parent)
     pl->addLayout(charts);
     pl->addWidget(m_sessionStats);
     pl->addWidget(m_sysBox);
+    // Proton A/B.
+    m_compareBox = new QWidget;
+    auto *cl = new QVBoxLayout(m_compareBox);
+    cl->setContentsMargins(0, 8, 0, 0);
+    m_byToolTitle = heading(tr("Proton versions compared"));
+    m_byTool = new BarChart;
+    m_runA = new QComboBox;
+    m_runB = new QComboBox;
+    for (QComboBox *c : {m_runA, m_runB})
+        c->setSizeAdjustPolicy(QComboBox::AdjustToContents);
+    auto *abRow = new QHBoxLayout;
+    abRow->addWidget(heading(tr("Compare two runs")));
+    abRow->addSpacing(10);
+    abRow->addWidget(new QLabel(QStringLiteral("A")));
+    abRow->addWidget(m_runA);
+    abRow->addSpacing(10);
+    abRow->addWidget(new QLabel(QStringLiteral("B")));
+    abRow->addWidget(m_runB);
+    abRow->addStretch();
+    m_ab = new QLabel;
+    m_ab->setTextFormat(Qt::RichText);
+    m_ab->setTextInteractionFlags(Qt::TextSelectableByMouse);
+    cl->addWidget(m_byToolTitle);
+    cl->addWidget(m_byTool);
+    cl->addLayout(abRow);
+    cl->addWidget(m_ab);
+    m_compareBox->hide();
+    pl->addWidget(m_compareBox);
+    connect(m_runA, &QComboBox::currentIndexChanged, this, &TelemetryPanel::showAB);
+    connect(m_runB, &QComboBox::currentIndexChanged, this, &TelemetryPanel::showAB);
+    // What the recorded runs take on disk, with a way to clean them up.
+    m_storage = new QLabel;
+    m_storage->setWordWrap(true);
+    m_cleanUp = new QPushButton(QIcon::fromTheme(QStringLiteral("edit-clear-history")), tr("Clean up…"));
+    m_cleanUp->setToolTip(tr("Deletes recorded runs: older ones, one game's, or all of them."));
+    connect(m_cleanUp, &QPushButton::clicked, this, &TelemetryPanel::cleanUp);
+    auto *storageRow = new QHBoxLayout;
+    storageRow->setContentsMargins(0, 8, 0, 0);
+    storageRow->addWidget(m_storage, 1);
+    storageRow->addWidget(m_cleanUp);
+    pl->addLayout(storageRow);
     pl->addWidget(m_sourceLabel);
     pl->addStretch();
     auto *scroll = new QScrollArea;
@@ -216,6 +270,11 @@ TelemetryPanel::TelemetryPanel(QWidget *parent) : QWidget(parent)
     lay->addWidget(m_nav);
     lay->addWidget(m_stack, 1);
     restyle();
+    m_reload = new QFutureWatcher<QList<Session>>(this);
+    connect(m_reload, &QFutureWatcher<QList<Session>>::finished, this, [this] {
+        if (m_scan)
+            setData(m_scan, m_playtime, m_reload->result());
+    });
 
     connect(m_top, &BarChart::barClicked, this, &TelemetryPanel::focusGame);
     connect(m_timeline, &TimelineChart::dotClicked, this, &TelemetryPanel::focusGame);
@@ -265,12 +324,43 @@ void TelemetryPanel::setSimple(bool simple)
 
 void TelemetryPanel::setWatchGames(const QList<WatchGame> &games) { m_perf->setGames(games); }
 
+void TelemetryPanel::setNames(const QHash<quint32, QString> &names) { m_perf->setNames(names); }
+
+void TelemetryPanel::showEvent(QShowEvent *e)
+{
+    QWidget::showEvent(e);
+    // A game played since the scan: read the runs again (in the background, they are small files).
+    if (!m_scan || m_reload->isRunning() || (m_sessionsRead.isValid() && m_sessionsRead.secsTo(QDateTime::currentDateTime()) < 20))
+        return;
+    reloadSessions();
+}
+
+void TelemetryPanel::reloadSessions()
+{
+    if (!m_scan)
+        return;
+    if (m_reload->isRunning()) {
+        // One already reading may have listed the files before they went: read again after it.
+        connect(m_reload, &QFutureWatcher<QList<Session>>::finished, this, &TelemetryPanel::reloadSessions,
+                Qt::SingleShotConnection);
+        return;
+    }
+    const ScanResult scan = *m_scan; // a copy: a rescan may replace the original meanwhile
+    m_reload->setFuture(QtConcurrent::run([scan] {
+        QList<Session> sessions = readGameSessions(frameLogFolder(), metricsLogFolder());
+        matchSessions(sessions, scan); // logs without an AppID, by program name, as after a scan
+        return sessions;
+    }));
+}
+
 void TelemetryPanel::setData(const ScanResult *scan, const QList<Playtime> &playtime, const QList<Session> &sessions)
 {
+    m_sessionsRead = QDateTime::currentDateTime();
     m_scan = scan;
     m_playtime = playtime;
     m_sessions = sessions;
     m_covers.clear();
+    updateStorage();
 
     QStringList lines;
     QHash<QString, QDateTime> files;
@@ -577,12 +667,14 @@ void TelemetryPanel::focusGame(quint32 appid)
             m_sessionPick->addItem(s.hasFrames ? tr("%1 · %2").arg(when(s.started), formatMinutes(qint64(s.seconds / 60)))
                                                : tr("%1 · %2 · no frame times").arg(when(s.started), formatMinutes(qint64(s.seconds / 60))));
         m_sessionPick->setVisible(!m_focusSessions.isEmpty());
+        m_deleteRun->setVisible(!m_focusSessions.isEmpty());
     }
     m_frametime->setEmptyText(appid ? tr("No runs of %1 recorded yet. With the background service on, every game you start is "
                                          "recorded; frame times need %2 in its Steam Launch Options, or the setting for every "
                                          "game in Settings.").arg(nameOf(appid), frameLaunchOption())
                                     : tr("Pick a game above."));
     showSession(m_focusSessions.isEmpty() ? -1 : 0);
+    fillCompare();
 }
 
 void TelemetryPanel::showSession(int i)
@@ -667,4 +759,293 @@ void TelemetryPanel::showSession(int i)
     }
     m_sysTitle->setText(QStringLiteral("<b>%1</b>").arg(tr("System during this session · %1").arg(log.gpuNames.value(gpu).toHtmlEscaped())));
     m_sysBox->show();
+}
+
+namespace {
+
+QString toolLabel(const QString &tool)
+{
+    return tool.isEmpty() ? QCoreApplication::translate("TelemetryPanel", "Proton not recorded") : tool;
+}
+
+// The average of a metrics log column over the run; NaN when it was not recorded.
+double averageOf(const MetricsLog &log, const QString &column)
+{
+    const QVector<QPointF> pts = log.series(column);
+    if (pts.isEmpty())
+        return kNoValue;
+    double sum = 0;
+    for (const QPointF &p : pts)
+        sum += p.y();
+    return sum / pts.size();
+}
+
+// The busiest GPU of a run: the one the game ran on.
+int busiestGpu(const MetricsLog &log)
+{
+    int best = 0;
+    double most = -1;
+    for (int g = 0; g < log.gpuNames.size(); ++g) {
+        const double a = averageOf(log, QStringLiteral("gpu%1_util").arg(g));
+        if (has(a) && a > most) {
+            most = a;
+            best = g;
+        }
+    }
+    return best;
+}
+
+} // namespace
+
+void TelemetryPanel::fillCompare()
+{
+    m_frameRuns.clear();
+    for (const Session &s : std::as_const(m_focusSessions))
+        if (s.hasFrames && s.stats.avgFps > 0)
+            m_frameRuns << s;
+    m_compareBox->setVisible(m_frameRuns.size() >= 2);
+    if (m_frameRuns.size() < 2)
+        return;
+    // By tool: FPS weighted by how long each run was, the 1% low the same way.
+    struct Agg {
+        double fps = 0, low = 0, weight = 0, seconds = 0;
+        int runs = 0;
+    };
+    QHash<QString, Agg> byTool;
+    for (const Session &s : std::as_const(m_frameRuns)) {
+        Agg &a = byTool[s.tool];
+        const double w = qMax(1.0, s.seconds);
+        a.fps += s.stats.avgFps * w;
+        a.low += qMax(0.0, s.stats.low1Fps) * w;
+        a.weight += w;
+        a.seconds += s.seconds;
+        ++a.runs;
+    }
+    QList<BarChart::Bar> bars;
+    for (auto it = byTool.constBegin(); it != byTool.constEnd(); ++it) {
+        BarChart::Bar b;
+        b.label = toolLabel(it.key());
+        b.value = it->fps / it->weight;
+        b.valueText = tr("%1 FPS · 1% low %2 · %n run(s)", nullptr, it->runs)
+                          .arg(QLocale().toString(it->fps / it->weight, 'f', 0), QLocale().toString(it->low / it->weight, 'f', 0));
+        b.tooltip = tr("%1: %2 played over %n recorded run(s)", nullptr, it->runs).arg(b.label, formatMinutes(qint64(it->seconds / 60)));
+        bars << b;
+    }
+    std::sort(bars.begin(), bars.end(), [](const BarChart::Bar &a, const BarChart::Bar &b) { return a.value > b.value; });
+    m_byTool->setBars(bars);
+    m_byToolTitle->setText(QStringLiteral("<b>%1</b>").arg(byTool.size() > 1 ? tr("Proton versions compared")
+                                                                             : tr("All runs on %1").arg(toolLabel(byTool.constBegin().key()).toHtmlEscaped())));
+    // A vs B: by default the newest run, against the newest run on another tool (or the one before).
+    const QSignalBlocker ba(m_runA), bb(m_runB);
+    m_runA->clear();
+    m_runB->clear();
+    for (const Session &s : std::as_const(m_frameRuns)) {
+        const QString label = tr("%1 · %2 · %3").arg(when(s.started), toolLabel(s.tool), formatMinutes(qint64(s.seconds / 60)));
+        m_runA->addItem(label);
+        m_runB->addItem(label);
+    }
+    int a = 1;
+    for (int i = 1; i < m_frameRuns.size(); ++i)
+        if (m_frameRuns[i].tool != m_frameRuns[0].tool) {
+            a = i;
+            break;
+        }
+    m_runA->setCurrentIndex(a);
+    m_runB->setCurrentIndex(0);
+    showAB();
+}
+
+void TelemetryPanel::showAB()
+{
+    const int ia = m_runA->currentIndex(), ib = m_runB->currentIndex();
+    if (ia < 0 || ib < 0 || ia >= m_frameRuns.size() || ib >= m_frameRuns.size()) {
+        m_ab->clear();
+        return;
+    }
+    const Session &A = m_frameRuns[ia], &B = m_frameRuns[ib];
+    const MetricsLog la = A.metricsFile.isEmpty() ? MetricsLog{} : readMetricsLog(A.metricsFile);
+    const MetricsLog lb = B.metricsFile.isEmpty() ? MetricsLog{} : readMetricsLog(B.metricsFile);
+    const QString better = QStringLiteral("#2e9e4f"), worse = QStringLiteral("#d04545");
+    // `higherIsBetter`: 1 FPS, -1 frame time and temperature, 0 neither (load).
+    auto row = [&](const QString &what, double a, double b, int decimals, const QString &unit, int higherIsBetter) {
+        auto fmt = [&](double v) { return has(v) && v >= 0 ? QLocale().toString(v, 'f', decimals) + unit : QStringLiteral("—"); };
+        QString delta;
+        if (has(a) && has(b) && a > 0 && b >= 0) {
+            const double pct = (b - a) / a * 100.0;
+            QString color;
+            if (higherIsBetter != 0 && std::abs(pct) >= 1.0)
+                color = (pct > 0) == (higherIsBetter > 0) ? better : worse;
+            const QString text = QStringLiteral("%1%2 %").arg(pct > 0 ? QStringLiteral("+") : QString(), QLocale().toString(pct, 'f', 1));
+            delta = color.isEmpty() ? text : QStringLiteral("<span style='color:%1'><b>%2</b></span>").arg(color, text);
+        }
+        return QStringLiteral("<tr><td style='padding-right:18px'>%1</td><td align='right' style='padding-right:18px'>%2</td>"
+                              "<td align='right' style='padding-right:18px'>%3</td><td align='right'>%4</td></tr>")
+            .arg(what.toHtmlEscaped(), fmt(a), fmt(b), delta);
+    };
+    QString html = QStringLiteral("<table cellspacing='0' cellpadding='3'><tr><th></th><th align='right'>A</th><th align='right'>B</th>"
+                                  "<th align='right'>%1</th></tr>").arg(tr("B vs A"));
+    html += QStringLiteral("<tr><td>%1</td><td align='right' style='padding-right:18px'>%2</td><td align='right' style='padding-right:18px'>%3</td><td></td></tr>")
+                .arg(tr("Proton"), toolLabel(A.tool).toHtmlEscaped(), toolLabel(B.tool).toHtmlEscaped());
+    html += row(tr("Length"), A.seconds / 60.0, B.seconds / 60.0, 0, tr(" min"), 0);
+    html += row(tr("Average FPS"), A.stats.avgFps, B.stats.avgFps, 1, QString(), 1);
+    html += row(tr("1% low"), A.stats.low1Fps, B.stats.low1Fps, 1, QString(), 1);
+    html += row(tr("0.1% low"), A.stats.low01Fps, B.stats.low01Fps, 1, QString(), 1);
+    html += row(tr("Median frame time"), A.stats.medianFrametimeMs, B.stats.medianFrametimeMs, 2, tr(" ms"), -1);
+    if (la.error.isEmpty() && lb.error.isEmpty() && !la.t.isEmpty() && !lb.t.isEmpty()) {
+        const QString ga = QStringLiteral("gpu%1_").arg(busiestGpu(la)), gb = QStringLiteral("gpu%1_").arg(busiestGpu(lb));
+        html += row(tr("GPU utilization"), averageOf(la, ga + QStringLiteral("util")), averageOf(lb, gb + QStringLiteral("util")), 0, QStringLiteral(" %"), 0);
+        html += row(tr("GPU temperature"), averageOf(la, ga + QStringLiteral("temp")), averageOf(lb, gb + QStringLiteral("temp")), 0, QStringLiteral(" °C"), -1);
+        html += row(tr("GPU power"), averageOf(la, ga + QStringLiteral("power_w")), averageOf(lb, gb + QStringLiteral("power_w")), 1, QStringLiteral(" W"), -1);
+        html += row(tr("CPU utilization"), averageOf(la, QStringLiteral("cpu_util")), averageOf(lb, QStringLiteral("cpu_util")), 0, QStringLiteral(" %"), 0);
+    }
+    html += QStringLiteral("</table>");
+    if (ia == ib)
+        html += QStringLiteral("<p>%1</p>").arg(tr("A and B are the same run."));
+    else if (A.tool == B.tool && !A.tool.isEmpty())
+        html += QStringLiteral("<p><small>%1</small></p>").arg(tr("Both runs used the same Proton; differences come from the "
+                                                                  "scene, settings or updates."));
+    m_ab->setText(html);
+}
+
+namespace {
+
+struct Pile {
+    QStringList paths;
+    qint64 bytes = 0;
+    void add(const RecordingFile &f)
+    {
+        paths << f.path;
+        bytes += f.size;
+    }
+    QString text() const
+    {
+        return paths.isEmpty() ? TelemetryPanel::tr("nothing")
+                               : TelemetryPanel::tr("%1 in %n file(s)", nullptr, int(paths.size())).arg(formatBytes(bytes));
+    }
+};
+
+} // namespace
+
+void TelemetryPanel::updateStorage()
+{
+    const QList<RecordingFile> files = recordingFiles(frameLogFolder(), metricsLogFolder());
+    qint64 bytes = 0;
+    for (const RecordingFile &f : files)
+        bytes += f.size;
+    m_storage->setText(files.isEmpty() ? tr("No recorded runs are kept on disk.")
+                                       : tr("Recorded runs take <b>%1</b> on disk (%n file(s)).", nullptr, int(files.size()))
+                                             .arg(formatBytes(bytes)));
+    m_cleanUp->setEnabled(!files.isEmpty());
+}
+
+void TelemetryPanel::cleanUp()
+{
+    const QList<RecordingFile> files = recordingFiles(frameLogFolder(), metricsLogFolder());
+    // A log written in the last two minutes belongs to a game running now: the bulk choices leave it.
+    const QDateTime busy = QDateTime::currentDateTime().addSecs(-120);
+    auto pick = [&](const std::function<bool(const RecordingFile &)> &want) {
+        Pile p;
+        for (const RecordingFile &f : files)
+            if (f.modified < busy && want(f))
+                p.add(f);
+        return p;
+    };
+
+    QDialog dlg(this);
+    dlg.setWindowTitle(tr("Clean up recorded runs"));
+    auto *lay = new QVBoxLayout(&dlg);
+    auto *intro = new QLabel(tr("Frame times and CPU/GPU logs of past runs. Deleted for good, not moved to the trash; "
+                                "Steam's playtime stays."));
+    intro->setWordWrap(true);
+    lay->addWidget(intro);
+    auto *older = new QRadioButton;
+    auto *days = new QSpinBox;
+    days->setRange(1, 3650);
+    days->setValue(QSettings().value(QStringLiteral("telemetry/cleanDays"), 30).toInt());
+    days->setSuffix(tr(" days"));
+    auto *olderSize = new QLabel;
+    auto *olderRow = new QHBoxLayout;
+    olderRow->addWidget(older);
+    olderRow->addWidget(days);
+    olderRow->addWidget(olderSize);
+    olderRow->addStretch();
+    lay->addLayout(olderRow);
+    auto *game = new QRadioButton;
+    game->setVisible(m_focus != 0);
+    lay->addWidget(game);
+    auto *all = new QRadioButton;
+    lay->addWidget(all);
+    older->setChecked(true);
+    auto *buttons = new QDialogButtonBox(QDialogButtonBox::Cancel);
+    QPushButton *go = buttons->addButton(tr("Delete"), QDialogButtonBox::DestructiveRole);
+    go->setIcon(QIcon::fromTheme(QStringLiteral("edit-delete")));
+    connect(go, &QPushButton::clicked, &dlg, &QDialog::accept);
+    connect(buttons, &QDialogButtonBox::rejected, &dlg, &QDialog::reject);
+    lay->addWidget(buttons);
+
+    const quint32 focus = m_focus;
+    Pile chosen;
+    auto refresh = [&] {
+        const QDateTime cut = QDateTime::currentDateTime().addDays(-days->value());
+        const Pile o = pick([&](const RecordingFile &f) { return f.modified < cut; });
+        const Pile g = pick([&](const RecordingFile &f) { return focus && f.appid == focus; });
+        const Pile a = pick([](const RecordingFile &) { return true; });
+        older->setText(tr("Runs older than"));
+        olderSize->setText(QStringLiteral("(%1)").arg(o.text()));
+        game->setText(tr("Every run of %1 (%2)").arg(focus ? nameOf(focus) : QString(), g.text()));
+        all->setText(tr("Everything, recordings made with Record too (%1)").arg(a.text()));
+        chosen = older->isChecked() ? o : game->isChecked() ? g : a;
+        go->setEnabled(!chosen.paths.isEmpty());
+    };
+    connect(days, &QSpinBox::valueChanged, &dlg, refresh);
+    for (QRadioButton *r : {older, game, all})
+        connect(r, &QRadioButton::toggled, &dlg, refresh);
+    refresh();
+    if (dlg.exec() != QDialog::Accepted || chosen.paths.isEmpty())
+        return;
+    QSettings().setValue(QStringLiteral("telemetry/cleanDays"), days->value());
+
+    qint64 freed = 0;
+    QStringList failed;
+    const int gone = deleteRecordings(chosen.paths, frameLogFolder(), metricsLogFolder(), &freed, &failed);
+    if (!failed.isEmpty())
+        QMessageBox::warning(this, tr("Clean up recorded runs"),
+                             tr("%n file(s) could not be deleted:", nullptr, int(failed.size())) + QStringLiteral("\n")
+                                 + failed.mid(0, 10).join(QLatin1Char('\n')));
+    m_storage->setText(tr("Deleted %n file(s), %1 freed.", nullptr, gone).arg(formatBytes(freed)));
+    reloadSessions();
+}
+
+void TelemetryPanel::deleteRun()
+{
+    const int i = m_sessionPick->currentIndex();
+    if (i < 0 || i >= m_focusSessions.size())
+        return;
+    const Session s = m_focusSessions[i];
+    QStringList paths;
+    for (const QString &p : {s.file, s.metricsFile})
+        if (!p.isEmpty())
+            paths << p;
+    qint64 bytes = 0;
+    for (const QString &p : std::as_const(paths))
+        bytes += QFileInfo(p).size();
+    if (QMessageBox::question(this, tr("Delete this run"),
+                              tr("Delete the run of %1 from %2 (%3)? Its logs are deleted for good.")
+                                  .arg(nameOf(s.appid), when(s.started), formatBytes(bytes)),
+                              QMessageBox::Yes | QMessageBox::Cancel, QMessageBox::Cancel)
+        != QMessageBox::Yes)
+        return;
+    QStringList failed;
+    deleteRecordings(paths, frameLogFolder(), metricsLogFolder(), nullptr, &failed);
+    if (!failed.isEmpty())
+        QMessageBox::warning(this, tr("Delete this run"),
+                             tr("%n file(s) could not be deleted:", nullptr, int(failed.size())) + QStringLiteral("\n")
+                                 + failed.join(QLatin1Char('\n')));
+    // Gone from the page at once; the rest follows when the logs are read again.
+    for (int k = int(m_sessions.size()) - 1; k >= 0; --k)
+        if (m_sessions[k].file == s.file && m_sessions[k].metricsFile == s.metricsFile && m_sessions[k].started == s.started)
+            m_sessions.removeAt(k);
+    focusGame(m_focus);
+    updateStorage();
+    reloadSessions();
 }

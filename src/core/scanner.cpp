@@ -648,4 +648,12 @@ QString severityText(Problem::Severity s)
     return {};
 }
 
+QString problemKey(const Problem &p)
+{
+    // The message is translated and may hold sizes that change; it tells problems apart only
+    // when nothing else does.
+    const QString what = p.appid || !p.path.isEmpty() ? QString() : p.message;
+    return QStringList{p.code.isEmpty() ? p.category : p.code, QString::number(p.appid), p.path, what}.join(QLatin1Char('|'));
+}
+
 } // namespace slc

@@ -66,8 +66,8 @@ layer that is active only for games started with `CAIRN_FRAMES=1 %command%`
 in their Steam Launch Options. It keeps every frame, so the lows are exact.
 While such a game runs, CAIRN (the window, or the background service)
 records CPU and GPU metrics next to it.
-It covers Vulkan games and Proton games (DXVK, VKD3D-Proton); OpenGL games
-and 32-bit games are not covered. No MangoHud needed.
+It covers Vulkan games and Proton games (DXVK, VKD3D-Proton), 64-bit and
+32-bit; OpenGL games are not covered. No MangoHud needed.
 
 It can save a Proton prefix as a restore point and put it back later. On
 Btrfs, XFS, bcachefs and ZFS 2.2+ the copy is a reflink: instant, and it takes
@@ -90,6 +90,27 @@ Games are marked Linux native or Windows (Proton), with a filter for each.
 Themes: Native follows the desktop; the others are the same palettes as
 B.LAIR_QT, and a B.LAIR_QT theme.json works as a custom theme. The interface
 font and the font for paths can be changed under More → Font.
+
+It can move a game to another Steam library (another disk) together with
+what Steam's own move leaves behind: the Proton prefix with the saves, the
+shader cache and the workshop content. On one filesystem it renames; across
+disks it copies first and switches only when everything is in place, and a
+move that stops half-way is finished on the next start.
+
+For each recorded run, CAIRN notes which Proton ran the game, so Telemetry →
+Games can compare them: average FPS and 1% low per Proton version, and any
+two runs side by side (FPS, lows, frame time, GPU and CPU load, temperature,
+power) with the difference in percent.
+
+Recorded runs take room after long sessions (a frame log is a few MB per
+hour). Telemetry → Games shows how much they take; **Clean up…** deletes
+runs older than a number of days, every run of one game, or everything, and
+**Delete this run** removes a single one. Both ask first; the files are
+deleted for good.
+
+Problems that do not matter to you can be dismissed from the Problems list
+(Dismiss, or the Delete key, after a confirmation). They stay away after a
+rescan until you bring them back; nothing on disk changes.
 
 It also finds leftovers: prefixes and caches of uninstalled games, data left
 in the old library after a game moved, folders in `common/` that no manifest

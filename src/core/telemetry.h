@@ -49,6 +49,7 @@ struct Session {
     QString metricsFile;       // CPU/GPU while it ran, if recorded
     bool hasFrames = true;     // false: CAIRN saw the game run but its frames were not recorded
     QString program;           // e.g. Cyberpunk2077.exe
+    QString tool;              // what ran it: "GE-Proton11-12", "Proton - Experimental", "native"; empty if not recorded
     QDateTime started;
     double seconds = 0;
     int samples = 0;           // frames: the log has every one

@@ -62,7 +62,7 @@ private slots:
     void frameLog()
     {
         QTemporaryDir t;
-        QByteArray csv = "# cairn-frames 1\n# appid=0\n# program=Cyberpunk2077.exe\n# started=2026-11-30T21:15:02\nframe_ms\n";
+        QByteArray csv = "# cairn-frames 1\n# appid=0\n# program=Cyberpunk2077.exe\n# tool=Proton 10.0\n# started=2026-11-30T21:15:02\nframe_ms\n";
         // 999 frames at 10 ms and one at 100 ms.
         for (int i = 0; i < 1000; ++i)
             csv += i == 500 ? "100.000\n" : "10.000\n";
@@ -71,6 +71,7 @@ private slots:
         Session s = parseFrameLog(file);
         QVERIFY2(s.error.isEmpty(), qPrintable(s.error));
         QCOMPARE(s.program, QStringLiteral("Cyberpunk2077.exe"));
+        QCOMPARE(s.tool, QStringLiteral("Proton 10.0"));
         QCOMPARE(s.started, QDateTime(QDate(2026, 11, 30), QTime(21, 15, 2)));
         QCOMPARE(s.samples, 1000);
         QVERIFY(qAbs(s.seconds - 10.09) < 0.001);

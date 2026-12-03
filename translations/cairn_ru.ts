@@ -685,6 +685,18 @@
             <translation> · сканировано %1</translation>
         </message>
         <message>
+            <source>Dismiss</source>
+            <translation>Скрыть</translation>
+        </message>
+        <message>
+            <source>Takes the selected problems off the list, also after a rescan. Nothing on disk changes.</source>
+            <translation>Убирает выбранные проблемы из списка, в том числе после повторного сканирования. На диске ничего не меняется.</translation>
+        </message>
+        <message>
+            <source>Puts every dismissed problem back on the list.</source>
+            <translation>Возвращает в список все скрытые проблемы.</translation>
+        </message>
+        <message>
             <source>Game logs</source>
             <translation>Журналы игр</translation>
         </message>
@@ -693,12 +705,48 @@
             <translation>История</translation>
         </message>
         <message>
+            <source>Move to another disk…</source>
+            <translation>Перенести на другой диск…</translation>
+        </message>
+        <message>
+            <source>Moves the game to another Steam library together with its Proton prefix (saves, settings), shader cache and workshop content, which Steam's own move leaves behind</source>
+            <translation>Переносит игру в другую библиотеку Steam вместе с префиксом Proton (сохранения, настройки), кэшем шейдеров и содержимым Мастерской — тем, что Steam при своём переносе оставляет</translation>
+        </message>
+        <message>
             <source>Play</source>
             <translation>Играть</translation>
         </message>
         <message>
             <source>Manage</source>
             <translation>Управление</translation>
+        </message>
+        <message>
+            <source>Bring back dismissed (%1)</source>
+            <translation>Вернуть скрытые (%1)</translation>
+        </message>
+        <message>
+            <source>Nothing to look at.</source>
+            <translation>Проверять нечего.</translation>
+        </message>
+        <message>
+            <source>Select problems and press Dismiss (or Delete) to take them off the list.</source>
+            <translation>Выберите проблемы и нажмите «Скрыть» (или Delete), чтобы убрать их из списка.</translation>
+        </message>
+        <message>
+            <source>Dismiss problems</source>
+            <translation>Скрыть проблемы</translation>
+        </message>
+        <message numerus="yes">
+            <source>Take %n problem(s) off the list? They stay away after a rescan until you bring them back; nothing on disk changes.</source>
+            <translation>
+                <numerusform>Убрать %n проблему из списка? Она не вернётся после повторного сканирования, пока вы её не вернёте; на диске ничего не меняется.</numerusform>
+                <numerusform>Убрать %n проблемы из списка? Они не вернутся после повторного сканирования, пока вы их не вернёте; на диске ничего не меняется.</numerusform>
+                <numerusform>Убрать %n проблем из списка? Они не вернутся после повторного сканирования, пока вы их не вернёте; на диске ничего не меняется.</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>Could not remember them: %1</source>
+            <translation>Не удалось их запомнить: %1</translation>
         </message>
         <message numerus="yes">
             <source>%n game(s) installed</source>
@@ -1256,6 +1304,110 @@ then pick "Custom" in the Theme menu (pick it again to reload after changes). A 
             <source>Steam's store did not answer (%1); try again later.</source>
             <translation>Магазин Steam не ответил (%1); попробуйте позже.</translation>
         </message>
+        <message>
+            <source>Move %1</source>
+            <translation>Перенос %1</translation>
+        </message>
+        <message>
+            <source>%1  (%2 free)</source>
+            <translation>%1  (свободно %2)</translation>
+        </message>
+        <message>
+            <source>Move</source>
+            <translation>Перенести</translation>
+        </message>
+        <message>
+            <source>Cannot be moved: %1.</source>
+            <translation>Нельзя перенести: %1.</translation>
+        </message>
+        <message>
+            <source>From &lt;code&gt;%1&lt;/code&gt; to &lt;code&gt;%2&lt;/code&gt;:</source>
+            <translation>Из &lt;code&gt;%1&lt;/code&gt; в &lt;code&gt;%2&lt;/code&gt;:</translation>
+        </message>
+        <message>
+            <source>game files</source>
+            <translation>файлы игры</translation>
+        </message>
+        <message>
+            <source>Proton prefix (saves, settings)</source>
+            <translation>префикс Proton (сохранения, настройки)</translation>
+        </message>
+        <message>
+            <source>shader cache</source>
+            <translation>кэш шейдеров</translation>
+        </message>
+        <message>
+            <source>workshop content</source>
+            <translation>содержимое Мастерской</translation>
+        </message>
+        <message>
+            <source>Same filesystem: each folder is renamed, which takes a moment.</source>
+            <translation>Та же файловая система: каждая папка переименовывается, это займёт мгновение.</translation>
+        </message>
+        <message>
+            <source>Another filesystem: %1 is copied, then the old copy is deleted. The game stays where it is until all of it is in place.</source>
+            <translation>Другая файловая система: копируется %1, затем старая копия удаляется. Игра остаётся на месте, пока всё не будет на новом месте.</translation>
+        </message>
+        <message>
+            <source>Another filesystem: everything is copied, then the old copy is deleted. The game stays where it is until all of it is in place.</source>
+            <translation>Другая файловая система: всё копируется, затем старая копия удаляется. Игра остаётся на месте, пока всё не будет на новом месте.</translation>
+        </message>
+        <message>
+            <source>Steam finds the game in its new library the next time it starts.</source>
+            <translation>Steam найдёт игру в новой библиотеке при следующем запуске.</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Steam is running.&lt;/b&gt; Close it first (Steam → Exit): it keeps its own list of what is where, and would write it back.</source>
+            <translation>&lt;b&gt;Steam запущен.&lt;/b&gt; Сначала закройте его (Steam → Выход): он ведёт свой список того, что где лежит, и записал бы его обратно.</translation>
+        </message>
+        <message>
+            <source>Move to:</source>
+            <translation>Перенести в:</translation>
+        </message>
+        <message>
+            <source>Not moved</source>
+            <translation>Не перенесено</translation>
+        </message>
+        <message>
+            <source>%1 is running. Close it first.</source>
+            <translation>%1 запущена. Сначала закройте её.</translation>
+        </message>
+        <message>
+            <source>Steam has started in the meantime. Close it first.</source>
+            <translation>Тем временем запустился Steam. Сначала закройте его.</translation>
+        </message>
+        <message>
+            <source>Moving %1…</source>
+            <translation>Перенос %1…</translation>
+        </message>
+        <message>
+            <source>Moved</source>
+            <translation>Перенесено</translation>
+        </message>
+        <message>
+            <source>%1 is now in %2.</source>
+            <translation>%1 теперь в %2.</translation>
+        </message>
+        <message>
+            <source>Move not finished</source>
+            <translation>Перенос не завершён</translation>
+        </message>
+        <message numerus="yes">
+            <source>Moving a game to another library stopped half-way (%n move(s)). Finish now? Steam has to be closed.</source>
+            <translation>
+                <numerusform>Перенос игры в другую библиотеку остановился на полпути (%n перенос). Завершить сейчас? Steam должен быть закрыт.</numerusform>
+                <numerusform>Перенос игры в другую библиотеку остановился на полпути (%n переноса). Завершить сейчас? Steam должен быть закрыт.</numerusform>
+                <numerusform>Перенос игры в другую библиотеку остановился на полпути (%n переносов). Завершить сейчас? Steam должен быть закрыт.</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>Close Steam first, then rescan.</source>
+            <translation>Сначала закройте Steam, затем пересканируйте.</translation>
+        </message>
+        <message>
+            <source>The interrupted move is finished.</source>
+            <translation>Прерванный перенос завершён.</translation>
+        </message>
     </context>
     <context>
         <name>MetricGraph</name>
@@ -1546,6 +1698,10 @@ then pick "Custom" in the Theme menu (pick it again to reload after changes). A 
             <translation>ОЗУ</translation>
         </message>
         <message>
+            <source>AppID %1</source>
+            <translation>AppID %1</translation>
+        </message>
+        <message>
             <source>%1 (asleep)</source>
             <translation>%1 (спит)</translation>
         </message>
@@ -1560,6 +1716,10 @@ then pick "Custom" in the Theme menu (pick it again to reload after changes). A 
         <message>
             <source>&lt;b&gt;%1&lt;/b&gt; is being recorded%2</source>
             <translation>&lt;b&gt;%1&lt;/b&gt; записывается%2</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;%1&lt;/b&gt; is running · CPU and GPU are recorded · FPS needs &lt;code&gt;%2&lt;/code&gt;</source>
+            <translation>&lt;b&gt;%1&lt;/b&gt; запущена · CPU и GPU записываются · для FPS нужен &lt;code&gt;%2&lt;/code&gt;</translation>
         </message>
         <message>
             <source>No game is being recorded. Start one with &lt;code&gt;%1&lt;/code&gt; to see its FPS here.</source>
@@ -2760,6 +2920,10 @@ then pick "Custom" in the Theme menu (pick it again to reload after changes). A 
             </translation>
         </message>
         <message>
+            <source>runs the game's program</source>
+            <translation>запускает программу игры</translation>
+        </message>
+        <message>
             <source>Game running</source>
             <translation>Игра запущена</translation>
         </message>
@@ -3257,6 +3421,30 @@ Name:</source>
             </translation>
         </message>
         <message>
+            <source>Delete this run</source>
+            <translation>Удалить этот запуск</translation>
+        </message>
+        <message>
+            <source>Deletes the recorded logs of the chosen run (its frame times and CPU/GPU) for good.</source>
+            <translation>Безвозвратно удаляет записанные логи выбранного запуска (время кадров и CPU/GPU).</translation>
+        </message>
+        <message>
+            <source>Proton versions compared</source>
+            <translation>Сравнение версий Proton</translation>
+        </message>
+        <message>
+            <source>Compare two runs</source>
+            <translation>Сравнить два запуска</translation>
+        </message>
+        <message>
+            <source>Clean up…</source>
+            <translation>Очистить…</translation>
+        </message>
+        <message>
+            <source>Deletes recorded runs: older ones, one game's, or all of them.</source>
+            <translation>Удаляет записанные запуски: старые, одной игры или все.</translation>
+        </message>
+        <message>
             <source>AppID %1 (no longer on Steam)</source>
             <translation>AppID %1 (больше нет в Steam)</translation>
         </message>
@@ -3341,6 +3529,154 @@ Name:</source>
         <message>
             <source>System during this session · %1</source>
             <translation>Система во время этого сеанса · %1</translation>
+        </message>
+        <message>
+            <source>Proton not recorded</source>
+            <translation>Proton не записан</translation>
+        </message>
+        <message numerus="yes">
+            <source>%1 FPS · 1% low %2 · %n run(s)</source>
+            <translation>
+                <numerusform>%1 FPS · 1% low %2 · %n запуск</numerusform>
+                <numerusform>%1 FPS · 1% low %2 · %n запуска</numerusform>
+                <numerusform>%1 FPS · 1% low %2 · %n запусков</numerusform>
+            </translation>
+        </message>
+        <message numerus="yes">
+            <source>%1: %2 played over %n recorded run(s)</source>
+            <translation>
+                <numerusform>%1: сыграно %2 за %n записанный запуск</numerusform>
+                <numerusform>%1: сыграно %2 за %n записанных запуска</numerusform>
+                <numerusform>%1: сыграно %2 за %n записанных запусков</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>All runs on %1</source>
+            <translation>Все запуски на %1</translation>
+        </message>
+        <message>
+            <source>%1 · %2 · %3</source>
+            <translation>%1 · %2 · %3</translation>
+        </message>
+        <message>
+            <source>B vs A</source>
+            <translation>B относительно A</translation>
+        </message>
+        <message>
+            <source>Proton</source>
+            <translation>Proton</translation>
+        </message>
+        <message>
+            <source>Length</source>
+            <translation>Длительность</translation>
+        </message>
+        <message>
+            <source> min</source>
+            <translation> мин</translation>
+        </message>
+        <message>
+            <source>Average FPS</source>
+            <translation>Средний FPS</translation>
+        </message>
+        <message>
+            <source>1% low</source>
+            <translation>1% low</translation>
+        </message>
+        <message>
+            <source>0.1% low</source>
+            <translation>0,1% low</translation>
+        </message>
+        <message>
+            <source>Median frame time</source>
+            <translation>Медиана времени кадра</translation>
+        </message>
+        <message>
+            <source> ms</source>
+            <translation> мс</translation>
+        </message>
+        <message>
+            <source>GPU power</source>
+            <translation>Мощность GPU</translation>
+        </message>
+        <message>
+            <source>A and B are the same run.</source>
+            <translation>A и B — один и тот же запуск.</translation>
+        </message>
+        <message>
+            <source>Both runs used the same Proton; differences come from the scene, settings or updates.</source>
+            <translation>Оба запуска были на одном Proton; разница из-за сцены, настроек или обновлений.</translation>
+        </message>
+        <message>
+            <source>nothing</source>
+            <translation>ничего</translation>
+        </message>
+        <message numerus="yes">
+            <source>%1 in %n file(s)</source>
+            <translation>
+                <numerusform>%1 в %n файле</numerusform>
+                <numerusform>%1 в %n файлах</numerusform>
+                <numerusform>%1 в %n файлах</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>No recorded runs are kept on disk.</source>
+            <translation>Записанных запусков на диске нет.</translation>
+        </message>
+        <message numerus="yes">
+            <source>Recorded runs take &lt;b&gt;%1&lt;/b&gt; on disk (%n file(s)).</source>
+            <translation>
+                <numerusform>Записанные запуски занимают &lt;b&gt;%1&lt;/b&gt; на диске (%n файл).</numerusform>
+                <numerusform>Записанные запуски занимают &lt;b&gt;%1&lt;/b&gt; на диске (%n файла).</numerusform>
+                <numerusform>Записанные запуски занимают &lt;b&gt;%1&lt;/b&gt; на диске (%n файлов).</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>Clean up recorded runs</source>
+            <translation>Очистить записанные запуски</translation>
+        </message>
+        <message>
+            <source>Frame times and CPU/GPU logs of past runs. Deleted for good, not moved to the trash; Steam's playtime stays.</source>
+            <translation>Время кадров и логи CPU/GPU прошлых запусков. Удаляются безвозвратно, не в корзину; время игры в Steam остаётся.</translation>
+        </message>
+        <message>
+            <source> days</source>
+            <translation> дн.</translation>
+        </message>
+        <message>
+            <source>Delete</source>
+            <translation>Удалить</translation>
+        </message>
+        <message>
+            <source>Runs older than</source>
+            <translation>Запуски старше</translation>
+        </message>
+        <message>
+            <source>Every run of %1 (%2)</source>
+            <translation>Все запуски %1 (%2)</translation>
+        </message>
+        <message>
+            <source>Everything, recordings made with Record too (%1)</source>
+            <translation>Всё, включая записи кнопкой «Запись» (%1)</translation>
+        </message>
+        <message numerus="yes">
+            <source>%n file(s) could not be deleted:</source>
+            <translation>
+                <numerusform>Не удалось удалить %n файл:</numerusform>
+                <numerusform>Не удалось удалить %n файла:</numerusform>
+                <numerusform>Не удалось удалить %n файлов:</numerusform>
+            </translation>
+        </message>
+        <message numerus="yes">
+            <source>Deleted %n file(s), %1 freed.</source>
+            <translation>
+                <numerusform>Удалён %n файл, освобождено %1.</numerusform>
+                <numerusform>Удалено %n файла, освобождено %1.</numerusform>
+                <numerusform>Удалено %n файлов, освобождено %1.</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>Delete the run of %1 from %2 (%3)? Its logs are deleted for good.</source>
+            <translation>Удалить запуск %1 от %2 (%3)? Его логи будут удалены безвозвратно.</translation>
         </message>
         <message>
             <source>average %1 ms</source>
@@ -3779,6 +4115,94 @@ Name:</source>
             <translation>не удаётся записать %1: %2</translation>
         </message>
         <message>
+            <source>moving %1 failed: %2</source>
+            <translation>не удалось перенести %1: %2</translation>
+        </message>
+        <message>
+            <source>neither %1 nor its copy is there any more</source>
+            <translation>нет ни %1, ни его копии</translation>
+        </message>
+        <message>
+            <source>cannot write %1</source>
+            <translation>не удаётся записать %1</translation>
+        </message>
+        <message>
+            <source>%1 (%2)</source>
+            <translation>%1 (%2)</translation>
+        </message>
+        <message>
+            <source>the game was moved, but these old folders are still there: %1</source>
+            <translation>игра перенесена, но эти старые папки остались: %1</translation>
+        </message>
+        <message>
+            <source>the game is not installed</source>
+            <translation>игра не установлена</translation>
+        </message>
+        <message>
+            <source>only Steam games can be moved</source>
+            <translation>переносить можно только игры Steam</translation>
+        </message>
+        <message>
+            <source>pick another library</source>
+            <translation>выберите другую библиотеку</translation>
+        </message>
+        <message>
+            <source>%1 is not available</source>
+            <translation>%1 недоступна</translation>
+        </message>
+        <message>
+            <source>Steam is busy with the game or it needs an update (%1); let Steam finish first</source>
+            <translation>Steam занят игрой или ей нужно обновление (%1); дайте Steam закончить</translation>
+        </message>
+        <message>
+            <source>the game has variants, which live in its library; delete them or keep the game where it is</source>
+            <translation>у игры есть варианты, которые лежат в её библиотеке; удалите их или оставьте игру на месте</translation>
+        </message>
+        <message>
+            <source>%1 is not inside the library's steamapps folder</source>
+            <translation>%1 не внутри папки steamapps библиотеки</translation>
+        </message>
+        <message>
+            <source>%1 is a link; move what it points at by hand</source>
+            <translation>%1 — ссылка; перенесите то, на что она указывает, вручную</translation>
+        </message>
+        <message>
+            <source>%1 is already there; clean it up first (it may be a leftover)</source>
+            <translation>%1 уже есть; сначала уберите это (возможно, остаток)</translation>
+        </message>
+        <message>
+            <source>the game's folder was not found</source>
+            <translation>папка игры не найдена</translation>
+        </message>
+        <message>
+            <source>%1 is missing</source>
+            <translation>%1 отсутствует</translation>
+        </message>
+        <message>
+            <source>the target library already has a manifest for this game</source>
+            <translation>в целевой библиотеке уже есть манифест этой игры</translation>
+        </message>
+        <message>
+            <source>not enough space in %1: %2 needed, %3 free</source>
+            <translation>недостаточно места в %1: нужно %2, свободно %3</translation>
+        </message>
+        <message>
+            <source>an earlier move of this game was interrupted; finish it first</source>
+            <translation>прежний перенос этой игры был прерван; сначала завершите его</translation>
+        </message>
+        <message>
+            <source>copying %1 failed: %2</source>
+            <translation>не удалось скопировать %1: %2</translation>
+        </message>
+        <message>
+            <source>%1. The move is half done; CAIRN offers to finish it on the next scan.</source>
+            <translation>%1. Перенос выполнен наполовину; CAIRN предложит завершить его при следующем сканировании.</translation>
+        </message>
+        <message>
+            <source>%1 cannot be read</source>
+            <translation>не удаётся прочитать %1</translation>
+        </message>
+        <message>
             <source>No ProtonDB data.</source>
             <translation>Нет данных ProtonDB.</translation>
         </message>
@@ -3865,6 +4289,10 @@ Name:</source>
         <message>
             <source>Steam Cloud files of account %1</source>
             <translation>Файлы Steam Cloud учётной записи %1</translation>
+        </message>
+        <message>
+            <source>another backup or restore of these saves is running; try again when it is done</source>
+            <translation>сейчас идёт другое копирование или восстановление этих сохранений; попробуйте, когда оно закончится</translation>
         </message>
         <message>
             <source>no save folder is selected for this game</source>

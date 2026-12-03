@@ -10,6 +10,8 @@
 #include "manifest.h"
 #include "gamelogspanel.h"
 #include "launchpanel.h"
+#include "move.h"
+#include "progress.h"
 #include <QButtonGroup>
 #include <QStackedWidget>
 #include <QToolButton>
@@ -254,6 +256,40 @@ void MainWindow::buildUi()
     m_problems->setWordWrap(false);
     m_problems->verticalHeader()->hide();
     m_problems->horizontalHeader()->setStretchLastSection(true);
+    m_problems->setSelectionMode(QAbstractItemView::ExtendedSelection);
+    m_problems->setContextMenuPolicy(Qt::ActionsContextMenu);
+    // Dismissing takes a problem off the list for good (it stays away after a rescan); it can be brought back.
+    m_dismiss = new QPushButton(QIcon::fromTheme(QStringLiteral("edit-delete")), tr("Dismiss"));
+    m_dismiss->setToolTip(tr("Takes the selected problems off the list, also after a rescan. Nothing on disk changes."));
+    m_dismiss->setEnabled(false);
+    m_undismiss = new QPushButton(QIcon::fromTheme(QStringLiteral("edit-undo")), QString());
+    m_undismiss->setToolTip(tr("Puts every dismissed problem back on the list."));
+    m_problemsNote = new QLabel;
+    auto *dismissAction = new QAction(QIcon::fromTheme(QStringLiteral("edit-delete")), tr("Dismiss"), m_problems);
+    dismissAction->setShortcut(QKeySequence::Delete);
+    dismissAction->setShortcutContext(Qt::WidgetShortcut);
+    m_problems->addAction(dismissAction);
+    connect(dismissAction, &QAction::triggered, this, &MainWindow::dismissProblems);
+    connect(m_dismiss, &QPushButton::clicked, this, &MainWindow::dismissProblems);
+    connect(m_problems, &QTableWidget::itemSelectionChanged, this,
+            [this] { m_dismiss->setEnabled(!m_problems->selectionModel()->selectedRows().isEmpty()); });
+    connect(m_undismiss, &QPushButton::clicked, this, [this] {
+        m_db.clearDismissedProblems();
+        fillProblems();
+    });
+    m_problemsPage = new QWidget;
+    {
+        auto *v = new QVBoxLayout(m_problemsPage);
+        v->setContentsMargins(0, 0, 0, 0);
+        v->setSpacing(4);
+        auto *bar = new QHBoxLayout;
+        bar->setContentsMargins(6, 4, 6, 0);
+        bar->addWidget(m_problemsNote, 1);
+        bar->addWidget(m_undismiss);
+        bar->addWidget(m_dismiss);
+        v->addLayout(bar);
+        v->addWidget(m_problems, 1);
+    }
 
     m_overview = new OverviewPanel;
     connect(m_overview, &OverviewPanel::cleanUpSafe, this, [this] { openCleanup(true); });
@@ -323,9 +359,9 @@ void MainWindow::buildUi()
     m_tabs->addTab(m_variants, QIcon::fromTheme(QStringLiteral("edit-copy")), tr("Game variants"));
     m_tabs->addTab(m_telemetry, QIcon::fromTheme(QStringLiteral("office-chart-line"), QIcon::fromTheme(QStringLiteral("utilities-system-monitor"))), tr("Telemetry"));
     m_tabs->addTab(m_gameLogs, QIcon::fromTheme(QStringLiteral("text-x-log"), QIcon::fromTheme(QStringLiteral("text-plain"))), tr("Game logs"));
-    m_tabs->addTab(m_problems, QIcon::fromTheme(QStringLiteral("dialog-warning")), tr("Problems"));
+    m_tabs->addTab(m_problemsPage, QIcon::fromTheme(QStringLiteral("dialog-warning")), tr("Problems"));
     m_tabs->addTab(m_restore->logWidget(), QIcon::fromTheme(QStringLiteral("view-history"), QIcon::fromTheme(QStringLiteral("document-open-recent"))), tr("History"));
-    m_advancedTabs = {m_tree, m_table, m_restore, m_variants, m_problems, m_restore->logWidget()};
+    m_advancedTabs = {m_tree, m_table, m_restore, m_variants, m_problemsPage, m_restore->logWidget()};
     connect(m_tabs, &QTabWidget::currentChanged, this, [this](int i) {
         updateChrome();
         if (m_tabs->widget(i) == m_restore->logWidget() || m_tabs->widget(i) == m_restore || m_tabs->widget(i) == m_saves)
@@ -362,6 +398,9 @@ void MainWindow::buildUi()
     m_bSteam = button(QStringLiteral("applications-games"), tr("Show in Steam"));
     m_bOpen = button(QStringLiteral("document-open-folder"), tr("Open folder"));
     m_bCopy = button(QStringLiteral("edit-copy"), tr("Copy path"));
+    m_bMove = button(QStringLiteral("go-jump"), tr("Move to another disk…"));
+    m_bMove->setToolTip(tr("Moves the game to another Steam library together with its Proton prefix (saves, settings), "
+                           "shader cache and workshop content, which Steam's own move leaves behind"));
     auto *btns = new QGridLayout;
     btns->addWidget(m_bSaves, 0, 0);
     btns->addWidget(m_bRestoreSaves, 0, 1);
@@ -372,6 +411,7 @@ void MainWindow::buildUi()
     btns->addWidget(m_bSteam, 3, 1);
     btns->addWidget(m_bOpen, 4, 0);
     btns->addWidget(m_bCopy, 4, 1);
+    btns->addWidget(m_bMove, 5, 0, 1, 2);
     auto currentId = [this]() -> quint32 {
         return m_result && m_curApp >= 0 && m_curApp < m_result->apps.size() ? m_result->apps[m_curApp].appid : 0;
     };
@@ -391,6 +431,7 @@ void MainWindow::buildUi()
     connect(m_bSteam, &QPushButton::clicked, this, [currentId] {
         QDesktopServices::openUrl(QUrl(QStringLiteral("steam://nav/games/details/%1").arg(currentId())));
     });
+    connect(m_bMove, &QPushButton::clicked, this, [this] { moveToLibrary(m_curApp); });
     connect(m_bOpen, &QPushButton::clicked, this, &MainWindow::openSelected);
     connect(m_bCopy, &QPushButton::clicked, this, &MainWindow::copySelected);
     auto *manage = new QWidget;
@@ -569,6 +610,13 @@ void MainWindow::scanFinished()
     m_telemetry->setData(m_result.get(), b.playtime, b.sessions);
     const QList<WatchGame> watchGames = saveGamesFrom(*m_result, m_db);
     m_telemetry->setWatchGames(watchGames); // games added by hand get monitored too
+    {
+        QHash<quint32, QString> names = m_result->appNames;
+        for (const AppEntry &a : m_result->apps)
+            if (!a.name.isEmpty())
+                names.insert(a.appid, a.name);
+        m_telemetry->setNames(names);
+    }
     m_play->setData(m_result.get(), m_extras.platform, b.playtime, b.sessions);
     m_recent->setGames(m_result->roots, m_play->recent(4));
     m_gameLogs->setScan(m_result.get(), b.gameLogs);
@@ -582,6 +630,7 @@ void MainWindow::scanFinished()
     m_saves->setScan(m_result.get(), b.manifest);
     updateOverview();
     updateGameButtons();
+    QTimer::singleShot(0, this, &MainWindow::offerToFinishMoves);
     if (!m_startupBackupDone) {
         m_startupBackupDone = true;
         if (QSettings().value(QStringLiteral("saves/onStart"), false).toBool())
@@ -724,15 +773,26 @@ void MainWindow::fillFilterCombos()
 
 void MainWindow::fillProblems()
 {
+    const QSet<QString> dismissed = m_db.dismissedProblems();
+    QList<const Problem *> shown;
+    int hidden = 0;
+    for (const Problem &p : m_result->problems) {
+        if (dismissed.contains(problemKey(p)))
+            ++hidden;
+        else
+            shown << &p;
+    }
     m_problems->setSortingEnabled(false);
-    m_problems->setRowCount(int(m_result->problems.size()));
-    for (int i = 0; i < m_result->problems.size(); ++i) {
-        const Problem &p = m_result->problems[i];
+    m_problems->clearContents();
+    m_problems->setRowCount(int(shown.size()));
+    for (int i = 0; i < shown.size(); ++i) {
+        const Problem &p = *shown[i];
         static const QHash<int, QString> icons{{Problem::Info, QStringLiteral("dialog-information")},
                                                {Problem::Warning, QStringLiteral("dialog-warning")},
                                                {Problem::Error, QStringLiteral("dialog-error")}};
         auto *sev = new QTableWidgetItem(QIcon::fromTheme(icons.value(p.severity)), severityText(p.severity));
         sev->setData(Qt::UserRole, int(p.severity));
+        sev->setData(Qt::UserRole + 1, problemKey(p));
         m_problems->setItem(i, 0, sev);
         m_problems->setItem(i, 1, new QTableWidgetItem(p.category));
         auto *msg = new QTableWidgetItem(p.message);
@@ -743,11 +803,47 @@ void MainWindow::fillProblems()
     m_problems->setSortingEnabled(true);
     m_problems->resizeColumnsToContents();
     m_problems->setColumnWidth(2, qMin(m_problems->columnWidth(2), 640));
+    m_dismiss->setEnabled(!m_problems->selectionModel()->selectedRows().isEmpty());
+    m_undismiss->setText(tr("Bring back dismissed (%1)").arg(hidden));
+    m_undismiss->setVisible(hidden > 0);
+    m_problemsNote->setText(shown.isEmpty() ? tr("Nothing to look at.")
+                                            : tr("Select problems and press Dismiss (or Delete) to take them off the list."));
     int warnings = 0;
-    for (const Problem &p : m_result->problems)
-        warnings += p.severity != Problem::Info;
-    m_tabs->setTabText(m_tabs->indexOf(m_problems), warnings ? tr("Problems (%1 · %2 need attention)").arg(m_result->problems.size()).arg(warnings)
-                                   : tr("Problems (%1)").arg(m_result->problems.size()));
+    for (const Problem *p : std::as_const(shown))
+        warnings += p->severity != Problem::Info;
+    m_tabs->setTabText(m_tabs->indexOf(m_problemsPage), warnings ? tr("Problems (%1 · %2 need attention)").arg(shown.size()).arg(warnings)
+                                   : tr("Problems (%1)").arg(shown.size()));
+}
+
+void MainWindow::dismissProblems()
+{
+    QStringList keys, lines;
+    for (const QModelIndex &row : m_problems->selectionModel()->selectedRows()) {
+        const QTableWidgetItem *sev = m_problems->item(row.row(), 0);
+        const QTableWidgetItem *msg = m_problems->item(row.row(), 2);
+        if (!sev)
+            continue;
+        keys << sev->data(Qt::UserRole + 1).toString();
+        if (msg)
+            lines << msg->text();
+    }
+    if (keys.isEmpty())
+        return;
+    QMessageBox box(QMessageBox::Question, tr("Dismiss problems"),
+                    tr("Take %n problem(s) off the list? They stay away after a rescan until you bring them back; "
+                       "nothing on disk changes.", nullptr, int(keys.size())),
+                    QMessageBox::Cancel, this);
+    QPushButton *yes = box.addButton(tr("Dismiss"), QMessageBox::DestructiveRole);
+    box.setDefaultButton(QMessageBox::Cancel);
+    box.setDetailedText(lines.join(QLatin1Char('\n')));
+    box.exec();
+    if (box.clickedButton() != yes)
+        return;
+    if (!m_db.dismissProblems(keys)) {
+        QMessageBox::warning(this, tr("Dismiss problems"), tr("Could not remember them: %1").arg(m_db.error()));
+        return;
+    }
+    fillProblems();
 }
 
 void MainWindow::applyFilter()
@@ -1026,6 +1122,12 @@ void MainWindow::updateGameButtons()
                        static_cast<QWidget *>(m_bPoint), static_cast<QWidget *>(m_bProton), static_cast<QWidget *>(m_bPrefix),
                        static_cast<QWidget *>(m_bSteam)})
         w->setVisible(game);
+    // A Steam game that is installed, and somewhere to move it to.
+    int otherLibraries = 0;
+    if (m_result)
+        for (int i = 0; i < m_result->libraries.size(); ++i)
+            otherLibraries += m_result->libraries[i].available && a && i != a->library;
+    m_bMove->setVisible(a && a->kind == AppKind::Game && a->status == AppStatus::Installed && otherLibraries > 0);
     if (!game)
         return;
     const bool saves = m_saves->knows(a->appid);
@@ -1058,7 +1160,7 @@ void MainWindow::updateChrome()
     if (!m_filterBar || !m_detailBox || !m_platformAct)
         return; // still being built
     QWidget *w = m_tabs->currentWidget();
-    const bool browsing = w == m_libraryPage || w == m_tree || w == m_table || w == m_problems;
+    const bool browsing = w == m_libraryPage || w == m_tree || w == m_table || w == m_problemsPage;
     m_filterBar->setVisible(browsing);
     m_detailBox->setVisible(browsing);
     // Linux native / Proton is a way to browse the library; the other tabs show everything.
@@ -1160,6 +1262,14 @@ void MainWindow::contextMenu(QAbstractItemView *view, const QPoint &pos)
                 m_saves->showApp(id);
                 showTab(m_saves);
             });
+            menu.addSeparator();
+        }
+        int others = 0;
+        for (int i = 0; i < m_result->libraries.size(); ++i)
+            others += m_result->libraries[i].available && i != a.library;
+        if (a.kind == AppKind::Game && a.status == AppStatus::Installed && others > 0) {
+            menu.addAction(QIcon::fromTheme(QStringLiteral("go-jump")), tr("Move to another disk…"), this,
+                           [this, app] { moveToLibrary(app); });
             menu.addSeparator();
         }
         QAction *create = menu.addAction(QIcon::fromTheme(QStringLiteral("document-save-as")), tr("Create restore point…"),
@@ -2002,4 +2112,148 @@ void MainWindow::pickInLibrary(quint32 appid)
         m_platformCombo->setCurrentIndex(0);
         applyFilter();
     }
+}
+
+// Moves a game, with what Steam's own move leaves behind, to another library.
+void MainWindow::moveToLibrary(int app)
+{
+    if (!m_result || app < 0 || app >= m_result->apps.size())
+        return;
+    const AppEntry a = m_result->apps[app];
+    QDialog dlg(this);
+    dlg.setWindowTitle(tr("Move %1").arg(a.name));
+    auto *target = new QComboBox;
+    for (int i = 0; i < m_result->libraries.size(); ++i) {
+        const Library &l = m_result->libraries[i];
+        if (!l.available || i == a.library)
+            continue;
+        const SpaceInfo sp = spaceFor(l.steamapps());
+        target->addItem(sp.available >= 0 ? tr("%1  (%2 free)").arg(l.path, formatBytes(sp.available)) : l.path, i);
+    }
+    auto *info = new QLabel;
+    info->setWordWrap(true);
+    info->setTextFormat(Qt::RichText);
+    info->setMinimumWidth(560);
+    auto *steamNote = new QLabel;
+    steamNote->setWordWrap(true);
+    steamNote->setTextFormat(Qt::RichText);
+    auto *box = new QDialogButtonBox(QDialogButtonBox::Cancel);
+    QPushButton *go = box->addButton(tr("Move"), QDialogButtonBox::AcceptRole);
+    QPushButton *again = box->addButton(tr("Check again"), QDialogButtonBox::ActionRole);
+    MovePlan plan;
+    auto refresh = [&] {
+        QString why;
+        plan = planMove(*m_result, a, target->currentData().toInt(), &why);
+        QStringList lines;
+        if (plan.items.isEmpty()) {
+            lines << QStringLiteral("<b>%1</b>").arg(tr("Cannot be moved: %1.").arg(why.toHtmlEscaped()));
+        } else {
+            lines << tr("From <code>%1</code> to <code>%2</code>:").arg(plan.fromLibrary.toHtmlEscaped(), plan.toLibrary.toHtmlEscaped());
+            QStringList what;
+            for (const MoveItem &m : plan.items) {
+                const QString kind = m.kind == ItemKind::Install ? tr("game files")
+                    : m.kind == ItemKind::Prefix ? tr("Proton prefix (saves, settings)")
+                    : m.kind == ItemKind::ShaderCache ? tr("shader cache") : tr("workshop content");
+                what << QStringLiteral("• %1%2").arg(kind, m.bytes >= 0 ? QStringLiteral(" — ") + formatBytes(m.bytes) : QString());
+            }
+            lines << what.join(QStringLiteral("<br>"));
+            lines << (plan.sameFilesystem ? tr("Same filesystem: each folder is renamed, which takes a moment.")
+                      : plan.bytes >= 0 ? tr("Another filesystem: %1 is copied, then the old copy is deleted. The game stays "
+                                             "where it is until all of it is in place.").arg(formatBytes(plan.bytes))
+                                        : tr("Another filesystem: everything is copied, then the old copy is deleted. The game "
+                                             "stays where it is until all of it is in place."));
+            lines << tr("Steam finds the game in its new library the next time it starts.");
+        }
+        info->setText(lines.join(QStringLiteral("<br><br>")));
+        const bool steam = !steamPids().isEmpty();
+        steamNote->setText(steam ? tr("<b>Steam is running.</b> Close it first (Steam → Exit): it keeps its own list of what "
+                                      "is where, and would write it back.")
+                                 : QString());
+        steamNote->setVisible(steam);
+        go->setEnabled(!plan.items.isEmpty() && !steam);
+    };
+    connect(target, &QComboBox::currentIndexChanged, &dlg, refresh);
+    connect(again, &QPushButton::clicked, &dlg, refresh);
+    connect(box, &QDialogButtonBox::accepted, &dlg, &QDialog::accept);
+    connect(box, &QDialogButtonBox::rejected, &dlg, &QDialog::reject);
+    auto *form = new QFormLayout;
+    form->addRow(tr("Move to:"), target);
+    auto *lay = new QVBoxLayout(&dlg);
+    lay->addLayout(form);
+    lay->addWidget(info);
+    lay->addWidget(steamNote);
+    lay->addWidget(box);
+    refresh();
+    if (target->count() == 0 || dlg.exec() != QDialog::Accepted || plan.items.isEmpty())
+        return;
+    // The last look, just before: nothing of the game may run, nor Steam.
+    UseCheck use;
+    for (const MoveItem &m : plan.items)
+        use.users += (m.kind == ItemKind::Prefix ? checkPrefixUse(m.from) : checkPathUse(m.from)).users;
+    if (use.inUse() || !steamPids().isEmpty()) {
+        QMessageBox::warning(this, tr("Not moved"), use.inUse() ? tr("%1 is running. Close it first.").arg(a.name)
+                                                                : tr("Steam has started in the meantime. Close it first."));
+        return;
+    }
+    stopMeasuring();
+    const MovePlan p = plan;
+    const MoveResult r = runWithProgress<MoveResult>(this, tr("Moving %1…").arg(a.name),
+                                                     [p](const std::atomic_bool *cancel, CopyProgress progress) {
+                                                         return moveGame(p, cancel, progress);
+                                                     });
+    Operation op;
+    op.action = QStringLiteral("move-game");
+    op.appid = a.appid;
+    op.app = a.name;
+    op.source = p.fromLibrary;
+    op.target = p.toLibrary;
+    op.ok = r.ok;
+    op.message = r.ok ? r.warning : r.error;
+    op.bytes = p.bytes;
+    m_db.add(op);
+    if (!r.ok)
+        QMessageBox::warning(this, tr("Not moved"), r.error + (r.warning.isEmpty() ? QString() : QStringLiteral("\n\n") + r.warning));
+    else if (!r.warning.isEmpty())
+        QMessageBox::information(this, tr("Moved"), r.warning);
+    else
+        statusBar()->showMessage(tr("%1 is now in %2.").arg(a.name, p.toLibrary), 10000);
+    if (r.changed)
+        rescan();
+}
+
+// A move that stopped half-way (the computer went off, a disk filled up): finish it.
+void MainWindow::offerToFinishMoves()
+{
+    if (!m_result || m_movesOffered)
+        return;
+    const QStringList journals = interruptedMoves(*m_result);
+    if (journals.isEmpty())
+        return;
+    m_movesOffered = true;
+    if (QMessageBox::question(this, tr("Move not finished"),
+                              tr("Moving a game to another library stopped half-way (%n move(s)). Finish now? Steam has to "
+                                 "be closed.", nullptr, int(journals.size())))
+        != QMessageBox::Yes)
+        return;
+    if (!steamPids().isEmpty()) {
+        QMessageBox::information(this, tr("Move not finished"), tr("Close Steam first, then rescan."));
+        m_movesOffered = false;
+        return;
+    }
+    QStringList errors;
+    bool changed = false;
+    for (const QString &j : journals) {
+        const MoveResult r = finishMove(j);
+        changed = changed || r.changed;
+        if (!r.ok)
+            errors << r.error;
+        else if (!r.warning.isEmpty())
+            errors << r.warning;
+    }
+    if (!errors.isEmpty())
+        QMessageBox::warning(this, tr("Move not finished"), errors.join(QStringLiteral("\n\n")));
+    else
+        statusBar()->showMessage(tr("The interrupted move is finished."), 10000);
+    if (changed || errors.isEmpty())
+        rescan();
 }

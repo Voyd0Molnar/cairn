@@ -113,7 +113,7 @@ private slots:
         GameMonitor mon;
         mon.feed(b, {gameOfFrameLog(b)});
         QVERIFY(mon.recording());
-        QCOMPARE(mon.recordingNames(), QStringList{QStringLiteral("bg3.exe")});
+        QCOMPARE(mon.recordingNames(), QStringList{QStringLiteral("AppID 1086940 (bg3.exe)")});
         b.when = b.when.addSecs(1);
         mon.feed(b, {gameOfFrameLog(b)});
         mon.feed(b, {});
@@ -147,6 +147,15 @@ private slots:
             write(metrics + QLatin1Char('/') + name, m);
         };
         log(QStringLiteral("10_a.exe_2026-12-03_20-00-00.metrics.csv"), 10, "2026-12-03T20:00:00", 30);  // with the frames
+        {
+            // The monitor knew the tool; the frame log (an old one) did not.
+            QFile m(metrics + QStringLiteral("/10_a.exe_2026-12-03_20-00-00.metrics.csv"));
+            QVERIFY(m.open(QIODevice::ReadOnly));
+            QByteArray body = m.readAll();
+            m.close();
+            body.replace("# program=x.exe\n", "# program=x.exe\n# tool=GE-Proton11-12\n");
+            write(m.fileName(), body);
+        }
         log(QStringLiteral("20_b.exe_2026-12-03_21-00-00.metrics.csv"), 20, "2026-12-03T21:00:00", 600); // no frames
         log(QStringLiteral("30_c.exe_2026-12-03_22-00-00.metrics.csv"), 30, "2026-12-03T22:00:00", 3);   // too short
         log(QStringLiteral("manual_2026-12-03_23-00-00.csv"), 0, "2026-12-03T23:00:00", 100);              // not a game
@@ -158,6 +167,107 @@ private slots:
         QCOMPARE(all[1].appid, 10u);
         QVERIFY(all[1].hasFrames);
         QVERIFY(all[1].metricsFile.endsWith(QLatin1String("10_a.exe_2026-12-03_20-00-00.metrics.csv")));
+        QCOMPARE(all[1].tool, QStringLiteral("GE-Proton11-12"));
+    }
+
+    void waitsForTheGamesProgram()
+    {
+        QTemporaryDir t;
+        qputenv("XDG_STATE_HOME", t.path().toUtf8() + "/state");
+        // Only the runtime's helper is up yet: not the game, so not sure.
+        write(t.path() + QStringLiteral("/proc/300/environ"), QByteArray("SteamAppId=19680\0", 17));
+        write(t.path() + QStringLiteral("/proc/300/cmdline"), QByteArray("/usr/lib/pressure-vessel/i386-linux-gnu-capsule-capture-libs\0"));
+        QList<RunningGame> g = runningSteamGames(t.path() + QStringLiteral("/proc"));
+        QCOMPARE(g.size(), 1);
+        QVERIFY(!g[0].sure);
+        QVERIFY(g[0].program.isEmpty());
+        GameMonitor mon;
+        MetricSample s;
+        s.when = QDateTime(QDate(2026, 12, 3), QTime(5, 21, 50));
+        mon.feed(s, g);
+        QVERIFY(!mon.recording()); // waiting for the game's own program
+        // Then the game: a Windows .exe under Wine.
+        write(t.path() + QStringLiteral("/proc/301/environ"), QByteArray("SteamAppId=19680\0", 17));
+        write(t.path() + QStringLiteral("/proc/301/cmdline"), QByteArray("Z:\\games\\Alice\\Binaries\\Win32\\AliceMadness.exe\0"));
+        g = runningSteamGames(t.path() + QStringLiteral("/proc"));
+        // Wine's own Windows programs come with the game and are not it.
+        write(t.path() + QStringLiteral("/proc/302/environ"), QByteArray("SteamAppId=19680\0", 17));
+        write(t.path() + QStringLiteral("/proc/302/cmdline"), QByteArray("C:\\windows\\system32\\lsass.exe\0"));
+        write(t.path() + QStringLiteral("/proc/303/environ"), QByteArray("SteamAppId=19680\0", 17));
+        write(t.path() + QStringLiteral("/proc/303/cmdline"), QByteArray("C:\\windows\\syswow64\\someservice.exe\0"));
+        g = runningSteamGames(t.path() + QStringLiteral("/proc"));
+        QVERIFY(g[0].sure);
+        QCOMPARE(g[0].program, QStringLiteral("AliceMadness.exe"));
+        // Another .exe outside the game's folder loses to one inside it.
+        write(t.path() + QStringLiteral("/proc/304/environ"), QByteArray("SteamAppId=19680\0", 17));
+        write(t.path() + QStringLiteral("/proc/304/cmdline"), QByteArray("C:\\Program Files\\EA\\launcher.exe\0"));
+        write(t.path() + QStringLiteral("/proc/301/cmdline"), QByteArray("Z:\\home\\u\\steamapps\\common\\Alice\\Binaries\\Win32\\AliceMadness.exe\0"));
+        g = runningSteamGames(t.path() + QStringLiteral("/proc"));
+        QCOMPARE(g[0].program, QStringLiteral("AliceMadness.exe"));
+        g[0].name = QStringLiteral("Alice: Madness Returns");
+        s.when = s.when.addSecs(5);
+        mon.feed(s, g);
+        QVERIFY(mon.recording());
+        QCOMPARE(mon.recordingNames(), QStringList{QStringLiteral("Alice: Madness Returns")});
+        mon.stopAll();
+
+        // A game whose program never shows still gets its log after 30 s.
+        GameMonitor late;
+        RunningGame unsure;
+        unsure.appid = 7;
+        unsure.key = QStringLiteral("steam-7");
+        unsure.sure = false;
+        late.feed(s, {unsure});
+        s.when = s.when.addSecs(20);
+        late.feed(s, {unsure});
+        QVERIFY(!late.recording());
+        s.when = s.when.addSecs(15);
+        late.feed(s, {unsure});
+        QVERIFY(late.recording());
+        QCOMPARE(late.recordingNames(), QStringList{QStringLiteral("AppID 7")});
+    }
+
+    void cleaningUpRecordings()
+    {
+        QTemporaryDir t;
+        const QString frames = t.path() + QStringLiteral("/frames"), metrics = t.path() + QStringLiteral("/metrics");
+        write(frames + QStringLiteral("/19680_AliceMadness.exe_2026-12-03_05-45-54_1.csv"), QByteArray(1000, 'x'));
+        write(metrics + QStringLiteral("/19680_AliceMadness.exe_2026-12-03_05-45-54.metrics.csv"), QByteArray(200, 'y'));
+        write(metrics + QStringLiteral("/manual_2026-12-03_04-15-56.csv"), QByteArray(50, 'z'));
+        write(metrics + QStringLiteral("/notes.txt"), "keep");
+        write(t.path() + QStringLiteral("/elsewhere/precious.csv"), "keep");
+        const QList<RecordingFile> all = recordingFiles(frames, metrics);
+        QCOMPARE(all.size(), 3);
+        qint64 total = 0;
+        int alice = 0, manual = 0;
+        for (const RecordingFile &f : all) {
+            total += f.size;
+            alice += f.appid == 19680;
+            manual += f.manual;
+        }
+        QCOMPARE(total, 1250);
+        QCOMPARE(alice, 2);
+        QCOMPARE(manual, 1);
+        // Only CAIRN's own: a file elsewhere, or not a .csv, stays even when asked for.
+        qint64 freed = 0;
+        QStringList failed;
+        const int n = deleteRecordings({all[0].path, all[1].path, t.path() + QStringLiteral("/elsewhere/precious.csv"),
+                                        metrics + QStringLiteral("/notes.txt"), frames + QStringLiteral("/../elsewhere/precious.csv")},
+                                       frames, metrics, &freed, &failed);
+        QCOMPARE(n, 2);
+        QCOMPARE(failed.size(), 3);
+        QVERIFY(QFileInfo::exists(t.path() + QStringLiteral("/elsewhere/precious.csv")));
+        QVERIFY(QFileInfo::exists(metrics + QStringLiteral("/notes.txt")));
+        QCOMPARE(recordingFiles(frames, metrics).size(), 1);
+        QVERIFY(freed > 0);
+    }
+
+    void tools()
+    {
+        QCOMPARE(toolFromPaths(QStringLiteral("/s/steamapps/common/Proton - Experimental:/s/steamapps/common/SteamLinuxRuntime_sniper")),
+                 QStringLiteral("Proton - Experimental"));
+        QCOMPARE(toolFromPaths(QStringLiteral("/s/steamapps/common/SteamLinuxRuntime_soldier/")), QStringLiteral("native"));
+        QCOMPARE(toolFromPaths(QString()), QStringLiteral("native"));
     }
 
     void sharedFolders()
@@ -178,7 +288,7 @@ private slots:
             write(proc + QStringLiteral("/%1/cmdline").arg(n), argv0 + '\0');
         };
         pid(100, "HOME=/h|SteamAppId=1086940|", "/usr/bin/pressure-vessel-wrap");
-        pid(101, "SteamAppId=1086940|", "C:\\Games\\bg3\\bin\\bg3.exe");
+        pid(101, "SteamAppId=1086940|STEAM_COMPAT_TOOL_PATHS=/c/compatibilitytools.d/GE-Proton11-12:/s/common/SteamLinuxRuntime_sniper|", "C:\\Games\\bg3\\bin\\bg3.exe");
         pid(102, "SteamAppId=1086940|", "C:\\windows\\system32\\services.exe");
         pid(200, "SteamAppId=0|SteamGameId=" + QByteArray::number((quint64(3000000001u) << 32) | 0x02000000u) + "|", "/opt/game/run");
         pid(300, "PATH=/bin|", "/usr/bin/firefox");
@@ -187,6 +297,8 @@ private slots:
         QCOMPARE(g.size(), 2);
         QCOMPARE(g[0].appid, 1086940u);
         QCOMPARE(g[0].program, QStringLiteral("bg3.exe"));    // the game, not Steam's or Wine's helpers
+        QCOMPARE(g[0].tool, QStringLiteral("GE-Proton11-12"));
+        QCOMPARE(g[1].tool, QStringLiteral("native"));
         QCOMPARE(g[1].appid, 3000000001u);                      // a non-Steam shortcut
         QCOMPARE(g[1].program, QStringLiteral("run"));
     }

@@ -187,6 +187,18 @@ int runMonitor()
         }
     };
     loadCustom();
+    // Names for the journal and the logs: Steam's own, refreshed now and then (games get installed).
+    auto names = std::make_shared<QHash<quint32, QString>>();
+    auto loadNames = [names] {
+        const ScanResult r = scanSteam(ScanOptions{});
+        names->clear();
+        for (auto it = r.appNames.constBegin(); it != r.appNames.constEnd(); ++it)
+            names->insert(it.key(), it.value());
+        for (const AppEntry &a : r.apps)
+            if (!a.name.isEmpty())
+                names->insert(a.appid, a.name);
+    };
+    loadNames();
     say(QStringLiteral("Monitoring games: every game you start%1 gets a metrics log in %2.")
             .arg(monitorEveryGame() ? QString() : QStringLiteral(" with recorded frame times"), metricsLogFolder()));
 
@@ -196,12 +208,15 @@ int runMonitor()
     auto steam = std::make_shared<QList<RunningGame>>();
     auto ticks = std::make_shared<int>(0);
     QTimer metrics, look, reload;
-    QObject::connect(&metrics, &QTimer::timeout, [custom, sampler, monitor, steam, ticks, &metrics] {
+    QObject::connect(&metrics, &QTimer::timeout, [custom, sampler, monitor, steam, ticks, names, &metrics] {
         const bool every = monitorEveryGame();
         if (every && ++*ticks % 5 == 0) // /proc is looked through every 5 s; samples every second
             *steam = runningSteamGames();
         const MetricSample s = sampler->sample();
-        const QList<RunningGame> running = runningGames(*custom, s, every, steam.get());
+        QList<RunningGame> running = runningGames(*custom, s, every, steam.get());
+        for (RunningGame &g : running)
+            if (g.name.isEmpty() && g.appid)
+                g.name = names->value(g.appid);
         const QStringList before = monitor->recordingNames();
         monitor->feed(s, running);
         const QStringList after = monitor->recordingNames();
@@ -230,7 +245,12 @@ int runMonitor()
         }
     });
     look.start(5000);
-    QObject::connect(&reload, &QTimer::timeout, loadCustom);
+    auto minutes = std::make_shared<int>(0);
+    QObject::connect(&reload, &QTimer::timeout, [loadCustom, loadNames, minutes] {
+        loadCustom();
+        if (++*minutes % 10 == 0)
+            loadNames();
+    });
     reload.start(60 * 1000);
     return QCoreApplication::exec();
 }

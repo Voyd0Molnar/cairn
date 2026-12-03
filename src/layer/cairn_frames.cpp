@@ -23,6 +23,7 @@
 #include <vulkan/vk_layer.h>
 #include <vulkan/vulkan.h>
 
+#include <cctype>
 #include <cerrno>
 #include <cstdio>
 #include <cstdlib>
@@ -116,6 +117,35 @@ bool wanted()
     return false;
 }
 
+// Which compatibility tool runs the game: Steam passes their folders in
+// STEAM_COMPAT_TOOL_PATHS (Proton first, then the runtime). None but a runtime: native.
+std::string toolName()
+{
+    const char *paths = std::getenv("STEAM_COMPAT_TOOL_PATHS");
+    if (!paths || !*paths)
+        return "native";
+    std::string all(paths), first;
+    size_t start = 0;
+    while (start <= all.size()) {
+        size_t end = all.find(':', start);
+        if (end == std::string::npos)
+            end = all.size();
+        std::string part = all.substr(start, end - start);
+        while (!part.empty() && part.back() == '/')
+            part.pop_back();
+        const std::string base = part.substr(part.find_last_of('/') + 1);
+        std::string low = base;
+        for (char &c : low)
+            c = char(std::tolower(static_cast<unsigned char>(c)));
+        if (!base.empty() && low.find("steamlinuxruntime") == std::string::npos) {
+            first = base;
+            break;
+        }
+        start = end + 1;
+    }
+    return first.empty() ? "native" : first;
+}
+
 void openLog()
 {
     g_failed = true; // one try per process
@@ -147,8 +177,8 @@ void openLog()
     if (!g_file)
         return;
     std::setvbuf(g_file, nullptr, _IOFBF, 1 << 16);
-    std::fprintf(g_file, "# cairn-frames 1\n# appid=%s\n# program=%s\n# started=%s\nframe_ms\n",
-                 appid && *appid ? appid : "0", program.c_str(), iso);
+    std::fprintf(g_file, "# cairn-frames 1\n# appid=%s\n# program=%s\n# tool=%s\n# started=%s\nframe_ms\n",
+                 appid && *appid ? appid : "0", program.c_str(), toolName().c_str(), iso);
     g_failed = false;
 }
 
@@ -287,10 +317,18 @@ VKAPI_ATTR VkResult VKAPI_CALL QueuePresentKHR(VkQueue queue, const VkPresentInf
     return next(queue, info);
 }
 
+// The layer's own entry points are file-local and handed out by address. Exported
+// symbols with these names would not do: in a process that links the Vulkan loader
+// (every game), taking their address can give the loader's function of the same name
+// (symbol interposition, the usual case in 32-bit builds), and the layer would then
+// call itself through the loader forever.
+VKAPI_ATTR PFN_vkVoidFunction VKAPI_CALL GetDeviceProcAddr(VkDevice device, const char *name);
+VKAPI_ATTR PFN_vkVoidFunction VKAPI_CALL GetInstanceProcAddr(VkInstance instance, const char *name);
+
 PFN_vkVoidFunction ownDeviceFunction(const char *name)
 {
     if (!std::strcmp(name, "vkGetDeviceProcAddr"))
-        return reinterpret_cast<PFN_vkVoidFunction>(&vkGetDeviceProcAddr);
+        return reinterpret_cast<PFN_vkVoidFunction>(&GetDeviceProcAddr);
     if (!std::strcmp(name, "vkDestroyDevice"))
         return reinterpret_cast<PFN_vkVoidFunction>(&DestroyDevice);
     if (!std::strcmp(name, "vkQueuePresentKHR"))
@@ -298,9 +336,7 @@ PFN_vkVoidFunction ownDeviceFunction(const char *name)
     return nullptr;
 }
 
-} // namespace
-
-CAIRN_EXPORT VKAPI_ATTR PFN_vkVoidFunction VKAPI_CALL vkGetDeviceProcAddr(VkDevice device, const char *name)
+VKAPI_ATTR PFN_vkVoidFunction VKAPI_CALL GetDeviceProcAddr(VkDevice device, const char *name)
 {
     if (PFN_vkVoidFunction f = ownDeviceFunction(name))
         return f;
@@ -314,10 +350,10 @@ CAIRN_EXPORT VKAPI_ATTR PFN_vkVoidFunction VKAPI_CALL vkGetDeviceProcAddr(VkDevi
     return next ? next(device, name) : nullptr;
 }
 
-CAIRN_EXPORT VKAPI_ATTR PFN_vkVoidFunction VKAPI_CALL vkGetInstanceProcAddr(VkInstance instance, const char *name)
+VKAPI_ATTR PFN_vkVoidFunction VKAPI_CALL GetInstanceProcAddr(VkInstance instance, const char *name)
 {
     if (!std::strcmp(name, "vkGetInstanceProcAddr"))
-        return reinterpret_cast<PFN_vkVoidFunction>(&vkGetInstanceProcAddr);
+        return reinterpret_cast<PFN_vkVoidFunction>(&GetInstanceProcAddr);
     if (!std::strcmp(name, "vkCreateInstance"))
         return reinterpret_cast<PFN_vkVoidFunction>(&CreateInstance);
     if (!std::strcmp(name, "vkDestroyInstance"))
@@ -338,14 +374,27 @@ CAIRN_EXPORT VKAPI_ATTR PFN_vkVoidFunction VKAPI_CALL vkGetInstanceProcAddr(VkIn
     return next ? next(instance, name) : nullptr;
 }
 
+} // namespace
+
+// What the loader looks up by name (older loaders without negotiation); they only pass on.
+CAIRN_EXPORT VKAPI_ATTR PFN_vkVoidFunction VKAPI_CALL vkGetDeviceProcAddr(VkDevice device, const char *name)
+{
+    return GetDeviceProcAddr(device, name);
+}
+
+CAIRN_EXPORT VKAPI_ATTR PFN_vkVoidFunction VKAPI_CALL vkGetInstanceProcAddr(VkInstance instance, const char *name)
+{
+    return GetInstanceProcAddr(instance, name);
+}
+
 CAIRN_EXPORT VKAPI_ATTR VkResult VKAPI_CALL vkNegotiateLoaderLayerInterfaceVersion(VkNegotiateLayerInterface *v)
 {
     if (!v || v->sType != LAYER_NEGOTIATE_INTERFACE_STRUCT)
         return VK_ERROR_INITIALIZATION_FAILED;
     if (v->loaderLayerInterfaceVersion > 2)
         v->loaderLayerInterfaceVersion = 2;
-    v->pfnGetInstanceProcAddr = &vkGetInstanceProcAddr;
-    v->pfnGetDeviceProcAddr = &vkGetDeviceProcAddr;
+    v->pfnGetInstanceProcAddr = &GetInstanceProcAddr;
+    v->pfnGetDeviceProcAddr = &GetDeviceProcAddr;
     v->pfnGetPhysicalDeviceProcAddr = nullptr;
     return VK_SUCCESS;
 }

@@ -311,6 +311,9 @@ void LineChart::setSeries(const QVector<QPointF> &points, const QString &unit)
         m_maxY = qMax(1.0, ys[qMin<qsizetype>(ys.size() - 1, qsizetype(ys.size() * 0.995))] * 1.15);
     }
     m_maxY = niceCeil(m_maxY);
+    // A share is out of 100: the headroom above would turn a 90 % load into a 200 % axis.
+    if (m_unit == QLatin1String("%") && (ys.isEmpty() || ys.last() <= 100.5))
+        m_maxY = 100;
     animate();
 }
 

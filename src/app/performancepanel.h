@@ -85,6 +85,7 @@ public:
     ~PerformancePanel() override;
     // Games added by hand, so their runs are monitored too (when the service is not running).
     void setGames(const QList<slc::WatchGame> &games) { m_games = games; }
+    void setNames(const QHash<quint32, QString> &names) { m_names = names; }
     // The simple view shows the cards most people look at; "All metrics" shows the rest.
     void setSimple(bool simple);
 
@@ -118,6 +119,8 @@ private:
     slc::GameMonitor m_monitor;
     QList<slc::WatchGame> m_games;
     QList<slc::RunningGame> m_steam;      // Steam games seen at the last look
+    QStringList m_runningNames;           // every game running at the last look, for the header
+    QHash<quint32, QString> m_names;
     bool m_gamesRunning = false;
     slc::MetricsRecorder m_manual;
     QList<Def> m_defs;

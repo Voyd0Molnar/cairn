@@ -136,6 +136,8 @@ bool readFrameLog(const QString &csvPath, Session &s, QList<double> &frames)
                     s.appid = v.toUInt();
                 else if (k == "program")
                     s.program = QString::fromUtf8(v);
+                else if (k == "tool")
+                    s.tool = QString::fromUtf8(v);
                 else if (k == "started")
                     s.started = QDateTime::fromString(QString::fromLatin1(v), Qt::ISODate);
             } else if (line == "frame_ms") {

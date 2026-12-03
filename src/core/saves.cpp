@@ -18,6 +18,7 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QLockFile>
 #include <QRegularExpression>
 #include <QSaveFile>
 #include <QSet>
@@ -552,9 +553,68 @@ QList<SaveBackup> listSaveBackups(const QString &store, const QString &key)
     return out;
 }
 
+namespace {
+
+int g_lockWait = 60 * 1000;
+
+// One backup or restore of a game's saves at a time, across threads and processes (the
+// window and the cairn-watch service): a backup taken while a restore swaps folders
+// would hold half of each.
+class SavesLock {
+public:
+    SavesLock(const QString &store, const QString &key)
+        : m_path(store + QStringLiteral("/.locks/") + safeKeyName(key) + QStringLiteral(".lock")), m_lock(m_path)
+    {
+        QDir().mkpath(QFileInfo(m_path).path());
+        m_lock.setStaleLockTime(0); // only a live holder counts
+        m_ok = m_lock.tryLock(g_lockWait);
+    }
+    bool ok() const { return m_ok; }
+    static QString busy()
+    {
+        return QCoreApplication::translate("slc", "another backup or restore of these saves is running; try again when it is done");
+    }
+
+private:
+    static QString safeKeyName(const QString &key)
+    {
+        QString k;
+        for (const QChar c : key)
+            k += (c.isLetterOrNumber() || c == QLatin1Char('-') || c == QLatin1Char('_')) ? c : QLatin1Char('_');
+        return k;
+    }
+    QString m_path;
+    QLockFile m_lock;
+    bool m_ok = false;
+};
+
+SaveBackupResult backupSavesLocked(const SaveGame &game, const QList<SaveSource> &sources, const QString &store,
+                                   const QString &kind, const QString &note, bool skipIfUnchanged,
+                                   const std::atomic_bool *cancel, const CopyProgress &progress);
+
+} // namespace
+
+void setSavesLockWait(int ms) { g_lockWait = ms; }
+
 SaveBackupResult backupSaves(const SaveGame &game, const QList<SaveSource> &sources, const QString &store,
                              const QString &kind, const QString &note, bool skipIfUnchanged,
                              const std::atomic_bool *cancel, const CopyProgress &progress)
+{
+    QDir().mkpath(store);
+    SavesLock lock(store, game.key);
+    if (!lock.ok()) {
+        SaveBackupResult r;
+        r.error = SavesLock::busy();
+        return r;
+    }
+    return backupSavesLocked(game, sources, store, kind, note, skipIfUnchanged, cancel, progress);
+}
+
+namespace {
+
+SaveBackupResult backupSavesLocked(const SaveGame &game, const QList<SaveSource> &sources, const QString &store,
+                                   const QString &kind, const QString &note, bool skipIfUnchanged,
+                                   const std::atomic_bool *cancel, const CopyProgress &progress)
 {
     SaveBackupResult r;
     QList<SaveSource> todo;
@@ -644,6 +704,8 @@ SaveBackupResult backupSaves(const SaveGame &game, const QList<SaveSource> &sour
     return r;
 }
 
+} // namespace
+
 bool deleteSaveBackup(const SaveBackup &b, QString *error)
 {
     if (!QFileInfo::exists(b.dir + QStringLiteral("/backup.json"))) {
@@ -678,13 +740,19 @@ SaveRestoreResult restoreSaves(const SaveBackup &backup, const SaveGame &game, c
                                const std::atomic_bool *cancel, const CopyProgress &progress)
 {
     SaveRestoreResult r;
+    QDir().mkpath(store);
+    SavesLock lock(store, game.key);
+    if (!lock.ok()) {
+        r.error = SavesLock::busy();
+        return r;
+    }
     // Save what is there now, so the restore can be undone.
     QList<SaveSource> current;
     for (const SaveBackup::Entry &e : backup.entries)
         if (QFileInfo(e.path).isDir() || QFileInfo(e.path).isFile())
             current.append({e.path, e.label, e.origin, true});
     if (!current.isEmpty()) {
-        const SaveBackupResult safety = backupSaves(game, current, store, QStringLiteral("before-restore"),
+        const SaveBackupResult safety = backupSavesLocked(game, current, store, QStringLiteral("before-restore"),
                                                     QCoreApplication::translate("slc", "Before restoring %1").arg(backup.id), false, cancel, {});
         if (!safety.ok) {
             r.error = QCoreApplication::translate("slc", "could not back up the current saves first, nothing was changed: %1").arg(safety.error);
