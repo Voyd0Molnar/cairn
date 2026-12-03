@@ -1005,12 +1005,16 @@ std::optional<Slowdown> slowdownOf(const QList<Session> &sessions, quint32 appid
     const QList<Session> base = runs.mid(1, 5);
     QVector<double> fps, lows;
     QHash<QString, int> tools;
+    QStringList toolOrder; // newest first: a tie goes to the one used last
     for (const Session &s : base) {
         fps << s.stats.avgFps;
         if (s.stats.low1Fps > 0)
             lows << s.stats.low1Fps;
-        if (!s.tool.isEmpty())
+        if (!s.tool.isEmpty()) {
+            if (!tools.contains(s.tool))
+                toolOrder << s.tool;
             ++tools[s.tool];
+        }
     }
     Slowdown d;
     d.appid = appid;
@@ -1021,10 +1025,10 @@ std::optional<Slowdown> slowdownOf(const QList<Session> &sessions, quint32 appid
     d.fpsChange = d.baseFps > 0 ? last.stats.avgFps / d.baseFps - 1 : 0;
     d.lowChange = d.baseLow > 0 && last.stats.low1Fps > 0 ? last.stats.low1Fps / d.baseLow - 1 : 0;
     int most = 0;
-    for (auto it = tools.constBegin(); it != tools.constEnd(); ++it)
-        if (it.value() > most) {
-            most = it.value();
-            d.toolBefore = it.key();
+    for (const QString &t : std::as_const(toolOrder))
+        if (tools.value(t) > most) {
+            most = tools.value(t);
+            d.toolBefore = t;
         }
     if (d.fpsChange <= -0.15 || d.lowChange <= -0.25)
         return d;

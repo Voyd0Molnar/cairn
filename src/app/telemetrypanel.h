@@ -139,6 +139,7 @@ private:
     void reloadSessions();
     QLabel *m_storage = nullptr;
     QComboBox *m_keep = nullptr;
+    bool m_reloadAgain = false;
     QString m_cleaned;          // what the last clean-up did
     QDateTime m_cleanedAt;
     // Games whose last run went clearly worse than the ones before.

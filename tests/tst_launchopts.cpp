@@ -82,6 +82,13 @@ private slots:
         o = setToggle(mixed, log, true);
         QCOMPARE(o, QStringLiteral("WINEDLLOVERRIDES=\"dinput8=n,b\" PROTON_LOG=1 mangohud %command% --name \"A B\""));
         QCOMPARE(setToggle(o, log, false), mixed);
+        // A switch of two variables: on only with both, off removes both.
+        const LaunchToggle &hdr = toggle(QStringLiteral("hdr"));
+        QVERIFY(!toggleOn(QStringLiteral("PROTON_ENABLE_HDR=1 %command%"), hdr));
+        o = setToggle(QStringLiteral("PROTON_ENABLE_HDR=1 gamemoderun %command%"), hdr, true);
+        QCOMPARE(o, QStringLiteral("PROTON_ENABLE_HDR=1 DXVK_HDR=1 gamemoderun %command%"));
+        QVERIFY(toggleOn(o, hdr));
+        QCOMPARE(setToggle(o, hdr, false), QStringLiteral("gamemoderun %command%"));
         // Another value of the same variable is replaced, not doubled.
         QCOMPARE(setToggle(QStringLiteral("PROTON_LOG=0 %command%"), log, true), QStringLiteral("PROTON_LOG=1 %command%"));
     }

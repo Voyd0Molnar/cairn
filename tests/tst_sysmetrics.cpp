@@ -319,6 +319,10 @@ private slots:
         runs.prepend(run(0, 119, 25, valve));                     // the lows alone can tell
         QVERIFY(slowdownOf(runs, 1422450));
         QVERIFY(!slowdownOf(runs, 19680));
+        // A tie between tools goes to the one used last, every time.
+        const QList<Session> tie{run(0, 80, 40, ge), run(1, 120, 60, valve), run(2, 120, 60, ge), run(3, 121, 60, valve),
+                                 run(4, 119, 60, ge)};
+        QCOMPARE(slowdownOf(tie, 1422450)->toolBefore, valve);
     }
 
     void tools()

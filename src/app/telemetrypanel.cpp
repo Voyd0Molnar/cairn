@@ -384,9 +384,14 @@ void TelemetryPanel::reloadSessions()
     if (!m_scan)
         return;
     if (m_reload->isRunning()) {
-        // One already reading may have listed the files before they went: read again after it.
-        connect(m_reload, &QFutureWatcher<QList<Session>>::finished, this, &TelemetryPanel::reloadSessions,
-                Qt::SingleShotConnection);
+        // One already reading may have listed the files before they went: read again after it (once).
+        if (!m_reloadAgain) {
+            m_reloadAgain = true;
+            connect(m_reload, &QFutureWatcher<QList<Session>>::finished, this, [this] {
+                m_reloadAgain = false;
+                reloadSessions();
+            }, Qt::SingleShotConnection);
+        }
         return;
     }
     const ScanResult scan = *m_scan; // a copy: a rescan may replace the original meanwhile
@@ -1039,11 +1044,18 @@ void TelemetryPanel::cleanUp()
     lay->addWidget(buttons);
 
     const quint32 focus = m_focus;
+    // Logs without an AppID in their name that were matched to the game by its program.
+    QSet<QString> focusFiles;
+    for (const Session &x : std::as_const(m_sessions))
+        if (focus && x.appid == focus)
+            for (const QString &f : {x.file, x.metricsFile})
+                if (!f.isEmpty())
+                    focusFiles.insert(QFileInfo(f).absoluteFilePath());
     Pile chosen;
     auto refresh = [&] {
         const QDateTime cut = QDateTime::currentDateTime().addDays(-days->value());
         const Pile o = pick([&](const RecordingFile &f) { return f.modified < cut; });
-        const Pile g = pick([&](const RecordingFile &f) { return focus && f.appid == focus; });
+        const Pile g = pick([&](const RecordingFile &f) { return focus && (f.appid == focus || focusFiles.contains(f.path)); });
         const Pile a = pick([](const RecordingFile &) { return true; });
         older->setText(tr("Runs older than"));
         olderSize->setText(QStringLiteral("(%1)").arg(o.text()));
@@ -1080,9 +1092,15 @@ void TelemetryPanel::deleteRun()
         return;
     const Session s = m_focusSessions[i];
     QStringList paths;
-    for (const QString &p : {s.file, s.metricsFile})
-        if (!p.isEmpty())
-            paths << p;
+    if (!s.file.isEmpty())
+        paths << s.file;
+    // One metrics log can cover two frame logs (a launcher and the game both drawing): it goes
+    // only with the last run that uses it.
+    bool shared = false;
+    for (const Session &o : std::as_const(m_sessions))
+        shared = shared || (o.metricsFile == s.metricsFile && (o.file != s.file || o.started != s.started));
+    if (!s.metricsFile.isEmpty() && !shared)
+        paths << s.metricsFile;
     qint64 bytes = 0;
     for (const QString &p : std::as_const(paths))
         bytes += QFileInfo(p).size();

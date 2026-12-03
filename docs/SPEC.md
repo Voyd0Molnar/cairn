@@ -485,6 +485,20 @@ zmienia oceny platformy.
 - **Problemy:** po odrzuceniu zaznaczenie jest czyszczone — wiersze przesuwają się, więc stare
   zaznaczenie wskazywałoby inne problemy (kolejne Odrzuć trafiłoby w nie).
 
+### 0.17.2 — kolejny przegląd
+
+- **HDR** ustawia `PROTON_ENABLE_HDR=1` i `DXVK_HDR=1`: Proton/Proton-GE czytają pierwszą,
+  buildy, które ją usunęły (proton-cachyos), drugą. Przełącznik z kilkoma zmiennymi jest włączony
+  tylko, gdy są wszystkie; wyłączenie usuwa wszystkie.
+- **Usuń to uruchomienie** nie usuwa logu CPU/GPU, który należy też do innego uruchomienia (jeden log
+  metryk może obejmować dwa logi klatek: launcher i grę) — znika dopiero z ostatnim.
+- **Wyczyść… → każde uruchomienie gry** obejmuje też logi bez AppID w nazwie, przypisane do gry po
+  nazwie programu (wcześniej liczyły się tylko nazwy `<appid>_…`).
+- Ponowne wczytywanie uruchomień: wiele próśb w trakcie odczytu daje jeden kolejny odczyt, nie
+  łańcuch.
+- Spadki wydajności: „wcześniej z” przy remisie narzędzi wskazuje ostatnio używane (zamiast
+  przypadkowego z kolejności tablicy mieszającej).
+
 ## Poza zakresem
 
 - **Menedżer modów** (load order, `plugins.txt`, LOOT, BSA/BA2, FOMOD, SKSE/F4SE/NVSE,

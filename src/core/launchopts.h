@@ -30,7 +30,7 @@ struct SteamAccount {
 // Accounts that have a localconfig.vdf, the one Steam used last first.
 QList<SteamAccount> steamAccounts(const QList<SteamRoot> &roots);
 
-// One switch. `env` is a KEY=VALUE put before %command%; `wrapper` a program put
+// One switch. `env` is one or more KEY=VALUE (space-separated) put before %command%; `wrapper` a program put
 // right before %command% (gamemoderun).
 struct LaunchToggle {
     QString id;

@@ -146,7 +146,8 @@ const QList<LaunchToggle> &launchToggles()
         {QStringLiteral("protonlog"), QStringLiteral("PROTON_LOG=1"), {}, true},
         {QStringLiteral("gamemode"), {}, QStringLiteral("gamemoderun"), false},
         {QStringLiteral("wayland"), QStringLiteral("PROTON_ENABLE_WAYLAND=1"), {}, true},
-        {QStringLiteral("hdr"), QStringLiteral("PROTON_ENABLE_HDR=1"), {}, true},
+        // Proton and Proton-GE read the first, builds that dropped it (proton-cachyos) DXVK's own.
+        {QStringLiteral("hdr"), QStringLiteral("PROTON_ENABLE_HDR=1 DXVK_HDR=1"), {}, true},
         {QStringLiteral("wined3d"), QStringLiteral("PROTON_USE_WINED3D=1"), {}, true},
     };
     return list;
@@ -158,10 +159,13 @@ bool toggleOn(const QString &options, const LaunchToggle &t)
     const qsizetype cmd = w.indexOf(kCommand);
     if (cmd < 0)
         return false; // without %command% everything is the game's own arguments
-    for (qsizetype i = 0; i < cmd; ++i)
-        if (t.wrapper.isEmpty() ? w[i] == t.env : w[i] == t.wrapper)
-            return true;
-    return false;
+    const QStringList before = w.mid(0, cmd);
+    if (!t.wrapper.isEmpty())
+        return before.contains(t.wrapper);
+    for (const QString &kv : t.env.split(QLatin1Char(' '), Qt::SkipEmptyParts))
+        if (!before.contains(kv))
+            return false;
+    return true;
 }
 
 QString setToggle(const QString &options, const LaunchToggle &t, bool on)
@@ -180,18 +184,24 @@ QString setToggle(const QString &options, const LaunchToggle &t, bool on)
     if (on) {
         if (t.wrapper.isEmpty()) {
             // Drop another value of the same variable, then put ours with the other variables.
-            const QString key = envKey(t.env);
-            before.erase(std::remove_if(before.begin(), before.end(), [&](const QString &x) { return envKey(x) == key; }),
-                         before.end());
-            qsizetype at = 0;
-            while (at < before.size() && !envKey(before[at]).isEmpty())
-                ++at;
-            before.insert(at, t.env);
+            for (const QString &kv : t.env.split(QLatin1Char(' '), Qt::SkipEmptyParts)) {
+                const QString key = envKey(kv);
+                before.erase(std::remove_if(before.begin(), before.end(), [&](const QString &x) { return envKey(x) == key; }),
+                             before.end());
+                qsizetype at = 0;
+                while (at < before.size() && !envKey(before[at]).isEmpty())
+                    ++at;
+                before.insert(at, kv);
+            }
         } else {
             before << t.wrapper;
         }
     } else {
-        before.removeAll(t.wrapper.isEmpty() ? t.env : t.wrapper);
+        if (t.wrapper.isEmpty())
+            for (const QString &kv : t.env.split(QLatin1Char(' '), Qt::SkipEmptyParts))
+                before.removeAll(kv);
+        else
+            before.removeAll(t.wrapper);
     }
     if (before.isEmpty())
         return after.join(QLatin1Char(' ')); // "%command% -x" means the same as "-x"
