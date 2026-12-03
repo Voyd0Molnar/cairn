@@ -429,6 +429,26 @@
             <translation>Ikke gemt endnu.</translation>
         </message>
         <message>
+            <source>Steam changed this game's launch options since CAIRN read them:
+
+%1
+
+Replace them with yours?</source>
+            <translation>Steam har ændret spillets startindstillinger, siden CAIRN læste dem:
+
+%1
+
+Erstat dem med dine?</translation>
+        </message>
+        <message>
+            <source>(none)</source>
+            <translation>(ingen)</translation>
+        </message>
+        <message>
+            <source>Launch options unchanged.</source>
+            <translation>Startindstillinger uændrede.</translation>
+        </message>
+        <message>
             <source>Launch options removed. A copy of the old settings: %1</source>
             <translation>Startindstillinger fjernet. En kopi af de gamle indstillinger: %1</translation>
         </message>
@@ -3454,6 +3474,10 @@ Navn:</translation>
             <source>AppID %1</source>
             <translation>AppID %1</translation>
         </message>
+        <message>
+            <source>The run of %1 was slower than the ones before:</source>
+            <translation>Kørslen fra %1 var langsommere end dem før:</translation>
+        </message>
         <message numerus="yes">
             <source>%n frame(s)</source>
             <translation>
@@ -3577,10 +3601,6 @@ Navn:</translation>
         <message>
             <source>Pick a game above.</source>
             <translation>Vælg et spil ovenfor.</translation>
-        </message>
-        <message>
-            <source>The last run was slower than before:</source>
-            <translation>Den seneste kørsel var langsommere end før:</translation>
         </message>
         <message>
             <source>The frame times of this run were not recorded: CAIRN saw the game run and recorded the CPU and GPU below. For frame times, put %1 in its Steam Launch Options, or switch them on for every game in Settings.</source>
@@ -3767,6 +3787,10 @@ Navn:</translation>
         <message>
             <source>Delete the run of %1 from %2 (%3)? Its logs are deleted for good.</source>
             <translation>Slet kørslen af %1 fra %2 (%3)? Dens logs slettes for altid.</translation>
+        </message>
+        <message>
+            <source>Run deleted, %1 freed.</source>
+            <translation>Kørsel slettet, %1 frigjort.</translation>
         </message>
         <message>
             <source>Ran slower than before last time:</source>

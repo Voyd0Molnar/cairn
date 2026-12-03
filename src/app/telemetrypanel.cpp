@@ -723,7 +723,8 @@ void TelemetryPanel::focusGame(quint32 appid)
     fillCompare();
     const auto slow = slowdownOf(m_sessions, appid);
     m_slowOne->setText(slow ? QStringLiteral("⚠ <b>%1</b> %2")
-                                  .arg(tr("The last run was slower than before:"), esc(slowdownText(*slow)))
+                                  .arg(tr("The run of %1 was slower than the ones before:").arg(esc(when(slow->run.started))),
+                                       esc(slowdownText(*slow)))
                             : QString());
     m_slowOne->setVisible(bool(slow));
 }
@@ -987,6 +988,9 @@ void TelemetryPanel::updateStorage()
                                        : tr("Recorded runs take <b>%1</b> on disk (%n file(s)).", nullptr, int(files.size()))
                                              .arg(formatBytes(bytes)));
     m_cleanUp->setEnabled(!files.isEmpty());
+    // What a clean-up just did stays in view for a while (the runs are read again meanwhile).
+    if (m_cleanedAt.isValid() && m_cleanedAt.secsTo(QDateTime::currentDateTime()) < 60)
+        m_storage->setText(m_storage->text() + QStringLiteral(" · ") + m_cleaned);
 }
 
 void TelemetryPanel::cleanUp()
@@ -1063,7 +1067,9 @@ void TelemetryPanel::cleanUp()
         QMessageBox::warning(this, tr("Clean up recorded runs"),
                              tr("%n file(s) could not be deleted:", nullptr, int(failed.size())) + QStringLiteral("\n")
                                  + failed.mid(0, 10).join(QLatin1Char('\n')));
-    m_storage->setText(tr("Deleted %n file(s), %1 freed.", nullptr, gone).arg(formatBytes(freed)));
+    m_cleaned = tr("Deleted %n file(s), %1 freed.", nullptr, gone).arg(formatBytes(freed));
+    m_cleanedAt = QDateTime::currentDateTime();
+    updateStorage();
     reloadSessions();
 }
 
@@ -1097,6 +1103,10 @@ void TelemetryPanel::deleteRun()
         if (m_sessions[k].file == s.file && m_sessions[k].metricsFile == s.metricsFile && m_sessions[k].started == s.started)
             m_sessions.removeAt(k);
     focusGame(m_focus);
+    if (failed.isEmpty()) {
+        m_cleaned = tr("Run deleted, %1 freed.").arg(formatBytes(bytes));
+        m_cleanedAt = QDateTime::currentDateTime();
+    }
     updateStorage();
     reloadSessions();
 }
@@ -1104,8 +1114,10 @@ void TelemetryPanel::deleteRun()
 void TelemetryPanel::fillSlowdowns()
 {
     QStringList links;
+    const QDateTime recent = QDateTime::currentDateTime().addDays(-14);
     for (const Slowdown &d : slowdowns(m_sessions))
-        links << QStringLiteral("<a href=\"%1\">%2</a>").arg(d.appid).arg(esc(nameOf(d.appid)));
+        if (d.run.started >= recent) // older news is in the game's own view
+            links << QStringLiteral("<a href=\"%1\">%2</a>").arg(d.appid).arg(esc(nameOf(d.appid)));
     m_slowAll->setText(links.isEmpty() ? QString()
                                        : QStringLiteral("⚠ %1 %2").arg(tr("Ran slower than before last time:"), links.join(QStringLiteral(", "))));
     m_slowAll->setVisible(!links.isEmpty());

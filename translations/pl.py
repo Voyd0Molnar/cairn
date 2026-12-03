@@ -1238,4 +1238,8 @@ PL = {
 "average %1 FPS, %2 in the %n run(s) before (%3)": ["średnio %1 FPS, %2 w %n wcześniejszym uruchomieniu (%3)", "średnio %1 FPS, %2 w %n wcześniejszych uruchomieniach (%3)", "średnio %1 FPS, %2 w %n wcześniejszych uruchomieniach (%3)"],
 "1% low %1, was %2 (%3)": "1% low %1, było %2 (%3)",
 "It ran with %1, before with %2.": "Tym razem z %1, wcześniej z %2.",
+"Steam changed this game's launch options since CAIRN read them:\n\n%1\n\nReplace them with yours?": "Steam zmienił opcje uruchamiania tej gry, odkąd CAIRN je odczytał:\n\n%1\n\nZastąpić je Twoimi?",
+"Launch options unchanged.": "Opcje uruchamiania bez zmian.",
+"Run deleted, %1 freed.": "Uruchomienie usunięte, zwolniono %1.",
+"The run of %1 was slower than the ones before:": "Uruchomienie z %1 było wolniejsze niż wcześniejsze:",
 }

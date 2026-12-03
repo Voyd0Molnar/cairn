@@ -438,6 +438,26 @@
             <translation>Jeszcze nie zapisano.</translation>
         </message>
         <message>
+            <source>Steam changed this game's launch options since CAIRN read them:
+
+%1
+
+Replace them with yours?</source>
+            <translation>Steam zmienił opcje uruchamiania tej gry, odkąd CAIRN je odczytał:
+
+%1
+
+Zastąpić je Twoimi?</translation>
+        </message>
+        <message>
+            <source>(none)</source>
+            <translation>(brak)</translation>
+        </message>
+        <message>
+            <source>Launch options unchanged.</source>
+            <translation>Opcje uruchamiania bez zmian.</translation>
+        </message>
+        <message>
             <source>Launch options removed. A copy of the old settings: %1</source>
             <translation>Opcje uruchamiania usunięte. Kopia starych ustawień: %1</translation>
         </message>
@@ -3622,10 +3642,6 @@ Nazwa:</translation>
             <translation>Wybierz grę powyżej.</translation>
         </message>
         <message>
-            <source>The last run was slower than before:</source>
-            <translation>Ostatnie uruchomienie było wolniejsze niż wcześniej:</translation>
-        </message>
-        <message>
             <source>The frame times of this run were not recorded: CAIRN saw the game run and recorded the CPU and GPU below. For frame times, put %1 in its Steam Launch Options, or switch them on for every game in Settings.</source>
             <translation>Czasy klatek tego uruchomienia nie zostały nagrane: CAIRN widział działającą grę i nagrał CPU i GPU poniżej. Dla czasów klatek wpisz %1 w opcje uruchamiania Steama albo włącz je dla każdej gry w Ustawieniach.</translation>
         </message>
@@ -3818,6 +3834,10 @@ Nazwa:</translation>
             <translation>Usunąć uruchomienie %1 z %2 (%3)? Jego logi zostaną usunięte trwale.</translation>
         </message>
         <message>
+            <source>Run deleted, %1 freed.</source>
+            <translation>Uruchomienie usunięte, zwolniono %1.</translation>
+        </message>
+        <message>
             <source>Ran slower than before last time:</source>
             <translation>Ostatnio działały wolniej niż wcześniej:</translation>
         </message>
@@ -3860,6 +3880,10 @@ Nazwa:</translation>
         <message>
             <source>Games (%1)</source>
             <translation>Gry (%1)</translation>
+        </message>
+        <message>
+            <source>The run of %1 was slower than the ones before:</source>
+            <translation>Uruchomienie z %1 było wolniejsze niż wcześniejsze:</translation>
         </message>
         <message>
             <source>1% low %1 FPS</source>

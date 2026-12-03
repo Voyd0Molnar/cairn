@@ -165,6 +165,7 @@ private slots:
         write(t.path() + QStringLiteral("/userdata/") + a1 + QStringLiteral("/config/localconfig.vdf"), kConfig);
         write(t.path() + QStringLiteral("/userdata/") + a2 + QStringLiteral("/config/localconfig.vdf"), kConfig);
         write(t.path() + QStringLiteral("/userdata/0/config/localconfig.vdf"), kConfig); // not an account
+        write(t.path() + QStringLiteral("/userdata/ac/config/localconfig.vdf"), kConfig); // nor this
         const QList<SteamAccount> list = steamAccounts({SteamRoot{t.path(), t.path(), QStringLiteral("native")}});
         QCOMPARE(list.size(), 2);
         QCOMPARE(list[0].persona, QStringLiteral("Bo"));

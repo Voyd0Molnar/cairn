@@ -463,7 +463,14 @@ LaunchOptionsBox::LaunchOptionsBox(QWidget *parent) : QWidget(parent)
         QString tip = tr(txt.second) + QStringLiteral("\n") + (t.wrapper.isEmpty() ? t.env : t.wrapper);
         c->setToolTip(tip);
         connect(c, &QCheckBox::toggled, this, [this, t](bool on) {
-            m_line->setText(setToggle(m_line->text(), t, on));
+            QString line = setToggle(m_line->text(), t, on);
+            // Proton's HDR works only with its Wayland driver: one brings the other along.
+            for (const LaunchToggle &o : launchToggles())
+                if ((on && t.id == QLatin1String("hdr") && o.id == QLatin1String("wayland"))
+                    || (!on && t.id == QLatin1String("wayland") && o.id == QLatin1String("hdr")))
+                    line = setToggle(line, o, on);
+            m_line->setText(line);
+            syncChecks();
             updateState();
         });
         m_checks << c;
@@ -505,7 +512,16 @@ LaunchOptionsBox::LaunchOptionsBox(QWidget *parent) : QWidget(parent)
 void LaunchOptionsBox::setRoots(const QList<SteamRoot> &roots)
 {
     const QString was = m_account->currentData().toString();
-    m_accounts = steamAccounts(roots);
+    const QList<SteamAccount> found = steamAccounts(roots);
+    QStringList before, after;
+    for (const SteamAccount &a : std::as_const(m_accounts))
+        before << a.localConfig;
+    for (const SteamAccount &a : found)
+        after << a.localConfig;
+    // A rescan with the same accounts: what is being edited stays.
+    if (before == after && !m_accounts.isEmpty() && m_line->text().trimmed() != m_saved.trimmed())
+        return;
+    m_accounts = found;
     const QSignalBlocker b(m_account);
     m_account->clear();
     for (const SteamAccount &a : std::as_const(m_accounts))
@@ -588,14 +604,31 @@ void LaunchOptionsBox::apply()
 {
     const QString file = m_account->currentData().toString();
     const QString options = m_line->text().trimmed();
-    const ApplyResult r = applyLaunchOptions(file, m_appid, options, defaultConfigBackupDir());
-    if (!r.ok) {
-        QMessageBox::warning(this, tr("Launch options"), r.error);
+    // Changed in Steam since they were read here: say so rather than overwrite it unseen.
+    QString err;
+    const QString now = readLaunchOptions(file, m_appid, &err);
+    if (err.isEmpty() && now.trimmed() != m_saved.trimmed()
+        && QMessageBox::question(this, tr("Launch options"),
+                                 tr("Steam changed this game's launch options since CAIRN read them:\n\n%1\n\n"
+                                    "Replace them with yours?").arg(now.isEmpty() ? tr("(none)") : now),
+                                 QMessageBox::Yes | QMessageBox::Cancel, QMessageBox::Cancel)
+               != QMessageBox::Yes) {
         load();
         return;
     }
-    emit status(options.isEmpty() ? tr("Launch options removed. A copy of the old settings: %1").arg(r.backup)
-                                  : tr("Launch options saved: %1. A copy of the old settings: %2").arg(options, r.backup));
+    const ApplyResult r = applyLaunchOptions(file, m_appid, options, defaultConfigBackupDir());
+    if (!r.ok) {
+        // What was typed stays, to be saved once the cause is gone (Steam closed, say).
+        QMessageBox::warning(this, tr("Launch options"), r.error);
+        m_steamRunning = !steamPids().isEmpty();
+        updateState();
+        return;
+    }
+    if (r.backup.isEmpty())
+        emit status(tr("Launch options unchanged."));
+    else
+        emit status(options.isEmpty() ? tr("Launch options removed. A copy of the old settings: %1").arg(r.backup)
+                                      : tr("Launch options saved: %1. A copy of the old settings: %2").arg(options, r.backup));
     load();
 }
 

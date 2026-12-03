@@ -118,8 +118,10 @@ QList<SteamAccount> steamAccounts(const QList<SteamRoot> &roots)
         const QDir ud(root.path + QStringLiteral("/userdata"));
         for (const QString &id : ud.entryList(QDir::Dirs | QDir::NoDotAndDotDot)) {
             const QString file = ud.filePath(id + QStringLiteral("/config/localconfig.vdf"));
-            if (id == QLatin1String("0") || !QFileInfo::exists(file))
-                continue;
+            bool numeric = false;
+            if (id.toULongLong(&numeric) == 0 || !numeric || !QFileInfo::exists(file))
+                continue; // 0 and other folders are not accounts
+
             SteamAccount a;
             a.root = root.path;
             a.id = id;

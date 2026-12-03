@@ -438,6 +438,26 @@
             <translation>Ещё не сохранено.</translation>
         </message>
         <message>
+            <source>Steam changed this game's launch options since CAIRN read them:
+
+%1
+
+Replace them with yours?</source>
+            <translation>Steam изменил параметры запуска этой игры после того, как CAIRN их прочитал:
+
+%1
+
+Заменить их вашими?</translation>
+        </message>
+        <message>
+            <source>(none)</source>
+            <translation>(нет)</translation>
+        </message>
+        <message>
+            <source>Launch options unchanged.</source>
+            <translation>Параметры запуска не изменились.</translation>
+        </message>
+        <message>
             <source>Launch options removed. A copy of the old settings: %1</source>
             <translation>Параметры запуска удалены. Копия старых настроек: %1</translation>
         </message>
@@ -3491,6 +3511,10 @@ Name:</source>
             <source>AppID %1</source>
             <translation>AppID %1</translation>
         </message>
+        <message>
+            <source>The run of %1 was slower than the ones before:</source>
+            <translation>Запуск от %1 был медленнее предыдущих:</translation>
+        </message>
         <message numerus="yes">
             <source>%n frame(s)</source>
             <translation>
@@ -3620,10 +3644,6 @@ Name:</source>
         <message>
             <source>Pick a game above.</source>
             <translation>Выберите игру выше.</translation>
-        </message>
-        <message>
-            <source>The last run was slower than before:</source>
-            <translation>Последний запуск был медленнее, чем раньше:</translation>
         </message>
         <message>
             <source>The frame times of this run were not recorded: CAIRN saw the game run and recorded the CPU and GPU below. For frame times, put %1 in its Steam Launch Options, or switch them on for every game in Settings.</source>
@@ -3816,6 +3836,10 @@ Name:</source>
         <message>
             <source>Delete the run of %1 from %2 (%3)? Its logs are deleted for good.</source>
             <translation>Удалить запуск %1 от %2 (%3)? Его логи будут удалены безвозвратно.</translation>
+        </message>
+        <message>
+            <source>Run deleted, %1 freed.</source>
+            <translation>Запуск удалён, освобождено %1.</translation>
         </message>
         <message>
             <source>Ran slower than before last time:</source>

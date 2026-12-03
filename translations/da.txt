@@ -94,959 +94,962 @@
 93	Luk Steam for at gemme: den skriver sine indstillinger igen, når den lukker, og ville fortryde ændringen.
 94	Steam kører: ændringer kan gemmes, når den er lukket.
 95	Ikke gemt endnu.
-96	Startindstillinger fjernet. En kopi af de gamle indstillinger: %1
-97	Startindstillinger gemt: %1. En kopi af de gamle indstillinger: %2
-98	Sortér: navn
-99	Sortér: størrelse på disken
-100	Sortér: spilletid
-101	Coverstørrelse
-102	Hent manglende covers…
-103	Hent covers, som Steam ikke har i cachen, fra Steams billedserver
-104	%n spil ‖ %n spil
-105	 · %n uden cover ‖  · %n uden cover
-106	CAIRN
-107	Hoved
-108	Scan igen
-109	Stop måling
-110	Opret gendannelsespunkt…
-111	Gem en kopi af det valgte spils Proton-præfiks
-112	Mere
-113	Indstillinger…
-114	Tema
-115	Skrifttype…
-116	Spørg ProtonDB om alle installerede spil
-117	Hent manglende covers
-118	Åbn CAIRNs datamappe
-119	Filtre
-120	Søg på navn, AppID eller sti
-121	Alt
-122	Kun rester
-123	Installeret
-124	Ikke installeret
-125	Favoritpræfikser
-126	Alle platforme
-127	Linux-native
-128	Windows (Proton)
-129	Native Linux-versioner eller Windows-versioner, der kører gennem Proton
-130	Proton og runtimes
-131	Alvor
-132	Type
-133	Besked
-134	Sti
-135	Bibliotek
-136	Kort
-137	Tabel
-138	Gendannelsespunkter
-139	Spilvarianter
-140	Gemte spil
-141	Telemetri
-142	Problemer
-143	Højreklik for at vælge kolonner
-144	Kopiér sti
-145	Læser Steams filer…
-146	<p>Vælg en disk, et bibliotek, et spil eller en mappe for at se, hvor det ligger.</p><p>Scanning læser kun. Gendannelsespunkter oprettes og bruges kun, når du beder om det, og hver ændring står i fanen Log.</p>
-147	Måler %v/%m
-148	%n post kunne ikke læses ‖ %n poster kunne ikke læses
-149	%n mappe på et andet filsystem er ikke talt med ‖ %n mapper på et andet filsystem er ikke talt med
-150	Størrelse ufuldstændig
-151	Størrelsen er ufuldstændig: %1.
-152	Alle biblioteker
-153	Alle filsystemer
-154	Problemer (%1 · %2 kræver opmærksomhed)
-155	Problemer (%1)
-156	%n bibliotek ‖ %n biblioteker
-157	 (%1 utilgængelige)
-158	 · %n installeret spil ‖  · %n installerede spil
-159	 (%1 Linux-native, %2 gennem Proton)
-160	 · %1 målt
-161	 · rester %1
-162	 · scannet %1
-163	Filsystem
-164	Monteret på
-165	Monteringsindstillinger
-166	Reflink-kopier (0.2)
-167	mulige på dette filsystem
-168	nej — kun almindelige kopier
-169	<h3>Utilgængelige biblioteker</h3><p>Steam viser stadig disse mapper, men de kan ikke læses nu. Som regel en disk, der ikke er monteret, eller et bibliotek, der er fjernet manuelt.</p>
-170	Rigtig sti
-171	Opført af
-172	Status
-173	<b>utilgængelig</b>: %1
-174	Ledig plads
-175	%1 af %2
-176	Apps, som Steam viser her
-177	AppID
-178	Installeret i
-179	Steam-tilstand
-180	Build
-181	Størrelse ifølge manifest
-182	Sidst opdateret
-183	Sidst spillet
-184	mangler
-185	Proton %1
-186	Rest:
-187	tom mappe
-188	%1 tilsyneladende
-189	<b>Spilletid:</b> %1 (Steams lokale optegnelse). 
-190	Telemetri…
-191	Fjern præfiks fra favoritter
-192	Føj præfiks til favoritter
-193	Gennemse præfiks (C:\)
-194	Varianter…
-195	<p><b>Gendannelsespunkter:</b> %n, det nyeste fra %1 (se fanen Gendannelsespunkter).</p> ‖ <p><b>Gendannelsespunkter:</b> %n, det nyeste fra %1 (se fanen Gendannelsespunkter).</p>
-196	<p><small>Størrelser er brugte blokke. På Btrfs, XFS og ZFS tælles blokke, som kopier deler (reflinks, snapshots), med i hver kopi.</small></p>
-197	Sikkerhedskopiér gemte spil nu
-198	Gendan seneste gemte spil…
-199	Gemte spil…
-200	Vis gendannelsespunkter
-201	Gennemse præfiks (C:\)…
-202	Vis i Steam
-203	Vis alle værktøjer
-204	Ryd op i rester…
-205	Afvis
-206	Fjerner de valgte problemer fra listen, også efter en ny scanning. Intet på disken ændres.
-207	Sætter alle afviste problemer tilbage på listen.
-208	Oversigt
-209	Spillogge
-210	Historik
-211	Sikkerhedskopiér gemte spil
-212	Gendan seneste gemte spil
-213	Sikkerhedskopiér gemte spil, når spillet lukker
-214	Gendannelsespunkt for præfiks
-215	Proton-version…
-216	Gennemse C:\
-217	Flyt til en anden disk…
-218	Flytter spillet til et andet Steam-bibliotek sammen med dets Proton-præfiks (gemte spil, indstillinger), shader-cache og workshop-indhold, som Steams egen flytning efterlader
-219	Spil
-220	Administrer
-221	Hent afviste tilbage (%1)
-222	Intet at se på.
-223	Vælg problemer og tryk Afvis (eller Delete) for at fjerne dem fra listen.
-224	Afvis problemer
-225	Fjern %n problem fra listen? Det bliver væk efter en ny scanning, indtil du henter det tilbage; intet på disken ændres. ‖ Fjern %n problemer fra listen? De bliver væk efter en ny scanning, indtil du henter dem tilbage; intet på disken ændres.
-226	Kunne ikke huske dem: %1
-227	%n spil installeret ‖ %n spil installeret
-228	 · %1 på disken
-229	 · %1 efterladt
-230	<b>Billedtider:</b> %n session optaget, seneste %1 med %2 ms i gennemsnit.  ‖ <b>Billedtider:</b> %n sessioner optaget, seneste %1 med %2 ms i gennemsnit. 
-231	Størrelserne måles stadig, så nogle elementer viser endnu ingen størrelse. Fortsæt alligevel?
-232	Skift Proton-version…
-233	Spørg ProtonDB
-234	Spilvarianter…
-235	native
-236	%1 (standard)
-237	Ulæselig fil
-238	Kan ikke læse Steams Proton-indstillinger: %1
-239	Forkert værktøj
-240	%1 har ingen Linux-version, men er sat til at køre med %2, en Linux-runtime, ikke Proton. Vælg en Proton-version til det.
-241	Proton mangler
-242	%1 er sat til at køre med %2, som ikke er installeret. Steam falder måske tilbage til en anden version eller nægter at starte spillet.
-243	Kører med:
-244	sat for dette spil i Steam
-245	ikke installeret
-246	native Linux-version (ingen Proton, medmindre du vælger en)
-247	%1 <small>(Steams standard for alle spil)</small>
-248	Steam bestemmer <small>(ingen indstilling fundet)</small>
-249	Præfikset blev sidst brugt af Proton %1.
-250	Skift…
-251	ProtonDB: ikke spurgt endnu. <a href='slc:protondb:%1'>Spørg ProtonDB</a>
-252	ProtonDB er slået fra. <a href='slc:settings'>Slå det til i Indstillinger</a> for at se, hvad spillere rapporterer (sender AppID'et til protondb.com).
-253	Hentet %1 fra ProtonDB; det fortæller, hvordan det gik spillere, ikke hvilken version der virker for dig.
-254	Opdater
-255	Åbn på protondb.com
-256	Favoritter
-257	Kunne ikke gemme: %1
-258	Skift Proton-version
-259	Spil:
-260	Nu:
-261	ingen indstilling for dette spil (Steams standard: %1)
-262	ingen
-263	Ingen indstilling for dette spil (Steam bestemmer)
-264	%1 (ikke installeret)
-265	Kør med:
-266	Ændring:
-267	<b>Steam kører.</b> Luk Steam først: det skriver config.vdf om, når det afslutter, og ville fortryde denne ændring.
-268	En kopi af config.vdf gemmes først i %1. Kun dette spils post ændres.
-269	Anvend
-270	(ingen)
-271	(fjernet)
-272	<b>Steam kører stadig.</b> Luk det (Steam → Afslut), og tjek igen.
-273	Steam er lukket. En kopi af config.vdf gemmes først i %1.
-274	sikkerhedskopi: %1
-275	Proton ikke ændret
-276	Proton ændret
-277	%1 kører med %2, næste gang Steam starter det.%3
-278	Steams valg
-279	Tidligere config.vdf: %1
-280	ProtonDB
-281	Kunne ikke nå ProtonDB: %1
-282	Spørger ProtonDB… %n tilbage ‖ Spørger ProtonDB… %n tilbage
-283	Indstillinger
-284	Spørg ProtonDB om spil
-285	Kun når du beder om det (pr. spil eller for alle installerede spil). Hver forespørgsel sender spillets AppID til protondb.com; intet andet forlader denne computer. Svar gemmes lokalt med dato.
-286	Hent manglende covers fra Steams billedserver
-287	De fleste covers kommer fra Steams egen cache på denne computer. Kun covers, der mangler der, hentes, når du beder om det, og kun AppID'et sendes.
-288	Samme som skrivebordet
-289	Sprog:
-290	<small>Et nyt sprog vises, når CAIRN er genstartet.</small>
-291	<b>Baggrundstjeneste</b>
-292	Genstart CAIRN for at skifte sprog.
-293	Gennemse præfiks
-294	%1 har ingen pfx-mappe endnu.
-295	Native (følg skrivebordet)
-296	Rediger eget tema…
-297	Eget tema
-298	Kan ikke oprette %1.
-299	Rediger farverne i\n%1\nog vælg så "Eget" i menuen Tema (vælg det igen for at genindlæse efter ændringer). En theme.json fra B.LAIR_QT virker også her.
-300	★ Favorit
-301	Hent covers
-302	Covers, som Steam ikke har i cachen på denne computer, kan hentes fra Steams billedserver (shared.steamstatic.com). Hver forespørgsel sender ét AppID; intet andet forlader denne computer. Covers gemmes i %1.
-303	Hent
-304	Ingen covers mangler.
-305	%n cover hentet. ‖ %n covers hentet.
-306	Henter covers… %n tilbage ‖ Henter covers… %n tilbage
-307	Skrifttype
-308	Skrivebordets skrifttype (%1, %2 pt)
-309	Denne skrifttype:
-310	 pt
-311	Skrivebordets skrifttype med fast bredde (%1)
-312	<b>Brugerflade</b>
-313	<b>Stier</b>
-314	<b>Forhåndsvisning</b>
-315	Cyberpunk 2077 · 79.0 GiB · 84 h · Proton 11.0-3<br><code style='font-family:"%1"'>/mnt/adata/SteamLibrary/steamapps/compatdata/1091500</code>
-316	Navne fundet: %1. Ikke længere på Steam: %2.
-317	Steams butik svarede ikke (%1); prøv igen senere.
-318	Flyt %1
-319	%1  (%2 ledig)
-320	Flyt
-321	Kan ikke flyttes: %1.
-322	Fra <code>%1</code> til <code>%2</code>:
-323	spilfiler
-324	Proton-præfiks (gemte spil, indstillinger)
-325	shader-cache
-326	workshop-indhold
-327	Samme filsystem: hver mappe omdøbes, det tager et øjeblik.
-328	Et andet filsystem: %1 kopieres, derefter slettes den gamle kopi. Spillet bliver, hvor det er, indtil alt er på plads.
-329	Et andet filsystem: alt kopieres, derefter slettes den gamle kopi. Spillet bliver, hvor det er, indtil alt er på plads.
-330	Steam finder spillet i dets nye bibliotek, næste gang det starter.
-331	<b>Steam kører.</b> Luk det først (Steam → Afslut): det har sin egen liste over, hvad der ligger hvor, og ville skrive den tilbage.
-332	Flyt til:
-333	Ikke flyttet
-334	%1 kører. Luk det først.
-335	Steam er startet i mellemtiden. Luk det først.
-336	Flytter %1…
-337	Flyttet
-338	%1 ligger nu i %2.
-339	Flytning ikke afsluttet
-340	Flytningen af et spil til et andet bibliotek stoppede halvvejs (%n flytning). Afslut nu? Steam skal være lukket. ‖ Flytningen af et spil til et andet bibliotek stoppede halvvejs (%n flytninger). Afslut nu? Steam skal være lukket.
-341	Luk Steam først, og scan så igen.
-342	Den afbrudte flytning er afsluttet.
-343	nu
-344	Indsamler…
-345	Intet efterladt. Hvert præfiks, hver cache og hver downloadmappe hører til et spil, der er her.
-346	Måler…
-347	efterladt %n sted: data fra spil, der er væk eller flyttet, caches, ufærdige downloads. ‖ efterladt %n steder: data fra spil, der er væk eller flyttet, caches, ufærdige downloads.
-348	Måler stadig…
-349	%1 af det (%n element) kan fjernes med det samme. Præfikser, der kan indeholde gemte spil, er op til dig. ‖ %1 af det (%n elementer) kan fjernes med det samme. Præfikser, der kan indeholde gemte spil, er op til dig.
-350	Yderligere %1 (ekstra kopier af spil) kan fjernes, når Steam er lukket.
-351	Ryd op i de sikre (%1)
-352	Gennemgå alle…
-353	Rester
-354	spil med gemte spil fundet på denne computer.
-355	%n af dem er aldrig blevet sikkerhedskopieret. ‖ %n af dem er aldrig blevet sikkerhedskopieret.
-356	Nyeste sikkerhedskopi: %1.
-357	Plus %n sikkerhedskopi lavet før en oprydning eller en gendannelse. ‖ Plus %n sikkerhedskopier lavet før en oprydning eller en gendannelse.
-358	Sikkerhedskopiér alle ændrede
-359	Hvert spil peger på et kompatibilitetsværktøj, der er installeret.
-360	%n spil starter ikke, som det er sat op: ‖ %n spil starter ikke, som de er sat op:
-361	Skift Proton…
-362	%1 ledig af %2
-363	Steam viser også %n biblioteksmappe, der ikke kan nås. Hvis disken er væk for altid, så fjern den under Steam → Indstillinger → Lager. ‖ Steam viser også %n biblioteksmapper, der ikke kan nås. Hvis diskene er væk for altid, så fjern dem under Steam → Indstillinger → Lager.
-364	Vis på kortet
-365	Diske
-366	Sikkerhedskopier af gemte spil
-367	Spilmonitor
-368	Vis alle værktøjer (kort, tabel, gendannelsespunkter, varianter, telemetri, log)
-369	%n spil i %1 biblioteker. ‖ %n spil i %1 biblioteker.
-370	Måler størrelser…
-371	Målinger
-372	hvert %1 s
-373	Hvor ofte der måles
-374	seneste %n min ‖ seneste %n min
-375	Skriv hver måling til en CSV-fil i %1
-376	Logge
-377	Alle målinger
-378	Læses fra /proc og /sys, NVIDIA-kort gennem NVML. En bærbars dedikerede GPU, der sover, vækkes ikke for at blive læst. FPS og billedtider kommer fra spil startet med <code>%1</code>; mens et kører, optages CPU- og GPU-målinger ved siden af dets billedtider og vises med dets session under Spil.
-379	FPS
-380	Billedtid
-381	ms
-382	1% low
-383	GPU-belastning
-384	%
-385	GPU-takt
-386	MHz
-387	GPU-temperatur
-388	°C
-389	GPU-effekt
-390	W
-391	VRAM
-392	GiB
-393	VRAM-takt
-394	GPU-blæser
-395	RPM
-396	CPU-belastning
-397	Mest belastede CPU-kerne
-398	CPU-takt
-399	CPU-temperatur
-400	RAM
-401	%1 (sover)
-402	Gemt i %1
-403	Kan ikke optage: %1
-404	<b>%1</b> optages%2
-405	<b>%1</b> kører · CPU og GPU optages · FPS kræver <code>%2</code>
-406	Intet spil optages. Start et med <code>%1</code> for at se dets FPS her.
-407	■  Stop  %1:%2
-408	●  Optag
-409	Spilmonitor slået til: hvert spil, du starter, optages, selv når CAIRN er lukket.
-410	Spil, du starter, optages, mens CAIRN er åbent. Slå spilmonitoren til (Oversigt eller Indstillinger) for altid at optage dem.
-411	Kun spil med optagede billedtider optages (Indstillinger).
-412	sover
-413	min %1 · gns. %2 · maks %3
-414	Steam-side
-415	Vælg et spil
-416	Vælg et spil i biblioteket for at spille det. Administrer viser, hvor dets filer ligger, og hvad man kan gøre med dem.
-417	%1 spillet
-418	Ikke spillet endnu
-419	sidst %1
-420	Kører
-421	Kører
-422	ikke-Steam-genvej
-423	Windows, gennem Proton
-424	sikkerhedskopieret %1
-425	aldrig sikkerhedskopieret
-426	automatisk
-427	manuelt
-428	%1, %2
-429	 · %1 FPS i gennemsnit, 1% low %2
-430	Seneste optagede kørsel
-431	Ikke startet
-432	Steam tog ikke imod anmodningen. Er det installeret?
-433	Bad Steam om at starte %1.
-434	%1 er et Windows-program, og hverken umu-run eller Wine er installeret.
-435	%1 kan ikke startes: det er ikke et program (eller ikke markeret som eksekverbart).
-436	%1 startet.
-437	%1 startet med %2.
-438	Præfiks for %1
-439	Tilbage
-440	Én mappe op
-441	Skriv en Windows-sti som C:\users\steamuser\Documents, og tryk Enter
-442	Søg her og nedenunder
-443	Ny mappe
-444	Kopiér filer hertil…
-445	Åbn i filhåndtering
-446	  (hele Linux-systemet, kun læsning her)
-447	Dokumenter
-448	My Games
-449	Gemte spil
-450	AppData\Roaming
-451	AppData\Local
-452	AppData\LocalLow
-453	Program Files
-454	Program Files (x86)
-455	Præfiksmappe (Linux)
-456	<small>%1</small>
-457	<small><b>Uden for præfikset</b> — du kan kigge, men ændringer er kun tilladt inden i det.<br>%1</small>
-458	<b>Ingen sådan mappe:</b> %1
-459	Ikke åbnet
-460	%1 er et Windows-program eller -script. CAIRN starter det ikke; start spillet fra Steam i stedet.
-461	Søger…
-462	Intet fundet.
-463	Stoppet efter 2000 resultater.
-464	Kopiér Windows-sti
-465	Kopiér Linux-sti
-466	Omdøb…
-467	Flyt til papirkurven…
-468	Ny mappe…
-469	Navn:
-470	Et mappenavn kan ikke indeholde / eller være "..".
-471	kunne ikke oprettes
-472	Kunne ikke oprette %1.
-473	Omdøb
-474	Nyt navn:
-475	Et navn kan ikke indeholde / eller være "..".
-476	Flyt %n element til papirkurven? Du kan gendanne det derfra. ‖ Flyt %n elementer til papirkurven? Du kan gendanne dem derfra.
-477	papirkurven afviste det
-478	Disse kunne ikke flyttes til papirkurven og blev efterladt, som de var:\n%1
-479	Kopiér filer til %1
-480	Kopiér filer hertil
-481	Ikke kopieret (en fil med det navn findes allerede her, eller kopieringen mislykkedes):\n%1
-482	Linux
-483	Proton*
-484	På utilgængelig disk
-485	ikke registreret
-486	Navn
-487	Detaljer
-488	Platform
-489	Spilfiler
-490	Præfiks
-491	Shader-cache
-492	Workshop
-493	Downloads
-494	I alt
-495	Spilletid
-496	Kører med
-497	Præfiks lavet af
-498	Favoritpræfiks
-499	Kompatibilitetsværktøj sat i Steam (config.vdf)
-500	Proton-version skrevet i præfikset ved sidste kørsel
-501	Nogle poster kunne ikke læses; den rigtige størrelse er større.
-502	Mappen findes, men er tom.
-503	Utilgængelige biblioteker
-504	vist af Steam, kan ikke nås nu
-505	 · %1 ledig af %2
-506	 · Steam viser %n app her ‖  · Steam viser %n apps her
-507	%1, subvolumen %2
-508	 · installeret i %1
-509	rest: 
-510	Der findes en Linux-version, men spillet er sat til at køre med Proton.
-511	Dette værktøj er sat for spillet, men er ikke installeret.
-512	Windows (Proton, Linux-version findes)
-513	reflink (deler blokke)
-514	reflink + kopi
-515	fuld kopi
-516	Fortsæt med at spille
-517	%1 spillet · sidst %2
-518	Gendan…
-519	Slet…
-520	Spil
-521	Gemt
-522	Etiket
-523	Metode
-524	Gemt i
-525	Et gendannelsespunkt er en kopi af ét Proton-præfiks (compatdata/&lt;AppID&gt;), aldrig spilfilerne. Opret et fra Kort eller Tabel: højreklik på et spil eller dets præfiks.
-526	Hvornår
-527	Handling
-528	Resultat
-529	Alle spil
-530	automatisk, før en gendannelse
-531	manuel
-532	Indholdets størrelse. Kopien deler blokke med præfikset, så den fylder kun lidt, indtil præfikset ændres.
-533	Indholdets størrelse; en fuld kopi fylder så meget.
-534	Opret gendannelsespunkt
-535	Gendan præfiks
-536	Fil i præfiks
-537	Navngiv spilfiler
-538	Ny spilvariant
-539	Skift spilvariant
-540	Omdøb spilvariant
-541	Slet spilvariant
-542	Afslut afbrudt skift
-543	Gendan gemte spil
-544	Slet sikkerhedskopi af gemte spil
-545	Fjern gammel sikkerhedskopi af gemte spil
-546	Slet gendannelsespunkt
-547	færdig
-548	mislykkedes
-549	Intet præfiks
-550	%1 har intet Proton-præfiks at gemme. Steam opretter et, første gang spillet kører med Proton.
-551	f.eks. før installation af mods
-552	Præfiks:
-553	Proton:
-554	Størrelse:
-555	%1<br><small>%2</small>
-556	Gemmes i:
-557	Reflink-kopi: hurtig, og den deler blokke med præfikset, så den kræver kun lidt ekstra plads i starten.
-558	Fuld kopi: dette filsystem kan ikke dele blokke, så kopien kræver lige så meget plads som præfikset.
-559	Ledigt der: %1.
-560	Metode:
-561	<b>Bemærk:</b> dette er en efterladt kopi, ikke det præfiks, Steam bruger nu.
-562	<b>Spillet kører</b> (%1). Filer kan ændre sig under kopieringen; lukker du spillet først, bliver kopien ren.
-563	Etiket:
-564	Opret
-565	Gemmer præfikset for %1…
-566	Gendannelsespunkt ikke oprettet
-567	Intet blev ændret i præfikset.\n\n%1
-568	Gemte %n fil (%1) med %2. ‖ Gemte %n filer (%1) med %2.
-569	%n speciel fil (sockets, pipes) blev sprunget over. ‖ %n specielle filer (sockets, pipes) blev sprunget over.
-570	Gendannelsespunkt oprettet
-571	Præfiks i brug
-572	Disse programmer bruger præfikset for %1. Luk spillet, og tjek igen.
-573	<p>Sæt præfikset for <b>%1</b> tilbage, som det var %2%3?</p>
-574	Præfiks: %1
-575	Det nuværende præfiks gemmes først som et automatisk gendannelsespunkt.
-576	Den gemte kopi forberedes ved siden af det.
-577	De to byttes om i ét trin, og den erstattede mappe slettes (indholdet bliver i det automatiske gendannelsespunkt).
-578	Kopien flyttes på plads; der er intet præfiks der nu.
-579	<b>Proton-versionerne er forskellige:</b> gendannelsespunktet blev lavet med %1, præfikset siger nu %2. Proton opgraderer et ældre præfiks, når spillet starter; et præfiks fra en nyere Proton starter måske ikke på en ældre.
-580	Steam kører. Det er fint, så længe spillet er lukket.
-581	Punktet blev gemt fra %1.
-582	Gendan
-583	Spillet blev startet i mellemtiden. Intet blev ændret.
-584	Gendanner præfikset for %1…
-585	Gendannelse mislykkedes
-586	Præfikset for %1 er tilbage til %2.
-587	Den tidligere tilstand gemmes som et automatisk gendannelsespunkt.
-588	Præfiks gendannet
-589	<p>Slet gendannelsespunktet for <b>%1</b> fra %2%3?</p><p>%4</p><p>Det kan ikke fortrydes. Selve præfikset røres ikke.</p>
-590	Ikke slettet
-591	i Proton-præfikset
-592	Steam Cloud-filer på denne computer
-593	gættet ud fra navnet — tjek det
-594	tilføjet af dig
-595	før en gendannelse
-596	før en oprydning
-597	manuel
-598	Filtrér spil
-599	Tilføj et spil…
-600	Et spil uden for Steam: giv det et navn og de mapper, dets gemte spil ligger i
-601	Fjern spil
-602	Indstillinger for sikkerhedskopi…
-603	Sikkerhedskopier
-604	Seneste sikkerhedskopi
-605	Auto
-606	Sikkerhedskopiér
-607	Mappe
-608	Fundet
-609	Tilføj mappe…
-610	Fjern mappe
-611	<b>Mapper med gemte spil</b>
-612	Lavet
-613	Note
-614	Filer
-615	Sikkerhedskopiér nu
-616	Gendan seneste
-617	Gendan valgte…
-618	Åbn
-619	<b>Sikkerhedskopier</b>
-620	Sikkerhedskopiér automatisk, når spillet lukker
-621	kendt placering af gemte spil (Ludusavi)
-622	Spillets program…
-623	Programmet (eller mappen) for et spil tilføjet manuelt, så CAIRN kan se, hvornår det kører, og sikkerhedskopiere dets gemte spil, når det lukker
-624	CAIRN tjekker én gang i minuttet, om spillet kører; når det stopper, sikkerhedskopieres de gemte spil, hvis de er ændret. Virker, mens CAIRN er åbent, eller altid med baggrundstjenesten slået til (Indstillinger for sikkerhedskopi).
-625	Starter spillet tilføjet manuelt: native eller et Windows-program gennem umu-run eller Wine
-626	Vælg et spil til venstre for at se, hvor dets gemte spil ligger, og dets sikkerhedskopier.
-627	Sikkerhedskopier er kopier, CAIRN selv gemmer, adskilt fra Steam Cloud. Fundne mapper er et udgangspunkt: marker det, der indeholder gemte spil, og tilføj mapper for spil, der gemmer andre steder.
-628	  (tilføjet af dig)
-629	  (kun sikkerhedskopier tilbage)
-630	Vælg et spil til venstre.
-631	Dette spil er ikke længere på denne computer; dets sikkerhedskopier nedenfor kan stadig gendannes, hvor de gemte spil lå.
-632	Tilføj de mapper, hvor dette spil gemmer.
-633	Ingen mapper med gemte spil fundet. Gemmer spillet andre steder (ofte et native Linux-spil eller et, der gemmer ved siden af sine filer), så tilføj mappen.
-634	Proton-præfiks: <code>%1</code>
-635	Vælg spillets program, så automatiske sikkerhedskopier ved, hvornår det lukker.
-636	Kørsel genkendes på <code>%1</code>.
-637	Præcise placeringer af gemte spil for over 20 000 spil kan hentes i Indstillinger for sikkerhedskopi.
-638	Sikkerhedskopier gemmes i <code>%1</code>.
-639	beholdt de nyeste %1
-640	Note (valgfri):
-641	Sikkerhedskopierer gemte spil for %1…
-642	Ingen ændringer
-643	De gemte spil er ikke ændret siden sikkerhedskopien fra %1. Lav en til alligevel?
-644	Sikkerhedskopiering mislykkedes
-645	Gemte spil for %1 sikkerhedskopieret: %n fil, %2. ‖ Gemte spil for %1 sikkerhedskopieret: %n filer, %2.
-646	kører spillets program
-647	Spillet kører
-648	%1 kører. Luk det, og tjek igen.
-649	<p>Sæt de gemte spil for <b>%1</b> tilbage, som de var %2?</p>
-650	Det, der ligger i disse mapper nu, sikkerhedskopieres først, så det kan fortrydes.
-651	Bruger spillet Steam Cloud, tilbyder Steam måske sin cloud-kopi ved næste start; vælg filerne på denne computer for at beholde de gendannede gemte spil.
-652	Gendanner gemte spil for %1…
-653	%1\n\nMapper, der allerede er sat tilbage: %2. Tilstanden før ligger i sikkerhedskopien markeret "før en gendannelse".
-654	Gemte spil gendannet
-655	De gemte spil for %1 er tilbage til %2.
-656	Slet sikkerhedskopi
-657	<p>Slet sikkerhedskopien af <b>%1</b> fra %2 (%3)?</p><p>Det kan ikke fortrydes. Selve de gemte spil røres ikke.</p>
-658	Mappe med gemte spil for %1
-659	Tilføj et spil
-660	Et spil uden for Steam (GOG, itch.io, Heroic, Lutris, emulatorer…).\n\nNavn:
-661	Programmet for %1
-662	Programmer (*.exe *.sh *.x86_64 *.AppImage *);;Alle filer (*)
-663	Fjern %1 fra listen? Dets sikkerhedskopier bliver i %2, og dets mapper med gemte spil røres ikke.
-664	Indstillinger for sikkerhedskopi
-665	Vælg…
-666	Hvor sikkerhedskopier gemmes
-667	alle
-668	Sikkerhedskopiér ændrede gemte spil, når CAIRN starter
-669	 t
-670	aldrig
-671	Opdater listen
-672	Hent listen (17 MB)
-673	En mappe på en anden disk holder gemte spil sikre, hvis denne disk svigter. På samme Btrfs-, XFS- eller ZFS-disk er sikkerhedskopier reflinks og fylder kun lidt. Sikkerhedskopier lavet før en gendannelse fjernes aldrig automatisk.
-674	Sikkerhedskopier gemmes i:
-675	Behold pr. spil:
-676	Også hver:
-677	<b>Hvor spil gemmer</b>
-678	En sikkerhedskopiering kører i baggrunden; prøv igen om lidt.
-679	Gemte spil: %1 sikkerhedskopieret, %2 uændrede, %3 uden mapper med gemte spil
-680	, %1 mislykkedes
-681	Sikkerhedskopiér alle
-682	Sikkerhedskopierer gemte spil…
-683	Gemte spil sikkerhedskopieres, når spillet lukker.
-684	Automatisk sikkerhedskopiering af gemte spil er slået fra for dette spil.
-685	Der kendes endnu ingen mapper med gemte spil for %1. Åbn fanen Gemte spil for at tilføje en.
-686	Gemte spil for %1 er ikke ændret siden %2; intet at gøre.
-687	%1 har ingen sikkerhedskopier af gemte spil endnu.
-688	Listen kommer fra <a href="https://github.com/mtkennerly/ludusavi-manifest">Ludusavi-manifestet</a>, bygget ud fra PCGamingWiki. Den hentes kun fra GitHub, når du beder om det.
-689	Præcise placeringer af gemte spil kendes for %1 spil (liste fra %2).
-690	Uden listen gættes mapper med gemte spil ud fra præfikset og spillets navn.
-691	Henter placeringer af gemte spil…
-692	Annuller
-693	Hentning mislykkedes
-694	Listen kunne ikke læses: %1
-695	Kan ikke skrive %1: %2
-696	Placeringer af gemte spil for %1 spil hentet.
-697	<b>Sikkerhedskopier af gemte spil</b>
-698	<b>Spilmonitor</b>
-699	Sikkerhedskopierer gemte spil for spil med automatisk sikkerhedskopi, når de lukker.
-700	Optager hvert spil, du starter: hvor længe det kørte, CPU, GPU og FPS, når billedtider er slået til. Vises under Telemetri → Spil.
-701	Kræver systemd eller OpenRC 0.60+. Uden dem skal du selv starte <code>%1</code> ved login.
-702	En %1-brugertjeneste: starter med dit login og kører, selv når CAIRN er lukket.
-703	Til · kører
-704	Til ved login · kører ikke nu
-705	Fra ved login · kører nu (startet manuelt)
-706	Fra
-707	Baggrundstjeneste
-708	%1 kunne ikke slås til: %2
-709	%1 kunne ikke slås fra: %2
-710	%1 er slået til.
-711	%1 er slået fra.
-712	Optag også billedtiderne for hvert spil, Steam starter
-713	Sætter %1 for hele sessionen i %2, så du ikke skal skrive det i hvert spils opstartsindstillinger. Kun programmer, Steam starter, optages. Virker efter næste login.
-714	Vis en notifikation, når tjenesten sikkerhedskopierer gemte spil
-715	Optag hvert spil, jeg starter (ikke kun spil med optagede billedtider)
-716	Vis en notifikation, når et spil kørte tydeligt langsommere end før
-717	Efter en kørsel med optagne frametider på 2 minutter eller mere: gennemsnitlig FPS faldet 15 % eller mere, eller 1%-low faldet 25 % eller mere, i forhold til kørslerne før.
-718	Billedtider for hvert spil
-719	%1 læses kun af systemd-sessioner. Føj disse linjer til din loginprofil (f.eks. ~/.profile, med export foran):\n\n%2
-720	Billedtider for hvert spil, Steam starter, optages efter næste login.
-721	Efter næste login optages billedtider igen kun for spil med %1.
-722	Spillet i alt
-723	Spil spillet
-724	Seneste to uger
-725	Optagede sessioner
-726	Kopierer %1. Indsæt det i spillets opstartsindstillinger i Steam (Egenskaber → Generelt); næste gang du spiller, optager CAIRN hvert billede.
-727	Ydelse
-728	Spil
-729	Find et spil
-730	<b>Billedtider:</b> CAIRNs billedoptager (et Vulkan-lag, libcairn_frames.so) er ikke installeret. Den følger med CAIRN-pakken.
-731	<b>Billedtider</b> optages af CAIRN selv for spil, hvis opstartsindstillinger i Steam indeholder <code>%1</code> (Egenskaber → Generelt). Hvert billede gemmes, så lows er præcise. Virker for Vulkan-spil og Proton-spil (DXVK, VKD3D-Proton); ikke for OpenGL-spil. %n session i <code>%2</code>. ‖ <b>Billedtider</b> optages af CAIRN selv for spil, hvis opstartsindstillinger i Steam indeholder <code>%1</code> (Egenskaber → Generelt). Hvert billede gemmes, så lows er præcise. Virker for Vulkan-spil og Proton-spil (DXVK, VKD3D-Proton); ikke for OpenGL-spil. %n sessioner i <code>%2</code>.
-732	%n billede ‖ %n billeder
-733	intet optaget endnu
-734	Mest spillet
-735	Mest spillet for nylig (2 uger)
-736	Højeste gennemsnitlige FPS
-737	Flest optagede kørsler
-738	Med optagede kørsler
-739	Spillet de seneste 2 uger
-740	top %1
-741	Slå deres navne op på Steam
-742	Spørger store.steampowered.com om navnet på hvert spil; kun AppID'erne sendes. Navnene gemmes på denne computer.
-743	Slår %n navn op… ‖ Slår %n navne op…
-744	Hvornår du sidst spillede
-745	Billedtider
-746	Slet denne kørsel
-747	Sletter de optagne logs for den valgte kørsel (frametider og CPU/GPU) for altid.
-748	Proton-versioner sammenlignet
-749	Sammenlign to kørsler
-750	Ryd op…
-751	Sletter optagne kørsler: ældre, ét spils eller dem alle.
-752	for altid
-753	i %n dag ‖ i %n dage
-754	Ældre kørsler slettes af sig selv: af spilmonitor-tjenesten (hver time) og når denne side åbnes. Optagelser lavet med Optag bliver.
-755	Behold optagne kørsler
-756	%n optaget log er ældre (%1) og slettes nu for altid. Fortsæt? ‖ %n optagne logs er ældre (%1) og slettes nu for altid. Fortsæt?
-757	Behold kørsler
-758	<b>Spilletid:</b> ingen localconfig.vdf med spilletid fundet.
-759	<b>Spilletid</b> for %1 fra <code>%2</code>, skrevet af Steam %3. Steam opdaterer den, mens det kører; minutter spillet offline eller andre steder kan mangle.
-760	AppID %1 (ikke længere på Steam)
-761	cirka %n dags spil ‖ cirka %n dages spil
-762	mest: %1
-763	%n spil, du har spillet, har ikke længere et navn i Steams filer (vist med AppID). ‖ %n spil, du har spillet, har ikke længere navne i Steams filer (vist med AppID).
-764	%1\n%2 spillet, sidst %3
-765	%1 · %2
-766	%1 · %2 · uden billedtider
-767	Ingen kørsler af %1 optaget endnu. Med baggrundstjenesten slået til optages hvert spil, du starter; billedtider kræver %2 i dets opstartsindstillinger i Steam eller indstillingen for alle spil.
-768	Vælg et spil ovenfor.
-769	Den seneste kørsel var langsommere end før:
-770	Billedtiderne for denne kørsel blev ikke optaget: CAIRN så spillet køre og optog CPU og GPU nedenfor. For billedtider, sæt %1 i dets opstartsindstillinger i Steam, eller slå dem til for alle spil i Indstillinger.
-771	Kørte %1, fra %2.
-772	%1: ikke optaget
-773	%1 · gennemsnit %2 %3
-774	System under denne session · %1
-775	Proton ikke registreret
-776	%1 FPS · 1% low %2 · %n kørsel ‖ %1 FPS · 1% low %2 · %n kørsler
-777	%1: %2 spillet over %n optaget kørsel ‖ %1: %2 spillet over %n optagede kørsler
-778	Alle kørsler på %1
-779	%1 · %2 · %3
-780	B mod A
-781	Længde
-782	 min
-783	Gennemsnitlig FPS
-784	0,1% low
-785	Median billedtid
-786	 ms
-787	A og B er den samme kørsel.
-788	Begge kørsler brugte samme Proton; forskelle kommer fra scenen, indstillinger eller opdateringer.
-789	intet
-790	%1 i %n fil ‖ %1 i %n filer
-791	Ingen optagne kørsler ligger på disken.
-792	Optagne kørsler fylder <b>%1</b> på disken (%n fil). ‖ Optagne kørsler fylder <b>%1</b> på disken (%n filer).
-793	Ryd op i optagne kørsler
-794	Frametider og CPU/GPU-logs fra tidligere kørsler. Slettes for altid, ikke til papirkurven; Steams spilletid bliver.
-795	 dage
-796	Kørsler ældre end
-797	Hver kørsel af %1 (%2)
-798	Alt, også optagelser lavet med Optag (%1)
-799	%n fil kunne ikke slettes: ‖ %n filer kunne ikke slettes:
-800	Slettede %n fil, %1 frigjort. ‖ Slettede %n filer, %1 frigjort.
-801	Slet kørslen af %1 fra %2 (%3)? Dens logs slettes for altid.
-802	Kørte langsommere end før sidst:
-803	gennemsnit %1 ms
-804	%1 FPS
-805	%n kørsel ‖ %n kørsler
-806	%1 spillet, sidst %2
-807	%n optaget kørsel ‖ %n optagede kørsler
-808	gennemsnitligt %1 FPS
-809	Spil (%1 af %2)
-810	Spil (%1)
-811	1% low %1 FPS
-812	Gennemsnit %1 FPS · 1% low %2 · 0,1% low %3 · %4
-813	Navngiv nuværende filer…
-814	Skift til…
-815	Variant
-816	Tilstand
-817	Oprettet
-818	Sidst aktiv indtil
-819	Steam-build
-820	Noter
-821	En variant er en hel kopi af spillets installationsmappe, f.eks. <i>Original</i> og <i>Moddet</i>. Den aktive ligger, hvor Steam forventer den; de andre venter i <code>&lt;library&gt;/.cairn/variants</code>. Et skift bytter to mapper i ét trin, så Steam altid ser en almindelig mappe. På Btrfs, XFS og ZFS deler kopierne uændrede blokke. Proton-præfikset er separat: brug gendannelsespunkter til det.
-822	<b>Spilvarianter:</b> %n, aktiv: %1. ‖ <b>Spilvarianter:</b> %n, aktiv: %1.
-823	Steam har opdateret spillet, siden denne variant blev aktiv.
-824	Intet installeret spil valgt.
-825	Spilmappe: <code>%1</code> · Steam-build nu: %2
-826	Ingen varianter endnu. Start med at navngive filerne i spilmappen nu (f.eks. <i>Original</i>); kopiér dem derefter som en anden variant, og skift til den, før du installerer mods.
-827	<b>Varianter er ikke mulige her:</b> %1.
-828	<b>Steam har opdateret spillet, siden "%1" blev aktiv</b> (build %2 → %3). Mods i den skal måske også opdateres.
-829	<b>Steam er optaget af dette spil</b> (%1). Skiftet venter, til det er færdigt.
-830	aktiv (i spilmappen)
-831	gemt væk
-832	ældre build end Steams (%1)
-833	deler blokke
-834	Kopiér aktive filer som ny variant…
-835	Steam er optaget af %1 (%2). Vent, til det er færdigt, og scan så igen.
-836	%1 kører. Luk spillet, og tjek igen.
-837	Navngiv nuværende filer
-838	Filerne i spilmappen bliver nu den første variant. Intet kopieres.\n\nNavn:
-839	Original
-840	Kopien er et reflink på %1: hurtig, og den fylder kun lidt ekstra, indtil filer ændres.
-841	%1 kan ikke dele blokke, så dette er en fuld kopi på cirka %2 (ledigt: %3).
-842	Ny variant
-843	Kopiér de aktive filer ("%1") som en ny variant. %2\n\nNavn:
-844	Moddet
-845	Kopierer %1…
-846	Ingen variant blev lavet; spilmappen er uændret.\n\n%1
-847	<p>Læg <b>%1</b> i spilmappen for %2, og gem <b>%3</b> væk?</p>
-848	<p>To mapper bytter plads i ét trin; intet kopieres eller slettes.</p>
-849	<p><b>Ældre filer:</b> "%1" var sidst aktiv ved Steam-build %2, Steam registrerer nu %3. Steam opdager det ikke, før det verificerer eller opdaterer spillet, og en opdatering ville så erstatte disse filer.</p>
-850	Skift variant
-851	Skift
-852	Omdøb variant
-853	Slet variant
-854	<p>Slet den gemte variant <b>%1</b> (%2)?</p><p><code>%3</code></p><p>Det kan ikke fortrydes. Spilmappen røres ikke.</p>
-855	%1 kørte langsommere end før
-856	Sikkerhedskopi af gemte spil mislykkedes
-857	Gemte spil sikkerhedskopieret
-858	%1: %2
-859	%1 svarede ikke
-860	kan ikke skrive %1: %2
-861	%1 mislykkedes
-862	Hverken systemd eller OpenRC kører her.
-863	kan ikke fjerne %1
-864	%1\n%n fil, %2 ‖ %1\n%n filer, %2
-865	%1 ligger på et andet filsystem; rører det ikke
-866	%1 er ikke en mappe
-867	nægter at slette %1: det ligger ikke i %2
-868	ukendt filsystem
-869	%1 på %2
-870	 (subvolumen %1)
-871	 (%1)
-872	config.vdf kan ikke læses: %1 (linje %2)
-873	config.vdf har ingen InstallConfigStore/Software/Valve/Steam-blok
-874	den redigerede config.vdf bestod ikke kontrollen; intet blev skrevet
-875	localconfig.vdf kan ikke læses: %1 (linje %2)
-876	kan ikke læse %1: %2
-877	localconfig.vdf har ingen UserLocalConfigStore/Software/Valve/Steam/apps-blok
-878	spillets post i localconfig.vdf er ikke en blok
-879	den ændrede localconfig.vdf bestod ikke kontrollen; intet blev skrevet
-880	Steam kører. Luk Steam først: den skriver localconfig.vdf igen, når den lukker, og ville fortryde ændringen.
-881	kan ikke oprette %1
-882	kan ikke gemme en kopi af localconfig.vdf i %1; intet blev skrevet
-883	kan ikke gemme en sikkerhedskopi af config.vdf i %1; intet blev skrevet
-884	flytning af %1 mislykkedes: %2
-885	hverken %1 eller dets kopi er der længere
-886	kan ikke skrive %1
-887	%1 (%2)
-888	spillet blev flyttet, men disse gamle mapper er der stadig: %1
-889	spillet er ikke installeret
-890	kun Steam-spil kan flyttes
-891	vælg et andet bibliotek
-892	%1 er ikke tilgængelig
-893	Steam er optaget af spillet, eller det kræver en opdatering (%1); lad Steam blive færdig først
-894	spillet har varianter, som ligger i dets bibliotek; slet dem, eller lad spillet blive, hvor det er
-895	%1 ligger ikke i bibliotekets steamapps-mappe
-896	%1 er et link; flyt det, det peger på, manuelt
-897	%1 er der allerede; ryd op i det først (det kan være en rest)
-898	spillets mappe blev ikke fundet
-899	%1 mangler
-900	målbiblioteket har allerede et manifest for dette spil
-901	ikke nok plads i %1: %2 kræves, %3 ledig
-902	en tidligere flytning af dette spil blev afbrudt; afslut den først
-903	kopiering af %1 mislykkedes: %2
-904	%1. Flytningen er halvt færdig; CAIRN tilbyder at afslutte den ved næste scanning.
-905	%1 kan ikke læses
-906	Ingen ProtonDB-data.
-907	For få rapporter på ProtonDB (%1, sikkerhed %2) til at sige noget.
-908	ProtonDB-spillere vurderer det til %1 (%2 rapporter, sikkerhed %3)
-909	; nyere rapporter hælder mod %1
-910	din datamappe ligger på samme filsystem som præfikset
-911	ved siden af biblioteket, så kopien bliver på præfiksets disk
-912	%1; den ufærdige kopi ligger stadig i %2 (%3)
-913	kan ikke skrive point.json: %1
-914	%1 ligner ikke et gendannelsespunkt
-915	kører med WINEPREFIX i dette præfiks
-916	blev startet af Steam for dette præfiks
-917	arbejder i en mappe i dette præfiks
-918	gendannelsespunktet har ingen datamappe: %1
-919	Før gendannelse af %1
-920	kunne ikke gemme det nuværende præfiks først, intet blev ændret: %1
-921	den ufærdige kopi ligger stadig i %1 (%2)
-922	kopiering af gendannelsespunktet mislykkedes, præfikset blev ikke ændret: %1
-923	den forberedte kopi ligger stadig i %1 (%2)
-924	ombytning af mapper mislykkedes, præfikset blev ikke ændret: %1
-925	det gamle præfiks ligger stadig i %1 (%2); det er også gemt som gendannelsespunkt %3
-926	det gendannede præfiks kunne ikke flyttes på plads: %1 (kopien ligger i %2)
-927	mappen findes ikke (disken er ikke monteret, eller biblioteket er fjernet)
-928	der er ingen steamapps-mappe i den
-929	ingen tilladelse til at læse steamapps
-930	Bibliotek utilgængeligt
-931	Et bibliotek, Steam viser, er utilgængeligt: %1. Steam viser %2 app(s) der.
-932	Kan ikke læse bibliotekslisten: %1 (linje %2)
-933	Kan ikke læse ikke-Steam-genveje: %1
-934	Kan ikke læse app-manifest: %1
-935	ingen AppState-blok
-936	App-manifestet har intet gyldigt AppID
-937	Dobbelt installation
-938	Forældet manifest: %1
-939	Manglende filer
-940	%1 er markeret som installeret, men dets mappe mangler.
-941	Uventet post
-942	Mappenavnet er ikke et AppID.
-943	Steams interne præfiks
-944	AppID 0 er et præfiks, Steam laver til sig selv; det hører ikke til noget spil.
-945	Ikke-Steam-spil tilføjet som genvej.
-946	Fjernet genvej
-947	, 
-948	%1 af %2: %3
-949	 Installeret i %1.
-950	Efterladte data
-951	Mappe i common/, som intet app-manifest gør krav på.
-952	%1 poster kunne ikke læses
-953	%1 mapper på et andet filsystem er ikke talt med
-954	målingen blev stoppet
-955	; 
-956	afinstalleret
-957	opdatering påkrævet
-958	installeret
-959	krypteret
-960	låst
-961	filer mangler
-962	kører
-963	filer beskadiget
-964	opdaterer
-965	opdatering sat på pause
-966	opdatering startet
-967	afinstallerer
-968	sikkerhedskopiering kører
-969	omkonfigurerer
-970	verificerer
-971	tilføjer filer
-972	reserverer plads
-973	downloader
-974	forbereder
-975	færdiggør
-976	opdatering stopper
-977	ukendt
-978	Proton-præfiks
-979	Workshop-indhold
-980	Ufærdig download
-981	ikke i det bibliotek, hvor appen er installeret; Steam bruger den ved siden af appen.
-982	spillet er ikke installeret i noget tilgængeligt bibliotek.
-983	ingen ikke-Steam-genvej har dette ID længere.
-984	intet app-manifest gør krav på denne mappe.
-985	en ekstra kopi; Steams biblioteksliste peger på en anden.
-986	Spil
-987	Værktøj
-988	Ikke-Steam
-989	Ukendt
-990	Installeret
-991	Ikke installeret
-992	Intet manifest
-993	Info
-994	Advarsel
-995	Fejl
-996	ikke en CAIRN-billedlog
-997	loggen indeholder ingen billeder
-998	%1 min
-999	%1 t
-1000	%1 er ikke en variantfil, denne version forstår
-1001	Et skift til "%1" stoppede halvvejs og kunne ikke afsluttes: %2. Spilmappen indeholder allerede "%1". Intet andet kan ændres, før det er afsluttet; det prøves igen hver gang.
-1002	kunne ikke afslutte et afbrudt skift: %1
-1003	Et skift til "%1" blev afbrudt og er nu fuldført.
-1004	Et skift blev afbrudt, før det ændrede noget; intet blev ændret.
-1005	kunne ikke gemme det afsluttede skift: %1
-1006	spilmappen %1 findes ikke
-1007	et afbrudt skift skal afsluttes først
-1008	varianter er allerede sat op for dette spil
-1009	navngiv de nuværende filer først
-1010	ingen sådan variant
-1011	de gemte filer for denne variant mangler: %1
-1012	%1 findes allerede; kig i den, før du skifter
-1013	ombytning af mapper mislykkedes, intet blev ændret: %1
-1014	den aktive variant er selve spillet; skift til en anden først
-1015	kører et program fra spilmappen
-1016	arbejder i spilmappen
-1017	blev startet med en fil fra spilmappen
-1018	Steam Cloud-filer for konto %1
-1019	en anden sikkerhedskopiering eller gendannelse af disse gemte spil kører; prøv igen, når den er færdig
-1020	ingen mappe med gemte spil er valgt for dette spil
-1021	kan ikke skrive backup.json: %1
-1022	%1 ligner ikke en sikkerhedskopi af gemte spil
-1023	kunne ikke sikkerhedskopiere de nuværende gemte spil først, intet blev ændret: %1
-1024	%1 findes allerede, sikkert fra en afbrudt gendannelse. Kig i den, og fjern den manuelt.
-1025	kopiering af %1 tilbage mislykkedes: %2
-1026	ombytning af %1 mislykkedes: %2
-1027	den erstattede mappe ligger stadig i %1 (%2)
-1028	%1 kunne ikke flyttes på plads: %2
-1029	%1 er ikke denne kopis manifest; rører det ikke
-1030	%1 kunne ikke fjernes
-1031	Tomt Proton-præfiks.
-1032	Proton-præfiks, som Steam ikke længere bruger. Det kan indeholde gemte spil: de sikkerhedskopieres først.
-1033	Shader-cache, som Steam ikke længere bruger; den bygges igen, hvis spillet kommer tilbage.
-1034	Rest af en download eller opdatering, der ikke blev færdig her.
-1035	Workshop-elementer for et spil, der ikke er her; Steam henter dem igen efter behov.
-1036	Ekstra kopi af spillet; Steam bruger den i sin biblioteksliste. Dens gamle manifest fjernes også.
-1037	Tom spilmappe, som intet manifest gør krav på.
-1038	Spilmappe, som intet manifest gør krav på. Tjek den: det kan være et spil, der er kopieret ind manuelt.
-1039	%1 ligger ikke i en af Steams egne mapper; rører det ikke
-1040	papirkurven tog ikke imod %1 (en disk uden papirkursmappe?)
-1041	mappen er væk, men dens manifest er ikke: %1. Steam viser måske spillet der igen; fjern det manuelt, mens Steam er lukket.
-1042	automatisk, efter spillet lukkede
-1043	Hvilken Proton Steam valgte (compat_log)
-1044	Downloads og opdateringer (content_log)
-1045	Steams konsol (console-linux)
-1046	Spil startet og stoppet (gameprocess_log)
-1047	Shader-forkompilering (shader_log)
-1048	Steam Cloud (cloud_log)
-1049	gennemsnit %1 FPS, %2 i den %n kørsel før (%3) ‖ gennemsnit %1 FPS, %2 i de %n kørsler før (%3)
-1050	1%-low %1, var %2 (%3)
-1051	Den kørte med %1, før med %2.
+96	Steam har ændret spillets startindstillinger, siden CAIRN læste dem:\n\n%1\n\nErstat dem med dine?
+97	(ingen)
+98	Startindstillinger uændrede.
+99	Startindstillinger fjernet. En kopi af de gamle indstillinger: %1
+100	Startindstillinger gemt: %1. En kopi af de gamle indstillinger: %2
+101	Sortér: navn
+102	Sortér: størrelse på disken
+103	Sortér: spilletid
+104	Coverstørrelse
+105	Hent manglende covers…
+106	Hent covers, som Steam ikke har i cachen, fra Steams billedserver
+107	%n spil ‖ %n spil
+108	 · %n uden cover ‖  · %n uden cover
+109	CAIRN
+110	Hoved
+111	Scan igen
+112	Stop måling
+113	Opret gendannelsespunkt…
+114	Gem en kopi af det valgte spils Proton-præfiks
+115	Mere
+116	Indstillinger…
+117	Tema
+118	Skrifttype…
+119	Spørg ProtonDB om alle installerede spil
+120	Hent manglende covers
+121	Åbn CAIRNs datamappe
+122	Filtre
+123	Søg på navn, AppID eller sti
+124	Alt
+125	Kun rester
+126	Installeret
+127	Ikke installeret
+128	Favoritpræfikser
+129	Alle platforme
+130	Linux-native
+131	Windows (Proton)
+132	Native Linux-versioner eller Windows-versioner, der kører gennem Proton
+133	Proton og runtimes
+134	Alvor
+135	Type
+136	Besked
+137	Sti
+138	Bibliotek
+139	Kort
+140	Tabel
+141	Gendannelsespunkter
+142	Spilvarianter
+143	Gemte spil
+144	Telemetri
+145	Problemer
+146	Højreklik for at vælge kolonner
+147	Kopiér sti
+148	Læser Steams filer…
+149	<p>Vælg en disk, et bibliotek, et spil eller en mappe for at se, hvor det ligger.</p><p>Scanning læser kun. Gendannelsespunkter oprettes og bruges kun, når du beder om det, og hver ændring står i fanen Log.</p>
+150	Måler %v/%m
+151	%n post kunne ikke læses ‖ %n poster kunne ikke læses
+152	%n mappe på et andet filsystem er ikke talt med ‖ %n mapper på et andet filsystem er ikke talt med
+153	Størrelse ufuldstændig
+154	Størrelsen er ufuldstændig: %1.
+155	Alle biblioteker
+156	Alle filsystemer
+157	Problemer (%1 · %2 kræver opmærksomhed)
+158	Problemer (%1)
+159	%n bibliotek ‖ %n biblioteker
+160	 (%1 utilgængelige)
+161	 · %n installeret spil ‖  · %n installerede spil
+162	 (%1 Linux-native, %2 gennem Proton)
+163	 · %1 målt
+164	 · rester %1
+165	 · scannet %1
+166	Filsystem
+167	Monteret på
+168	Monteringsindstillinger
+169	Reflink-kopier (0.2)
+170	mulige på dette filsystem
+171	nej — kun almindelige kopier
+172	<h3>Utilgængelige biblioteker</h3><p>Steam viser stadig disse mapper, men de kan ikke læses nu. Som regel en disk, der ikke er monteret, eller et bibliotek, der er fjernet manuelt.</p>
+173	Rigtig sti
+174	Opført af
+175	Status
+176	<b>utilgængelig</b>: %1
+177	Ledig plads
+178	%1 af %2
+179	Apps, som Steam viser her
+180	AppID
+181	Installeret i
+182	Steam-tilstand
+183	Build
+184	Størrelse ifølge manifest
+185	Sidst opdateret
+186	Sidst spillet
+187	mangler
+188	Proton %1
+189	Rest:
+190	tom mappe
+191	%1 tilsyneladende
+192	<b>Spilletid:</b> %1 (Steams lokale optegnelse). 
+193	Telemetri…
+194	Fjern præfiks fra favoritter
+195	Føj præfiks til favoritter
+196	Gennemse præfiks (C:\)
+197	Varianter…
+198	<p><b>Gendannelsespunkter:</b> %n, det nyeste fra %1 (se fanen Gendannelsespunkter).</p> ‖ <p><b>Gendannelsespunkter:</b> %n, det nyeste fra %1 (se fanen Gendannelsespunkter).</p>
+199	<p><small>Størrelser er brugte blokke. På Btrfs, XFS og ZFS tælles blokke, som kopier deler (reflinks, snapshots), med i hver kopi.</small></p>
+200	Sikkerhedskopiér gemte spil nu
+201	Gendan seneste gemte spil…
+202	Gemte spil…
+203	Vis gendannelsespunkter
+204	Gennemse præfiks (C:\)…
+205	Vis i Steam
+206	Vis alle værktøjer
+207	Ryd op i rester…
+208	Afvis
+209	Fjerner de valgte problemer fra listen, også efter en ny scanning. Intet på disken ændres.
+210	Sætter alle afviste problemer tilbage på listen.
+211	Oversigt
+212	Spillogge
+213	Historik
+214	Sikkerhedskopiér gemte spil
+215	Gendan seneste gemte spil
+216	Sikkerhedskopiér gemte spil, når spillet lukker
+217	Gendannelsespunkt for præfiks
+218	Proton-version…
+219	Gennemse C:\
+220	Flyt til en anden disk…
+221	Flytter spillet til et andet Steam-bibliotek sammen med dets Proton-præfiks (gemte spil, indstillinger), shader-cache og workshop-indhold, som Steams egen flytning efterlader
+222	Spil
+223	Administrer
+224	Hent afviste tilbage (%1)
+225	Intet at se på.
+226	Vælg problemer og tryk Afvis (eller Delete) for at fjerne dem fra listen.
+227	Afvis problemer
+228	Fjern %n problem fra listen? Det bliver væk efter en ny scanning, indtil du henter det tilbage; intet på disken ændres. ‖ Fjern %n problemer fra listen? De bliver væk efter en ny scanning, indtil du henter dem tilbage; intet på disken ændres.
+229	Kunne ikke huske dem: %1
+230	%n spil installeret ‖ %n spil installeret
+231	 · %1 på disken
+232	 · %1 efterladt
+233	<b>Billedtider:</b> %n session optaget, seneste %1 med %2 ms i gennemsnit.  ‖ <b>Billedtider:</b> %n sessioner optaget, seneste %1 med %2 ms i gennemsnit. 
+234	Størrelserne måles stadig, så nogle elementer viser endnu ingen størrelse. Fortsæt alligevel?
+235	Skift Proton-version…
+236	Spørg ProtonDB
+237	Spilvarianter…
+238	native
+239	%1 (standard)
+240	Ulæselig fil
+241	Kan ikke læse Steams Proton-indstillinger: %1
+242	Forkert værktøj
+243	%1 har ingen Linux-version, men er sat til at køre med %2, en Linux-runtime, ikke Proton. Vælg en Proton-version til det.
+244	Proton mangler
+245	%1 er sat til at køre med %2, som ikke er installeret. Steam falder måske tilbage til en anden version eller nægter at starte spillet.
+246	Kører med:
+247	sat for dette spil i Steam
+248	ikke installeret
+249	native Linux-version (ingen Proton, medmindre du vælger en)
+250	%1 <small>(Steams standard for alle spil)</small>
+251	Steam bestemmer <small>(ingen indstilling fundet)</small>
+252	Præfikset blev sidst brugt af Proton %1.
+253	Skift…
+254	ProtonDB: ikke spurgt endnu. <a href='slc:protondb:%1'>Spørg ProtonDB</a>
+255	ProtonDB er slået fra. <a href='slc:settings'>Slå det til i Indstillinger</a> for at se, hvad spillere rapporterer (sender AppID'et til protondb.com).
+256	Hentet %1 fra ProtonDB; det fortæller, hvordan det gik spillere, ikke hvilken version der virker for dig.
+257	Opdater
+258	Åbn på protondb.com
+259	Favoritter
+260	Kunne ikke gemme: %1
+261	Skift Proton-version
+262	Spil:
+263	Nu:
+264	ingen indstilling for dette spil (Steams standard: %1)
+265	ingen
+266	Ingen indstilling for dette spil (Steam bestemmer)
+267	%1 (ikke installeret)
+268	Kør med:
+269	Ændring:
+270	<b>Steam kører.</b> Luk Steam først: det skriver config.vdf om, når det afslutter, og ville fortryde denne ændring.
+271	En kopi af config.vdf gemmes først i %1. Kun dette spils post ændres.
+272	Anvend
+273	(fjernet)
+274	<b>Steam kører stadig.</b> Luk det (Steam → Afslut), og tjek igen.
+275	Steam er lukket. En kopi af config.vdf gemmes først i %1.
+276	sikkerhedskopi: %1
+277	Proton ikke ændret
+278	Proton ændret
+279	%1 kører med %2, næste gang Steam starter det.%3
+280	Steams valg
+281	Tidligere config.vdf: %1
+282	ProtonDB
+283	Kunne ikke nå ProtonDB: %1
+284	Spørger ProtonDB… %n tilbage ‖ Spørger ProtonDB… %n tilbage
+285	Indstillinger
+286	Spørg ProtonDB om spil
+287	Kun når du beder om det (pr. spil eller for alle installerede spil). Hver forespørgsel sender spillets AppID til protondb.com; intet andet forlader denne computer. Svar gemmes lokalt med dato.
+288	Hent manglende covers fra Steams billedserver
+289	De fleste covers kommer fra Steams egen cache på denne computer. Kun covers, der mangler der, hentes, når du beder om det, og kun AppID'et sendes.
+290	Samme som skrivebordet
+291	Sprog:
+292	<small>Et nyt sprog vises, når CAIRN er genstartet.</small>
+293	<b>Baggrundstjeneste</b>
+294	Genstart CAIRN for at skifte sprog.
+295	Gennemse præfiks
+296	%1 har ingen pfx-mappe endnu.
+297	Native (følg skrivebordet)
+298	Rediger eget tema…
+299	Eget tema
+300	Kan ikke oprette %1.
+301	Rediger farverne i\n%1\nog vælg så "Eget" i menuen Tema (vælg det igen for at genindlæse efter ændringer). En theme.json fra B.LAIR_QT virker også her.
+302	★ Favorit
+303	Hent covers
+304	Covers, som Steam ikke har i cachen på denne computer, kan hentes fra Steams billedserver (shared.steamstatic.com). Hver forespørgsel sender ét AppID; intet andet forlader denne computer. Covers gemmes i %1.
+305	Hent
+306	Ingen covers mangler.
+307	%n cover hentet. ‖ %n covers hentet.
+308	Henter covers… %n tilbage ‖ Henter covers… %n tilbage
+309	Skrifttype
+310	Skrivebordets skrifttype (%1, %2 pt)
+311	Denne skrifttype:
+312	 pt
+313	Skrivebordets skrifttype med fast bredde (%1)
+314	<b>Brugerflade</b>
+315	<b>Stier</b>
+316	<b>Forhåndsvisning</b>
+317	Cyberpunk 2077 · 79.0 GiB · 84 h · Proton 11.0-3<br><code style='font-family:"%1"'>/mnt/adata/SteamLibrary/steamapps/compatdata/1091500</code>
+318	Navne fundet: %1. Ikke længere på Steam: %2.
+319	Steams butik svarede ikke (%1); prøv igen senere.
+320	Flyt %1
+321	%1  (%2 ledig)
+322	Flyt
+323	Kan ikke flyttes: %1.
+324	Fra <code>%1</code> til <code>%2</code>:
+325	spilfiler
+326	Proton-præfiks (gemte spil, indstillinger)
+327	shader-cache
+328	workshop-indhold
+329	Samme filsystem: hver mappe omdøbes, det tager et øjeblik.
+330	Et andet filsystem: %1 kopieres, derefter slettes den gamle kopi. Spillet bliver, hvor det er, indtil alt er på plads.
+331	Et andet filsystem: alt kopieres, derefter slettes den gamle kopi. Spillet bliver, hvor det er, indtil alt er på plads.
+332	Steam finder spillet i dets nye bibliotek, næste gang det starter.
+333	<b>Steam kører.</b> Luk det først (Steam → Afslut): det har sin egen liste over, hvad der ligger hvor, og ville skrive den tilbage.
+334	Flyt til:
+335	Ikke flyttet
+336	%1 kører. Luk det først.
+337	Steam er startet i mellemtiden. Luk det først.
+338	Flytter %1…
+339	Flyttet
+340	%1 ligger nu i %2.
+341	Flytning ikke afsluttet
+342	Flytningen af et spil til et andet bibliotek stoppede halvvejs (%n flytning). Afslut nu? Steam skal være lukket. ‖ Flytningen af et spil til et andet bibliotek stoppede halvvejs (%n flytninger). Afslut nu? Steam skal være lukket.
+343	Luk Steam først, og scan så igen.
+344	Den afbrudte flytning er afsluttet.
+345	nu
+346	Indsamler…
+347	Intet efterladt. Hvert præfiks, hver cache og hver downloadmappe hører til et spil, der er her.
+348	Måler…
+349	efterladt %n sted: data fra spil, der er væk eller flyttet, caches, ufærdige downloads. ‖ efterladt %n steder: data fra spil, der er væk eller flyttet, caches, ufærdige downloads.
+350	Måler stadig…
+351	%1 af det (%n element) kan fjernes med det samme. Præfikser, der kan indeholde gemte spil, er op til dig. ‖ %1 af det (%n elementer) kan fjernes med det samme. Præfikser, der kan indeholde gemte spil, er op til dig.
+352	Yderligere %1 (ekstra kopier af spil) kan fjernes, når Steam er lukket.
+353	Ryd op i de sikre (%1)
+354	Gennemgå alle…
+355	Rester
+356	spil med gemte spil fundet på denne computer.
+357	%n af dem er aldrig blevet sikkerhedskopieret. ‖ %n af dem er aldrig blevet sikkerhedskopieret.
+358	Nyeste sikkerhedskopi: %1.
+359	Plus %n sikkerhedskopi lavet før en oprydning eller en gendannelse. ‖ Plus %n sikkerhedskopier lavet før en oprydning eller en gendannelse.
+360	Sikkerhedskopiér alle ændrede
+361	Hvert spil peger på et kompatibilitetsværktøj, der er installeret.
+362	%n spil starter ikke, som det er sat op: ‖ %n spil starter ikke, som de er sat op:
+363	Skift Proton…
+364	%1 ledig af %2
+365	Steam viser også %n biblioteksmappe, der ikke kan nås. Hvis disken er væk for altid, så fjern den under Steam → Indstillinger → Lager. ‖ Steam viser også %n biblioteksmapper, der ikke kan nås. Hvis diskene er væk for altid, så fjern dem under Steam → Indstillinger → Lager.
+366	Vis på kortet
+367	Diske
+368	Sikkerhedskopier af gemte spil
+369	Spilmonitor
+370	Vis alle værktøjer (kort, tabel, gendannelsespunkter, varianter, telemetri, log)
+371	%n spil i %1 biblioteker. ‖ %n spil i %1 biblioteker.
+372	Måler størrelser…
+373	Målinger
+374	hvert %1 s
+375	Hvor ofte der måles
+376	seneste %n min ‖ seneste %n min
+377	Skriv hver måling til en CSV-fil i %1
+378	Logge
+379	Alle målinger
+380	Læses fra /proc og /sys, NVIDIA-kort gennem NVML. En bærbars dedikerede GPU, der sover, vækkes ikke for at blive læst. FPS og billedtider kommer fra spil startet med <code>%1</code>; mens et kører, optages CPU- og GPU-målinger ved siden af dets billedtider og vises med dets session under Spil.
+381	FPS
+382	Billedtid
+383	ms
+384	1% low
+385	GPU-belastning
+386	%
+387	GPU-takt
+388	MHz
+389	GPU-temperatur
+390	°C
+391	GPU-effekt
+392	W
+393	VRAM
+394	GiB
+395	VRAM-takt
+396	GPU-blæser
+397	RPM
+398	CPU-belastning
+399	Mest belastede CPU-kerne
+400	CPU-takt
+401	CPU-temperatur
+402	RAM
+403	%1 (sover)
+404	Gemt i %1
+405	Kan ikke optage: %1
+406	<b>%1</b> optages%2
+407	<b>%1</b> kører · CPU og GPU optages · FPS kræver <code>%2</code>
+408	Intet spil optages. Start et med <code>%1</code> for at se dets FPS her.
+409	■  Stop  %1:%2
+410	●  Optag
+411	Spilmonitor slået til: hvert spil, du starter, optages, selv når CAIRN er lukket.
+412	Spil, du starter, optages, mens CAIRN er åbent. Slå spilmonitoren til (Oversigt eller Indstillinger) for altid at optage dem.
+413	Kun spil med optagede billedtider optages (Indstillinger).
+414	sover
+415	min %1 · gns. %2 · maks %3
+416	Steam-side
+417	Vælg et spil
+418	Vælg et spil i biblioteket for at spille det. Administrer viser, hvor dets filer ligger, og hvad man kan gøre med dem.
+419	%1 spillet
+420	Ikke spillet endnu
+421	sidst %1
+422	Kører
+423	Kører
+424	ikke-Steam-genvej
+425	Windows, gennem Proton
+426	sikkerhedskopieret %1
+427	aldrig sikkerhedskopieret
+428	automatisk
+429	manuelt
+430	%1, %2
+431	 · %1 FPS i gennemsnit, 1% low %2
+432	Seneste optagede kørsel
+433	Ikke startet
+434	Steam tog ikke imod anmodningen. Er det installeret?
+435	Bad Steam om at starte %1.
+436	%1 er et Windows-program, og hverken umu-run eller Wine er installeret.
+437	%1 kan ikke startes: det er ikke et program (eller ikke markeret som eksekverbart).
+438	%1 startet.
+439	%1 startet med %2.
+440	Præfiks for %1
+441	Tilbage
+442	Én mappe op
+443	Skriv en Windows-sti som C:\users\steamuser\Documents, og tryk Enter
+444	Søg her og nedenunder
+445	Ny mappe
+446	Kopiér filer hertil…
+447	Åbn i filhåndtering
+448	  (hele Linux-systemet, kun læsning her)
+449	Dokumenter
+450	My Games
+451	Gemte spil
+452	AppData\Roaming
+453	AppData\Local
+454	AppData\LocalLow
+455	Program Files
+456	Program Files (x86)
+457	Præfiksmappe (Linux)
+458	<small>%1</small>
+459	<small><b>Uden for præfikset</b> — du kan kigge, men ændringer er kun tilladt inden i det.<br>%1</small>
+460	<b>Ingen sådan mappe:</b> %1
+461	Ikke åbnet
+462	%1 er et Windows-program eller -script. CAIRN starter det ikke; start spillet fra Steam i stedet.
+463	Søger…
+464	Intet fundet.
+465	Stoppet efter 2000 resultater.
+466	Kopiér Windows-sti
+467	Kopiér Linux-sti
+468	Omdøb…
+469	Flyt til papirkurven…
+470	Ny mappe…
+471	Navn:
+472	Et mappenavn kan ikke indeholde / eller være "..".
+473	kunne ikke oprettes
+474	Kunne ikke oprette %1.
+475	Omdøb
+476	Nyt navn:
+477	Et navn kan ikke indeholde / eller være "..".
+478	Flyt %n element til papirkurven? Du kan gendanne det derfra. ‖ Flyt %n elementer til papirkurven? Du kan gendanne dem derfra.
+479	papirkurven afviste det
+480	Disse kunne ikke flyttes til papirkurven og blev efterladt, som de var:\n%1
+481	Kopiér filer til %1
+482	Kopiér filer hertil
+483	Ikke kopieret (en fil med det navn findes allerede her, eller kopieringen mislykkedes):\n%1
+484	Linux
+485	Proton*
+486	På utilgængelig disk
+487	ikke registreret
+488	Navn
+489	Detaljer
+490	Platform
+491	Spilfiler
+492	Præfiks
+493	Shader-cache
+494	Workshop
+495	Downloads
+496	I alt
+497	Spilletid
+498	Kører med
+499	Præfiks lavet af
+500	Favoritpræfiks
+501	Kompatibilitetsværktøj sat i Steam (config.vdf)
+502	Proton-version skrevet i præfikset ved sidste kørsel
+503	Nogle poster kunne ikke læses; den rigtige størrelse er større.
+504	Mappen findes, men er tom.
+505	Utilgængelige biblioteker
+506	vist af Steam, kan ikke nås nu
+507	 · %1 ledig af %2
+508	 · Steam viser %n app her ‖  · Steam viser %n apps her
+509	%1, subvolumen %2
+510	 · installeret i %1
+511	rest: 
+512	Der findes en Linux-version, men spillet er sat til at køre med Proton.
+513	Dette værktøj er sat for spillet, men er ikke installeret.
+514	Windows (Proton, Linux-version findes)
+515	reflink (deler blokke)
+516	reflink + kopi
+517	fuld kopi
+518	Fortsæt med at spille
+519	%1 spillet · sidst %2
+520	Gendan…
+521	Slet…
+522	Spil
+523	Gemt
+524	Etiket
+525	Metode
+526	Gemt i
+527	Et gendannelsespunkt er en kopi af ét Proton-præfiks (compatdata/&lt;AppID&gt;), aldrig spilfilerne. Opret et fra Kort eller Tabel: højreklik på et spil eller dets præfiks.
+528	Hvornår
+529	Handling
+530	Resultat
+531	Alle spil
+532	automatisk, før en gendannelse
+533	manuel
+534	Indholdets størrelse. Kopien deler blokke med præfikset, så den fylder kun lidt, indtil præfikset ændres.
+535	Indholdets størrelse; en fuld kopi fylder så meget.
+536	Opret gendannelsespunkt
+537	Gendan præfiks
+538	Fil i præfiks
+539	Navngiv spilfiler
+540	Ny spilvariant
+541	Skift spilvariant
+542	Omdøb spilvariant
+543	Slet spilvariant
+544	Afslut afbrudt skift
+545	Gendan gemte spil
+546	Slet sikkerhedskopi af gemte spil
+547	Fjern gammel sikkerhedskopi af gemte spil
+548	Slet gendannelsespunkt
+549	færdig
+550	mislykkedes
+551	Intet præfiks
+552	%1 har intet Proton-præfiks at gemme. Steam opretter et, første gang spillet kører med Proton.
+553	f.eks. før installation af mods
+554	Præfiks:
+555	Proton:
+556	Størrelse:
+557	%1<br><small>%2</small>
+558	Gemmes i:
+559	Reflink-kopi: hurtig, og den deler blokke med præfikset, så den kræver kun lidt ekstra plads i starten.
+560	Fuld kopi: dette filsystem kan ikke dele blokke, så kopien kræver lige så meget plads som præfikset.
+561	Ledigt der: %1.
+562	Metode:
+563	<b>Bemærk:</b> dette er en efterladt kopi, ikke det præfiks, Steam bruger nu.
+564	<b>Spillet kører</b> (%1). Filer kan ændre sig under kopieringen; lukker du spillet først, bliver kopien ren.
+565	Etiket:
+566	Opret
+567	Gemmer præfikset for %1…
+568	Gendannelsespunkt ikke oprettet
+569	Intet blev ændret i præfikset.\n\n%1
+570	Gemte %n fil (%1) med %2. ‖ Gemte %n filer (%1) med %2.
+571	%n speciel fil (sockets, pipes) blev sprunget over. ‖ %n specielle filer (sockets, pipes) blev sprunget over.
+572	Gendannelsespunkt oprettet
+573	Præfiks i brug
+574	Disse programmer bruger præfikset for %1. Luk spillet, og tjek igen.
+575	<p>Sæt præfikset for <b>%1</b> tilbage, som det var %2%3?</p>
+576	Præfiks: %1
+577	Det nuværende præfiks gemmes først som et automatisk gendannelsespunkt.
+578	Den gemte kopi forberedes ved siden af det.
+579	De to byttes om i ét trin, og den erstattede mappe slettes (indholdet bliver i det automatiske gendannelsespunkt).
+580	Kopien flyttes på plads; der er intet præfiks der nu.
+581	<b>Proton-versionerne er forskellige:</b> gendannelsespunktet blev lavet med %1, præfikset siger nu %2. Proton opgraderer et ældre præfiks, når spillet starter; et præfiks fra en nyere Proton starter måske ikke på en ældre.
+582	Steam kører. Det er fint, så længe spillet er lukket.
+583	Punktet blev gemt fra %1.
+584	Gendan
+585	Spillet blev startet i mellemtiden. Intet blev ændret.
+586	Gendanner præfikset for %1…
+587	Gendannelse mislykkedes
+588	Præfikset for %1 er tilbage til %2.
+589	Den tidligere tilstand gemmes som et automatisk gendannelsespunkt.
+590	Præfiks gendannet
+591	<p>Slet gendannelsespunktet for <b>%1</b> fra %2%3?</p><p>%4</p><p>Det kan ikke fortrydes. Selve præfikset røres ikke.</p>
+592	Ikke slettet
+593	i Proton-præfikset
+594	Steam Cloud-filer på denne computer
+595	gættet ud fra navnet — tjek det
+596	tilføjet af dig
+597	før en gendannelse
+598	før en oprydning
+599	manuel
+600	Filtrér spil
+601	Tilføj et spil…
+602	Et spil uden for Steam: giv det et navn og de mapper, dets gemte spil ligger i
+603	Fjern spil
+604	Indstillinger for sikkerhedskopi…
+605	Sikkerhedskopier
+606	Seneste sikkerhedskopi
+607	Auto
+608	Sikkerhedskopiér
+609	Mappe
+610	Fundet
+611	Tilføj mappe…
+612	Fjern mappe
+613	<b>Mapper med gemte spil</b>
+614	Lavet
+615	Note
+616	Filer
+617	Sikkerhedskopiér nu
+618	Gendan seneste
+619	Gendan valgte…
+620	Åbn
+621	<b>Sikkerhedskopier</b>
+622	Sikkerhedskopiér automatisk, når spillet lukker
+623	kendt placering af gemte spil (Ludusavi)
+624	Spillets program…
+625	Programmet (eller mappen) for et spil tilføjet manuelt, så CAIRN kan se, hvornår det kører, og sikkerhedskopiere dets gemte spil, når det lukker
+626	CAIRN tjekker én gang i minuttet, om spillet kører; når det stopper, sikkerhedskopieres de gemte spil, hvis de er ændret. Virker, mens CAIRN er åbent, eller altid med baggrundstjenesten slået til (Indstillinger for sikkerhedskopi).
+627	Starter spillet tilføjet manuelt: native eller et Windows-program gennem umu-run eller Wine
+628	Vælg et spil til venstre for at se, hvor dets gemte spil ligger, og dets sikkerhedskopier.
+629	Sikkerhedskopier er kopier, CAIRN selv gemmer, adskilt fra Steam Cloud. Fundne mapper er et udgangspunkt: marker det, der indeholder gemte spil, og tilføj mapper for spil, der gemmer andre steder.
+630	  (tilføjet af dig)
+631	  (kun sikkerhedskopier tilbage)
+632	Vælg et spil til venstre.
+633	Dette spil er ikke længere på denne computer; dets sikkerhedskopier nedenfor kan stadig gendannes, hvor de gemte spil lå.
+634	Tilføj de mapper, hvor dette spil gemmer.
+635	Ingen mapper med gemte spil fundet. Gemmer spillet andre steder (ofte et native Linux-spil eller et, der gemmer ved siden af sine filer), så tilføj mappen.
+636	Proton-præfiks: <code>%1</code>
+637	Vælg spillets program, så automatiske sikkerhedskopier ved, hvornår det lukker.
+638	Kørsel genkendes på <code>%1</code>.
+639	Præcise placeringer af gemte spil for over 20 000 spil kan hentes i Indstillinger for sikkerhedskopi.
+640	Sikkerhedskopier gemmes i <code>%1</code>.
+641	beholdt de nyeste %1
+642	Note (valgfri):
+643	Sikkerhedskopierer gemte spil for %1…
+644	Ingen ændringer
+645	De gemte spil er ikke ændret siden sikkerhedskopien fra %1. Lav en til alligevel?
+646	Sikkerhedskopiering mislykkedes
+647	Gemte spil for %1 sikkerhedskopieret: %n fil, %2. ‖ Gemte spil for %1 sikkerhedskopieret: %n filer, %2.
+648	kører spillets program
+649	Spillet kører
+650	%1 kører. Luk det, og tjek igen.
+651	<p>Sæt de gemte spil for <b>%1</b> tilbage, som de var %2?</p>
+652	Det, der ligger i disse mapper nu, sikkerhedskopieres først, så det kan fortrydes.
+653	Bruger spillet Steam Cloud, tilbyder Steam måske sin cloud-kopi ved næste start; vælg filerne på denne computer for at beholde de gendannede gemte spil.
+654	Gendanner gemte spil for %1…
+655	%1\n\nMapper, der allerede er sat tilbage: %2. Tilstanden før ligger i sikkerhedskopien markeret "før en gendannelse".
+656	Gemte spil gendannet
+657	De gemte spil for %1 er tilbage til %2.
+658	Slet sikkerhedskopi
+659	<p>Slet sikkerhedskopien af <b>%1</b> fra %2 (%3)?</p><p>Det kan ikke fortrydes. Selve de gemte spil røres ikke.</p>
+660	Mappe med gemte spil for %1
+661	Tilføj et spil
+662	Et spil uden for Steam (GOG, itch.io, Heroic, Lutris, emulatorer…).\n\nNavn:
+663	Programmet for %1
+664	Programmer (*.exe *.sh *.x86_64 *.AppImage *);;Alle filer (*)
+665	Fjern %1 fra listen? Dets sikkerhedskopier bliver i %2, og dets mapper med gemte spil røres ikke.
+666	Indstillinger for sikkerhedskopi
+667	Vælg…
+668	Hvor sikkerhedskopier gemmes
+669	alle
+670	Sikkerhedskopiér ændrede gemte spil, når CAIRN starter
+671	 t
+672	aldrig
+673	Opdater listen
+674	Hent listen (17 MB)
+675	En mappe på en anden disk holder gemte spil sikre, hvis denne disk svigter. På samme Btrfs-, XFS- eller ZFS-disk er sikkerhedskopier reflinks og fylder kun lidt. Sikkerhedskopier lavet før en gendannelse fjernes aldrig automatisk.
+676	Sikkerhedskopier gemmes i:
+677	Behold pr. spil:
+678	Også hver:
+679	<b>Hvor spil gemmer</b>
+680	En sikkerhedskopiering kører i baggrunden; prøv igen om lidt.
+681	Gemte spil: %1 sikkerhedskopieret, %2 uændrede, %3 uden mapper med gemte spil
+682	, %1 mislykkedes
+683	Sikkerhedskopiér alle
+684	Sikkerhedskopierer gemte spil…
+685	Gemte spil sikkerhedskopieres, når spillet lukker.
+686	Automatisk sikkerhedskopiering af gemte spil er slået fra for dette spil.
+687	Der kendes endnu ingen mapper med gemte spil for %1. Åbn fanen Gemte spil for at tilføje en.
+688	Gemte spil for %1 er ikke ændret siden %2; intet at gøre.
+689	%1 har ingen sikkerhedskopier af gemte spil endnu.
+690	Listen kommer fra <a href="https://github.com/mtkennerly/ludusavi-manifest">Ludusavi-manifestet</a>, bygget ud fra PCGamingWiki. Den hentes kun fra GitHub, når du beder om det.
+691	Præcise placeringer af gemte spil kendes for %1 spil (liste fra %2).
+692	Uden listen gættes mapper med gemte spil ud fra præfikset og spillets navn.
+693	Henter placeringer af gemte spil…
+694	Annuller
+695	Hentning mislykkedes
+696	Listen kunne ikke læses: %1
+697	Kan ikke skrive %1: %2
+698	Placeringer af gemte spil for %1 spil hentet.
+699	<b>Sikkerhedskopier af gemte spil</b>
+700	<b>Spilmonitor</b>
+701	Sikkerhedskopierer gemte spil for spil med automatisk sikkerhedskopi, når de lukker.
+702	Optager hvert spil, du starter: hvor længe det kørte, CPU, GPU og FPS, når billedtider er slået til. Vises under Telemetri → Spil.
+703	Kræver systemd eller OpenRC 0.60+. Uden dem skal du selv starte <code>%1</code> ved login.
+704	En %1-brugertjeneste: starter med dit login og kører, selv når CAIRN er lukket.
+705	Til · kører
+706	Til ved login · kører ikke nu
+707	Fra ved login · kører nu (startet manuelt)
+708	Fra
+709	Baggrundstjeneste
+710	%1 kunne ikke slås til: %2
+711	%1 kunne ikke slås fra: %2
+712	%1 er slået til.
+713	%1 er slået fra.
+714	Optag også billedtiderne for hvert spil, Steam starter
+715	Sætter %1 for hele sessionen i %2, så du ikke skal skrive det i hvert spils opstartsindstillinger. Kun programmer, Steam starter, optages. Virker efter næste login.
+716	Vis en notifikation, når tjenesten sikkerhedskopierer gemte spil
+717	Optag hvert spil, jeg starter (ikke kun spil med optagede billedtider)
+718	Vis en notifikation, når et spil kørte tydeligt langsommere end før
+719	Efter en kørsel med optagne frametider på 2 minutter eller mere: gennemsnitlig FPS faldet 15 % eller mere, eller 1%-low faldet 25 % eller mere, i forhold til kørslerne før.
+720	Billedtider for hvert spil
+721	%1 læses kun af systemd-sessioner. Føj disse linjer til din loginprofil (f.eks. ~/.profile, med export foran):\n\n%2
+722	Billedtider for hvert spil, Steam starter, optages efter næste login.
+723	Efter næste login optages billedtider igen kun for spil med %1.
+724	Spillet i alt
+725	Spil spillet
+726	Seneste to uger
+727	Optagede sessioner
+728	Kopierer %1. Indsæt det i spillets opstartsindstillinger i Steam (Egenskaber → Generelt); næste gang du spiller, optager CAIRN hvert billede.
+729	Ydelse
+730	Spil
+731	Find et spil
+732	<b>Billedtider:</b> CAIRNs billedoptager (et Vulkan-lag, libcairn_frames.so) er ikke installeret. Den følger med CAIRN-pakken.
+733	<b>Billedtider</b> optages af CAIRN selv for spil, hvis opstartsindstillinger i Steam indeholder <code>%1</code> (Egenskaber → Generelt). Hvert billede gemmes, så lows er præcise. Virker for Vulkan-spil og Proton-spil (DXVK, VKD3D-Proton); ikke for OpenGL-spil. %n session i <code>%2</code>. ‖ <b>Billedtider</b> optages af CAIRN selv for spil, hvis opstartsindstillinger i Steam indeholder <code>%1</code> (Egenskaber → Generelt). Hvert billede gemmes, så lows er præcise. Virker for Vulkan-spil og Proton-spil (DXVK, VKD3D-Proton); ikke for OpenGL-spil. %n sessioner i <code>%2</code>.
+734	%n billede ‖ %n billeder
+735	intet optaget endnu
+736	Mest spillet
+737	Mest spillet for nylig (2 uger)
+738	Højeste gennemsnitlige FPS
+739	Flest optagede kørsler
+740	Med optagede kørsler
+741	Spillet de seneste 2 uger
+742	top %1
+743	Slå deres navne op på Steam
+744	Spørger store.steampowered.com om navnet på hvert spil; kun AppID'erne sendes. Navnene gemmes på denne computer.
+745	Slår %n navn op… ‖ Slår %n navne op…
+746	Hvornår du sidst spillede
+747	Billedtider
+748	Slet denne kørsel
+749	Sletter de optagne logs for den valgte kørsel (frametider og CPU/GPU) for altid.
+750	Proton-versioner sammenlignet
+751	Sammenlign to kørsler
+752	Ryd op…
+753	Sletter optagne kørsler: ældre, ét spils eller dem alle.
+754	for altid
+755	i %n dag ‖ i %n dage
+756	Ældre kørsler slettes af sig selv: af spilmonitor-tjenesten (hver time) og når denne side åbnes. Optagelser lavet med Optag bliver.
+757	Behold optagne kørsler
+758	%n optaget log er ældre (%1) og slettes nu for altid. Fortsæt? ‖ %n optagne logs er ældre (%1) og slettes nu for altid. Fortsæt?
+759	Behold kørsler
+760	<b>Spilletid:</b> ingen localconfig.vdf med spilletid fundet.
+761	<b>Spilletid</b> for %1 fra <code>%2</code>, skrevet af Steam %3. Steam opdaterer den, mens det kører; minutter spillet offline eller andre steder kan mangle.
+762	AppID %1 (ikke længere på Steam)
+763	cirka %n dags spil ‖ cirka %n dages spil
+764	mest: %1
+765	%n spil, du har spillet, har ikke længere et navn i Steams filer (vist med AppID). ‖ %n spil, du har spillet, har ikke længere navne i Steams filer (vist med AppID).
+766	%1\n%2 spillet, sidst %3
+767	%1 · %2
+768	%1 · %2 · uden billedtider
+769	Ingen kørsler af %1 optaget endnu. Med baggrundstjenesten slået til optages hvert spil, du starter; billedtider kræver %2 i dets opstartsindstillinger i Steam eller indstillingen for alle spil.
+770	Vælg et spil ovenfor.
+771	Billedtiderne for denne kørsel blev ikke optaget: CAIRN så spillet køre og optog CPU og GPU nedenfor. For billedtider, sæt %1 i dets opstartsindstillinger i Steam, eller slå dem til for alle spil i Indstillinger.
+772	Kørte %1, fra %2.
+773	%1: ikke optaget
+774	%1 · gennemsnit %2 %3
+775	System under denne session · %1
+776	Proton ikke registreret
+777	%1 FPS · 1% low %2 · %n kørsel ‖ %1 FPS · 1% low %2 · %n kørsler
+778	%1: %2 spillet over %n optaget kørsel ‖ %1: %2 spillet over %n optagede kørsler
+779	Alle kørsler på %1
+780	%1 · %2 · %3
+781	B mod A
+782	Længde
+783	 min
+784	Gennemsnitlig FPS
+785	0,1% low
+786	Median billedtid
+787	 ms
+788	A og B er den samme kørsel.
+789	Begge kørsler brugte samme Proton; forskelle kommer fra scenen, indstillinger eller opdateringer.
+790	intet
+791	%1 i %n fil ‖ %1 i %n filer
+792	Ingen optagne kørsler ligger på disken.
+793	Optagne kørsler fylder <b>%1</b> på disken (%n fil). ‖ Optagne kørsler fylder <b>%1</b> på disken (%n filer).
+794	Ryd op i optagne kørsler
+795	Frametider og CPU/GPU-logs fra tidligere kørsler. Slettes for altid, ikke til papirkurven; Steams spilletid bliver.
+796	 dage
+797	Kørsler ældre end
+798	Hver kørsel af %1 (%2)
+799	Alt, også optagelser lavet med Optag (%1)
+800	%n fil kunne ikke slettes: ‖ %n filer kunne ikke slettes:
+801	Slettede %n fil, %1 frigjort. ‖ Slettede %n filer, %1 frigjort.
+802	Slet kørslen af %1 fra %2 (%3)? Dens logs slettes for altid.
+803	Kørsel slettet, %1 frigjort.
+804	Kørte langsommere end før sidst:
+805	gennemsnit %1 ms
+806	%1 FPS
+807	%n kørsel ‖ %n kørsler
+808	%1 spillet, sidst %2
+809	%n optaget kørsel ‖ %n optagede kørsler
+810	gennemsnitligt %1 FPS
+811	Spil (%1 af %2)
+812	Spil (%1)
+813	Kørslen fra %1 var langsommere end dem før:
+814	1% low %1 FPS
+815	Gennemsnit %1 FPS · 1% low %2 · 0,1% low %3 · %4
+816	Navngiv nuværende filer…
+817	Skift til…
+818	Variant
+819	Tilstand
+820	Oprettet
+821	Sidst aktiv indtil
+822	Steam-build
+823	Noter
+824	En variant er en hel kopi af spillets installationsmappe, f.eks. <i>Original</i> og <i>Moddet</i>. Den aktive ligger, hvor Steam forventer den; de andre venter i <code>&lt;library&gt;/.cairn/variants</code>. Et skift bytter to mapper i ét trin, så Steam altid ser en almindelig mappe. På Btrfs, XFS og ZFS deler kopierne uændrede blokke. Proton-præfikset er separat: brug gendannelsespunkter til det.
+825	<b>Spilvarianter:</b> %n, aktiv: %1. ‖ <b>Spilvarianter:</b> %n, aktiv: %1.
+826	Steam har opdateret spillet, siden denne variant blev aktiv.
+827	Intet installeret spil valgt.
+828	Spilmappe: <code>%1</code> · Steam-build nu: %2
+829	Ingen varianter endnu. Start med at navngive filerne i spilmappen nu (f.eks. <i>Original</i>); kopiér dem derefter som en anden variant, og skift til den, før du installerer mods.
+830	<b>Varianter er ikke mulige her:</b> %1.
+831	<b>Steam har opdateret spillet, siden "%1" blev aktiv</b> (build %2 → %3). Mods i den skal måske også opdateres.
+832	<b>Steam er optaget af dette spil</b> (%1). Skiftet venter, til det er færdigt.
+833	aktiv (i spilmappen)
+834	gemt væk
+835	ældre build end Steams (%1)
+836	deler blokke
+837	Kopiér aktive filer som ny variant…
+838	Steam er optaget af %1 (%2). Vent, til det er færdigt, og scan så igen.
+839	%1 kører. Luk spillet, og tjek igen.
+840	Navngiv nuværende filer
+841	Filerne i spilmappen bliver nu den første variant. Intet kopieres.\n\nNavn:
+842	Original
+843	Kopien er et reflink på %1: hurtig, og den fylder kun lidt ekstra, indtil filer ændres.
+844	%1 kan ikke dele blokke, så dette er en fuld kopi på cirka %2 (ledigt: %3).
+845	Ny variant
+846	Kopiér de aktive filer ("%1") som en ny variant. %2\n\nNavn:
+847	Moddet
+848	Kopierer %1…
+849	Ingen variant blev lavet; spilmappen er uændret.\n\n%1
+850	<p>Læg <b>%1</b> i spilmappen for %2, og gem <b>%3</b> væk?</p>
+851	<p>To mapper bytter plads i ét trin; intet kopieres eller slettes.</p>
+852	<p><b>Ældre filer:</b> "%1" var sidst aktiv ved Steam-build %2, Steam registrerer nu %3. Steam opdager det ikke, før det verificerer eller opdaterer spillet, og en opdatering ville så erstatte disse filer.</p>
+853	Skift variant
+854	Skift
+855	Omdøb variant
+856	Slet variant
+857	<p>Slet den gemte variant <b>%1</b> (%2)?</p><p><code>%3</code></p><p>Det kan ikke fortrydes. Spilmappen røres ikke.</p>
+858	%1 kørte langsommere end før
+859	Sikkerhedskopi af gemte spil mislykkedes
+860	Gemte spil sikkerhedskopieret
+861	%1: %2
+862	%1 svarede ikke
+863	kan ikke skrive %1: %2
+864	%1 mislykkedes
+865	Hverken systemd eller OpenRC kører her.
+866	kan ikke fjerne %1
+867	%1\n%n fil, %2 ‖ %1\n%n filer, %2
+868	%1 ligger på et andet filsystem; rører det ikke
+869	%1 er ikke en mappe
+870	nægter at slette %1: det ligger ikke i %2
+871	ukendt filsystem
+872	%1 på %2
+873	 (subvolumen %1)
+874	 (%1)
+875	config.vdf kan ikke læses: %1 (linje %2)
+876	config.vdf har ingen InstallConfigStore/Software/Valve/Steam-blok
+877	den redigerede config.vdf bestod ikke kontrollen; intet blev skrevet
+878	localconfig.vdf kan ikke læses: %1 (linje %2)
+879	kan ikke læse %1: %2
+880	localconfig.vdf har ingen UserLocalConfigStore/Software/Valve/Steam/apps-blok
+881	spillets post i localconfig.vdf er ikke en blok
+882	den ændrede localconfig.vdf bestod ikke kontrollen; intet blev skrevet
+883	Steam kører. Luk Steam først: den skriver localconfig.vdf igen, når den lukker, og ville fortryde ændringen.
+884	kan ikke oprette %1
+885	kan ikke gemme en kopi af localconfig.vdf i %1; intet blev skrevet
+886	kan ikke gemme en sikkerhedskopi af config.vdf i %1; intet blev skrevet
+887	flytning af %1 mislykkedes: %2
+888	hverken %1 eller dets kopi er der længere
+889	kan ikke skrive %1
+890	%1 (%2)
+891	spillet blev flyttet, men disse gamle mapper er der stadig: %1
+892	spillet er ikke installeret
+893	kun Steam-spil kan flyttes
+894	vælg et andet bibliotek
+895	%1 er ikke tilgængelig
+896	Steam er optaget af spillet, eller det kræver en opdatering (%1); lad Steam blive færdig først
+897	spillet har varianter, som ligger i dets bibliotek; slet dem, eller lad spillet blive, hvor det er
+898	%1 ligger ikke i bibliotekets steamapps-mappe
+899	%1 er et link; flyt det, det peger på, manuelt
+900	%1 er der allerede; ryd op i det først (det kan være en rest)
+901	spillets mappe blev ikke fundet
+902	%1 mangler
+903	målbiblioteket har allerede et manifest for dette spil
+904	ikke nok plads i %1: %2 kræves, %3 ledig
+905	en tidligere flytning af dette spil blev afbrudt; afslut den først
+906	kopiering af %1 mislykkedes: %2
+907	%1. Flytningen er halvt færdig; CAIRN tilbyder at afslutte den ved næste scanning.
+908	%1 kan ikke læses
+909	Ingen ProtonDB-data.
+910	For få rapporter på ProtonDB (%1, sikkerhed %2) til at sige noget.
+911	ProtonDB-spillere vurderer det til %1 (%2 rapporter, sikkerhed %3)
+912	; nyere rapporter hælder mod %1
+913	din datamappe ligger på samme filsystem som præfikset
+914	ved siden af biblioteket, så kopien bliver på præfiksets disk
+915	%1; den ufærdige kopi ligger stadig i %2 (%3)
+916	kan ikke skrive point.json: %1
+917	%1 ligner ikke et gendannelsespunkt
+918	kører med WINEPREFIX i dette præfiks
+919	blev startet af Steam for dette præfiks
+920	arbejder i en mappe i dette præfiks
+921	gendannelsespunktet har ingen datamappe: %1
+922	Før gendannelse af %1
+923	kunne ikke gemme det nuværende præfiks først, intet blev ændret: %1
+924	den ufærdige kopi ligger stadig i %1 (%2)
+925	kopiering af gendannelsespunktet mislykkedes, præfikset blev ikke ændret: %1
+926	den forberedte kopi ligger stadig i %1 (%2)
+927	ombytning af mapper mislykkedes, præfikset blev ikke ændret: %1
+928	det gamle præfiks ligger stadig i %1 (%2); det er også gemt som gendannelsespunkt %3
+929	det gendannede præfiks kunne ikke flyttes på plads: %1 (kopien ligger i %2)
+930	mappen findes ikke (disken er ikke monteret, eller biblioteket er fjernet)
+931	der er ingen steamapps-mappe i den
+932	ingen tilladelse til at læse steamapps
+933	Bibliotek utilgængeligt
+934	Et bibliotek, Steam viser, er utilgængeligt: %1. Steam viser %2 app(s) der.
+935	Kan ikke læse bibliotekslisten: %1 (linje %2)
+936	Kan ikke læse ikke-Steam-genveje: %1
+937	Kan ikke læse app-manifest: %1
+938	ingen AppState-blok
+939	App-manifestet har intet gyldigt AppID
+940	Dobbelt installation
+941	Forældet manifest: %1
+942	Manglende filer
+943	%1 er markeret som installeret, men dets mappe mangler.
+944	Uventet post
+945	Mappenavnet er ikke et AppID.
+946	Steams interne præfiks
+947	AppID 0 er et præfiks, Steam laver til sig selv; det hører ikke til noget spil.
+948	Ikke-Steam-spil tilføjet som genvej.
+949	Fjernet genvej
+950	, 
+951	%1 af %2: %3
+952	 Installeret i %1.
+953	Efterladte data
+954	Mappe i common/, som intet app-manifest gør krav på.
+955	%1 poster kunne ikke læses
+956	%1 mapper på et andet filsystem er ikke talt med
+957	målingen blev stoppet
+958	; 
+959	afinstalleret
+960	opdatering påkrævet
+961	installeret
+962	krypteret
+963	låst
+964	filer mangler
+965	kører
+966	filer beskadiget
+967	opdaterer
+968	opdatering sat på pause
+969	opdatering startet
+970	afinstallerer
+971	sikkerhedskopiering kører
+972	omkonfigurerer
+973	verificerer
+974	tilføjer filer
+975	reserverer plads
+976	downloader
+977	forbereder
+978	færdiggør
+979	opdatering stopper
+980	ukendt
+981	Proton-præfiks
+982	Workshop-indhold
+983	Ufærdig download
+984	ikke i det bibliotek, hvor appen er installeret; Steam bruger den ved siden af appen.
+985	spillet er ikke installeret i noget tilgængeligt bibliotek.
+986	ingen ikke-Steam-genvej har dette ID længere.
+987	intet app-manifest gør krav på denne mappe.
+988	en ekstra kopi; Steams biblioteksliste peger på en anden.
+989	Spil
+990	Værktøj
+991	Ikke-Steam
+992	Ukendt
+993	Installeret
+994	Ikke installeret
+995	Intet manifest
+996	Info
+997	Advarsel
+998	Fejl
+999	ikke en CAIRN-billedlog
+1000	loggen indeholder ingen billeder
+1001	%1 min
+1002	%1 t
+1003	%1 er ikke en variantfil, denne version forstår
+1004	Et skift til "%1" stoppede halvvejs og kunne ikke afsluttes: %2. Spilmappen indeholder allerede "%1". Intet andet kan ændres, før det er afsluttet; det prøves igen hver gang.
+1005	kunne ikke afslutte et afbrudt skift: %1
+1006	Et skift til "%1" blev afbrudt og er nu fuldført.
+1007	Et skift blev afbrudt, før det ændrede noget; intet blev ændret.
+1008	kunne ikke gemme det afsluttede skift: %1
+1009	spilmappen %1 findes ikke
+1010	et afbrudt skift skal afsluttes først
+1011	varianter er allerede sat op for dette spil
+1012	navngiv de nuværende filer først
+1013	ingen sådan variant
+1014	de gemte filer for denne variant mangler: %1
+1015	%1 findes allerede; kig i den, før du skifter
+1016	ombytning af mapper mislykkedes, intet blev ændret: %1
+1017	den aktive variant er selve spillet; skift til en anden først
+1018	kører et program fra spilmappen
+1019	arbejder i spilmappen
+1020	blev startet med en fil fra spilmappen
+1021	Steam Cloud-filer for konto %1
+1022	en anden sikkerhedskopiering eller gendannelse af disse gemte spil kører; prøv igen, når den er færdig
+1023	ingen mappe med gemte spil er valgt for dette spil
+1024	kan ikke skrive backup.json: %1
+1025	%1 ligner ikke en sikkerhedskopi af gemte spil
+1026	kunne ikke sikkerhedskopiere de nuværende gemte spil først, intet blev ændret: %1
+1027	%1 findes allerede, sikkert fra en afbrudt gendannelse. Kig i den, og fjern den manuelt.
+1028	kopiering af %1 tilbage mislykkedes: %2
+1029	ombytning af %1 mislykkedes: %2
+1030	den erstattede mappe ligger stadig i %1 (%2)
+1031	%1 kunne ikke flyttes på plads: %2
+1032	%1 er ikke denne kopis manifest; rører det ikke
+1033	%1 kunne ikke fjernes
+1034	Tomt Proton-præfiks.
+1035	Proton-præfiks, som Steam ikke længere bruger. Det kan indeholde gemte spil: de sikkerhedskopieres først.
+1036	Shader-cache, som Steam ikke længere bruger; den bygges igen, hvis spillet kommer tilbage.
+1037	Rest af en download eller opdatering, der ikke blev færdig her.
+1038	Workshop-elementer for et spil, der ikke er her; Steam henter dem igen efter behov.
+1039	Ekstra kopi af spillet; Steam bruger den i sin biblioteksliste. Dens gamle manifest fjernes også.
+1040	Tom spilmappe, som intet manifest gør krav på.
+1041	Spilmappe, som intet manifest gør krav på. Tjek den: det kan være et spil, der er kopieret ind manuelt.
+1042	%1 ligger ikke i en af Steams egne mapper; rører det ikke
+1043	papirkurven tog ikke imod %1 (en disk uden papirkursmappe?)
+1044	mappen er væk, men dens manifest er ikke: %1. Steam viser måske spillet der igen; fjern det manuelt, mens Steam er lukket.
+1045	automatisk, efter spillet lukkede
+1046	Hvilken Proton Steam valgte (compat_log)
+1047	Downloads og opdateringer (content_log)
+1048	Steams konsol (console-linux)
+1049	Spil startet og stoppet (gameprocess_log)
+1050	Shader-forkompilering (shader_log)
+1051	Steam Cloud (cloud_log)
+1052	gennemsnit %1 FPS, %2 i den %n kørsel før (%3) ‖ gennemsnit %1 FPS, %2 i de %n kørsler før (%3)
+1053	1%-low %1, var %2 (%3)
+1054	Den kørte med %1, før med %2.

@@ -790,6 +790,7 @@ void MainWindow::fillProblems()
             shown << &p;
     }
     m_problems->setSortingEnabled(false);
+    m_problems->clearSelection(); // rows move up: a kept selection would point at other problems
     m_problems->clearContents();
     m_problems->setRowCount(int(shown.size()));
     for (int i = 0; i < shown.size(); ++i) {

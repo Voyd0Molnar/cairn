@@ -469,6 +469,22 @@ zmienia oceny platformy.
   test `tst_launchopts`.
 - Strona Graj jest przewijana (QScrollArea).
 
+### 0.17.1 — poprawki po przeglądzie
+
+- **Opcje uruchamiania:** ponowne skanowanie nie kasuje niezapisanej edycji (te same konta → linia
+  zostaje); nieudany zapis (np. Steam właśnie wystartował) zostawia wpisany tekst zamiast go
+  wczytać od nowa; przed zapisem plik jest czytany ponownie i jeśli Steam zmienił opcje tej gry
+  od odczytu, CAIRN pyta, zanim je zastąpi. HDR włącza też natywny Wayland, a wyłączenie Waylanda
+  wyłącza HDR (Proton obsługuje HDR tylko ze sterownikiem Wayland). Konta: tylko foldery
+  `userdata/<liczba>` (bez `0` i innych). „Bez zmian” zamiast komunikatu z pustą ścieżką kopii.
+- **Spadki wydajności:** ostrzeżenie przy grze podaje datę uruchomienia, o które chodzi (krótkie
+  uruchomienia nie liczą się, więc „ostatnie” mogło być starsze); linia z listą gier pokazuje tylko
+  uruchomienia z ostatnich 14 dni.
+- **Sprzątanie logów:** wynik („Usunięto N plików, zwolniono X”, „Uruchomienie usunięte”) zostaje w
+  linii miejsca przez minutę, zamiast znikać przy ponownym wczytaniu uruchomień.
+- **Problemy:** po odrzuceniu zaznaczenie jest czyszczone — wiersze przesuwają się, więc stare
+  zaznaczenie wskazywałoby inne problemy (kolejne Odrzuć trafiłoby w nie).
+
 ## Poza zakresem
 
 - **Menedżer modów** (load order, `plugins.txt`, LOOT, BSA/BA2, FOMOD, SKSE/F4SE/NVSE,

@@ -429,6 +429,26 @@
             <translation>Noch nicht gespeichert.</translation>
         </message>
         <message>
+            <source>Steam changed this game's launch options since CAIRN read them:
+
+%1
+
+Replace them with yours?</source>
+            <translation>Steam hat die Startoptionen dieses Spiels geändert, seit CAIRN sie gelesen hat:
+
+%1
+
+Durch deine ersetzen?</translation>
+        </message>
+        <message>
+            <source>(none)</source>
+            <translation>(keine)</translation>
+        </message>
+        <message>
+            <source>Launch options unchanged.</source>
+            <translation>Startoptionen unverändert.</translation>
+        </message>
+        <message>
             <source>Launch options removed. A copy of the old settings: %1</source>
             <translation>Startoptionen entfernt. Eine Kopie der alten Einstellungen: %1</translation>
         </message>
@@ -3454,6 +3474,10 @@ Name:</translation>
             <source>AppID %1</source>
             <translation>AppID %1</translation>
         </message>
+        <message>
+            <source>The run of %1 was slower than the ones before:</source>
+            <translation>Der Lauf vom %1 war langsamer als die davor:</translation>
+        </message>
         <message numerus="yes">
             <source>%n frame(s)</source>
             <translation>
@@ -3577,10 +3601,6 @@ Name:</translation>
         <message>
             <source>Pick a game above.</source>
             <translation>Wähle oben ein Spiel.</translation>
-        </message>
-        <message>
-            <source>The last run was slower than before:</source>
-            <translation>Der letzte Lauf war langsamer als zuvor:</translation>
         </message>
         <message>
             <source>The frame times of this run were not recorded: CAIRN saw the game run and recorded the CPU and GPU below. For frame times, put %1 in its Steam Launch Options, or switch them on for every game in Settings.</source>
@@ -3767,6 +3787,10 @@ Name:</translation>
         <message>
             <source>Delete the run of %1 from %2 (%3)? Its logs are deleted for good.</source>
             <translation>Den Lauf von %1 vom %2 (%3) löschen? Seine Logs werden endgültig gelöscht.</translation>
+        </message>
+        <message>
+            <source>Run deleted, %1 freed.</source>
+            <translation>Lauf gelöscht, %1 frei geworden.</translation>
         </message>
         <message>
             <source>Ran slower than before last time:</source>
