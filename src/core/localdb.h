@@ -66,9 +66,20 @@ public:
     bool setAutoBackup(const QString &key, bool on);
 
     // Games added by hand (not in Steam at all).
-    QList<QPair<QString, QString>> customGames() const;   // key, name
-    QString addCustomGame(const QString &name);           // returns its key
+    struct CustomGame {
+        QString key;
+        QString name;
+        QString program;   // its program or folder, to tell when it runs; may be empty
+    };
+    QList<CustomGame> customGames() const;
+    QString addCustomGame(const QString &name, const QString &program = {});   // returns its key
+    bool setCustomGameProgram(const QString &key, const QString &program);
     bool removeCustomGame(const QString &key);
+
+    // Names of apps Steam's own files no longer name, looked up on Steam's store when asked.
+    // An empty name: the store does not know the app either (removed from Steam).
+    QHash<quint32, QString> appNames() const;
+    bool storeAppName(quint32 appid, const QString &name);
 
     bool storeProtonDb(quint32 appid, const QByteArray &json, const QDateTime &fetched);
     // Raw JSON and fetch time; empty json if never fetched.

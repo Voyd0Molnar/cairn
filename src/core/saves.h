@@ -16,6 +16,8 @@
 
 namespace slc {
 
+class SaveManifest;
+
 // A game whose saves can be backed up: a Steam game, a non-Steam shortcut,
 // or a game the user added by hand.
 struct SaveGame {
@@ -26,13 +28,14 @@ struct SaveGame {
     QString installDir;   // steamapps/common/<dir> folder name, for guessing native save folders
     bool custom = false;
     bool hasLinuxBuild = false;  // a folder named exactly like it is then most likely its native saves
+    bool backupsOnly = false;    // gone from this computer, only its backups are left
 };
 
-// One folder with saves in it.
+// One folder (or one file) with saves in it.
 struct SaveSource {
     QString path;
     QString label;        // how to show it, e.g. C:\users\steamuser\Saved Games\Hades
-    QString origin;       // "prefix", "steam-cloud", "suggested", "manual"
+    QString origin;       // "manifest", "prefix", "steam-cloud", "suggested", "manual"
     bool enabled = true;
 };
 
@@ -46,6 +49,26 @@ QString steamSaveKey(quint32 appid);       // steam-<appid> or shortcut-<appid>
 //    Switched on when the name matches exactly and the game has a Linux build;
 //    looser matches are offered switched off.
 QList<SaveSource> discoverSaveSources(const SaveGame &game, const QList<SteamRoot> &roots, const QString &home);
+
+// Where to look, and what is known about the game.
+struct SaveContext {
+    QList<SteamRoot> roots;
+    QString home;
+    QString xdgData;                        // empty: <home>/.local/share
+    QString xdgConfig;                      // empty: <home>/.config
+    QString installPath;                    // the game's folder, for <base>
+    const SaveManifest *manifest = nullptr; // Ludusavi's save locations, if downloaded
+};
+
+// As above, and when the manifest knows the game its exact save paths come
+// first (inside the prefix for Windows paths, in the home folder for Linux
+// ones). The guessed folders are then still offered, but switched off, and a
+// guess that holds a known save folder is dropped for the exact one.
+QList<SaveSource> discoverSaveSources(const SaveGame &game, const SaveContext &ctx);
+
+// Expands `pattern` (an absolute path with *, ? and ** in it) to what exists.
+// `caseless` matches names like Windows does, for paths inside a prefix.
+QStringList globPaths(const QString &pattern, bool caseless, int limit = 200);
 
 struct SaveBackup {
     struct Entry {

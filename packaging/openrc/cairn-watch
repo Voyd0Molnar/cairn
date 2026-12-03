@@ -1,0 +1,11 @@
+#!/sbin/openrc-run
+# OpenRC user service (OpenRC 0.60 or newer):
+#   rc-update --user add cairn-watch default && rc-service --user cairn-watch start
+
+description="CAIRN: back up game saves when a game closes"
+command="/usr/bin/cairn"
+command_args="--watch"
+command_background=true
+pidfile="${XDG_RUNTIME_DIR:-/tmp}/cairn-watch.pid"
+output_log="${XDG_STATE_HOME:-$HOME/.local/state}/cairn-watch.log"
+error_log="${output_log}"

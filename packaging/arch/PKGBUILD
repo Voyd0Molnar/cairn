@@ -2,13 +2,15 @@
 # Local Arch/CachyOS package for CAIRN.
 # Build with ./build.sh (it packs the working tree and runs makepkg).
 pkgname=cairn
-pkgver=0.9.1
+pkgver=0.13.0
 pkgrel=1
-pkgdesc="CAIRN: map of Steam libraries, Proton prefixes and caches across disks, with prefix restore points, game variants and save backups"
+pkgdesc="CAIRN: map of Steam libraries, Proton prefixes and caches across disks, with prefix restore points, game variants, save backups and frame time recording"
 arch=('x86_64')
 license=('MPL-2.0')
 depends=('qt6-base' 'qt6-svg' 'hicolor-icon-theme')
-makedepends=('cmake' 'ninja' 'qt6-tools')
+makedepends=('cmake' 'ninja' 'qt6-tools' 'vulkan-headers')
+optdepends=('libnotify: notifications from the background save service'
+            'vulkan-icd-loader: frame time recording (CAIRN_FRAMES=1 %command%)')
 source=("$pkgname-$pkgver.tar.gz")
 sha256sums=('SKIP')
 

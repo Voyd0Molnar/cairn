@@ -1,0 +1,836 @@
+0	-	Clean up leftovers
+1	-	Things Steam left behind: data of games that are gone or moved, caches and unfinished downloads. The safe ones are ticked. Prefixes that may hold saves are not ticked; if you tick one, its saves are backed up before it goes.
+2	-	What
+3	-	Size
+4	-	Why it can go
+5	-	Where
+6	-	Tick the safe ones
+7	-	Untick all
+8	-	Move to the trash (can be undone; space is freed when the trash is emptied)
+9	-	Delete for good (frees the space now; cannot be undone)
+10	-	Clean up
+11	-	Close
+12	-	Check again
+13	-	empty
+14	-	Close Steam first. 
+15	P	<b>Steam is running.</b> %n second copy(ies) of games (%1) go together with their old manifest, which Steam would write back. Close Steam (Steam → Exit), then check again.
+16	P	Ticked: %n item(s), %1 of %2
+17	-	Clean up %1
+18	P	<p>Move %n item(s) (%1) to the trash?</p>
+19	P	<p><b>Delete %n item(s) (%1) for good?</b> This cannot be undone.</p>
+20	P	<p>%n prefix(es) may hold saves; whatever saves are found in them are backed up first.</p>
+21	-	<p>Steam has started in the meantime: second copies of games are skipped until it is closed again.</p>
+22	-	Move to trash
+23	-	Delete
+24	-	Cleaning up…
+25	-	skipped: Steam is running
+26	-	skipped: in use by %1
+27	-	before cleaning up %1
+28	-	kept: its saves could not be backed up (%1)
+29	-	saves backed up to %1
+30	P	Moved %n item(s) to the trash (%1).
+31	P	Deleted %n item(s) (%1).
+32	P	%n item(s) were left as they are.
+33	-	Sort: Name
+34	-	Sort: Size on disk
+35	-	Sort: Playtime
+36	-	Cover size
+37	-	Get missing covers…
+38	-	Download covers Steam has not cached, from Steam's image server
+39	P	%n game(s)
+40	P	 · %n without a cover
+41	-	CAIRN
+42	-	Main
+43	-	Rescan
+44	-	Stop measuring
+45	-	Create restore point…
+46	-	Save a copy of the selected game's Proton prefix
+47	-	More
+48	-	Settings…
+49	-	Theme
+50	-	Font…
+51	-	Ask ProtonDB about all installed games
+52	-	Download missing covers
+53	-	Open CAIRN's data folder
+54	-	Filters
+55	-	Search name, AppID or path
+56	-	Everything
+57	-	Leftovers only
+58	-	Installed
+59	-	Not installed
+60	-	Favourite prefixes
+61	-	All platforms
+62	-	Linux native
+63	-	Windows (Proton)
+64	-	Native Linux builds or Windows builds that run through Proton
+65	-	Proton and runtimes
+66	-	Severity
+67	-	Kind
+68	-	Message
+69	-	Path
+70	-	Library
+71	-	Map
+72	-	Table
+73	-	Restore points
+74	-	Game variants
+75	-	Saves
+76	-	Telemetry
+77	-	Problems
+78	-	Log
+79	-	Right-click to choose columns
+80	-	Open folder
+81	-	Copy path
+82	-	Reading Steam's files…
+83	-	<p>Select a disk, library, game or folder to see where it lives.</p><p>Scanning only reads. Restore points are made and used only when you ask, and every change is listed in the Log tab.</p>
+84	-	Measuring %v/%m
+85	P	%n entries could not be read
+86	P	%n folder(s) on another filesystem not counted
+87	-	Size incomplete
+88	-	Size is incomplete: %1.
+89	-	All libraries
+90	-	All filesystems
+91	-	Problems (%1 · %2 need attention)
+92	-	Problems (%1)
+93	P	%n library(ies)
+94	-	 (%1 unavailable)
+95	P	 · %n installed game(s)
+96	-	 (%1 Linux native, %2 through Proton)
+97	-	 · %1 measured
+98	-	 · leftovers %1
+99	-	 · scanned %1
+100	-	Filesystem
+101	-	Mounted at
+102	-	Mount options
+103	-	Reflink copies (0.2)
+104	-	possible on this filesystem
+105	-	no — plain copies only
+106	-	<h3>Unavailable libraries</h3><p>Steam still lists these folders, but they cannot be read now. Usually a disk that is not mounted, or a library removed by hand.</p>
+107	-	Real path
+108	-	Listed by
+109	-	Status
+110	-	<b>unavailable</b>: %1
+111	-	Free space
+112	-	%1 of %2
+113	-	Apps Steam lists here
+114	-	AppID
+115	-	Installed in
+116	-	Steam state
+117	-	Build
+118	-	Size by manifest
+119	-	Last updated
+120	-	Last played
+121	-	missing
+122	-	Proton %1
+123	-	Leftover:
+124	-	empty folder
+125	-	%1 apparent
+126	-	<b>Playtime:</b> %1 (Steam's local record). 
+127	-	Telemetry…
+128	-	Remove prefix from favourites
+129	-	Add prefix to favourites
+130	-	Browse prefix (C:\)
+131	-	Variants…
+132	P	<p><b>Restore points:</b> %n, newest from %1 (see the Restore points tab).</p>
+133	-	<p><small>Sizes are blocks in use. On Btrfs, XFS and ZFS, blocks shared between copies (reflinks, snapshots) are counted in each copy.</small></p>
+134	-	Back up saves now
+135	-	Restore latest saves…
+136	-	Saves…
+137	-	Show restore points
+138	-	Browse prefix (C:\)…
+139	-	Show in Steam
+140	-	Show all tools
+141	-	Clean up leftovers…
+142	-	Overview
+143	-	Back up saves
+144	-	Restore latest saves
+145	-	Back up saves when the game closes
+146	-	Prefix restore point
+147	-	Proton version…
+148	-	Browse C:\
+149	P	%n game(s) installed
+150	-	 · %1 on disk
+151	-	 · %1 left behind
+152	P	<b>Frame times:</b> %n session(s) recorded, last %1 with %2 ms average. 
+153	-	Sizes are still being measured, so some items show no size yet. Continue anyway?
+154	-	Change Proton version…
+155	-	Ask ProtonDB
+156	-	Game variants…
+157	-	native
+158	-	%1 (default)
+159	-	Unreadable file
+160	-	Cannot read Steam's Proton settings: %1
+161	-	Wrong tool
+162	-	%1 has no Linux version but is set to run with %2, a Linux runtime, not Proton. Pick a Proton version for it.
+163	-	Proton missing
+164	-	%1 is set to run with %2, which is not installed. Steam may fall back to another version or refuse to start the game.
+165	-	Runs with:
+166	-	set for this game in Steam
+167	-	not installed
+168	-	native Linux version (no Proton unless you pick one)
+169	-	%1 <small>(Steam's default for all games)</small>
+170	-	Steam decides <small>(no setting found)</small>
+171	-	The prefix was last used by Proton %1.
+172	-	Change…
+173	-	ProtonDB: not asked yet. <a href='slc:protondb:%1'>Ask ProtonDB</a>
+174	-	ProtonDB is off. <a href='slc:settings'>Turn it on in Settings</a> to see what players report (sends the AppID to protondb.com).
+175	-	Fetched %1 from ProtonDB; it reports how players fared, not which version will work for you.
+176	-	Refresh
+177	-	Open on protondb.com
+178	-	Favourites
+179	-	Could not save: %1
+180	-	Change Proton version
+181	-	Game:
+182	-	Now:
+183	-	no setting for this game (Steam's default: %1)
+184	-	none
+185	-	No setting for this game (Steam decides)
+186	-	%1 (not installed)
+187	-	Run with:
+188	-	Change:
+189	-	<b>Steam is running.</b> Close Steam first: it rewrites config.vdf when it exits and would undo this change.
+190	-	A copy of config.vdf is saved to %1 first. Only this game's entry changes.
+191	-	Apply
+192	-	(none)
+193	-	(removed)
+194	-	<b>Steam is still running.</b> Close it (Steam → Exit), then check again.
+195	-	Steam is closed. A copy of config.vdf is saved to %1 first.
+196	-	backup: %1
+197	-	Proton not changed
+198	-	Proton changed
+199	-	%1 will run with %2 the next time Steam starts it.%3
+200	-	Steam's choice
+201	-	Previous config.vdf: %1
+202	-	ProtonDB
+203	-	Could not reach ProtonDB: %1
+204	P	Asking ProtonDB… %n left
+205	-	Settings
+206	-	Ask ProtonDB about games
+207	-	Only when you ask (per game, or for all installed games). Each request sends the game's AppID to protondb.com; nothing else leaves this computer. Answers are kept locally with their date.
+208	-	Download missing covers from Steam's image server
+209	-	Most covers come from Steam's own cache on this computer. Only covers missing there are downloaded, when you ask, and only the AppID is sent.
+210	-	Same as the desktop
+211	-	Language:
+212	-	<small>A new language shows after CAIRN is restarted.</small>
+213	-	<b>Background service</b>
+214	-	Restart CAIRN to switch the language.
+215	-	Browse prefix
+216	-	%1 has no pfx folder yet.
+217	-	Native (follow the desktop)
+218	-	Edit custom theme…
+219	-	Custom theme
+220	-	Cannot create %1.
+221	-	Edit the colours in\n%1\nthen pick "Custom" in the Theme menu (pick it again to reload after changes). A theme.json from B.LAIR_QT works here too.
+222	-	★ Favourite
+223	-	Download covers
+224	-	Covers Steam has not cached on this computer can be fetched from Steam's image server (shared.steamstatic.com). Each request sends one AppID; nothing else leaves this computer. Covers are kept in %1.
+225	-	Download
+226	-	No covers missing.
+227	P	Downloaded %n cover(s).
+228	P	Downloading covers… %n left
+229	-	Font
+230	-	Desktop font (%1, %2 pt)
+231	-	This font:
+232	-	 pt
+233	-	Desktop fixed-width font (%1)
+234	-	<b>Interface</b>
+235	-	<b>Paths</b>
+236	-	<b>Preview</b>
+237	-	Cyberpunk 2077 · 79.0 GiB · 84 h · Proton 11.0-3<br><code style='font-family:"%1"'>/mnt/adata/SteamLibrary/steamapps/compatdata/1091500</code>
+238	-	Names found: %1. Not on Steam any more: %2.
+239	-	Steam's store did not answer (%1); try again later.
+240	-	now
+241	-	Collecting…
+242	-	Nothing left behind. Every prefix, cache and download folder belongs to a game that is here.
+243	-	Measuring…
+244	P	left behind in %n place(s): data of games that are gone or moved, caches, unfinished downloads.
+245	-	Still measuring…
+246	P	%1 of it (%n item(s)) is safe to remove right away. Prefixes that may hold saves are left for you to decide.
+247	-	Another %1 (second copies of games) can go once Steam is closed.
+248	-	Clean up the safe ones (%1)
+249	-	Review all…
+250	-	Leftovers
+251	-	games with saves found on this computer.
+252	P	%n of them have never been backed up.
+253	-	Newest backup: %1.
+254	P	Plus %n safety copy(ies) made before a cleanup or a restore.
+255	-	Back up all changed
+256	-	Every game points at a compatibility tool that is installed.
+257	P	%n game(s) will not start as set up:
+258	-	Change Proton…
+259	-	Proton
+260	-	%1 free of %2
+261	P	Steam also lists %n library folder(s) that cannot be reached. If those disks are gone for good, remove them in Steam → Settings → Storage.
+262	-	Show on the map
+263	-	Disks
+264	-	Save backups
+265	-	Game monitor
+266	-	Show all tools (map, table, restore points, variants, telemetry, log)
+267	P	%n game(s) in %1 libraries.
+268	-	Measuring sizes…
+269	-	Metrics
+270	-	every %1 s
+271	-	How often to sample
+272	P	last %n min
+273	-	Write every sample to a CSV file in %1
+274	-	Logs
+275	-	All metrics
+276	-	Read from /proc and /sys, NVIDIA cards through NVML. A laptop's discrete GPU that is asleep is not woken up to be read. FPS and frame times come from games started with <code>%1</code>; while one runs, CPU and GPU metrics are recorded next to its frame times and shown with its session under Games.
+277	-	FPS
+278	-	Frame time
+279	-	ms
+280	-	1% low
+281	-	GPU utilization
+282	-	%
+283	-	GPU clock
+284	-	MHz
+285	-	GPU temperature
+286	-	°C
+287	-	GPU power
+288	-	W
+289	-	VRAM
+290	-	GiB
+291	-	VRAM clock
+292	-	GPU fan
+293	-	RPM
+294	-	CPU utilization
+295	-	Busiest CPU core
+296	-	CPU clock
+297	-	CPU temperature
+298	-	RAM
+299	-	%1 (asleep)
+300	-	Saved to %1
+301	-	Cannot record: %1
+302	-	<b>%1</b> is being recorded%2
+303	-	No game is being recorded. Start one with <code>%1</code> to see its FPS here.
+304	-	■  Stop  %1:%2
+305	-	●  Record
+306	-	Game monitor on: every game you start is recorded, even with CAIRN closed.
+307	-	Games you start are recorded while CAIRN is open. Switch the game monitor on (Overview or Settings) to record them always.
+308	-	Only games with recorded frame times are recorded (Settings).
+309	-	asleep
+310	-	min %1 · avg %2 · max %3
+311	-	Prefix of %1
+312	-	Back
+313	-	Up one folder
+314	-	Type a Windows path such as C:\users\steamuser\Documents and press Enter
+315	-	Search here and below
+316	-	New folder
+317	-	Copy files here…
+318	-	Open in file manager
+319	-	  (whole Linux system, read-only here)
+320	-	Documents
+321	-	My Games
+322	-	Saved Games
+323	-	AppData\Roaming
+324	-	AppData\Local
+325	-	AppData\LocalLow
+326	-	Program Files
+327	-	Program Files (x86)
+328	-	Prefix folder (Linux)
+329	-	<small>%1</small>
+330	-	<small><b>Outside the prefix</b> — you can look, but changes are only allowed inside it.<br>%1</small>
+331	-	<b>No such folder:</b> %1
+332	-	Not opened
+333	-	%1 is a Windows program or script. CAIRN does not start it; run the game from Steam instead.
+334	-	Searching…
+335	-	Nothing found.
+336	-	Stopped after 2000 results.
+337	-	Copy Windows path
+338	-	Copy Linux path
+339	-	Rename…
+340	-	Move to trash…
+341	-	New folder…
+342	-	Name:
+343	-	A folder name cannot contain / or be "..".
+344	-	could not create
+345	-	Could not create %1.
+346	-	Rename
+347	-	New name:
+348	-	A name cannot contain / or be "..".
+349	P	Move %n item(s) to the trash? You can restore them from there.
+350	-	the trash refused it
+351	-	These could not be moved to the trash and were left as they are:\n%1
+352	-	Copy files into %1
+353	-	Copy files here
+354	-	Not copied (a file with that name is already here, or copying failed):\n%1
+355	-	Linux
+356	-	Proton*
+357	-	On unavailable disk
+358	-	not recorded
+359	-	Name
+360	-	Details
+361	-	Platform
+362	-	Game files
+363	-	Prefix
+364	-	Shader cache
+365	-	Workshop
+366	-	Downloads
+367	-	Total
+368	-	Playtime
+369	-	Runs with
+370	-	Prefix made by
+371	-	Favourite prefix
+372	-	Compatibility tool set in Steam (config.vdf)
+373	-	Proton version written in the prefix by its last run
+374	-	Some entries could not be read; the real size is larger.
+375	-	The folder exists but holds nothing.
+376	-	Unavailable libraries
+377	-	listed by Steam, not reachable now
+378	-	 · %1 free of %2
+379	P	 · Steam lists %n app(s) here
+380	-	%1, subvolume %2
+381	-	 · installed in %1
+382	-	leftover: 
+383	-	A Linux version exists, but this game is set to run with Proton.
+384	-	This tool is set for the game but is not installed.
+385	-	Windows (Proton, Linux build exists)
+386	-	reflink (shares blocks)
+387	-	reflink + copy
+388	-	full copy
+389	-	Restore…
+390	-	Delete…
+391	-	Game
+392	-	Saved
+393	-	Label
+394	-	Method
+395	-	Stored in
+396	-	A restore point is a copy of one Proton prefix (compatdata/&lt;AppID&gt;), never the game files. Create one from the Map or Table: right-click a game or its prefix.
+397	-	When
+398	-	Action
+399	-	Result
+400	-	All games
+401	-	AppID %1
+402	-	automatic, before a restore
+403	-	manual
+404	-	Contents size. The copy shares blocks with the prefix, so it takes little real space until the prefix changes.
+405	-	Contents size; a full copy takes this much space.
+406	-	Create restore point
+407	-	Restore prefix
+408	-	File in prefix
+409	-	Name game files
+410	-	New game variant
+411	-	Switch game variant
+412	-	Rename game variant
+413	-	Delete game variant
+414	-	Finish interrupted switch
+415	-	Restore saves
+416	-	Delete save backup
+417	-	Remove old save backup
+418	-	Delete restore point
+419	-	done
+420	-	failed
+421	-	No prefix
+422	-	%1 has no Proton prefix to save. Steam creates one the first time the game runs with Proton.
+423	-	e.g. before installing mods
+424	-	Prefix:
+425	-	Proton:
+426	-	Size:
+427	-	%1<br><small>%2</small>
+428	-	Saved to:
+429	-	Reflink copy: quick, and it shares blocks with the prefix, so it needs little extra space at first.
+430	-	Full copy: this filesystem cannot share blocks, so the copy needs as much space as the prefix.
+431	-	Free there: %1.
+432	-	Method:
+433	-	<b>Note:</b> this is a leftover copy, not the prefix Steam uses now.
+434	-	<b>The game is running</b> (%1). Files may change while they are copied; closing the game first gives a clean copy.
+435	-	Label:
+436	-	Create
+437	-	Saving the prefix of %1…
+438	-	Restore point not created
+439	-	Nothing was changed in the prefix.\n\n%1
+440	P	Saved %n file(s) (%1) with %2.
+441	P	%n special file(s) (sockets, pipes) were skipped.
+442	-	Restore point created
+443	-	Prefix in use
+444	-	These programs use the prefix of %1. Close the game, then check again.
+445	-	<p>Put back the prefix of <b>%1</b> as it was on %2%3?</p>
+446	-	Prefix: %1
+447	-	The current prefix is saved first as an automatic restore point.
+448	-	The saved copy is prepared next to it.
+449	-	The two are swapped in one step, and the replaced folder is deleted (its contents stay in the automatic restore point).
+450	-	The copy is moved into place; there is no prefix there now.
+451	-	<b>Proton versions differ:</b> the restore point was made with %1, the prefix now says %2. Proton upgrades an older prefix when the game starts; a prefix from a newer Proton may not start on an older one.
+452	-	Steam is running. That is fine as long as the game is closed.
+453	-	The point was saved from %1.
+454	-	Restore
+455	-	The game started in the meantime. Nothing was changed.
+456	-	Restoring the prefix of %1…
+457	-	Restore failed
+458	-	The prefix of %1 is back to %2.
+459	-	The previous state is kept as an automatic restore point.
+460	-	Prefix restored
+461	-	<p>Delete the restore point of <b>%1</b> from %2%3?</p><p>%4</p><p>This cannot be undone. The prefix itself is not touched.</p>
+462	-	Not deleted
+463	-	in the Proton prefix
+464	-	Steam Cloud files on this computer
+465	-	guessed from the name — check it
+466	-	added by you
+467	-	automatic
+468	-	before a restore
+469	-	before a cleanup
+470	-	SavesPanel|manual
+471	-	Filter games
+472	-	Add a game…
+473	-	A game outside Steam: give it a name and the folders its saves are in
+474	-	Remove game
+475	-	Backup options…
+476	-	Backups
+477	-	Last backup
+478	-	Auto
+479	-	Back up
+480	-	Folder
+481	-	Found
+482	-	Add folder…
+483	-	Remove folder
+484	-	<b>Save folders</b>
+485	-	Made
+486	-	Note
+487	-	Files
+488	-	Back up now
+489	-	Restore latest
+490	-	Restore selected…
+491	-	Open
+492	-	<b>Backups</b>
+493	-	Back up automatically when the game closes
+494	-	known save location (Ludusavi)
+495	-	Game's program…
+496	-	The program (or folder) of a game added by hand, so CAIRN can tell when it runs and back its saves up when it closes
+497	-	CAIRN looks once a minute whether the game runs; when it stops, the saves are backed up if they changed. Works while CAIRN is open, or always with the background service on (Backup options).
+498	-	Pick a game on the left to see where its saves are and its backups.
+499	-	Backups are copies CAIRN keeps itself, apart from Steam Cloud. Found folders are a starting point: tick what holds the saves, and add folders for games that keep them elsewhere.
+500	-	  (added by you)
+501	-	  (only backups left)
+502	-	Select a game on the left.
+503	-	This game is no longer on this computer; its backups below can still be restored to where the saves were.
+504	-	Add the folders where this game keeps its saves.
+505	-	No save folders found. If the game keeps saves elsewhere (often a native Linux game or one that saves next to its files), add the folder.
+506	-	Proton prefix: <code>%1</code>
+507	-	Pick the game's program so automatic backups know when it closes.
+508	-	Running is told by <code>%1</code>.
+509	-	Exact save locations for over 20 000 games can be downloaded in Backup options.
+510	-	Backups go to <code>%1</code>.
+511	-	kept the newest %1
+512	-	Note (optional):
+513	-	Backing up the saves of %1…
+514	-	No changes
+515	-	The saves have not changed since the backup of %1. Make another one anyway?
+516	-	Backup failed
+517	P	Saves of %1 backed up: %n file(s), %2.
+518	-	Game running
+519	-	%1 is running. Close it, then check again.
+520	-	<p>Put the saves of <b>%1</b> back as they were on %2?</p>
+521	-	What is in these folders now is backed up first, so this can be undone.
+522	-	If the game uses Steam Cloud, Steam may offer its cloud copy at the next start; pick the files on this computer to keep the restored saves.
+523	-	Restoring the saves of %1…
+524	-	%1\n\nFolders already put back: %2. The state before is in the backup marked "before a restore".
+525	-	Saves restored
+526	-	The saves of %1 are back to %2.
+527	-	Delete backup
+528	-	<p>Delete the backup of <b>%1</b> from %2 (%3)?</p><p>This cannot be undone. The saves themselves are not touched.</p>
+529	-	Folder with the saves of %1
+530	-	Add a game
+531	-	A game outside Steam (GOG, itch.io, Heroic, Lutris, emulators…).\n\nName:
+532	-	The program of %1
+533	-	Programs (*.exe *.sh *.x86_64 *.AppImage *);;All files (*)
+534	-	Remove %1 from this list? Its backups stay in %2 and its save folders are not touched.
+535	-	Backup options
+536	-	Choose…
+537	-	Where backups go
+538	-	all
+539	-	Back up changed saves when CAIRN starts
+540	-	 h
+541	-	never
+542	-	Update the list
+543	-	Download the list (17 MB)
+544	-	A folder on another disk keeps saves safe if this one fails. On the same Btrfs, XFS or ZFS disk backups are reflinks and take little space. Backups made before a restore are never removed automatically.
+545	-	Backups go to:
+546	-	Keep per game:
+547	-	Also every:
+548	-	<b>Where games keep their saves</b>
+549	-	Saves: %1 backed up, %2 unchanged, %3 with no save folders
+550	-	, %1 failed
+551	-	Back up all
+552	-	Backing up saves…
+553	-	Saves will be backed up when the game closes.
+554	-	Automatic save backups are off for this game.
+555	-	No save folders are known for %1 yet. Open the Saves tab to add one.
+556	-	Saves of %1 have not changed since %2; nothing to do.
+557	-	%1 has no save backups yet.
+558	-	The list comes from the <a href="https://github.com/mtkennerly/ludusavi-manifest">Ludusavi manifest</a>, built from PCGamingWiki. It is downloaded only when you ask, from GitHub.
+559	-	Exact save locations are known for %1 games (list from %2).
+560	-	Without the list, save folders are guessed from the prefix and the game's name.
+561	-	Downloading save locations…
+562	-	Cancel
+563	-	Download failed
+564	-	The list could not be read: %1
+565	-	Cannot write %1: %2
+566	-	Save locations for %1 games downloaded.
+567	-	<b>Save backups</b>
+568	-	<b>Game monitor</b>
+569	-	Backs up the saves of games set to back up automatically, when they close.
+570	-	Records every game you start: how long it ran, CPU, GPU, and FPS when frame times are on. Shown in Telemetry → Games.
+571	-	Needs systemd or OpenRC 0.60+. Without them, start <code>%1</code> at login yourself.
+572	-	A %1 user service: starts with your login and runs with CAIRN closed.
+573	-	On · running
+574	-	On at login · not running now
+575	-	Off at login · running now (started by hand)
+576	-	Off
+577	-	Background service
+578	-	%1 could not be switched on: %2
+579	-	%1 could not be switched off: %2
+580	-	%1 is on.
+581	-	%1 is off.
+582	-	Also record the frame times of every game Steam starts
+583	-	Sets %1 for your whole login session in %2, so you do not have to put it in each game's Launch Options. Only programs Steam starts are recorded. Takes effect after you log in again.
+584	-	Show a notification when the service backs saves up
+585	-	Record every game I start (not only games whose frame times are recorded)
+586	-	Frame times of every game
+587	-	%1 is only read by systemd sessions. Add these lines to your login profile (for example ~/.profile, with export in front):\n\n%2
+588	-	Frame times of every game Steam starts will be recorded after you log in again.
+589	-	Frame times are recorded only for games with %1 again, after you log in again.
+590	-	Played in total
+591	-	Games played
+592	-	Last two weeks
+593	-	Recorded sessions
+594	-	Copy launch option
+595	-	Copies %1. Paste it into the game's Launch Options in Steam (Properties → General); the next time you play, CAIRN records every frame.
+596	-	Performance
+597	-	Games
+598	-	Find a game
+599	-	<b>Frame times:</b> CAIRN's frame recorder (a Vulkan layer, libcairn_frames.so) is not installed. It comes with the CAIRN package.
+600	P	<b>Frame times</b> are recorded by CAIRN itself for games whose Steam Launch Options hold <code>%1</code> (Properties → General). Every frame is kept, so the lows are exact. Works for Vulkan games and Proton games (DXVK, VKD3D-Proton); not for OpenGL ones. %n session(s) in <code>%2</code>.
+601	P	%n frame(s)
+602	-	none recorded yet
+603	-	Most played
+604	-	Most played lately (2 weeks)
+605	-	Highest average FPS
+606	-	Most recorded runs
+607	-	With recorded runs
+608	-	Played in the last 2 weeks
+609	-	top %1
+610	-	Look up their names on Steam
+611	-	Asks store.steampowered.com for the name of each; only the AppIDs are sent. The names are kept on this computer.
+612	P	Looking up %n name(s)…
+613	-	When you last played
+614	-	Frame times
+615	-	<b>Playtime:</b> no localconfig.vdf with playtime found.
+616	-	<b>Playtime</b> of %1 from <code>%2</code>, written by Steam %3. Steam updates it while it runs; minutes played offline or elsewhere may be missing.
+617	-	AppID %1 (no longer on Steam)
+618	P	about %n day(s) of play
+619	-	most: %1
+620	P	%n game(s) you played are not named in Steam's files any more (shown by AppID).
+621	-	%1\n%2 played, last %3
+622	-	%1 · %2
+623	-	%1 · %2 · no frame times
+624	-	No runs of %1 recorded yet. With the background service on, every game you start is recorded; frame times need %2 in its Steam Launch Options, or the setting for every game in Settings.
+625	-	Pick a game above.
+626	-	The frame times of this run were not recorded: CAIRN saw the game run and recorded the CPU and GPU below. For frame times, put %1 in its Steam Launch Options, or switch them on for every game in Settings.
+627	-	Ran %1, from %2.
+628	-	%1: not recorded
+629	-	%1 · average %2 %3
+630	-	System during this session · %1
+631	-	average %1 ms
+632	-	%1 FPS
+633	P	%n run(s)
+634	-	%1 played, last %2
+635	P	%n recorded run(s)
+636	-	average %1 FPS
+637	-	Games (%1 of %2)
+638	-	Games (%1)
+639	-	1% low %1 FPS
+640	-	Average %1 FPS · 1% low %2 · 0.1% low %3 · %4
+641	-	Name current files…
+642	-	Switch to…
+643	-	Variant
+644	-	State
+645	-	Created
+646	-	Last live until
+647	-	Steam build
+648	-	Notes
+649	-	A variant is a whole copy of the game's install folder, e.g. <i>Original</i> and <i>Modded</i>. The live one sits where Steam expects it; the others wait in <code>&lt;library&gt;/.cairn/variants</code>. Switching swaps two folders in one step, so Steam always sees a plain folder. On Btrfs, XFS and ZFS the copies share unchanged blocks. The Proton prefix is separate: use restore points for it.
+650	P	<b>Game variants:</b> %n, live: %1.
+651	-	Steam has updated the game since this variant went live.
+652	-	No installed game selected.
+653	-	Game folder: <code>%1</code> · Steam build now: %2
+654	-	No variants yet. Start by naming the files in the game folder now (for example <i>Original</i>); then copy them as a second variant and switch to it before installing mods.
+655	-	<b>Variants are not possible here:</b> %1.
+656	-	<b>Steam has updated the game since "%1" went live</b> (build %2 → %3). Mods in it may need updating too.
+657	-	<b>Steam is busy with this game</b> (%1). Switching waits until it is done.
+658	-	live (in the game folder)
+659	-	stored
+660	-	older build than Steam's (%1)
+661	-	shares blocks
+662	-	Copy live files as new variant…
+663	-	Steam is busy with %1 (%2). Wait until it is done, then rescan.
+664	-	%1 is running. Close the game, then check again.
+665	-	Name current files
+666	-	The files in the game folder now become the first variant. Nothing is copied.\n\nName:
+667	-	Original
+668	-	The copy is a reflink on %1: quick, and it takes little extra space until files change.
+669	-	%1 cannot share blocks, so this is a full copy of about %2 (free: %3).
+670	-	New variant
+671	-	Copy the live files ("%1") as a new variant. %2\n\nName:
+672	-	Modded
+673	-	Copying %1…
+674	-	No variant was made; the game folder is unchanged.\n\n%1
+675	-	<p>Put <b>%1</b> in the game folder of %2 and store <b>%3</b>?</p>
+676	-	<p>Two folders swap places in one step; nothing is copied or deleted.</p>
+677	-	<p><b>Older files:</b> "%1" was last live at Steam build %2, Steam now records %3. Steam will not notice until it verifies or updates the game, and an update would then replace these files.</p>
+678	-	Switch variant
+679	-	Switch
+680	-	Rename variant
+681	-	Delete variant
+682	-	<p>Delete the stored variant <b>%1</b> (%2)?</p><p><code>%3</code></p><p>This cannot be undone. The game folder is not touched.</p>
+683	-	Save backup failed
+684	-	Saves backed up
+685	-	%1: %2
+686	-	%1 did not answer
+687	-	cannot write %1: %2
+688	-	%1 failed
+689	-	Neither systemd nor OpenRC runs here.
+690	-	cannot remove %1
+691	P	%1\n%n file(s), %2
+692	-	%1 is on another filesystem; not touching it
+693	-	%1 is not a folder
+694	-	refusing to delete %1: it is not inside %2
+695	-	unknown filesystem
+696	-	%1 on %2
+697	-	 (subvol %1)
+698	-	 (%1)
+699	-	config.vdf cannot be read: %1 (line %2)
+700	-	config.vdf has no InstallConfigStore/Software/Valve/Steam block
+701	-	the edited config.vdf did not check out; nothing was written
+702	-	cannot read %1: %2
+703	-	cannot create %1
+704	-	cannot save a backup of config.vdf to %1; nothing was written
+705	-	No ProtonDB data.
+706	-	Too few reports on ProtonDB (%1, confidence %2) to say anything.
+707	-	ProtonDB players rate it %1 (%2 reports, %3 confidence)
+708	-	; recent reports lean %1
+709	-	your data folder is on the same filesystem as the prefix
+710	-	next to the library, so the copy stays on the prefix's disk
+711	-	%1; the unfinished copy is still at %2 (%3)
+712	-	cannot write point.json: %1
+713	-	%1 does not look like a restore point
+714	-	runs with WINEPREFIX in this prefix
+715	-	was started by Steam for this prefix
+716	-	works in a folder inside this prefix
+717	-	the restore point has no data folder: %1
+718	-	Before restoring %1
+719	-	could not save the current prefix first, nothing was changed: %1
+720	-	the unfinished copy is still at %1 (%2)
+721	-	copying the restore point failed, the prefix was not changed: %1
+722	-	the prepared copy is still at %1 (%2)
+723	-	swapping folders failed, the prefix was not changed: %1
+724	-	the old prefix is still at %1 (%2); it is also saved as restore point %3
+725	-	moving the restored prefix into place failed: %1 (the copy is at %2)
+726	-	the folder does not exist (disk not mounted, or the library was removed)
+727	-	there is no steamapps folder in it
+728	-	no permission to read steamapps
+729	-	Library unavailable
+730	-	Library listed by Steam is unavailable: %1. Steam lists %2 app(s) there.
+731	-	Cannot read library list: %1 (line %2)
+732	-	Cannot read non-Steam shortcuts: %1
+733	-	Cannot read app manifest: %1
+734	-	no AppState block
+735	-	App manifest has no valid appid
+736	-	Duplicate install
+737	-	Stale manifest: %1
+738	-	Missing files
+739	-	%1 is marked installed but its folder is missing.
+740	-	Unexpected entry
+741	-	Folder name is not an AppID.
+742	-	Steam internal prefix
+743	-	AppID 0 is a prefix Steam creates for itself; it belongs to no game.
+744	-	Non-Steam game added as a shortcut.
+745	-	Removed shortcut
+746	-	, 
+747	-	%1 of %2: %3
+748	-	 Installed in %1.
+749	-	Leftover data
+750	-	Folder in common/ that no app manifest claims.
+751	-	%1 entries could not be read
+752	-	%1 folder(s) on another filesystem not counted
+753	-	measuring was stopped
+754	-	; 
+755	-	uninstalled
+756	-	update required
+757	-	installed
+758	-	encrypted
+759	-	locked
+760	-	files missing
+761	-	running
+762	-	files corrupt
+763	-	updating
+764	-	update paused
+765	-	update started
+766	-	uninstalling
+767	-	backup running
+768	-	reconfiguring
+769	-	validating
+770	-	adding files
+771	-	preallocating
+772	-	downloading
+773	-	staging
+774	-	committing
+775	-	update stopping
+776	-	unknown
+777	-	Proton prefix
+778	-	Workshop content
+779	-	Unfinished download
+780	-	not in the library where the app is installed; Steam uses the one next to the app.
+781	-	the game is not installed in any available library.
+782	-	no non-Steam shortcut has this ID any more.
+783	-	no app manifest claims this folder.
+784	-	a second copy; Steam's library list points to another one.
+785	-	slc|Game
+786	-	Tool
+787	-	Non-Steam
+788	-	Steam
+789	-	slc|Unknown
+790	-	slc|Installed
+791	-	slc|Not installed
+792	-	No manifest
+793	-	Info
+794	-	Warning
+795	-	Error
+796	-	not a CAIRN frame log
+797	-	the log has no frames
+798	-	%1 min
+799	-	%1 h
+800	-	%1 is not a variants file this version understands
+801	-	could not finish an interrupted switch: %1
+802	-	A switch to "%1" was interrupted and has been completed.
+803	-	A switch was interrupted before it changed anything; nothing was changed.
+804	-	the game folder %1 does not exist
+805	-	variants are already set up for this game
+806	-	name the current files first
+807	-	no such variant
+808	-	the stored files of this variant are missing: %1
+809	-	%1 already exists; look inside before switching
+810	-	swapping folders failed, nothing was changed: %1
+811	-	the live variant is the game itself; switch to another one first
+812	-	runs a program from the game folder
+813	-	works in the game folder
+814	-	was started with a file from the game folder
+815	-	Steam Cloud files of account %1
+816	-	no save folder is selected for this game
+817	-	cannot write backup.json: %1
+818	-	%1 does not look like a save backup
+819	-	could not back up the current saves first, nothing was changed: %1
+820	-	%1 already exists, probably from an interrupted restore. Look inside and remove it by hand.
+821	-	copying %1 back failed: %2
+822	-	swapping %1 failed: %2
+823	-	the replaced folder is still at %1 (%2)
+824	-	moving %1 into place failed: %2
+825	-	Empty Proton prefix.
+826	-	Proton prefix Steam no longer uses. It may hold saves: they are backed up first.
+827	-	Shader cache Steam no longer uses; it is rebuilt if the game comes back.
+828	-	Leftover of a download or update that did not finish here.
+829	-	Workshop items of a game that is not here; Steam downloads them again if needed.
+830	-	Second copy of the game; Steam uses the one in its library list. Its old manifest goes too.
+831	-	Empty game folder no manifest claims.
+832	-	Game folder no manifest claims. Check it: it may be a game copied in by hand.
+833	-	%1 is not in one of Steam's own folders; not touching it
+834	-	the trash did not take %1 (a disk without a trash folder?)
+835	-	automatic, after the game closed

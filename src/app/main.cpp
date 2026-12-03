@@ -10,6 +10,7 @@
 #include "report.h"
 #include "restore.h"
 #include "localdb.h"
+#include "watchmain.h"
 
 #include <QApplication>
 #include <QCommandLineParser>
@@ -29,7 +30,8 @@ int main(int argc, char *argv[])
     for (int i = 1; i < argc; ++i) {
         const QByteArray a(argv[i]);
         if (a == "--report" || a == "--json" || a == "--help" || a == "-h" || a == "--version" || a == "-v"
-            || a == "--list-restore-points" || a.startsWith("--create-restore-point"))
+            || a == "--list-restore-points" || a.startsWith("--create-restore-point") || a == "--watch" || a == "--monitor"
+            || a == "--list-saves")
             cli = true;
     }
     std::unique_ptr<QCoreApplication> app(cli ? new QCoreApplication(argc, argv) : new QApplication(argc, argv));
@@ -58,8 +60,37 @@ int main(int argc, char *argv[])
                                          QStringLiteral("appid"));
     const QCommandLineOption label(QStringLiteral("label"), QStringLiteral("Label for --create-restore-point."),
                                    QStringLiteral("text"));
-    p.addOptions({report, json, noSizes, root, listPoints, createPoint, label});
+    const QCommandLineOption watch(QStringLiteral("watch"),
+                                   QStringLiteral("Run without a window: back up saves of games with automatic backups "
+                                                  "when they close. For the cairn-watch user service."));
+    const QCommandLineOption monitorOpt(QStringLiteral("monitor"),
+                                        QStringLiteral("Run without a window: record every game run (time, CPU, GPU, FPS) "
+                                                       "for Telemetry. For the cairn-monitor user service."));
+    const QCommandLineOption listSavesOpt(QStringLiteral("list-saves"),
+                                          QStringLiteral("List games and the save folders CAIRN would back up, and exit."));
+    const QCommandLineOption manifestOpt(QStringLiteral("save-manifest"),
+                                         QStringLiteral("With --list-saves: use this Ludusavi manifest file."),
+                                         QStringLiteral("file"));
+    p.addOptions({report, json, noSizes, root, listPoints, createPoint, label, watch, monitorOpt, listSavesOpt, manifestOpt});
     p.process(*app);
+
+    // Language: the saved choice, or the desktop's. English needs no file.
+    {
+        const QString lang = QSettings().value(QStringLiteral("ui/language")).toString();
+        const QLocale locale = lang.isEmpty() ? QLocale::system() : QLocale(lang);
+        auto *own = new QTranslator(app.get());
+        if (own->load(locale, QStringLiteral("cairn"), QStringLiteral("_"), QStringLiteral(":/i18n")))
+            QCoreApplication::installTranslator(own);
+        auto *qt = new QTranslator(app.get()); // Qt's own dialogs: OK, Cancel, file pickers
+        if (qt->load(locale, QStringLiteral("qtbase"), QStringLiteral("_"), QLibraryInfo::path(QLibraryInfo::TranslationsPath)))
+            QCoreApplication::installTranslator(qt);
+    }
+    if (p.isSet(watch))
+        return runWatch(p.values(root));
+    if (p.isSet(monitorOpt))
+        return runMonitor();
+    if (p.isSet(listSavesOpt))
+        return listSaves(p.values(root), p.value(manifestOpt));
 
     if (cli) {
         ScanOptions opt;
@@ -135,16 +166,6 @@ int main(int argc, char *argv[])
         std::fwrite(out.constData(), 1, size_t(out.size()), stdout);
         return 0;
     }
-
-    // Language: the saved choice, or the desktop's. English needs no file.
-    const QString lang = QSettings().value(QStringLiteral("ui/language")).toString();
-    const QLocale locale = lang.isEmpty() ? QLocale::system() : QLocale(lang);
-    auto *own = new QTranslator(app.get());
-    if (own->load(locale, QStringLiteral("cairn"), QStringLiteral("_"), QStringLiteral(":/i18n")))
-        QCoreApplication::installTranslator(own);
-    auto *qt = new QTranslator(app.get()); // Qt's own dialogs: OK, Cancel, file pickers
-    if (qt->load(locale, QStringLiteral("qtbase"), QStringLiteral("_"), QLibraryInfo::path(QLibraryInfo::TranslationsPath)))
-        QCoreApplication::installTranslator(qt);
 
     Theme::init();
     MainWindow w(p.values(root));

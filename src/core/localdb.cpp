@@ -44,6 +44,8 @@ bool LocalDb::open(const QString &path)
     QSqlDatabase db = QSqlDatabase::contains(m_connection) ? QSqlDatabase::database(m_connection, false)
                                                            : QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), m_connection);
     db.setDatabaseName(path);
+    // The GUI and the background service share this file.
+    db.setConnectOptions(QStringLiteral("QSQLITE_BUSY_TIMEOUT=5000"));
     if (!db.open()) {
         m_error = db.lastError().text();
         return false;
@@ -63,10 +65,14 @@ bool LocalDb::open(const QString &path)
                                   " enabled INTEGER NOT NULL, PRIMARY KEY (key, path))"))
         || !q.exec(QStringLiteral("CREATE TABLE IF NOT EXISTS custom_games ("
                                   " key TEXT PRIMARY KEY, name TEXT NOT NULL, added TEXT NOT NULL)"))
-        || !q.exec(QStringLiteral("CREATE TABLE IF NOT EXISTS save_auto (key TEXT PRIMARY KEY)"))) {
+        || !q.exec(QStringLiteral("CREATE TABLE IF NOT EXISTS save_auto (key TEXT PRIMARY KEY)"))
+        || !q.exec(QStringLiteral("CREATE TABLE IF NOT EXISTS app_names ("
+                                  " appid INTEGER PRIMARY KEY, name TEXT NOT NULL, fetched TEXT NOT NULL)"))) {
         m_error = q.lastError().text();
         return false;
     }
+    // 0.10: custom games remember their program. Fails harmlessly once the column is there.
+    q.exec(QStringLiteral("ALTER TABLE custom_games ADD COLUMN program TEXT"));
     return true;
 }
 
@@ -274,35 +280,52 @@ bool LocalDb::setAutoBackup(const QString &key, bool on)
     return true;
 }
 
-QList<QPair<QString, QString>> LocalDb::customGames() const
+QList<LocalDb::CustomGame> LocalDb::customGames() const
 {
-    QList<QPair<QString, QString>> out;
+    QList<CustomGame> out;
     QSqlDatabase db = QSqlDatabase::database(m_connection, false);
     if (!db.isOpen())
         return out;
     QSqlQuery q(db);
-    if (q.exec(QStringLiteral("SELECT key, name FROM custom_games ORDER BY name")))
+    if (q.exec(QStringLiteral("SELECT key, name, program FROM custom_games ORDER BY name")))
         while (q.next())
-            out.append({q.value(0).toString(), q.value(1).toString()});
+            out.append({q.value(0).toString(), q.value(1).toString(), q.value(2).toString()});
     return out;
 }
 
-QString LocalDb::addCustomGame(const QString &name)
+QString LocalDb::addCustomGame(const QString &name, const QString &program)
 {
     QSqlDatabase db = QSqlDatabase::database(m_connection, false);
     if (!db.isOpen())
         return {};
     const QString key = QStringLiteral("custom-") + QUuid::createUuid().toString(QUuid::Id128).left(12);
     QSqlQuery q(db);
-    q.prepare(QStringLiteral("INSERT INTO custom_games (key, name, added) VALUES (?, ?, ?)"));
+    q.prepare(QStringLiteral("INSERT INTO custom_games (key, name, added, program) VALUES (?, ?, ?, ?)"));
     q.addBindValue(key);
     q.addBindValue(name);
     q.addBindValue(QDateTime::currentDateTime().toString(Qt::ISODate));
+    q.addBindValue(program);
     if (!q.exec()) {
         m_error = q.lastError().text();
         return {};
     }
     return key;
+}
+
+bool LocalDb::setCustomGameProgram(const QString &key, const QString &program)
+{
+    QSqlDatabase db = QSqlDatabase::database(m_connection, false);
+    if (!db.isOpen())
+        return false;
+    QSqlQuery q(db);
+    q.prepare(QStringLiteral("UPDATE custom_games SET program = ? WHERE key = ?"));
+    q.addBindValue(program);
+    q.addBindValue(key);
+    if (!q.exec()) {
+        m_error = q.lastError().text();
+        return false;
+    }
+    return true;
 }
 
 bool LocalDb::removeCustomGame(const QString &key)
@@ -318,6 +341,36 @@ bool LocalDb::removeCustomGame(const QString &key)
     q.prepare(QStringLiteral("DELETE FROM save_sources WHERE key = ?"));
     q.addBindValue(key);
     return q.exec();
+}
+
+QHash<quint32, QString> LocalDb::appNames() const
+{
+    QHash<quint32, QString> out;
+    QSqlDatabase db = QSqlDatabase::database(m_connection, false);
+    if (!db.isOpen())
+        return out;
+    QSqlQuery q(db);
+    if (q.exec(QStringLiteral("SELECT appid, name FROM app_names")))
+        while (q.next())
+            out.insert(q.value(0).toUInt(), q.value(1).toString());
+    return out;
+}
+
+bool LocalDb::storeAppName(quint32 appid, const QString &name)
+{
+    QSqlDatabase db = QSqlDatabase::database(m_connection, false);
+    if (!db.isOpen())
+        return false;
+    QSqlQuery q(db);
+    q.prepare(QStringLiteral("INSERT OR REPLACE INTO app_names (appid, name, fetched) VALUES (?, ?, ?)"));
+    q.addBindValue(qint64(appid));
+    q.addBindValue(name);
+    q.addBindValue(QDateTime::currentDateTime().toString(Qt::ISODate));
+    if (!q.exec()) {
+        m_error = q.lastError().text();
+        return false;
+    }
+    return true;
 }
 
 } // namespace slc

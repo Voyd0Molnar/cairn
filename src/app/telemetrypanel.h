@@ -7,62 +7,115 @@
 
 #pragma once
 
-#include "scanner.h"
+#include "mapmodel.h"
 #include "telemetry.h"
+#include "watcher.h"
 
+#include <QHash>
+#include <QSet>
+#include <QImage>
 #include <QWidget>
 
 class BarChart;
 class Histogram;
 class LineChart;
+class PerformancePanel;
+class QButtonGroup;
 class QComboBox;
 class QLabel;
-class QPushButton;
-class QTableWidget;
+class QLineEdit;
+class QStackedWidget;
 class StatTile;
 class TimelineChart;
 
-// The "Telemetry" tab: Steam's own playtime per game and MangoHud sessions,
-// each with where the numbers come from. Shows nothing it cannot back up.
+// The "Telemetry" tab, in two pages: Performance (live CPU, GPU and FPS) and
+// Games (Steam's playtime, and every game run CAIRN recorded: frame times and
+// the CPU and GPU while it ran). Follows the app's theme.
 class TelemetryPanel : public QWidget {
     Q_OBJECT
 public:
     explicit TelemetryPanel(QWidget *parent = nullptr);
 
     void setData(const slc::ScanResult *scan, const QList<slc::Playtime> &playtime,
-                 const QList<slc::LogSource> &sources, const QList<slc::Session> &sessions);
+                 const QList<slc::Session> &sessions);
+    void setPlatforms(const QHash<quint32, Platform> &platforms) { m_platforms = platforms; }
+    void setWatchGames(const QList<slc::WatchGame> &games);
+    // Apps the store does not know either (looked up, removed from Steam).
+    void setGone(const QSet<quint32> &gone) { m_gone = gone; }
+    // Names were added to the scan's appNames: draw again.
+    void refreshNames();
+    // Opens the Games page on this game.
     void showApp(quint32 appid);
+    // Fewer cards and words in the simple view; everything stays one click away.
+    void setSimple(bool simple);
 
     // Summed over Steam users on this machine.
     qint64 minutesFor(quint32 appid) const;
     QList<slc::Session> sessionsFor(quint32 appid) const;
 
+signals:
+    // The user asked to look these up on Steam's store.
+    void lookUpNames(const QList<quint32> &appids);
+
+protected:
+    void changeEvent(QEvent *e) override;
+
 private:
-    void fillGames();
-    void fillSessions(quint32 appid, bool unassigned);
-    void fillCharts();
+    struct GameRow {
+        quint32 appid = 0;
+        QString name;
+        bool named = true;       // false: Steam's files have no name for it
+        qint64 minutes = 0;
+        qint64 twoWeeks = 0;
+        QDateTime last;
+        int runs = 0;            // recorded runs (with or without frames)
+        double avgFps = -1;      // over runs with frames, weighted by length
+        bool installed = false;
+    };
+    void restyle();
+    void buildRows();
+    void fillTiles();
+    void fillGameChart();
+    void fillTimeline();
     void focusGame(quint32 appid);
     void showSession(int index);
     QString nameOf(quint32 appid) const;
+    QImage coverOf(quint32 appid);
 
+    PerformancePanel *m_perf = nullptr;
+    QStackedWidget *m_stack = nullptr;
+    QButtonGroup *m_pages = nullptr;
+    QWidget *m_nav = nullptr;
     const slc::ScanResult *m_scan = nullptr;
     QList<slc::Playtime> m_playtime;
-    QList<slc::LogSource> m_sources;
     QList<slc::Session> m_sessions;
-    QLabel *m_sourceLabel = nullptr;
-    QTableWidget *m_games = nullptr;
-    QTableWidget *m_sessionTable = nullptr;
-    QLabel *m_sessionTitle = nullptr;
+    QHash<quint32, Platform> m_platforms;
+    QSet<quint32> m_gone;
+    QList<GameRow> m_rows;
+    QHash<quint32, QImage> m_covers;
+    quint32 m_focus = 0;
+    bool m_simple = false;
 
+    QLabel *m_sourceLabel = nullptr;
     StatTile *m_tTotal = nullptr, *m_tGames = nullptr, *m_tRecent = nullptr, *m_tSessions = nullptr;
+    QLineEdit *m_search = nullptr;
+    QComboBox *m_sort = nullptr;
+    QComboBox *m_filter = nullptr;
+    QComboBox *m_count = nullptr;
+    QLabel *m_gamesTitle = nullptr;
+    QWidget *m_namesBar = nullptr;
+    QLabel *m_namesText = nullptr;
+    class QPushButton *m_namesButton = nullptr;
     BarChart *m_top = nullptr;
+    QLabel *m_timelineTitle = nullptr;
     TimelineChart *m_timeline = nullptr;
     QLabel *m_focusTitle = nullptr;
     QComboBox *m_sessionPick = nullptr;
     LineChart *m_frametime = nullptr;
     Histogram *m_fpsHist = nullptr;
     QLabel *m_sessionStats = nullptr;
-    QWidget *m_tables = nullptr;
-    QPushButton *m_tablesBtn = nullptr;
+    QWidget *m_sysBox = nullptr;          // CPU/GPU during the session, when recorded
+    QLabel *m_sysTitle = nullptr;
+    QList<LineChart *> m_sysCharts;
     QList<slc::Session> m_focusSessions;
 };

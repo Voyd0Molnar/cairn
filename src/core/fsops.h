@@ -35,7 +35,8 @@ using CopyProgress = std::function<void(qint64 files, qint64 bytes)>;
 // Copies the directory tree `src` to `dst` (which must not exist yet) on the
 // same machine: modes and times kept, symlinks copied as symlinks (never
 // followed), hardlinks kept. Each file is cloned with FICLONE when the
-// filesystem can, and copied otherwise. On failure or cancel `dst` may be left
+// filesystem can, and copied otherwise. A regular file `src` is copied as one
+// file. On failure or cancel `dst` may be left
 // half-written; the caller removes it.
 CopyResult copyTree(const QString &src, const QString &dst, const std::atomic_bool *cancel = nullptr,
                     const CopyProgress &progress = {});

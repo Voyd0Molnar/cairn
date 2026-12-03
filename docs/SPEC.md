@@ -230,6 +230,98 @@ zmienia oceny platformy.
   „Kopiuj zapisy po zamknięciu gry”, Zapisy…; przejścia do ukrytych zakładek pokazują je.
 - Pakiet nie wymienia już MangoHud w zależnościach.
 
+### 0.10 — usługa w tle, znane miejsca zapisów, własny pomiar klatek
+
+- **Usługa w tle:** `cairn --watch` bez okna robi to, co zakładka Zapisy przy otwartym oknie:
+  raz na minutę sprawdza gry z automatyczną kopią i kopiuje zapisy po ich zamknięciu, plus
+  kopia co N godzin. Jednostka systemd (`cairn-watch.service`, użytkownika) i skrypt OpenRC
+  (`/etc/user/init.d/cairn-watch`, OpenRC 0.60+); przełącznik w Opcjach kopii. Tylko jeden
+  obserwator naraz (QLockFile w `$XDG_RUNTIME_DIR`); okno ustępuje, gdy usługa działa.
+  Powiadomienia przez `notify-send` (wyłączalne). Baza SQLite ma busy_timeout, bo dzielą ją
+  dwa procesy.
+- **Gry dodane ręcznie** mają program (lub folder): uruchomienie rozpoznawane po
+  `/proc/*/exe`, pierwszym argumencie (także ścieżce Windows z Wine) i `comm`.
+- **Manifest Ludusavi** (z PCGamingWiki, ~22 700 gier z zapisami) pobierany tylko na żądanie
+  do `~/.local/share/cairn/ludusavi-manifest.yaml`; własny parser podzbioru YAML (~0,2 s).
+  Rozwijane `<base>`, `<home>`, `<win*>`, `<xdg*>`, `<root>`, `<storeUserId>`; filtry `when`
+  (os, store); glob `*`, `?`, `**`, w prefiksie bez rozróżniania wielkości liter. Znane miejsca
+  idą pierwsze; zgadywane foldery zostają, ale wyłączone, a zgadywany folder zawierający znane
+  miejsce znika. Folder z tagiem config zawierający folder save nie ukrywa go (Skyrim).
+  `<folder>/*.sav` staje się folderem; pliki obok plików gry zostają pojedynczo; nigdy cały
+  folder gry. Źródłem zapisu może być pojedynczy plik (kopia, odcisk, przywracanie).
+- Kopie „przed sprzątaniem” i „przed przywróceniem” nie liczą się w Przeglądzie jako kopie
+  zapisów; gry, po których zostały tylko kopie, są dalej w zakładce Zapisy.
+- `cairn --list-saves [--save-manifest plik]`: lista gier i folderów, które poszłyby do kopii.
+- **MangoHud usunięty.** Własna warstwa Vulkan `VK_LAYER_CAIRN_frames` (`libcairn_frames.so`,
+  implicit, włączana tylko przez `CAIRN_FRAMES=1`): przy każdym `vkQueuePresentKHR` zapisuje
+  czas od poprzedniej klatki do `~/.local/state/cairn/frames/<appid>_<program>_<czas>_<pid>.csv`
+  (AppID z `SteamAppId`). Każda klatka, więc 1% i 0,1% low są dokładne; wykres dostaje
+  najwolniejszą klatkę z każdego odcinka. Sesje krótsze niż 10 s (launchery) pomijane.
+  Działa dla Vulkan, DXVK i VKD3D-Proton; nie dla OpenGL ani gier 32-bitowych.
+- Tłumaczenia: duński, niemiecki, rosyjski (obok polskiego), z kontrolą placeholderów i tagów.
+- Sprzątanie przy działającym Steamie: drugie kopie gier (z manifestem) są zablokowane z
+  wyjaśnieniem i przyciskiem „Sprawdź ponownie”; Przegląd pokazuje, ile zwolni się po zamknięciu
+  Steama.
+
+### 0.11 — wydajność w stylu panelu sterownika GPU
+
+- Zakładka Telemetria ciemna z czerwonym akcentem (niezależnie od motywu), u góry dwie strony:
+  **Wydajność** i **Gry**.
+- **Wydajność:** karty (wartość, wykres ostatniej minuty, min/śr/maks) i duży wykres wybranej
+  karty za ostatnie 1/5/15 min; próbkowanie co 0,5–5 s, tylko gdy strona jest widoczna.
+  FPS, czas klatki i 1% low gry nagrywanej teraz (czytane na bieżąco z logu warstwy, która
+  zapisuje co sekundę); GPU: obciążenie, taktowanie rdzenia i VRAM, temperatura, moc, VRAM,
+  wentylator (amdgpu/i915 z sysfs, NVIDIA przez NVML ładowane `dlopen`); CPU: obciążenie,
+  najbardziej obciążony rdzeń, taktowanie, temperatura (k10temp/zenpower/coretemp); RAM.
+  Przycisk Nagrywaj zapisuje każdą próbkę do CSV.
+- Laptop: uśpiona (runtime-suspended) karta nie jest czytana, bo odczyt by ją obudził; NVML
+  jest zwalniane po 10 próbkach bezczynności, żeby karta mogła znowu zasnąć.
+- Podczas nagrywanej gry metryki zapisują się obok jej logu klatek
+  (`~/.local/state/cairn/metrics/<log klatek>.metrics.csv`) — przez usługę `cairn --watch`,
+  a gdy jej nie ma, przez okno. Sesja w zakładce Gry pokazuje je pod czasem klatek
+  (karta, która była najbardziej obciążona).
+- Filtr platformy (Linux / Windows-Proton) widoczny i działający tylko w zakładce Biblioteka.
+
+### 0.12 — każda gra monitorowana, prostszy wygląd
+
+- **Każda uruchomiona gra jest nagrywana** (usługa `cairn --watch`, a bez niej okno): gry Steama
+  rozpoznawane po `SteamAppId`/`SteamGameId` w środowisku procesów (skróty spoza Steama też),
+  gry dodane ręcznie po programie. Dla każdego uruchomienia log metryk co 1 s
+  (`<appid>_<program>_<czas>.metrics.csv`); sprawdzanie /proc co 5 s (~10 ms). Program gry to
+  `.exe` albo program z `steamapps/common`, nie pomocnicy Steama i Wine. Przełącznik
+  `monitor/everyGame`.
+- **Czasy klatek każdej gry:** opcja zapisuje `~/.config/environment.d/60-cairn-frames.conf`
+  (`CAIRN_FRAMES=1`, `CAIRN_FRAMES_GAMES_ONLY=1`); warstwa nagrywa wtedy tylko procesy ze
+  `SteamAppId`/`SteamGameId`. Działa po ponownym zalogowaniu; poza systemd linie do profilu ręcznie.
+- Sesje w Telemetrii łączą log klatek z logiem metryk (ta sama gra, nakładający się czas); uruchomienia
+  bez klatek też są sesjami.
+- **Ustawienia → Usługa w tle**: usługa, nagrywanie każdej gry, klatki każdej gry, powiadomienia,
+  polecenie ręczne. Strona Wydajność pokazuje, kto nagrywa.
+- **Gry** bez tabel: wyszukiwanie, sortowanie (czas gry, ostatnie 2 tygodnie, ostatnio grane, nazwa,
+  średnie FPS, nagrane uruchomienia), filtr (zainstalowane, Linux, Proton, nagrane, grane ostatnio),
+  liczba (12/25/50/wszystkie).
+- **Telemetria zgodna z motywem**; dawny wygląd jako motyw „Ember”.
+- **Prostszy widok:** wyszukiwarka, filtry i panel szczegółów tylko przy listach (Biblioteka, Mapa,
+  Tabela, Problemy); „Zatrzymaj pomiar” tylko w trakcie; krótki pasek stanu; Zapisy z menu „⋯” dla
+  rzadszych akcji i podpowiedzią zamiast pustych tabel; cieńsze paski dysków; Wydajność w prostym
+  widoku pokazuje 8 głównych kart, reszta pod „Wszystkie pomiary”.
+
+### 0.13 — dwie usługi, nazwy gier
+
+- Usługi rozdzielone: **cairn-watch** (`cairn --watch`, kopie zapisów) i **cairn-monitor**
+  (`cairn --monitor`, nagrywanie uruchomień gier), każda z własną blokadą i jednostką
+  systemd/skryptem OpenRC. Na Przeglądzie dwie karty z przełącznikiem włącz/wyłącz działającym od
+  razu i stanem (włączona przy logowaniu, działa teraz, uruchomiona ręcznie); to samo w Ustawieniach
+  i Opcjach kopii.
+- Gry, których Steam nie ma już w `appinfo.vdf` (pokazywane jako „AppID …”): na żądanie nazwy ze
+  sklepu Steama (`appdetails`, tylko AppID, po jednym co 0,4 s), trzymane w `app_names`; gry
+  usunięte ze Steama oznaczone.
+- Sortowanie po nazwie usunięte z Gier (czas gry w kolejności alfabetycznej nic nie mówi).
+- Wykresy kart Wydajności na stałej osi ostatnich 60 s i z równym, delikatnym wypełnieniem (skoki
+  obciążenia GPU nie robią się już pełnymi klinami).
+- Filtr Linux/Proton w Grach dostaje listę platform po jej policzeniu (wcześniej pusty po pierwszym
+  skanie).
+
 ## Poza zakresem
 
 - **Menedżer modów** (load order, `plugins.txt`, LOOT, BSA/BA2, FOMOD, SKSE/F4SE/NVSE,

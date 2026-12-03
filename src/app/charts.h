@@ -149,7 +149,13 @@ public:
     StatTile(const QString &caption, QWidget *parent = nullptr);
     void setValue(const QString &value, const QString &note = {});
 
+protected:
+    void paintEvent(QPaintEvent *) override;
+    void changeEvent(QEvent *e) override;
+
 private:
+    void tint();
+    class QLabel *m_cap;
     class QLabel *m_value;
     class QLabel *m_note;
 };

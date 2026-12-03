@@ -324,7 +324,9 @@ void LineChart::setReferences(const QList<QPair<double, QString>> &lines)
 
 QRectF LineChart::plotRect() const
 {
-    const int left = fontMetrics().horizontalAdvance(QStringLiteral("888 ms")) + 10;
+    // Room for the widest label on the value axis (the top one), e.g. "2500 MHz".
+    const QString widest = QStringLiteral("%1.8 %2").arg(QString::number(m_maxY, 'f', 0), m_unit);
+    const int left = qMax(fontMetrics().horizontalAdvance(QStringLiteral("888 ms")), fontMetrics().horizontalAdvance(widest)) + 10;
     return QRectF(left, 10, width() - left - 10, height() - 10 - fontMetrics().height() - 10);
 }
 
@@ -511,27 +513,48 @@ void Histogram::mouseMoveEvent(QMouseEvent *e)
 
 StatTile::StatTile(const QString &caption, QWidget *parent) : QFrame(parent)
 {
-    setObjectName(QStringLiteral("tile"));
-    setStyleSheet(QStringLiteral("QFrame#tile { background: palette(alternate-base); border-radius: 10px; }"));
-    auto *cap = new QLabel(caption);
-    QColor c = palette().color(QPalette::WindowText);
-    c.setAlphaF(0.65f);
-    QPalette pal = cap->palette();
-    pal.setColor(QPalette::WindowText, c);
-    cap->setPalette(pal);
+    m_cap = new QLabel(caption);
     m_value = new QLabel;
     QFont f = m_value->font();
     f.setPointSizeF(f.pointSizeF() * 1.9);
     f.setBold(true);
     m_value->setFont(f);
     m_note = new QLabel;
-    m_note->setPalette(pal);
     m_note->setWordWrap(true);
     auto *v = new QVBoxLayout(this);
     v->setContentsMargins(14, 10, 14, 10);
-    v->addWidget(cap);
+    v->addWidget(m_cap);
     v->addWidget(m_value);
     v->addWidget(m_note);
+    tint();
+}
+
+// Caption and note in a softer colour, from whatever palette the tile has now.
+void StatTile::tint()
+{
+    QColor c = palette().color(QPalette::WindowText);
+    c.setAlphaF(0.65f);
+    for (QLabel *l : {m_cap, m_note}) {
+        QPalette pal = l->palette();
+        pal.setColor(QPalette::WindowText, c);
+        l->setPalette(pal);
+    }
+}
+
+void StatTile::changeEvent(QEvent *e)
+{
+    QFrame::changeEvent(e);
+    if (e->type() == QEvent::PaletteChange)
+        tint();
+}
+
+void StatTile::paintEvent(QPaintEvent *)
+{
+    QPainter p(this);
+    p.setRenderHint(QPainter::Antialiasing);
+    p.setPen(Qt::NoPen);
+    p.setBrush(palette().color(QPalette::AlternateBase));
+    p.drawRoundedRect(QRectF(rect()), 10, 10);
 }
 
 void StatTile::setValue(const QString &value, const QString &note)

@@ -1,0 +1,11 @@
+#!/sbin/openrc-run
+# OpenRC user service (OpenRC 0.60 or newer):
+#   rc-update --user add cairn-monitor default && rc-service --user cairn-monitor start
+
+description="CAIRN: record every game run (time, CPU, GPU, FPS)"
+command="/usr/bin/cairn"
+command_args="--monitor"
+command_background=true
+pidfile="${XDG_RUNTIME_DIR:-/tmp}/cairn-monitor.pid"
+output_log="${XDG_STATE_HOME:-$HOME/.local/state}/cairn-monitor.log"
+error_log="${output_log}"

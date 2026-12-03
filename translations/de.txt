@@ -1,0 +1,836 @@
+0	Reste aufräumen
+1	Was Steam zurückgelassen hat: Daten von Spielen, die weg oder verschoben sind, Caches und unfertige Downloads. Die sicheren sind angehakt. Präfixe, die Spielstände enthalten können, sind nicht angehakt; hakst du eines an, werden seine Spielstände vorher gesichert.
+2	Was
+3	Größe
+4	Warum es weg kann
+5	Wo
+6	Sichere anhaken
+7	Alle abwählen
+8	In den Papierkorb (rückgängig machbar; der Platz wird frei, wenn der Papierkorb geleert wird)
+9	Endgültig löschen (gibt den Platz sofort frei; nicht rückgängig zu machen)
+10	Aufräumen
+11	Schließen
+12	Erneut prüfen
+13	leer
+14	Erst Steam schließen. 
+15	<b>Steam läuft.</b> %n zweite Kopie eines Spiels (%1) geht zusammen mit ihrem alten Manifest, das Steam zurückschreiben würde. Schließe Steam (Steam → Beenden) und prüfe erneut. ‖ <b>Steam läuft.</b> %n zweite Kopien von Spielen (%1) gehen zusammen mit ihrem alten Manifest, das Steam zurückschreiben würde. Schließe Steam (Steam → Beenden) und prüfe erneut.
+16	Angehakt: %n Eintrag, %1 von %2 ‖ Angehakt: %n Einträge, %1 von %2
+17	%1 aufräumen
+18	<p>%n Eintrag (%1) in den Papierkorb verschieben?</p> ‖ <p>%n Einträge (%1) in den Papierkorb verschieben?</p>
+19	<p><b>%n Eintrag (%1) endgültig löschen?</b> Das kann nicht rückgängig gemacht werden.</p> ‖ <p><b>%n Einträge (%1) endgültig löschen?</b> Das kann nicht rückgängig gemacht werden.</p>
+20	<p>%n Präfix kann Spielstände enthalten; gefundene Spielstände werden zuerst gesichert.</p> ‖ <p>%n Präfixe können Spielstände enthalten; gefundene Spielstände werden zuerst gesichert.</p>
+21	<p>Steam wurde inzwischen gestartet: zweite Kopien von Spielen werden übersprungen, bis es wieder geschlossen ist.</p>
+22	In den Papierkorb
+23	Löschen
+24	Räume auf…
+25	übersprungen: Steam läuft
+26	übersprungen: wird von %1 benutzt
+27	vor dem Aufräumen von %1
+28	behalten: die Spielstände konnten nicht gesichert werden (%1)
+29	Spielstände gesichert nach %1
+30	%n Eintrag in den Papierkorb verschoben (%1). ‖ %n Einträge in den Papierkorb verschoben (%1).
+31	%n Eintrag gelöscht (%1). ‖ %n Einträge gelöscht (%1).
+32	%n Eintrag blieb, wie er war. ‖ %n Einträge blieben, wie sie waren.
+33	Sortieren: Name
+34	Sortieren: Größe auf der Platte
+35	Sortieren: Spielzeit
+36	Covergröße
+37	Fehlende Cover holen…
+38	Cover, die Steam nicht zwischengespeichert hat, vom Bildserver von Steam laden
+39	%n Spiel ‖ %n Spiele
+40	 · %n ohne Cover ‖  · %n ohne Cover
+41	CAIRN
+42	Hauptmenü
+43	Neu einlesen
+44	Messen anhalten
+45	Wiederherstellungspunkt anlegen…
+46	Eine Kopie des Proton-Präfixes des gewählten Spiels speichern
+47	Mehr
+48	Einstellungen…
+49	Design
+50	Schrift…
+51	ProtonDB zu allen installierten Spielen fragen
+52	Fehlende Cover laden
+53	Datenordner von CAIRN öffnen
+54	Filter
+55	Name, AppID oder Pfad suchen
+56	Alles
+57	Nur Reste
+58	Installiert
+59	Nicht installiert
+60	Favorisierte Präfixe
+61	Alle Plattformen
+62	Linux nativ
+63	Windows (Proton)
+64	Native Linux-Builds oder Windows-Builds, die über Proton laufen
+65	Proton und Laufzeiten
+66	Schwere
+67	Art
+68	Meldung
+69	Pfad
+70	Bibliothek
+71	Karte
+72	Tabelle
+73	Wiederherstellungspunkte
+74	Spielvarianten
+75	Spielstände
+76	Telemetrie
+77	Probleme
+78	Protokoll
+79	Rechtsklick, um Spalten zu wählen
+80	Ordner öffnen
+81	Pfad kopieren
+82	Lese die Dateien von Steam…
+83	<p>Wähle eine Platte, Bibliothek, ein Spiel oder einen Ordner, um zu sehen, wo es liegt.</p><p>Das Einlesen liest nur. Wiederherstellungspunkte werden nur auf Wunsch angelegt und benutzt, und jede Änderung steht im Tab Protokoll.</p>
+84	Messe %v/%m
+85	%n Eintrag konnte nicht gelesen werden ‖ %n Einträge konnten nicht gelesen werden
+86	%n Ordner auf einem anderen Dateisystem nicht mitgezählt ‖ %n Ordner auf einem anderen Dateisystem nicht mitgezählt
+87	Größe unvollständig
+88	Größe ist unvollständig: %1.
+89	Alle Bibliotheken
+90	Alle Dateisysteme
+91	Probleme (%1 · %2 brauchen Aufmerksamkeit)
+92	Probleme (%1)
+93	%n Bibliothek ‖ %n Bibliotheken
+94	 (%1 nicht verfügbar)
+95	 · %n installiertes Spiel ‖  · %n installierte Spiele
+96	 (%1 Linux nativ, %2 über Proton)
+97	 · %1 gemessen
+98	 · Reste %1
+99	 · eingelesen %1
+100	Dateisystem
+101	Eingehängt unter
+102	Einhängeoptionen
+103	Reflink-Kopien (0.2)
+104	auf diesem Dateisystem möglich
+105	nein — nur normale Kopien
+106	<h3>Nicht verfügbare Bibliotheken</h3><p>Steam führt diese Ordner noch, aber sie lassen sich gerade nicht lesen. Meist eine nicht eingehängte Platte oder eine von Hand entfernte Bibliothek.</p>
+107	Echter Pfad
+108	Geführt von
+109	Status
+110	<b>nicht verfügbar</b>: %1
+111	Freier Platz
+112	%1 von %2
+113	Apps, die Steam hier führt
+114	AppID
+115	Installiert in
+116	Steam-Status
+117	Build
+118	Größe laut Manifest
+119	Zuletzt aktualisiert
+120	Zuletzt gespielt
+121	fehlt
+122	Proton %1
+123	Rest:
+124	leerer Ordner
+125	%1 scheinbar
+126	<b>Spielzeit:</b> %1 (lokale Aufzeichnung von Steam). 
+127	Telemetrie…
+128	Präfix aus den Favoriten entfernen
+129	Präfix zu den Favoriten hinzufügen
+130	Präfix durchsuchen (C:\)
+131	Varianten…
+132	<p><b>Wiederherstellungspunkte:</b> %n, der neueste vom %1 (siehe Tab Wiederherstellungspunkte).</p> ‖ <p><b>Wiederherstellungspunkte:</b> %n, der neueste vom %1 (siehe Tab Wiederherstellungspunkte).</p>
+133	<p><small>Größen sind belegte Blöcke. Auf Btrfs, XFS und ZFS werden Blöcke, die Kopien teilen (Reflinks, Snapshots), in jeder Kopie gezählt.</small></p>
+134	Spielstände jetzt sichern
+135	Neueste Spielstände wiederherstellen…
+136	Spielstände…
+137	Wiederherstellungspunkte zeigen
+138	Präfix durchsuchen (C:\)…
+139	In Steam zeigen
+140	Alle Werkzeuge zeigen
+141	Reste aufräumen…
+142	Übersicht
+143	Spielstände sichern
+144	Neueste Spielstände wiederherstellen
+145	Spielstände sichern, wenn das Spiel endet
+146	Präfix-Wiederherstellungspunkt
+147	Proton-Version…
+148	C:\ durchsuchen
+149	%n Spiel installiert ‖ %n Spiele installiert
+150	 · %1 auf der Platte
+151	 · %1 zurückgelassen
+152	<b>Frame-Zeiten:</b> %n Sitzung aufgezeichnet, zuletzt %1 mit %2 ms im Schnitt.  ‖ <b>Frame-Zeiten:</b> %n Sitzungen aufgezeichnet, zuletzt %1 mit %2 ms im Schnitt. 
+153	Die Größen werden noch gemessen, daher zeigen manche Einträge noch keine Größe. Trotzdem fortfahren?
+154	Proton-Version ändern…
+155	ProtonDB fragen
+156	Spielvarianten…
+157	nativ
+158	%1 (Standard)
+159	Unlesbare Datei
+160	Die Proton-Einstellungen von Steam können nicht gelesen werden: %1
+161	Falsches Werkzeug
+162	%1 hat keine Linux-Version, ist aber so eingestellt, dass es mit %2 läuft, einer Linux-Laufzeit, nicht Proton. Wähle eine Proton-Version dafür.
+163	Proton fehlt
+164	%1 soll mit %2 laufen, das nicht installiert ist. Steam weicht vielleicht auf eine andere Version aus oder startet das Spiel nicht.
+165	Läuft mit:
+166	für dieses Spiel in Steam eingestellt
+167	nicht installiert
+168	native Linux-Version (kein Proton, außer du wählst eines)
+169	%1 <small>(Standard von Steam für alle Spiele)</small>
+170	Steam entscheidet <small>(keine Einstellung gefunden)</small>
+171	Das Präfix wurde zuletzt von Proton %1 benutzt.
+172	Ändern…
+173	ProtonDB: noch nicht gefragt. <a href='slc:protondb:%1'>ProtonDB fragen</a>
+174	ProtonDB ist aus. <a href='slc:settings'>In den Einstellungen einschalten</a>, um zu sehen, was Spieler berichten (sendet die AppID an protondb.com).
+175	Am %1 von ProtonDB geholt; es berichtet, wie es Spielern erging, nicht welche Version bei dir funktioniert.
+176	Aktualisieren
+177	Auf protondb.com öffnen
+178	Favoriten
+179	Konnte nicht gespeichert werden: %1
+180	Proton-Version ändern
+181	Spiel:
+182	Jetzt:
+183	keine Einstellung für dieses Spiel (Standard von Steam: %1)
+184	keine
+185	Keine Einstellung für dieses Spiel (Steam entscheidet)
+186	%1 (nicht installiert)
+187	Laufen mit:
+188	Änderung:
+189	<b>Steam läuft.</b> Schließe Steam zuerst: Es schreibt config.vdf beim Beenden neu und würde diese Änderung rückgängig machen.
+190	Eine Kopie von config.vdf wird zuerst in %1 gespeichert. Nur der Eintrag dieses Spiels ändert sich.
+191	Anwenden
+192	(keine)
+193	(entfernt)
+194	<b>Steam läuft noch.</b> Schließe es (Steam → Beenden) und prüfe erneut.
+195	Steam ist geschlossen. Eine Kopie von config.vdf wird zuerst in %1 gespeichert.
+196	Sicherung: %1
+197	Proton nicht geändert
+198	Proton geändert
+199	%1 läuft mit %2, wenn Steam es das nächste Mal startet.%3
+200	Wahl von Steam
+201	Vorherige config.vdf: %1
+202	ProtonDB
+203	ProtonDB nicht erreichbar: %1
+204	Frage ProtonDB… %n übrig ‖ Frage ProtonDB… %n übrig
+205	Einstellungen
+206	ProtonDB zu Spielen fragen
+207	Nur auf Wunsch (pro Spiel oder für alle installierten Spiele). Jede Anfrage sendet die AppID des Spiels an protondb.com; sonst verlässt nichts diesen Computer. Antworten werden lokal mit Datum aufbewahrt.
+208	Fehlende Cover vom Bildserver von Steam laden
+209	Die meisten Cover stammen aus dem Cache von Steam auf diesem Computer. Nur dort fehlende Cover werden geladen, auf Wunsch, und nur die AppID wird gesendet.
+210	Wie die Arbeitsumgebung
+211	Sprache:
+212	<small>Eine neue Sprache erscheint nach einem Neustart von CAIRN.</small>
+213	<b>Hintergrunddienst</b>
+214	Starte CAIRN neu, um die Sprache zu wechseln.
+215	Präfix durchsuchen
+216	%1 hat noch keinen pfx-Ordner.
+217	Nativ (der Arbeitsumgebung folgen)
+218	Eigenes Design bearbeiten…
+219	Eigenes Design
+220	%1 kann nicht angelegt werden.
+221	Bearbeite die Farben in\n%1\nund wähle dann „Eigenes“ im Menü Design (nach Änderungen erneut wählen, um neu zu laden). Eine theme.json von B.LAIR_QT funktioniert hier auch.
+222	★ Favorit
+223	Cover laden
+224	Cover, die Steam auf diesem Computer nicht zwischengespeichert hat, können vom Bildserver von Steam (shared.steamstatic.com) geholt werden. Jede Anfrage sendet eine AppID; sonst verlässt nichts diesen Computer. Cover werden in %1 aufbewahrt.
+225	Laden
+226	Keine Cover fehlen.
+227	%n Cover geladen. ‖ %n Cover geladen.
+228	Lade Cover… %n übrig ‖ Lade Cover… %n übrig
+229	Schrift
+230	Schrift der Arbeitsumgebung (%1, %2 pt)
+231	Diese Schrift:
+232	 pt
+233	Feste Schrift der Arbeitsumgebung (%1)
+234	<b>Oberfläche</b>
+235	<b>Pfade</b>
+236	<b>Vorschau</b>
+237	Cyberpunk 2077 · 79.0 GiB · 84 h · Proton 11.0-3<br><code style='font-family:"%1"'>/mnt/adata/SteamLibrary/steamapps/compatdata/1091500</code>
+238	Namen gefunden: %1. Nicht mehr auf Steam: %2.
+239	Der Steam-Shop hat nicht geantwortet (%1); versuche es später noch einmal.
+240	jetzt
+241	Sammle…
+242	Nichts zurückgelassen. Jedes Präfix, jeder Cache und jeder Download-Ordner gehört zu einem Spiel, das hier ist.
+243	Messe…
+244	zurückgelassen an %n Stelle: Daten von Spielen, die weg oder verschoben sind, Caches, unfertige Downloads. ‖ zurückgelassen an %n Stellen: Daten von Spielen, die weg oder verschoben sind, Caches, unfertige Downloads.
+245	Messe noch…
+246	%1 davon (%n Eintrag) kann sofort entfernt werden. Präfixe, die Spielstände enthalten können, entscheidest du selbst. ‖ %1 davon (%n Einträge) kann sofort entfernt werden. Präfixe, die Spielstände enthalten können, entscheidest du selbst.
+247	Weitere %1 (zweite Kopien von Spielen) können weg, sobald Steam geschlossen ist.
+248	Die sicheren aufräumen (%1)
+249	Alle ansehen…
+250	Reste
+251	Spiele mit Spielständen auf diesem Computer gefunden.
+252	%n davon wurde noch nie gesichert. ‖ %n davon wurden noch nie gesichert.
+253	Neueste Sicherung: %1.
+254	Dazu %n Sicherheitskopie von vor einem Aufräumen oder einer Wiederherstellung. ‖ Dazu %n Sicherheitskopien von vor einem Aufräumen oder einer Wiederherstellung.
+255	Alle geänderten sichern
+256	Jedes Spiel verweist auf ein installiertes Kompatibilitätswerkzeug.
+257	%n Spiel startet so nicht: ‖ %n Spiele starten so nicht:
+258	Proton ändern…
+259	Proton
+260	%1 frei von %2
+261	Steam führt außerdem %n Bibliotheksordner, der nicht erreichbar ist. Wenn diese Platte endgültig weg ist, entferne sie unter Steam → Einstellungen → Speicher. ‖ Steam führt außerdem %n Bibliotheksordner, die nicht erreichbar sind. Wenn diese Platten endgültig weg sind, entferne sie unter Steam → Einstellungen → Speicher.
+262	Auf der Karte zeigen
+263	Platten
+266	Alle Werkzeuge zeigen (Karte, Tabelle, Wiederherstellungspunkte, Varianten, Telemetrie, Protokoll)
+267	%n Spiel in %1 Bibliotheken. ‖ %n Spiele in %1 Bibliotheken.
+268	Messe Größen…
+269	Messwerte
+270	alle %1 s
+271	Wie oft gemessen wird
+272	letzte %n Min. ‖ letzte %n Min.
+273	Jede Messung in eine CSV-Datei in %1 schreiben
+274	Protokolle
+275	Alle Messwerte
+276	Gelesen aus /proc und /sys, NVIDIA-Karten über NVML. Eine schlafende dedizierte GPU eines Laptops wird zum Lesen nicht geweckt. FPS und Frame-Zeiten stammen von Spielen, die mit <code>%1</code> gestartet wurden; während eines läuft, werden CPU- und GPU-Messwerte neben seinen Frame-Zeiten aufgezeichnet und unter Spiele bei seiner Sitzung gezeigt.
+277	FPS
+278	Frame-Zeit
+279	ms
+280	1%-Tief
+281	GPU-Auslastung
+282	%
+283	GPU-Takt
+284	MHz
+285	GPU-Temperatur
+286	°C
+287	GPU-Leistung
+288	W
+289	VRAM
+290	GiB
+291	VRAM-Takt
+292	GPU-Lüfter
+293	U/min
+294	CPU-Auslastung
+295	Am stärksten ausgelasteter CPU-Kern
+296	CPU-Takt
+297	CPU-Temperatur
+298	RAM
+299	%1 (schläft)
+300	Gespeichert in %1
+301	Aufzeichnung nicht möglich: %1
+302	<b>%1</b> wird aufgezeichnet%2
+303	Kein Spiel wird aufgezeichnet. Starte eines mit <code>%1</code>, um hier seine FPS zu sehen.
+304	■  Stopp  %1:%2
+305	●  Aufzeichnen
+306	Spielmonitor an: Jedes Spiel, das du startest, wird aufgezeichnet, auch bei geschlossenem CAIRN.
+307	Gestartete Spiele werden aufgezeichnet, solange CAIRN offen ist. Schalte den Spielmonitor ein (Übersicht oder Einstellungen), um sie immer aufzuzeichnen.
+308	Nur Spiele mit aufgezeichneten Frame-Zeiten werden aufgezeichnet (Einstellungen).
+309	schläft
+310	min %1 · Ø %2 · max %3
+311	Präfix von %1
+312	Zurück
+313	Einen Ordner höher
+314	Gib einen Windows-Pfad wie C:\users\steamuser\Documents ein und drücke Enter
+315	Hier und darunter suchen
+316	Neuer Ordner
+317	Dateien hierher kopieren…
+318	Im Dateimanager öffnen
+319	  (ganzes Linux-System, hier nur lesbar)
+320	Dokumente
+321	My Games
+322	Gespeicherte Spiele
+323	AppData\Roaming
+324	AppData\Local
+325	AppData\LocalLow
+326	Program Files
+327	Program Files (x86)
+328	Präfix-Ordner (Linux)
+329	<small>%1</small>
+330	<small><b>Außerhalb des Präfixes</b> — ansehen geht, Änderungen nur innerhalb.<br>%1</small>
+331	<b>Kein solcher Ordner:</b> %1
+332	Nicht geöffnet
+333	%1 ist ein Windows-Programm oder -Skript. CAIRN startet es nicht; starte das Spiel stattdessen über Steam.
+334	Suche…
+335	Nichts gefunden.
+336	Nach 2000 Treffern angehalten.
+337	Windows-Pfad kopieren
+338	Linux-Pfad kopieren
+339	Umbenennen…
+340	In den Papierkorb…
+341	Neuer Ordner…
+342	Name:
+343	Ein Ordnername darf kein / enthalten und nicht „..“ sein.
+344	konnte nicht angelegt werden
+345	%1 konnte nicht angelegt werden.
+346	Umbenennen
+347	Neuer Name:
+348	Ein Name darf kein / enthalten und nicht „..“ sein.
+349	%n Eintrag in den Papierkorb verschieben? Von dort lässt er sich wiederherstellen. ‖ %n Einträge in den Papierkorb verschieben? Von dort lassen sie sich wiederherstellen.
+350	der Papierkorb hat es abgelehnt
+351	Diese konnten nicht in den Papierkorb verschoben werden und blieben, wie sie waren:\n%1
+352	Dateien nach %1 kopieren
+353	Dateien hierher kopieren
+354	Nicht kopiert (eine Datei mit diesem Namen ist schon da, oder das Kopieren schlug fehl):\n%1
+355	Linux
+356	Proton*
+357	Auf nicht verfügbarer Platte
+358	nicht erfasst
+359	Name
+360	Details
+361	Plattform
+362	Spieldateien
+363	Präfix
+364	Shader-Cache
+365	Workshop
+366	Downloads
+367	Gesamt
+368	Spielzeit
+369	Läuft mit
+370	Präfix angelegt von
+371	Favorisiertes Präfix
+372	In Steam eingestelltes Kompatibilitätswerkzeug (config.vdf)
+373	Proton-Version, die der letzte Lauf ins Präfix geschrieben hat
+374	Einige Einträge konnten nicht gelesen werden; die echte Größe ist höher.
+375	Der Ordner existiert, ist aber leer.
+376	Nicht verfügbare Bibliotheken
+377	von Steam geführt, gerade nicht erreichbar
+378	 · %1 frei von %2
+379	 · Steam führt hier %n App ‖  · Steam führt hier %n Apps
+380	%1, Subvolume %2
+381	 · installiert in %1
+382	Rest: 
+383	Es gibt eine Linux-Version, aber dieses Spiel ist auf Proton eingestellt.
+384	Dieses Werkzeug ist für das Spiel eingestellt, aber nicht installiert.
+385	Windows (Proton, Linux-Build vorhanden)
+386	Reflink (teilt Blöcke)
+387	Reflink + Kopie
+388	volle Kopie
+389	Wiederherstellen…
+390	Löschen…
+391	Spiel
+392	Gespeichert
+393	Bezeichnung
+394	Methode
+395	Abgelegt in
+396	Ein Wiederherstellungspunkt ist eine Kopie eines Proton-Präfixes (compatdata/&lt;AppID&gt;), nie der Spieldateien. Lege einen in Karte oder Tabelle an: Rechtsklick auf ein Spiel oder sein Präfix.
+397	Wann
+398	Aktion
+399	Ergebnis
+400	Alle Spiele
+401	AppID %1
+402	automatisch, vor einer Wiederherstellung
+403	manuell
+404	Inhaltsgröße. Die Kopie teilt Blöcke mit dem Präfix und belegt daher wenig echten Platz, bis sich das Präfix ändert.
+405	Inhaltsgröße; eine volle Kopie belegt so viel Platz.
+406	Wiederherstellungspunkt anlegen
+407	Präfix wiederherstellen
+408	Datei im Präfix
+409	Spieldateien benennen
+410	Neue Spielvariante
+411	Spielvariante wechseln
+412	Spielvariante umbenennen
+413	Spielvariante löschen
+414	Unterbrochenen Wechsel abschließen
+415	Spielstände wiederherstellen
+416	Spielstand-Sicherung löschen
+417	Alte Spielstand-Sicherung entfernen
+418	Wiederherstellungspunkt löschen
+419	erledigt
+420	fehlgeschlagen
+421	Kein Präfix
+422	%1 hat kein Proton-Präfix zum Sichern. Steam legt eines an, wenn das Spiel zum ersten Mal mit Proton läuft.
+423	z. B. vor dem Installieren von Mods
+424	Präfix:
+425	Proton:
+426	Größe:
+427	%1<br><small>%2</small>
+428	Gespeichert in:
+429	Reflink-Kopie: schnell, und sie teilt Blöcke mit dem Präfix, braucht also anfangs wenig zusätzlichen Platz.
+430	Volle Kopie: Dieses Dateisystem kann keine Blöcke teilen, die Kopie braucht so viel Platz wie das Präfix.
+431	Frei dort: %1.
+432	Methode:
+433	<b>Hinweis:</b> Das ist eine zurückgelassene Kopie, nicht das Präfix, das Steam jetzt benutzt.
+434	<b>Das Spiel läuft</b> (%1). Dateien können sich beim Kopieren ändern; wenn du das Spiel vorher schließt, wird die Kopie sauber.
+435	Bezeichnung:
+436	Anlegen
+437	Speichere das Präfix von %1…
+438	Wiederherstellungspunkt nicht angelegt
+439	Am Präfix wurde nichts geändert.\n\n%1
+440	%n Datei (%1) mit %2 gespeichert. ‖ %n Dateien (%1) mit %2 gespeichert.
+441	%n Spezialdatei (Socket, Pipe) wurde übersprungen. ‖ %n Spezialdateien (Sockets, Pipes) wurden übersprungen.
+442	Wiederherstellungspunkt angelegt
+443	Präfix in Benutzung
+444	Diese Programme benutzen das Präfix von %1. Schließe das Spiel und prüfe erneut.
+445	<p>Das Präfix von <b>%1</b> auf den Stand vom %2%3 zurücksetzen?</p>
+446	Präfix: %1
+447	Das aktuelle Präfix wird zuerst als automatischer Wiederherstellungspunkt gespeichert.
+448	Die gespeicherte Kopie wird daneben vorbereitet.
+449	Beide werden in einem Schritt getauscht, und der ersetzte Ordner wird gelöscht (sein Inhalt bleibt im automatischen Wiederherstellungspunkt).
+450	Die Kopie wird an ihren Platz verschoben; dort ist gerade kein Präfix.
+451	<b>Proton-Versionen unterscheiden sich:</b> Der Wiederherstellungspunkt wurde mit %1 angelegt, das Präfix nennt jetzt %2. Proton aktualisiert ein älteres Präfix beim Spielstart; ein Präfix von einem neueren Proton startet mit einem älteren eventuell nicht.
+452	Steam läuft. Das ist in Ordnung, solange das Spiel geschlossen ist.
+453	Der Punkt wurde von %1 gespeichert.
+454	Wiederherstellen
+455	Das Spiel wurde inzwischen gestartet. Nichts wurde geändert.
+456	Stelle das Präfix von %1 wieder her…
+457	Wiederherstellen fehlgeschlagen
+458	Das Präfix von %1 ist wieder auf dem Stand %2.
+459	Der vorherige Stand bleibt als automatischer Wiederherstellungspunkt erhalten.
+460	Präfix wiederhergestellt
+461	<p>Den Wiederherstellungspunkt von <b>%1</b> vom %2%3 löschen?</p><p>%4</p><p>Das kann nicht rückgängig gemacht werden. Das Präfix selbst bleibt unberührt.</p>
+462	Nicht gelöscht
+463	im Proton-Präfix
+464	Steam-Cloud-Dateien auf diesem Computer
+465	aus dem Namen geraten — bitte prüfen
+466	von dir hinzugefügt
+467	automatisch
+468	vor einer Wiederherstellung
+469	vor einem Aufräumen
+470	manuell
+471	Spiele filtern
+472	Spiel hinzufügen…
+473	Ein Spiel außerhalb von Steam: gib ihm einen Namen und die Ordner mit seinen Spielständen
+474	Spiel entfernen
+475	Sicherungsoptionen…
+476	Sicherungen
+477	Letzte Sicherung
+478	Auto
+479	Sichern
+480	Ordner
+481	Gefunden
+482	Ordner hinzufügen…
+483	Ordner entfernen
+484	<b>Spielstand-Ordner</b>
+485	Angelegt
+486	Notiz
+487	Dateien
+488	Jetzt sichern
+489	Neueste wiederherstellen
+490	Ausgewählte wiederherstellen…
+491	Öffnen
+492	<b>Sicherungen</b>
+493	Automatisch sichern, wenn das Spiel endet
+494	bekannter Speicherort (Ludusavi)
+495	Programm des Spiels…
+496	Das Programm (oder der Ordner) eines von Hand hinzugefügten Spiels, damit CAIRN erkennt, wann es läuft, und seine Spielstände beim Beenden sichert
+497	CAIRN schaut einmal pro Minute, ob das Spiel läuft; endet es, werden die Spielstände gesichert, falls sie sich geändert haben. Funktioniert, solange CAIRN offen ist, oder immer mit eingeschaltetem Hintergrunddienst (Sicherungsoptionen).
+498	Wähle links ein Spiel, um zu sehen, wo seine Spielstände liegen, und seine Sicherungen.
+499	Sicherungen sind Kopien, die CAIRN selbst aufbewahrt, getrennt von der Steam Cloud. Gefundene Ordner sind ein Anfang: hake an, was die Spielstände enthält, und füge Ordner für Spiele hinzu, die sie woanders ablegen.
+500	  (von dir hinzugefügt)
+501	  (nur Sicherungen übrig)
+502	Wähle links ein Spiel.
+503	Dieses Spiel ist nicht mehr auf diesem Computer; seine Sicherungen unten lassen sich trotzdem dorthin zurückspielen, wo die Spielstände waren.
+504	Füge die Ordner hinzu, in denen dieses Spiel seine Spielstände ablegt.
+505	Keine Spielstand-Ordner gefunden. Legt das Spiel sie woanders ab (oft ein natives Linux-Spiel oder eines, das neben seinen Dateien speichert), füge den Ordner hinzu.
+506	Proton-Präfix: <code>%1</code>
+507	Wähle das Programm des Spiels, damit automatische Sicherungen wissen, wann es endet.
+508	Erkannt an <code>%1</code>.
+509	Genaue Speicherorte für über 20 000 Spiele lassen sich in den Sicherungsoptionen laden.
+510	Sicherungen gehen nach <code>%1</code>.
+511	die neuesten %1 behalten
+512	Notiz (optional):
+513	Sichere die Spielstände von %1…
+514	Keine Änderungen
+515	Die Spielstände haben sich seit der Sicherung vom %1 nicht geändert. Trotzdem eine weitere anlegen?
+516	Sicherung fehlgeschlagen
+517	Spielstände von %1 gesichert: %n Datei, %2. ‖ Spielstände von %1 gesichert: %n Dateien, %2.
+518	Spiel läuft
+519	%1 läuft. Schließe es und prüfe erneut.
+520	<p>Die Spielstände von <b>%1</b> auf den Stand vom %2 zurücksetzen?</p>
+521	Was jetzt in diesen Ordnern liegt, wird zuerst gesichert, also lässt sich das rückgängig machen.
+522	Nutzt das Spiel die Steam Cloud, bietet Steam beim nächsten Start vielleicht seine Cloud-Kopie an; wähle die Dateien auf diesem Computer, um die wiederhergestellten Spielstände zu behalten.
+523	Stelle die Spielstände von %1 wieder her…
+524	%1\n\nBereits zurückgespielte Ordner: %2. Der vorherige Stand liegt in der Sicherung „vor einer Wiederherstellung“.
+525	Spielstände wiederhergestellt
+526	Die Spielstände von %1 sind wieder auf dem Stand %2.
+527	Sicherung löschen
+528	<p>Die Sicherung von <b>%1</b> vom %2 (%3) löschen?</p><p>Das kann nicht rückgängig gemacht werden. Die Spielstände selbst bleiben unberührt.</p>
+529	Ordner mit den Spielständen von %1
+530	Spiel hinzufügen
+531	Ein Spiel außerhalb von Steam (GOG, itch.io, Heroic, Lutris, Emulatoren…).\n\nName:
+532	Das Programm von %1
+533	Programme (*.exe *.sh *.x86_64 *.AppImage *);;Alle Dateien (*)
+534	%1 aus dieser Liste entfernen? Seine Sicherungen bleiben in %2, und seine Spielstand-Ordner bleiben unberührt.
+535	Sicherungsoptionen
+536	Wählen…
+537	Wohin Sicherungen gehen
+538	alle
+539	Geänderte Spielstände beim Start von CAIRN sichern
+540	 h
+541	nie
+542	Liste aktualisieren
+543	Liste laden (17 MB)
+544	Ein Ordner auf einer anderen Platte schützt Spielstände, falls diese ausfällt. Auf derselben Btrfs-, XFS- oder ZFS-Platte sind Sicherungen Reflinks und brauchen wenig Platz. Sicherungen von vor einer Wiederherstellung werden nie automatisch entfernt.
+545	Sicherungen gehen nach:
+546	Pro Spiel behalten:
+547	Außerdem alle:
+548	<b>Wo Spiele ihre Spielstände ablegen</b>
+549	Spielstände: %1 gesichert, %2 unverändert, %3 ohne Spielstand-Ordner
+550	, %1 fehlgeschlagen
+551	Alle sichern
+552	Sichere Spielstände…
+553	Spielstände werden gesichert, wenn das Spiel endet.
+554	Automatische Spielstand-Sicherungen sind für dieses Spiel aus.
+555	Für %1 sind noch keine Spielstand-Ordner bekannt. Öffne den Tab Spielstände, um einen hinzuzufügen.
+556	Die Spielstände von %1 haben sich seit %2 nicht geändert; nichts zu tun.
+557	%1 hat noch keine Spielstand-Sicherungen.
+558	Die Liste stammt aus dem <a href="https://github.com/mtkennerly/ludusavi-manifest">Ludusavi-Manifest</a>, das aus PCGamingWiki erstellt wird. Sie wird nur auf Wunsch von GitHub geladen.
+559	Genaue Speicherorte sind für %1 Spiele bekannt (Liste vom %2).
+560	Ohne die Liste werden Spielstand-Ordner aus Präfix und Spielname geraten.
+561	Lade Speicherorte…
+562	Abbrechen
+563	Laden fehlgeschlagen
+564	Die Liste konnte nicht gelesen werden: %1
+565	%1 kann nicht geschrieben werden: %2
+566	Speicherorte für %1 Spiele geladen.
+567	<b>Spielstand-Sicherungen</b>
+568	<b>Spielmonitor</b>
+569	Sichert die Spielstände von Spielen mit automatischer Sicherung, wenn sie enden.
+570	Zeichnet jedes Spiel auf, das du startest: wie lange es lief, CPU, GPU und FPS, wenn Frame-Zeiten an sind. Zu sehen unter Telemetrie → Spiele.
+571	Braucht systemd oder OpenRC 0.60+. Ohne sie starte <code>%1</code> selbst bei der Anmeldung.
+572	Ein %1-Benutzerdienst: startet mit deiner Anmeldung und läuft auch bei geschlossenem CAIRN.
+573	An · läuft
+574	An bei der Anmeldung · läuft gerade nicht
+575	Aus bei der Anmeldung · läuft gerade (von Hand gestartet)
+576	Aus
+577	Hintergrunddienst
+578	%1 konnte nicht eingeschaltet werden: %2
+579	%1 konnte nicht ausgeschaltet werden: %2
+580	%1 ist an.
+581	%1 ist aus.
+582	Auch die Frame-Zeiten jedes Spiels aufzeichnen, das Steam startet
+583	Setzt %1 für die ganze Sitzung in %2, damit du es nicht in die Startoptionen jedes Spiels schreiben musst. Nur Programme, die Steam startet, werden aufgezeichnet. Wirkt nach der nächsten Anmeldung.
+584	Benachrichtigen, wenn der Dienst Spielstände sichert
+585	Jedes Spiel aufzeichnen, das ich starte (nicht nur Spiele mit aufgezeichneten Frame-Zeiten)
+586	Frame-Zeiten jedes Spiels
+587	%1 wird nur von systemd-Sitzungen gelesen. Füge diese Zeilen in dein Anmeldeprofil ein (zum Beispiel ~/.profile, mit export davor):\n\n%2
+588	Frame-Zeiten jedes Spiels, das Steam startet, werden nach der nächsten Anmeldung aufgezeichnet.
+589	Frame-Zeiten werden nach der nächsten Anmeldung wieder nur für Spiele mit %1 aufgezeichnet.
+590	Insgesamt gespielt
+591	Gespielte Spiele
+592	Letzte zwei Wochen
+593	Aufgezeichnete Sitzungen
+594	Startoption kopieren
+595	Kopiert %1. Füge es in die Startoptionen des Spiels in Steam ein (Eigenschaften → Allgemein); beim nächsten Spielen zeichnet CAIRN jeden Frame auf.
+596	Leistung
+597	Spiele
+598	Spiel suchen
+599	<b>Frame-Zeiten:</b> Der Frame-Rekorder von CAIRN (eine Vulkan-Schicht, libcairn_frames.so) ist nicht installiert. Er gehört zum CAIRN-Paket.
+600	<b>Frame-Zeiten</b> zeichnet CAIRN selbst auf, für Spiele, deren Steam-Startoptionen <code>%1</code> enthalten (Eigenschaften → Allgemein). Jeder Frame wird behalten, daher sind die Tiefs exakt. Funktioniert für Vulkan-Spiele und Proton-Spiele (DXVK, VKD3D-Proton), nicht für OpenGL-Spiele. %n Sitzung in <code>%2</code>. ‖ <b>Frame-Zeiten</b> zeichnet CAIRN selbst auf, für Spiele, deren Steam-Startoptionen <code>%1</code> enthalten (Eigenschaften → Allgemein). Jeder Frame wird behalten, daher sind die Tiefs exakt. Funktioniert für Vulkan-Spiele und Proton-Spiele (DXVK, VKD3D-Proton), nicht für OpenGL-Spiele. %n Sitzungen in <code>%2</code>.
+601	%n Frame ‖ %n Frames
+602	noch nichts aufgezeichnet
+603	Am meisten gespielt
+604	Zuletzt am meisten gespielt (2 Wochen)
+605	Höchste durchschnittliche FPS
+606	Meiste aufgezeichnete Läufe
+607	Mit aufgezeichneten Läufen
+608	In den letzten 2 Wochen gespielt
+609	Top %1
+610	Ihre Namen bei Steam nachschlagen
+611	Fragt store.steampowered.com nach dem Namen jedes Spiels; nur die AppIDs werden gesendet. Die Namen bleiben auf diesem Computer.
+612	Schlage %n Namen nach… ‖ Schlage %n Namen nach…
+613	Wann du zuletzt gespielt hast
+614	Frame-Zeiten
+615	<b>Spielzeit:</b> keine localconfig.vdf mit Spielzeit gefunden.
+616	<b>Spielzeit</b> von %1 aus <code>%2</code>, geschrieben von Steam %3. Steam aktualisiert sie, während es läuft; offline oder anderswo gespielte Minuten können fehlen.
+617	AppID %1 (nicht mehr auf Steam)
+618	etwa %n Tag Spielzeit ‖ etwa %n Tage Spielzeit
+619	am meisten: %1
+620	%n gespieltes Spiel hat in den Dateien von Steam keinen Namen mehr (mit AppID gezeigt). ‖ %n gespielte Spiele haben in den Dateien von Steam keinen Namen mehr (mit AppID gezeigt).
+621	%1\n%2 gespielt, zuletzt %3
+622	%1 · %2
+623	%1 · %2 · ohne Frame-Zeiten
+624	Noch keine Läufe von %1 aufgezeichnet. Mit eingeschaltetem Hintergrunddienst wird jedes gestartete Spiel aufgezeichnet; Frame-Zeiten brauchen %2 in seinen Steam-Startoptionen oder die Einstellung für jedes Spiel.
+625	Wähle oben ein Spiel.
+626	Die Frame-Zeiten dieses Laufs wurden nicht aufgezeichnet: CAIRN hat das Spiel laufen sehen und CPU und GPU unten aufgezeichnet. Für Frame-Zeiten trage %1 in seine Steam-Startoptionen ein oder schalte sie in den Einstellungen für jedes Spiel ein.
+627	Lief %1, ab %2.
+628	%1: nicht aufgezeichnet
+629	%1 · Durchschnitt %2 %3
+630	System während dieser Sitzung · %1
+631	Durchschnitt %1 ms
+632	%1 FPS
+633	%n Lauf ‖ %n Läufe
+634	%1 gespielt, zuletzt %2
+635	%n aufgezeichneter Lauf ‖ %n aufgezeichnete Läufe
+636	durchschnittlich %1 FPS
+637	Spiele (%1 von %2)
+638	Spiele (%1)
+639	1%-Tief %1 FPS
+640	Durchschnitt %1 FPS · 1%-Tief %2 · 0,1%-Tief %3 · %4
+641	Aktuelle Dateien benennen…
+642	Wechseln zu…
+643	Variante
+644	Zustand
+645	Angelegt
+646	Zuletzt aktiv bis
+647	Steam-Build
+648	Notizen
+649	Eine Variante ist eine vollständige Kopie des Installationsordners des Spiels, z. B. <i>Original</i> und <i>Gemoddet</i>. Die aktive liegt dort, wo Steam sie erwartet; die anderen warten in <code>&lt;library&gt;/.cairn/variants</code>. Ein Wechsel tauscht zwei Ordner in einem Schritt, sodass Steam immer einen normalen Ordner sieht. Auf Btrfs, XFS und ZFS teilen die Kopien unveränderte Blöcke. Das Proton-Präfix ist getrennt: nutze dafür Wiederherstellungspunkte.
+650	<b>Spielvarianten:</b> %n, aktiv: %1. ‖ <b>Spielvarianten:</b> %n, aktiv: %1.
+651	Steam hat das Spiel aktualisiert, seit diese Variante aktiv wurde.
+652	Kein installiertes Spiel gewählt.
+653	Spielordner: <code>%1</code> · Steam-Build jetzt: %2
+654	Noch keine Varianten. Beginne damit, die Dateien im Spielordner jetzt zu benennen (zum Beispiel <i>Original</i>); kopiere sie dann als zweite Variante und wechsle zu ihr, bevor du Mods installierst.
+655	<b>Varianten sind hier nicht möglich:</b> %1.
+656	<b>Steam hat das Spiel aktualisiert, seit „%1“ aktiv wurde</b> (Build %2 → %3). Mods darin brauchen vielleicht auch ein Update.
+657	<b>Steam ist mit diesem Spiel beschäftigt</b> (%1). Der Wechsel wartet, bis es fertig ist.
+658	aktiv (im Spielordner)
+659	abgelegt
+660	älterer Build als bei Steam (%1)
+661	teilt Blöcke
+662	Aktive Dateien als neue Variante kopieren…
+663	Steam ist mit %1 beschäftigt (%2). Warte, bis es fertig ist, und lies dann neu ein.
+664	%1 läuft. Schließe das Spiel und prüfe erneut.
+665	Aktuelle Dateien benennen
+666	Die Dateien im Spielordner werden jetzt zur ersten Variante. Nichts wird kopiert.\n\nName:
+667	Original
+668	Die Kopie ist ein Reflink auf %1: schnell, und sie braucht wenig zusätzlichen Platz, bis sich Dateien ändern.
+669	%1 kann keine Blöcke teilen, daher ist das eine volle Kopie von etwa %2 (frei: %3).
+670	Neue Variante
+671	Die aktiven Dateien („%1“) als neue Variante kopieren. %2\n\nName:
+672	Gemoddet
+673	Kopiere %1…
+674	Es wurde keine Variante angelegt; der Spielordner ist unverändert.\n\n%1
+675	<p><b>%1</b> in den Spielordner von %2 legen und <b>%3</b> ablegen?</p>
+676	<p>Zwei Ordner tauschen in einem Schritt die Plätze; nichts wird kopiert oder gelöscht.</p>
+677	<p><b>Ältere Dateien:</b> „%1“ war zuletzt bei Steam-Build %2 aktiv, Steam verzeichnet jetzt %3. Steam bemerkt es erst, wenn es das Spiel prüft oder aktualisiert, und ein Update würde diese Dateien dann ersetzen.</p>
+678	Variante wechseln
+679	Wechseln
+680	Variante umbenennen
+681	Variante löschen
+682	<p>Die abgelegte Variante <b>%1</b> (%2) löschen?</p><p><code>%3</code></p><p>Das kann nicht rückgängig gemacht werden. Der Spielordner bleibt unberührt.</p>
+683	Spielstand-Sicherung fehlgeschlagen
+684	Spielstände gesichert
+685	%1: %2
+686	%1 hat nicht geantwortet
+687	%1 kann nicht geschrieben werden: %2
+688	%1 fehlgeschlagen
+689	Hier läuft weder systemd noch OpenRC.
+690	%1 kann nicht entfernt werden
+691	%1\n%n Datei, %2 ‖ %1\n%n Dateien, %2
+692	%1 liegt auf einem anderen Dateisystem; wird nicht angefasst
+693	%1 ist kein Ordner
+694	%1 wird nicht gelöscht: es liegt nicht in %2
+695	unbekanntes Dateisystem
+696	%1 auf %2
+697	 (Subvolume %1)
+698	 (%1)
+699	config.vdf kann nicht gelesen werden: %1 (Zeile %2)
+700	config.vdf hat keinen Block InstallConfigStore/Software/Valve/Steam
+701	die bearbeitete config.vdf hat die Prüfung nicht bestanden; nichts wurde geschrieben
+702	%1 kann nicht gelesen werden: %2
+703	%1 kann nicht angelegt werden
+704	keine Sicherung von config.vdf in %1 möglich; nichts wurde geschrieben
+705	Keine ProtonDB-Daten.
+706	Zu wenige Berichte auf ProtonDB (%1, Zuverlässigkeit %2), um etwas zu sagen.
+707	ProtonDB-Spieler bewerten es mit %1 (%2 Berichte, Zuverlässigkeit %3)
+708	; neuere Berichte tendieren zu %1
+709	dein Datenordner liegt auf demselben Dateisystem wie das Präfix
+710	neben der Bibliothek, damit die Kopie auf der Platte des Präfixes bleibt
+711	%1; die unfertige Kopie liegt noch in %2 (%3)
+712	point.json kann nicht geschrieben werden: %1
+713	%1 sieht nicht wie ein Wiederherstellungspunkt aus
+714	läuft mit WINEPREFIX in diesem Präfix
+715	wurde von Steam für dieses Präfix gestartet
+716	arbeitet in einem Ordner in diesem Präfix
+717	der Wiederherstellungspunkt hat keinen Datenordner: %1
+718	Vor dem Wiederherstellen von %1
+719	das aktuelle Präfix konnte nicht zuerst gesichert werden, nichts wurde geändert: %1
+720	die unfertige Kopie liegt noch in %1 (%2)
+721	das Kopieren des Wiederherstellungspunkts schlug fehl, das Präfix wurde nicht geändert: %1
+722	die vorbereitete Kopie liegt noch in %1 (%2)
+723	das Tauschen der Ordner schlug fehl, das Präfix wurde nicht geändert: %1
+724	das alte Präfix liegt noch in %1 (%2); es ist auch als Wiederherstellungspunkt %3 gespeichert
+725	das wiederhergestellte Präfix konnte nicht an seinen Platz verschoben werden: %1 (die Kopie liegt in %2)
+726	der Ordner existiert nicht (Platte nicht eingehängt oder Bibliothek entfernt)
+727	darin gibt es keinen steamapps-Ordner
+728	keine Berechtigung, steamapps zu lesen
+729	Bibliothek nicht verfügbar
+730	Von Steam geführte Bibliothek ist nicht verfügbar: %1. Steam führt dort %2 App(s).
+731	Bibliotheksliste kann nicht gelesen werden: %1 (Zeile %2)
+732	Nicht-Steam-Verknüpfungen können nicht gelesen werden: %1
+733	App-Manifest kann nicht gelesen werden: %1
+734	kein AppState-Block
+735	App-Manifest hat keine gültige AppID
+736	Doppelte Installation
+737	Veraltetes Manifest: %1
+738	Fehlende Dateien
+739	%1 ist als installiert markiert, aber sein Ordner fehlt.
+740	Unerwarteter Eintrag
+741	Der Ordnername ist keine AppID.
+742	Internes Steam-Präfix
+743	AppID 0 ist ein Präfix, das Steam für sich selbst anlegt; es gehört zu keinem Spiel.
+744	Nicht-Steam-Spiel, als Verknüpfung hinzugefügt.
+745	Entfernte Verknüpfung
+746	, 
+747	%1 von %2: %3
+748	 Installiert in %1.
+749	Zurückgelassene Daten
+750	Ordner in common/, den kein App-Manifest beansprucht.
+751	%1 Einträge konnten nicht gelesen werden
+752	%1 Ordner auf einem anderen Dateisystem nicht mitgezählt
+753	das Messen wurde angehalten
+754	; 
+755	deinstalliert
+756	Update nötig
+757	installiert
+758	verschlüsselt
+759	gesperrt
+760	Dateien fehlen
+761	läuft
+762	Dateien beschädigt
+763	wird aktualisiert
+764	Update pausiert
+765	Update gestartet
+766	wird deinstalliert
+767	Sicherung läuft
+768	wird neu eingerichtet
+769	wird geprüft
+770	fügt Dateien hinzu
+771	reserviert Platz
+772	lädt herunter
+773	bereitet vor
+774	schließt ab
+775	Update wird angehalten
+776	unbekannt
+777	Proton-Präfix
+778	Workshop-Inhalte
+779	Unfertiger Download
+780	nicht in der Bibliothek, in der die App installiert ist; Steam nutzt den neben der App.
+781	das Spiel ist in keiner verfügbaren Bibliothek installiert.
+782	keine Nicht-Steam-Verknüpfung hat mehr diese ID.
+783	kein App-Manifest beansprucht diesen Ordner.
+784	eine zweite Kopie; die Bibliotheksliste von Steam verweist auf eine andere.
+785	Spiel
+786	Werkzeug
+787	Nicht-Steam
+788	Steam
+789	Unbekannt
+790	Installiert
+791	Nicht installiert
+792	Kein Manifest
+793	Info
+794	Warnung
+795	Fehler
+796	keine CAIRN-Frame-Aufzeichnung
+797	die Aufzeichnung enthält keine Frames
+798	%1 min
+799	%1 h
+800	%1 ist keine Variantendatei, die diese Version versteht
+801	ein unterbrochener Wechsel konnte nicht abgeschlossen werden: %1
+802	Ein Wechsel zu „%1“ wurde unterbrochen und ist jetzt abgeschlossen.
+803	Ein Wechsel wurde unterbrochen, bevor er etwas änderte; nichts wurde geändert.
+804	der Spielordner %1 existiert nicht
+805	für dieses Spiel sind Varianten schon eingerichtet
+806	benenne zuerst die aktuellen Dateien
+807	keine solche Variante
+808	die abgelegten Dateien dieser Variante fehlen: %1
+809	%1 existiert schon; schau vor dem Wechsel hinein
+810	das Tauschen der Ordner schlug fehl, nichts wurde geändert: %1
+811	die aktive Variante ist das Spiel selbst; wechsle zuerst zu einer anderen
+812	führt ein Programm aus dem Spielordner aus
+813	arbeitet im Spielordner
+814	wurde mit einer Datei aus dem Spielordner gestartet
+815	Steam-Cloud-Dateien von Konto %1
+816	für dieses Spiel ist kein Spielstand-Ordner gewählt
+817	backup.json kann nicht geschrieben werden: %1
+818	%1 sieht nicht wie eine Spielstand-Sicherung aus
+819	die aktuellen Spielstände konnten nicht zuerst gesichert werden, nichts wurde geändert: %1
+820	%1 existiert schon, vermutlich von einer unterbrochenen Wiederherstellung. Schau hinein und entferne es von Hand.
+821	das Zurückkopieren von %1 schlug fehl: %2
+822	das Tauschen von %1 schlug fehl: %2
+823	der ersetzte Ordner liegt noch in %1 (%2)
+824	%1 konnte nicht an seinen Platz verschoben werden: %2
+825	Leeres Proton-Präfix.
+826	Proton-Präfix, das Steam nicht mehr benutzt. Es kann Spielstände enthalten: Diese werden zuerst gesichert.
+827	Shader-Cache, den Steam nicht mehr benutzt; er wird neu erstellt, wenn das Spiel zurückkommt.
+828	Rest eines Downloads oder Updates, der hier nicht fertig wurde.
+829	Workshop-Objekte eines Spiels, das nicht hier ist; Steam lädt sie bei Bedarf neu.
+830	Zweite Kopie des Spiels; Steam nutzt die aus seiner Bibliotheksliste. Ihr altes Manifest geht mit.
+831	Leerer Spielordner, den kein Manifest beansprucht.
+832	Spielordner, den kein Manifest beansprucht. Prüfe ihn: Es könnte ein von Hand hineinkopiertes Spiel sein.
+833	%1 liegt in keinem der eigenen Ordner von Steam; wird nicht angefasst
+834	der Papierkorb hat %1 nicht angenommen (eine Platte ohne Papierkorb-Ordner?)
+835	automatisch, nachdem das Spiel beendet wurde
+264	Spielstand-Sicherungen
+265	Spielmonitor

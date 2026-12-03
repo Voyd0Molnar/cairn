@@ -7,6 +7,11 @@
 
 #include "mainwindow.h"
 
+#include "manifest.h"
+#include "service.h"
+#include "sysmetrics.h"
+#include "watcher.h"
+
 #include "prefixbrowser.h"
 #include "cleanupdialog.h"
 #include "theme.h"
@@ -126,6 +131,7 @@ void MainWindow::buildUi()
     m_stopAct = tb->addAction(QIcon::fromTheme(QStringLiteral("process-stop")), tr("Stop measuring"), this,
                               &MainWindow::stopMeasuring);
     m_stopAct->setEnabled(false);
+    m_stopAct->setVisible(false); // shown only while sizes are being measured
     m_createPointAct = tb->addAction(QIcon::fromTheme(QStringLiteral("document-save-as")), tr("Create restore point…"),
                                      this, &MainWindow::createRestorePoint);
     m_createPointAct->setEnabled(false);
@@ -162,6 +168,7 @@ void MainWindow::buildUi()
     // Filters get a row of their own under the actions.
     addToolBarBreak();
     tb = addToolBar(tr("Filters"));
+    m_filterBar = tb;
     tb->setObjectName(QStringLiteral("filters"));
     tb->setMovable(false);
 
@@ -193,7 +200,7 @@ void MainWindow::buildUi()
                              tr("Linux native"), int(Filter::LinuxOnly));
     m_platformCombo->addItem(QIcon::fromTheme(QStringLiteral("wine")), tr("Windows (Proton)"), int(Filter::WindowsOnly));
     m_platformCombo->setToolTip(tr("Native Linux builds or Windows builds that run through Proton"));
-    tb->addWidget(m_platformCombo);
+    m_platformAct = tb->addWidget(m_platformCombo);
     m_toolsCheck = new QCheckBox(tr("Proton and runtimes"));
     m_toolsCheck->setChecked(true);
     m_advancedActions << tb->addWidget(m_toolsCheck);
@@ -247,6 +254,8 @@ void MainWindow::buildUi()
     connect(m_overview, &OverviewPanel::cleanUpSafe, this, [this] { openCleanup(true); });
     connect(m_overview, &OverviewPanel::cleanUpReview, this, [this] { openCleanup(false); });
     connect(m_overview, &OverviewPanel::backUpAllSaves, this, [this] { m_saves->backUpAll(false); updateOverview(); });
+    connect(m_telemetry, &TelemetryPanel::lookUpNames, this, [this](const QList<quint32> &ids) { lookUpNames(ids); });
+    connect(m_overview, &OverviewPanel::status, this, [this](const QString &m) { statusBar()->showMessage(m, 8000); });
     connect(m_overview, &OverviewPanel::openSaves, this, [this] { m_tabs->setCurrentWidget(m_saves); });
     connect(m_overview, &OverviewPanel::changeProton, this, &MainWindow::changeProton);
     connect(m_overview, &OverviewPanel::showLibraryMap, this, [this] {
@@ -280,9 +289,11 @@ void MainWindow::buildUi()
     m_tabs->addTab(m_restore->logWidget(), QIcon::fromTheme(QStringLiteral("view-history"), QIcon::fromTheme(QStringLiteral("document-open-recent"))), tr("Log"));
     m_advancedTabs = {m_tree, m_table, m_restore, m_variants, m_problems, m_restore->logWidget()};
     connect(m_tabs, &QTabWidget::currentChanged, this, [this](int i) {
+        updateChrome();
         if (m_tabs->widget(i) == m_restore->logWidget() || m_tabs->widget(i) == m_restore || m_tabs->widget(i) == m_saves)
             m_restore->refresh(); // other panels write to the log too
     });
+    updateChrome();
 
     m_table->horizontalHeader()->setContextMenuPolicy(Qt::CustomContextMenu);
     connect(m_table->horizontalHeader(), &QWidget::customContextMenuRequested, this, &MainWindow::columnMenu);
@@ -345,6 +356,7 @@ void MainWindow::buildUi()
     connect(m_bOpen, &QPushButton::clicked, this, &MainWindow::openSelected);
     connect(m_bCopy, &QPushButton::clicked, this, &MainWindow::copySelected);
     auto *detailBox = new QWidget;
+    m_detailBox = detailBox;
     auto *dl = new QVBoxLayout(detailBox);
     dl->setContentsMargins(0, 0, 0, 0);
     dl->addWidget(m_details, 1);
@@ -361,6 +373,7 @@ void MainWindow::buildUi()
     detailBox->setMinimumWidth(320);
     split->setSizes({1100, 400});
     m_details->document()->setDocumentMargin(10);
+    updateChrome();
     fontChanged();
     m_details->setFrameShape(QFrame::NoFrame);
     setCentralWidget(split);
@@ -407,16 +420,20 @@ void MainWindow::rescan()
     m_summary->setText(tr("Reading Steam's files…"));
     ScanOptions opt;
     opt.extraRoots = m_extraRoots;
-    const QStringList extraLogs = QSettings().value(QStringLiteral("telemetry/logFolders")).toStringList();
-    m_scanWatcher.setFuture(QtConcurrent::run([opt, extraLogs] {
+    m_scanWatcher.setFuture(QtConcurrent::run([opt] {
         ScanBundle b;
         b.scan = scanSteam(opt);
         for (const SteamRoot &root : b.scan.roots)
             b.proton << readProtonInfo(b.scan, root);
         b.playtime = readPlaytime(b.scan.roots);
-        b.logSources = mangoHudLogFolders(QDir::homePath(), extraLogs);
-        b.sessions = readMangoHudLogs(b.logSources);
+        b.sessions = readGameSessions(frameLogFolder(), metricsLogFolder());
         matchSessions(b.sessions, b.scan);
+        // Exact save locations, when the user has downloaded them.
+        if (QFileInfo::exists(SaveManifest::defaultPath())) {
+            auto m = std::make_shared<SaveManifest>();
+            if (m->load(SaveManifest::defaultPath()))
+                b.manifest = m;
+        }
         // Which games have save folders: for the overview's save card.
         for (const AppEntry &a : b.scan.apps) {
             if ((a.kind != AppKind::Game && a.kind != AppKind::Shortcut) || a.status == AppStatus::Unmanaged)
@@ -432,7 +449,14 @@ void MainWindow::rescan()
                     g.prefix = d.path;
             if (a.status != AppStatus::Installed && g.prefix.isEmpty())
                 continue;
-            for (const SaveSource &s : discoverSaveSources(g, b.scan.roots, QDir::homePath()))
+            SaveContext ctx;
+            ctx.roots = b.scan.roots;
+            ctx.home = QDir::homePath();
+            ctx.manifest = b.manifest.get();
+            for (const DataItem &d : a.items)
+                if (d.kind == ItemKind::Install && d.leftover == Leftover::None)
+                    ctx.installPath = d.path;
+            for (const SaveSource &s : discoverSaveSources(g, ctx))
                 if (s.enabled) {
                     b.gamesWithSaves << g.key;
                     break;
@@ -451,15 +475,26 @@ void MainWindow::scanFinished()
     m_restore->setScan(nullptr);
     m_variants->setScan(nullptr);
     m_saves->setScan(nullptr);
-    m_telemetry->setData(nullptr, {}, {}, {});
+    m_telemetry->setData(nullptr, {}, {});
     m_curApp = m_curItem = -1;
     ScanBundle b = m_scanWatcher.result();
     m_result = std::make_unique<ScanResult>(std::move(b.scan));
     m_proton = b.proton;
-    m_telemetry->setData(m_result.get(), b.playtime, b.logSources, b.sessions);
+    // Names looked up on Steam's store earlier, for apps Steam's files no longer name.
+    QSet<quint32> gone;
+    const QHash<quint32, QString> stored = m_db.appNames();
+    for (auto it = stored.constBegin(); it != stored.constEnd(); ++it) {
+        if (it->isEmpty())
+            gone.insert(it.key());
+        else if (m_result->appNames.value(it.key()).isEmpty())
+            m_result->appNames.insert(it.key(), it.value());
+    }
     m_gamesWithSaves = b.gamesWithSaves;
-    m_logSources = b.logSources;
     computeExtras();
+    m_telemetry->setPlatforms(m_extras.platform);
+    m_telemetry->setGone(gone);
+    m_telemetry->setData(m_result.get(), b.playtime, b.sessions);
+    m_telemetry->setWatchGames(saveGamesFrom(*m_result, m_db)); // games added by hand get monitored too
     addSideProblems();
     m_treeFilter->setScan(m_result.get(), &m_extras);
     m_tableFilter->setScan(m_result.get(), &m_extras);
@@ -467,7 +502,7 @@ void MainWindow::scanFinished()
     m_models.build(m_result.get(), &m_extras);
     m_restore->setScan(m_result.get());
     m_variants->setScan(m_result.get());
-    m_saves->setScan(m_result.get());
+    m_saves->setScan(m_result.get(), b.manifest);
     updateOverview();
     updateGameButtons();
     if (!m_startupBackupDone) {
@@ -519,6 +554,7 @@ void MainWindow::startMeasuring()
     m_progress->setFormat(tr("Measuring %v/%m"));
     m_progress->show();
     m_stopAct->setEnabled(true);
+    m_stopAct->setVisible(true);
     m_totalsTimer->start();
     auto cancel = m_cancel;
     QPointer<MainWindow> self(this);
@@ -572,6 +608,7 @@ void MainWindow::measuringDone()
 {
     m_totalsTimer->stop();
     m_stopAct->setEnabled(false);
+    m_stopAct->setVisible(false);
     m_progress->hide();
     // Queued results may still be in flight; refresh once they have landed.
     QTimer::singleShot(0, this, [this] {
@@ -644,9 +681,9 @@ void MainWindow::applyFilter()
     f.fsType = m_fsCombo->currentData().toString();
     f.mode = Filter::Mode(m_modeCombo->currentData().toInt());
     f.showTools = m_toolsCheck->isChecked();
-    f.platform = Filter::PlatformFilter(m_platformCombo->currentData().toInt());
     m_treeFilter->setFilter(f);
     m_tableFilter->setFilter(f);
+    f.platform = Filter::PlatformFilter(m_platformCombo->currentData().toInt()); // the Library tab only
     m_gridFilter->setFilter(f);
     m_library->updateCount();
     if (m_treeFilter->active())
@@ -673,6 +710,15 @@ void MainWindow::updateSummary()
             if (d.leftover != Leftover::None)
                 leftovers += d.bytes;
         }
+    }
+    if (!m_advancedAct->isChecked()) {
+        // The simple view: what most people want to know, in a few words.
+        QString shortText = tr("%n game(s) installed", nullptr, installed) + tr(" · %1 on disk").arg(formatBytes(total));
+        if (leftovers > 0)
+            shortText += tr(" · %1 left behind").arg(formatBytes(leftovers));
+        shortText += tr(" · scanned %1").arg(QLocale().toString(m_result->finished.time(), QLocale::ShortFormat));
+        m_summary->setText(shortText);
+        return;
     }
     QString s = tr("%n library(ies)", nullptr, int(m_result->libraries.size()));
     if (unavailable)
@@ -810,7 +856,7 @@ void MainWindow::showDetails(const QModelIndex &proxyIndex)
                 if (minutes > 0)
                     html += tr("<b>Playtime:</b> %1 (Steam's local record). ").arg(formatMinutes(minutes));
                 if (!sessions.isEmpty())
-                    html += tr("<b>MangoHud:</b> %n session(s), last %1 with %2 ms average frametime. ", nullptr, int(sessions.size()))
+                    html += tr("<b>Frame times:</b> %n session(s) recorded, last %1 with %2 ms average. ", nullptr, int(sessions.size()))
                                 .arg(QLocale().toString(sessions.first().started, QLocale::ShortFormat))
                                 .arg(QString::number(sessions.first().stats.avgFrametimeMs, 'f', 2));
                 html += QStringLiteral("<a href='slc:telemetry:%1'>%2</a></p>").arg(a.appid).arg(tr("Telemetry…"));
@@ -919,6 +965,20 @@ void MainWindow::showTab(QWidget *w)
     m_tabs->setCurrentWidget(w);
 }
 
+// Search, filters and the side panel only where they do something: next to the
+// lists of games and folders. Overview, Saves and Telemetry get the whole width.
+void MainWindow::updateChrome()
+{
+    if (!m_filterBar || !m_detailBox || !m_platformAct)
+        return; // still being built
+    QWidget *w = m_tabs->currentWidget();
+    const bool browsing = w == m_library || w == m_tree || w == m_table || w == m_problems;
+    m_filterBar->setVisible(browsing);
+    m_detailBox->setVisible(browsing);
+    // Linux native / Proton is a way to browse the library; the other tabs show everything.
+    m_platformAct->setVisible(w == m_library);
+}
+
 void MainWindow::setAdvanced(bool on)
 {
     QSettings().setValue(QStringLiteral("ui/advanced"), on);
@@ -926,6 +986,8 @@ void MainWindow::setAdvanced(bool on)
         a->setVisible(on);
     for (QWidget *w : m_advancedTabs)
         m_tabs->setTabVisible(m_tabs->indexOf(w), on);
+    m_telemetry->setSimple(!on);
+    updateSummary();
     if (m_advancedAct->isChecked() != on) {
         const QSignalBlocker b(m_advancedAct);
         m_advancedAct->setChecked(on);
@@ -947,7 +1009,6 @@ void MainWindow::updateOverview()
     d.scan = m_result.get();
     d.extras = &m_extras;
     d.gamesWithSaves = m_gamesWithSaves;
-    d.logSources = m_logSources;
     d.saveStore = m_saves->store();
     d.measuring = m_measureWatcher.isRunning();
     m_overview->setData(d);
@@ -1459,15 +1520,13 @@ void MainWindow::openSettings()
     auto *coverNote = new QLabel(tr("Most covers come from Steam's own cache on this computer. Only covers missing there "
                                     "are downloaded, when you ask, and only the AppID is sent."));
     coverNote->setWordWrap(true);
-    auto *logs = new QPlainTextEdit(s.value(QStringLiteral("telemetry/logFolders")).toStringList().join(QLatin1Char('\n')));
-    logs->setPlaceholderText(tr("One folder per line"));
-    logs->setMaximumHeight(90);
-    auto *logNote = new QLabel(tr("MangoHud log folders besides output_folder from MangoHud's own config."));
-    logNote->setWordWrap(true);
     auto *language = new QComboBox;
     language->addItem(tr("Same as the desktop"), QString());
     language->addItem(QStringLiteral("English"), QStringLiteral("en"));
+    language->addItem(QStringLiteral("Dansk"), QStringLiteral("da"));
+    language->addItem(QStringLiteral("Deutsch"), QStringLiteral("de"));
     language->addItem(QStringLiteral("Polski"), QStringLiteral("pl"));
+    language->addItem(QStringLiteral("Русский"), QStringLiteral("ru"));
     language->setCurrentIndex(qMax(0, language->findData(s.value(QStringLiteral("ui/language")).toString())));
     auto *form = new QFormLayout;
     form->addRow(tr("Language:"), language);
@@ -1476,8 +1535,11 @@ void MainWindow::openSettings()
     form->addRow(pdbNote);
     form->addRow(covers);
     form->addRow(coverNote);
-    form->addRow(tr("Log folders:"), logs);
-    form->addRow(QString(), logNote);
+    auto *svcTitle = new QLabel(tr("<b>Background service</b>"));
+    form->addRow(svcTitle);
+    auto *svc = new ServiceSettings;
+    connect(svc, &ServiceSettings::changed, this, [this](const QString &m) { statusBar()->showMessage(m, 8000); });
+    form->addRow(svc);
     auto *box = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel);
     connect(box, &QDialogButtonBox::accepted, &dlg, &QDialog::accept);
     connect(box, &QDialogButtonBox::rejected, &dlg, &QDialog::reject);
@@ -1487,22 +1549,15 @@ void MainWindow::openSettings()
     dlg.setMinimumWidth(520);
     if (dlg.exec() != QDialog::Accepted)
         return;
-    const QStringList oldLogs = s.value(QStringLiteral("telemetry/logFolders")).toStringList();
-    QStringList newLogs;
-    for (const QString &l : logs->toPlainText().split(QLatin1Char('\n')))
-        if (!l.trimmed().isEmpty())
-            newLogs << l.trimmed();
     const QString oldLang = s.value(QStringLiteral("ui/language")).toString();
     s.setValue(QStringLiteral("ui/language"), language->currentData().toString());
     if (oldLang != language->currentData().toString())
         statusBar()->showMessage(tr("Restart CAIRN to switch the language."), 8000);
     s.setValue(QStringLiteral("protondb/enabled"), protonDb->isChecked());
     s.setValue(QStringLiteral("covers/download"), covers->isChecked());
-    s.setValue(QStringLiteral("telemetry/logFolders"), newLogs);
-    if (newLogs != oldLogs)
-        rescan();
-    else
-        showDetails(m_lastDetails);
+    s.remove(QStringLiteral("telemetry/logFolders")); // MangoHud folders, before 0.10
+    svc->apply(this, [this](const QString &m) { statusBar()->showMessage(m, 10000); });
+    showDetails(m_lastDetails);
 }
 
 void MainWindow::browsePrefix(const QString &prefixPath, quint32 appid, const QString &appName)
@@ -1768,4 +1823,48 @@ void MainWindow::openFontDialog()
         Theme::applyFont(current(), true);
     else
         Theme::applyFont(before, false);
+}
+
+// Names of apps Steam's files no longer have, from Steam's store, one at a time and only
+// when asked: each request sends one AppID to store.steampowered.com.
+void MainWindow::lookUpNames(QList<quint32> appids, int named, int gone)
+{
+    if (appids.isEmpty() || !m_result) {
+        QSet<quint32> goneSet;
+        const QHash<quint32, QString> stored = m_db.appNames();
+        for (auto it = stored.constBegin(); it != stored.constEnd(); ++it)
+            if (it->isEmpty())
+                goneSet.insert(it.key());
+        m_telemetry->setGone(goneSet);
+        m_telemetry->refreshNames();
+        statusBar()->showMessage(tr("Names found: %1. Not on Steam any more: %2.").arg(named).arg(gone), 10000);
+        return;
+    }
+    const quint32 id = appids.takeFirst();
+    QNetworkRequest req(QUrl(QStringLiteral("https://store.steampowered.com/api/appdetails?appids=%1&filters=basic").arg(id)));
+    req.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("cairn/%1").arg(QStringLiteral(SLC_VERSION)));
+    req.setTransferTimeout(20000);
+    QNetworkReply *reply = m_net->get(req);
+    connect(reply, &QNetworkReply::finished, this, [this, reply, id, appids, named, gone]() mutable {
+        reply->deleteLater();
+        const int code = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+        if (reply->error() != QNetworkReply::NoError || code != 200) {
+            // Too many requests or no network: keep what we have, try the rest another time.
+            statusBar()->showMessage(tr("Steam's store did not answer (%1); try again later.").arg(reply->errorString()), 10000);
+            lookUpNames({}, named, gone);
+            return;
+        }
+        const QJsonObject o = QJsonDocument::fromJson(reply->readAll()).object().value(QString::number(id)).toObject();
+        const QString name = o.value(QStringLiteral("success")).toBool()
+            ? o.value(QStringLiteral("data")).toObject().value(QStringLiteral("name")).toString().trimmed()
+            : QString();
+        m_db.storeAppName(id, name);
+        if (!name.isEmpty()) {
+            m_result->appNames.insert(id, name);
+            ++named;
+        } else {
+            ++gone;
+        }
+        QTimer::singleShot(appids.isEmpty() ? 0 : 400, this, [this, appids, named, gone] { lookUpNames(appids, named, gone); });
+    });
 }

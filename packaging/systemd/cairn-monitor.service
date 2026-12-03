@@ -1,0 +1,13 @@
+[Unit]
+Description=CAIRN: record every game run (time, CPU, GPU, FPS)
+After=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/cairn --monitor
+Restart=on-failure
+RestartSec=30
+Nice=10
+
+[Install]
+WantedBy=default.target

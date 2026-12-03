@@ -52,8 +52,24 @@
             <translation>Zamknij</translation>
         </message>
         <message>
+            <source>Check again</source>
+            <translation>Sprawdź ponownie</translation>
+        </message>
+        <message>
             <source>empty</source>
             <translation>pusty</translation>
+        </message>
+        <message>
+            <source>Close Steam first. </source>
+            <translation>Najpierw zamknij Steama. </translation>
+        </message>
+        <message numerus="yes">
+            <source>&lt;b&gt;Steam is running.&lt;/b&gt; %n second copy(ies) of games (%1) go together with their old manifest, which Steam would write back. Close Steam (Steam → Exit), then check again.</source>
+            <translation>
+                <numerusform>&lt;b&gt;Steam działa.&lt;/b&gt; %n druga kopia gry (%1) znika razem ze starym manifestem, który Steam zapisałby z powrotem. Zamknij Steama (Steam → Wyjdź) i sprawdź ponownie.</numerusform>
+                <numerusform>&lt;b&gt;Steam działa.&lt;/b&gt; %n drugie kopie gier (%1) znikają razem ze starym manifestem, który Steam zapisałby z powrotem. Zamknij Steama (Steam → Wyjdź) i sprawdź ponownie.</numerusform>
+                <numerusform>&lt;b&gt;Steam działa.&lt;/b&gt; %n drugich kopii gier (%1) znika razem ze starym manifestem, który Steam zapisałby z powrotem. Zamknij Steama (Steam → Wyjdź) i sprawdź ponownie.</numerusform>
+            </translation>
         </message>
         <message numerus="yes">
             <source>Ticked: %n item(s), %1 of %2</source>
@@ -92,8 +108,8 @@
             </translation>
         </message>
         <message>
-            <source>&lt;p&gt;Steam is running: second copies of games and their manifests are skipped until Steam is closed.&lt;/p&gt;</source>
-            <translation>&lt;p&gt;Steam działa: drugie kopie gier i ich manifesty zostaną pominięte, dopóki Steam nie zostanie zamknięty.&lt;/p&gt;</translation>
+            <source>&lt;p&gt;Steam has started in the meantime: second copies of games are skipped until it is closed again.&lt;/p&gt;</source>
+            <translation>&lt;p&gt;W międzyczasie uruchomiono Steama: drugie kopie gier są pomijane, dopóki znów go nie zamkniesz.&lt;/p&gt;</translation>
         </message>
         <message>
             <source>Move to trash</source>
@@ -557,14 +573,6 @@
             <source>&lt;b&gt;Playtime:&lt;/b&gt; %1 (Steam's local record). </source>
             <translation>&lt;b&gt;Czas gry:&lt;/b&gt; %1 (lokalny zapis Steama). </translation>
         </message>
-        <message numerus="yes">
-            <source>&lt;b&gt;MangoHud:&lt;/b&gt; %n session(s), last %1 with %2 ms average frametime. </source>
-            <translation>
-                <numerusform>&lt;b&gt;MangoHud:&lt;/b&gt; %n sesja, ostatnia %1, średni czas klatki %2 ms. </numerusform>
-                <numerusform>&lt;b&gt;MangoHud:&lt;/b&gt; %n sesje, ostatnia %1, średni czas klatki %2 ms. </numerusform>
-                <numerusform>&lt;b&gt;MangoHud:&lt;/b&gt; %n sesji, ostatnia %1, średni czas klatki %2 ms. </numerusform>
-            </translation>
-        </message>
         <message>
             <source>Telemetry…</source>
             <translation>Telemetria…</translation>
@@ -656,6 +664,30 @@
         <message>
             <source>Browse C:\</source>
             <translation>Przeglądaj C:\</translation>
+        </message>
+        <message numerus="yes">
+            <source>%n game(s) installed</source>
+            <translation>
+                <numerusform>%n gra zainstalowana</numerusform>
+                <numerusform>%n gry zainstalowane</numerusform>
+                <numerusform>%n gier zainstalowanych</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source> · %1 on disk</source>
+            <translation> · %1 na dysku</translation>
+        </message>
+        <message>
+            <source> · %1 left behind</source>
+            <translation> · %1 pozostałości</translation>
+        </message>
+        <message numerus="yes">
+            <source>&lt;b&gt;Frame times:&lt;/b&gt; %n session(s) recorded, last %1 with %2 ms average. </source>
+            <translation>
+                <numerusform>&lt;b&gt;Czasy klatek:&lt;/b&gt; %n nagrana sesja, ostatnia %1, średnio %2 ms. </numerusform>
+                <numerusform>&lt;b&gt;Czasy klatek:&lt;/b&gt; %n nagrane sesje, ostatnia %1, średnio %2 ms. </numerusform>
+                <numerusform>&lt;b&gt;Czasy klatek:&lt;/b&gt; %n nagranych sesji, ostatnia %1, średnio %2 ms. </numerusform>
+            </translation>
         </message>
         <message>
             <source>Clean up</source>
@@ -898,14 +930,6 @@
             <translation>Większość okładek pochodzi z cache Steama na tym komputerze. Pobierane są tylko brakujące, na Twoje polecenie, i wysyłany jest tylko AppID.</translation>
         </message>
         <message>
-            <source>One folder per line</source>
-            <translation>Jeden folder w linii</translation>
-        </message>
-        <message>
-            <source>MangoHud log folders besides output_folder from MangoHud's own config.</source>
-            <translation>Foldery z logami MangoHud oprócz output_folder z konfiguracji MangoHud.</translation>
-        </message>
-        <message>
             <source>Same as the desktop</source>
             <translation>Jak na pulpicie</translation>
         </message>
@@ -918,8 +942,8 @@
             <translation>&lt;small&gt;Nowy język pojawi się po ponownym uruchomieniu CAIRN.&lt;/small&gt;</translation>
         </message>
         <message>
-            <source>Log folders:</source>
-            <translation>Foldery logów:</translation>
+            <source>&lt;b&gt;Background service&lt;/b&gt;</source>
+            <translation>&lt;b&gt;Usługa w tle&lt;/b&gt;</translation>
         </message>
         <message>
             <source>Restart CAIRN to switch the language.</source>
@@ -1029,6 +1053,25 @@ a potem wybierz „Custom” w menu Motyw (wybierz ponownie po zmianach, żeby w
             <source>Cyberpunk 2077 · 79.0 GiB · 84 h · Proton 11.0-3&lt;br&gt;&lt;code style='font-family:"%1"'&gt;/mnt/adata/SteamLibrary/steamapps/compatdata/1091500&lt;/code&gt;</source>
             <translation>Cyberpunk 2077 · 79.0 GiB · 84 h · Proton 11.0-3&lt;br&gt;&lt;code style='font-family:"%1"'&gt;/mnt/adata/SteamLibrary/steamapps/compatdata/1091500&lt;/code&gt;</translation>
         </message>
+        <message>
+            <source>Names found: %1. Not on Steam any more: %2.</source>
+            <translation>Znalezione nazwy: %1. Już nie ma w Steamie: %2.</translation>
+        </message>
+        <message>
+            <source>Steam's store did not answer (%1); try again later.</source>
+            <translation>Sklep Steama nie odpowiedział (%1); spróbuj później.</translation>
+        </message>
+    </context>
+    <context>
+        <name>MetricGraph</name>
+        <message>
+            <source>now</source>
+            <translation>teraz</translation>
+        </message>
+        <message>
+            <source>Collecting…</source>
+            <translation>Zbieram dane…</translation>
+        </message>
     </context>
     <context>
         <name>OverviewPanel</name>
@@ -1065,6 +1108,10 @@ a potem wybierz „Custom” w menu Motyw (wybierz ponownie po zmianach, żeby w
             </translation>
         </message>
         <message>
+            <source>Another %1 (second copies of games) can go once Steam is closed.</source>
+            <translation>Kolejne %1 (drugie kopie gier) można usunąć po zamknięciu Steama.</translation>
+        </message>
+        <message>
             <source>Clean up the safe ones (%1)</source>
             <translation>Posprzątaj bezpieczne (%1)</translation>
         </message>
@@ -1091,6 +1138,14 @@ a potem wybierz „Custom” w menu Motyw (wybierz ponownie po zmianach, żeby w
         <message>
             <source>Newest backup: %1.</source>
             <translation>Najnowsza kopia: %1.</translation>
+        </message>
+        <message numerus="yes">
+            <source>Plus %n safety copy(ies) made before a cleanup or a restore.</source>
+            <translation>
+                <numerusform>Do tego %n kopia bezpieczeństwa sprzed sprzątania lub przywracania.</numerusform>
+                <numerusform>Do tego %n kopie bezpieczeństwa sprzed sprzątania lub przywracania.</numerusform>
+                <numerusform>Do tego %n kopii bezpieczeństwa sprzed sprzątania lub przywracania.</numerusform>
+            </translation>
         </message>
         <message>
             <source>Back up all changed</source>
@@ -1145,16 +1200,12 @@ a potem wybierz „Custom” w menu Motyw (wybierz ponownie po zmianach, żeby w
             <translation>Dyski</translation>
         </message>
         <message>
-            <source>MangoHud is set to write its logs to &lt;code&gt;%1&lt;/code&gt;, which does not exist, so there is no frametime data. Point output_folder somewhere real, e.g. &lt;code&gt;~/mangologs&lt;/code&gt;.</source>
-            <translation>MangoHud ma zapisywać logi do &lt;code&gt;%1&lt;/code&gt;, który nie istnieje, więc nie ma danych o czasie klatek. Ustaw output_folder na istniejący folder, np. &lt;code&gt;~/mangologs&lt;/code&gt;.</translation>
+            <source>Save backups</source>
+            <translation>Kopie zapisów</translation>
         </message>
         <message>
-            <source>Open MangoHud.conf</source>
-            <translation>Otwórz MangoHud.conf</translation>
-        </message>
-        <message>
-            <source>Frametime logs</source>
-            <translation>Logi czasu klatek</translation>
+            <source>Game monitor</source>
+            <translation>Monitor gier</translation>
         </message>
         <message>
             <source>Show all tools (map, table, restore points, variants, telemetry, log)</source>
@@ -1171,6 +1222,181 @@ a potem wybierz „Custom” w menu Motyw (wybierz ponownie po zmianach, żeby w
         <message>
             <source>Measuring sizes…</source>
             <translation>Mierzę rozmiary…</translation>
+        </message>
+    </context>
+    <context>
+        <name>PerformancePanel</name>
+        <message>
+            <source>Metrics</source>
+            <translation>Pomiary</translation>
+        </message>
+        <message>
+            <source>every %1 s</source>
+            <translation>co %1 s</translation>
+        </message>
+        <message>
+            <source>How often to sample</source>
+            <translation>Jak często mierzyć</translation>
+        </message>
+        <message numerus="yes">
+            <source>last %n min</source>
+            <translation>
+                <numerusform>ostatnia %n min</numerusform>
+                <numerusform>ostatnie %n min</numerusform>
+                <numerusform>ostatnie %n min</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>Write every sample to a CSV file in %1</source>
+            <translation>Zapisuj każdy pomiar do pliku CSV w %1</translation>
+        </message>
+        <message>
+            <source>Logs</source>
+            <translation>Logi</translation>
+        </message>
+        <message>
+            <source>All metrics</source>
+            <translation>Wszystkie pomiary</translation>
+        </message>
+        <message>
+            <source>Read from /proc and /sys, NVIDIA cards through NVML. A laptop's discrete GPU that is asleep is not woken up to be read. FPS and frame times come from games started with &lt;code&gt;%1&lt;/code&gt;; while one runs, CPU and GPU metrics are recorded next to its frame times and shown with its session under Games.</source>
+            <translation>Odczyt z /proc i /sys, karty NVIDIA przez NVML. Uśpiona dedykowana karta laptopa nie jest budzona do odczytu. FPS i czasy klatek pochodzą z gier uruchomionych z &lt;code&gt;%1&lt;/code&gt;; gdy taka gra działa, pomiary CPU i GPU są zapisywane obok jej czasów klatek i pokazywane przy jej sesji w zakładce Gry.</translation>
+        </message>
+        <message>
+            <source>FPS</source>
+            <translation>FPS</translation>
+        </message>
+        <message>
+            <source>Frame time</source>
+            <translation>Czas klatki</translation>
+        </message>
+        <message>
+            <source>ms</source>
+            <translation>ms</translation>
+        </message>
+        <message>
+            <source>1% low</source>
+            <translation>1% low</translation>
+        </message>
+        <message>
+            <source>GPU utilization</source>
+            <translation>Obciążenie GPU</translation>
+        </message>
+        <message>
+            <source>%</source>
+            <translation>%</translation>
+        </message>
+        <message>
+            <source>GPU clock</source>
+            <translation>Taktowanie GPU</translation>
+        </message>
+        <message>
+            <source>MHz</source>
+            <translation>MHz</translation>
+        </message>
+        <message>
+            <source>GPU temperature</source>
+            <translation>Temperatura GPU</translation>
+        </message>
+        <message>
+            <source>°C</source>
+            <translation>°C</translation>
+        </message>
+        <message>
+            <source>GPU power</source>
+            <translation>Moc GPU</translation>
+        </message>
+        <message>
+            <source>W</source>
+            <translation>W</translation>
+        </message>
+        <message>
+            <source>VRAM</source>
+            <translation>VRAM</translation>
+        </message>
+        <message>
+            <source>GiB</source>
+            <translation>GiB</translation>
+        </message>
+        <message>
+            <source>VRAM clock</source>
+            <translation>Taktowanie VRAM</translation>
+        </message>
+        <message>
+            <source>GPU fan</source>
+            <translation>Wentylator GPU</translation>
+        </message>
+        <message>
+            <source>RPM</source>
+            <translation>obr./min</translation>
+        </message>
+        <message>
+            <source>CPU utilization</source>
+            <translation>Obciążenie CPU</translation>
+        </message>
+        <message>
+            <source>Busiest CPU core</source>
+            <translation>Najbardziej obciążony rdzeń</translation>
+        </message>
+        <message>
+            <source>CPU clock</source>
+            <translation>Taktowanie CPU</translation>
+        </message>
+        <message>
+            <source>CPU temperature</source>
+            <translation>Temperatura CPU</translation>
+        </message>
+        <message>
+            <source>RAM</source>
+            <translation>RAM</translation>
+        </message>
+        <message>
+            <source>%1 (asleep)</source>
+            <translation>%1 (uśpiona)</translation>
+        </message>
+        <message>
+            <source>Saved to %1</source>
+            <translation>Zapisano w %1</translation>
+        </message>
+        <message>
+            <source>Cannot record: %1</source>
+            <translation>Nie można nagrywać: %1</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;%1&lt;/b&gt; is being recorded%2</source>
+            <translation>&lt;b&gt;%1&lt;/b&gt; jest nagrywana%2</translation>
+        </message>
+        <message>
+            <source>No game is being recorded. Start one with &lt;code&gt;%1&lt;/code&gt; to see its FPS here.</source>
+            <translation>Żadna gra nie jest nagrywana. Uruchom grę z &lt;code&gt;%1&lt;/code&gt;, aby zobaczyć tu jej FPS.</translation>
+        </message>
+        <message>
+            <source>■  Stop  %1:%2</source>
+            <translation>■  Stop  %1:%2</translation>
+        </message>
+        <message>
+            <source>●  Record</source>
+            <translation>●  Nagrywaj</translation>
+        </message>
+        <message>
+            <source>Game monitor on: every game you start is recorded, even with CAIRN closed.</source>
+            <translation>Monitor gier włączony: każda uruchomiona gra jest nagrywana, nawet przy zamkniętym CAIRN.</translation>
+        </message>
+        <message>
+            <source>Games you start are recorded while CAIRN is open. Switch the game monitor on (Overview or Settings) to record them always.</source>
+            <translation>Uruchamiane gry są nagrywane, gdy CAIRN jest otwarty. Włącz monitor gier (Przegląd lub Ustawienia), aby nagrywać je zawsze.</translation>
+        </message>
+        <message>
+            <source>Only games with recorded frame times are recorded (Settings).</source>
+            <translation>Nagrywane są tylko gry z nagrywanymi czasami klatek (Ustawienia).</translation>
+        </message>
+        <message>
+            <source>asleep</source>
+            <translation>uśpiona</translation>
+        </message>
+        <message>
+            <source>min %1 · avg %2 · max %3</source>
+            <translation>min %1 · śr. %2 · maks %3</translation>
         </message>
     </context>
     <context>
@@ -2081,8 +2307,28 @@ a potem wybierz „Custom” w menu Motyw (wybierz ponownie po zmianach, żeby w
             <translation>Kopiuj automatycznie po zamknięciu gry</translation>
         </message>
         <message>
-            <source>CAIRN looks once a minute whether the game runs; when it stops, the saves are backed up if they changed. Works while CAIRN is open.</source>
-            <translation>CAIRN co minutę sprawdza, czy gra działa; gdy się zamknie, zapisy trafiają do kopii, jeśli się zmieniły. Działa, gdy CAIRN jest otwarty.</translation>
+            <source>known save location (Ludusavi)</source>
+            <translation>znane miejsce zapisów (Ludusavi)</translation>
+        </message>
+        <message>
+            <source>More</source>
+            <translation>Więcej</translation>
+        </message>
+        <message>
+            <source>Game's program…</source>
+            <translation>Program gry…</translation>
+        </message>
+        <message>
+            <source>The program (or folder) of a game added by hand, so CAIRN can tell when it runs and back its saves up when it closes</source>
+            <translation>Program (lub folder) gry dodanej ręcznie, żeby CAIRN wiedział, kiedy działa, i zrobił kopię zapisów po jej zamknięciu</translation>
+        </message>
+        <message>
+            <source>CAIRN looks once a minute whether the game runs; when it stops, the saves are backed up if they changed. Works while CAIRN is open, or always with the background service on (Backup options).</source>
+            <translation>CAIRN raz na minutę sprawdza, czy gra działa; gdy się zamknie, zapisy są kopiowane, jeśli się zmieniły. Działa przy otwartym CAIRN albo zawsze, gdy włączona jest usługa w tle (Opcje kopii).</translation>
+        </message>
+        <message>
+            <source>Pick a game on the left to see where its saves are and its backups.</source>
+            <translation>Wybierz grę po lewej, aby zobaczyć, gdzie są jej zapisy, i jej kopie.</translation>
         </message>
         <message>
             <source>Backups are copies CAIRN keeps itself, apart from Steam Cloud. Found folders are a starting point: tick what holds the saves, and add folders for games that keep them elsewhere.</source>
@@ -2091,6 +2337,10 @@ a potem wybierz „Custom” w menu Motyw (wybierz ponownie po zmianach, żeby w
         <message>
             <source>  (added by you)</source>
             <translation>  (dodana przez Ciebie)</translation>
+        </message>
+        <message>
+            <source>  (only backups left)</source>
+            <translation>  (zostały tylko kopie)</translation>
         </message>
         <message>
             <source>Saves</source>
@@ -2105,6 +2355,10 @@ a potem wybierz „Custom” w menu Motyw (wybierz ponownie po zmianach, żeby w
             <translation>brak</translation>
         </message>
         <message>
+            <source>This game is no longer on this computer; its backups below can still be restored to where the saves were.</source>
+            <translation>Tej gry nie ma już na tym komputerze; jej kopie poniżej można nadal przywrócić tam, gdzie były zapisy.</translation>
+        </message>
+        <message>
             <source>Add the folders where this game keeps its saves.</source>
             <translation>Dodaj foldery, w których ta gra trzyma zapisy.</translation>
         </message>
@@ -2115,6 +2369,18 @@ a potem wybierz „Custom” w menu Motyw (wybierz ponownie po zmianach, żeby w
         <message>
             <source>Proton prefix: &lt;code&gt;%1&lt;/code&gt;</source>
             <translation>Prefix Protona: &lt;code&gt;%1&lt;/code&gt;</translation>
+        </message>
+        <message>
+            <source>Pick the game's program so automatic backups know when it closes.</source>
+            <translation>Wskaż program gry, żeby automatyczne kopie wiedziały, kiedy się zamyka.</translation>
+        </message>
+        <message>
+            <source>Running is told by &lt;code&gt;%1&lt;/code&gt;.</source>
+            <translation>Działanie gry rozpoznawane po &lt;code&gt;%1&lt;/code&gt;.</translation>
+        </message>
+        <message>
+            <source>Exact save locations for over 20 000 games can be downloaded in Backup options.</source>
+            <translation>Dokładne miejsca zapisów ponad 20 000 gier można pobrać w Opcjach kopii.</translation>
         </message>
         <message>
             <source>Backups go to &lt;code&gt;%1&lt;/code&gt;.</source>
@@ -2249,6 +2515,14 @@ Name:</source>
 Nazwa:</translation>
         </message>
         <message>
+            <source>The program of %1</source>
+            <translation>Program gry %1</translation>
+        </message>
+        <message>
+            <source>Programs (*.exe *.sh *.x86_64 *.AppImage *);;All files (*)</source>
+            <translation>Programy (*.exe *.sh *.x86_64 *.AppImage *);;Wszystkie pliki (*)</translation>
+        </message>
+        <message>
             <source>Remove %1 from this list? Its backups stay in %2 and its save folders are not touched.</source>
             <translation>Usunąć %1 z tej listy? Kopie zostają w %2, a foldery z zapisami pozostają nietknięte.</translation>
         </message>
@@ -2281,6 +2555,14 @@ Nazwa:</translation>
             <translation>nigdy</translation>
         </message>
         <message>
+            <source>Update the list</source>
+            <translation>Zaktualizuj listę</translation>
+        </message>
+        <message>
+            <source>Download the list (17 MB)</source>
+            <translation>Pobierz listę (17 MB)</translation>
+        </message>
+        <message>
             <source>A folder on another disk keeps saves safe if this one fails. On the same Btrfs, XFS or ZFS disk backups are reflinks and take little space. Backups made before a restore are never removed automatically.</source>
             <translation>Folder na innym dysku chroni zapisy, gdyby ten dysk padł. Na tym samym dysku z Btrfs, XFS lub ZFS kopie są reflinkami i zajmują mało miejsca. Kopie sprzed przywrócenia nigdy nie są usuwane automatycznie.</translation>
         </message>
@@ -2295,6 +2577,14 @@ Nazwa:</translation>
         <message>
             <source>Also every:</source>
             <translation>Także co:</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Background service&lt;/b&gt;</source>
+            <translation>&lt;b&gt;Usługa w tle&lt;/b&gt;</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Where games keep their saves&lt;/b&gt;</source>
+            <translation>&lt;b&gt;Gdzie gry trzymają zapisy&lt;/b&gt;</translation>
         </message>
         <message>
             <source>Saves: %1 backed up, %2 unchanged, %3 with no save folders</source>
@@ -2332,80 +2622,150 @@ Nazwa:</translation>
             <source>%1 has no save backups yet.</source>
             <translation>%1 nie ma jeszcze kopii zapisów.</translation>
         </message>
+        <message>
+            <source>The list comes from the &lt;a href="https://github.com/mtkennerly/ludusavi-manifest"&gt;Ludusavi manifest&lt;/a&gt;, built from PCGamingWiki. It is downloaded only when you ask, from GitHub.</source>
+            <translation>Lista pochodzi z &lt;a href="https://github.com/mtkennerly/ludusavi-manifest"&gt;manifestu Ludusavi&lt;/a&gt;, budowanego z PCGamingWiki. Jest pobierana z GitHuba tylko na Twoje życzenie.</translation>
+        </message>
+        <message>
+            <source>Exact save locations are known for %1 games (list from %2).</source>
+            <translation>Znane są dokładne miejsca zapisów %1 gier (lista z %2).</translation>
+        </message>
+        <message>
+            <source>Without the list, save folders are guessed from the prefix and the game's name.</source>
+            <translation>Bez listy foldery zapisów są zgadywane na podstawie prefiksu i nazwy gry.</translation>
+        </message>
+        <message>
+            <source>Downloading save locations…</source>
+            <translation>Pobieranie miejsc zapisów…</translation>
+        </message>
+        <message>
+            <source>Cancel</source>
+            <translation>Anuluj</translation>
+        </message>
+        <message>
+            <source>Download failed</source>
+            <translation>Pobieranie nie powiodło się</translation>
+        </message>
+        <message>
+            <source>The list could not be read: %1</source>
+            <translation>Nie udało się odczytać listy: %1</translation>
+        </message>
+        <message>
+            <source>Cannot write %1: %2</source>
+            <translation>Nie można zapisać %1: %2</translation>
+        </message>
+        <message>
+            <source>Save locations for %1 games downloaded.</source>
+            <translation>Pobrano miejsca zapisów %1 gier.</translation>
+        </message>
+    </context>
+    <context>
+        <name>ServiceRow</name>
+        <message>
+            <source>&lt;b&gt;Save backups&lt;/b&gt;</source>
+            <translation>&lt;b&gt;Kopie zapisów&lt;/b&gt;</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Game monitor&lt;/b&gt;</source>
+            <translation>&lt;b&gt;Monitor gier&lt;/b&gt;</translation>
+        </message>
+        <message>
+            <source>Backs up the saves of games set to back up automatically, when they close.</source>
+            <translation>Kopiuje zapisy gier z włączoną automatyczną kopią, gdy się zamykają.</translation>
+        </message>
+        <message>
+            <source>Records every game you start: how long it ran, CPU, GPU, and FPS when frame times are on. Shown in Telemetry → Games.</source>
+            <translation>Nagrywa każdą uruchomioną grę: jak długo działała, CPU, GPU i FPS, gdy czasy klatek są włączone. Widać to w Telemetria → Gry.</translation>
+        </message>
+        <message>
+            <source>Needs systemd or OpenRC 0.60+. Without them, start &lt;code&gt;%1&lt;/code&gt; at login yourself.</source>
+            <translation>Wymaga systemd albo OpenRC 0.60+. Bez nich uruchamiaj &lt;code&gt;%1&lt;/code&gt; przy logowaniu samodzielnie.</translation>
+        </message>
+        <message>
+            <source>A %1 user service: starts with your login and runs with CAIRN closed.</source>
+            <translation>Usługa użytkownika %1: startuje po zalogowaniu i działa przy zamkniętym CAIRN.</translation>
+        </message>
+        <message>
+            <source>On · running</source>
+            <translation>Włączona · działa</translation>
+        </message>
+        <message>
+            <source>On at login · not running now</source>
+            <translation>Włączona przy logowaniu · teraz nie działa</translation>
+        </message>
+        <message>
+            <source>Off at login · running now (started by hand)</source>
+            <translation>Wyłączona przy logowaniu · teraz działa (uruchomiona ręcznie)</translation>
+        </message>
+        <message>
+            <source>Off</source>
+            <translation>Wyłączona</translation>
+        </message>
+        <message>
+            <source>Background service</source>
+            <translation>Usługa w tle</translation>
+        </message>
+        <message>
+            <source>%1 could not be switched on: %2</source>
+            <translation>Nie udało się włączyć %1: %2</translation>
+        </message>
+        <message>
+            <source>%1 could not be switched off: %2</source>
+            <translation>Nie udało się wyłączyć %1: %2</translation>
+        </message>
+        <message>
+            <source>%1 is on.</source>
+            <translation>%1 włączona.</translation>
+        </message>
+        <message>
+            <source>%1 is off.</source>
+            <translation>%1 wyłączona.</translation>
+        </message>
+    </context>
+    <context>
+        <name>ServiceSettings</name>
+        <message>
+            <source>Also record the frame times of every game Steam starts</source>
+            <translation>Nagrywaj też czasy klatek każdej gry uruchomionej przez Steama</translation>
+        </message>
+        <message>
+            <source>Sets %1 for your whole login session in %2, so you do not have to put it in each game's Launch Options. Only programs Steam starts are recorded. Takes effect after you log in again.</source>
+            <translation>Ustawia %1 dla całej sesji w %2, żeby nie trzeba było dopisywać tego do opcji uruchamiania każdej gry. Nagrywane są tylko programy uruchomione przez Steama. Działa po ponownym zalogowaniu.</translation>
+        </message>
+        <message>
+            <source>Show a notification when the service backs saves up</source>
+            <translation>Pokaż powiadomienie, gdy usługa skopiuje zapisy</translation>
+        </message>
+        <message>
+            <source>Record every game I start (not only games whose frame times are recorded)</source>
+            <translation>Nagrywaj każdą uruchomioną grę (nie tylko gry z nagrywanymi czasami klatek)</translation>
+        </message>
+        <message>
+            <source>Frame times of every game</source>
+            <translation>Czasy klatek każdej gry</translation>
+        </message>
+        <message>
+            <source>%1 is only read by systemd sessions. Add these lines to your login profile (for example ~/.profile, with export in front):
+
+%2</source>
+            <translation>%1 czytają tylko sesje systemd. Dodaj te linie do profilu logowania (np. ~/.profile, z export na początku):
+
+%2</translation>
+        </message>
+        <message>
+            <source>Frame times of every game Steam starts will be recorded after you log in again.</source>
+            <translation>Czasy klatek każdej gry uruchomionej przez Steama będą nagrywane po ponownym zalogowaniu.</translation>
+        </message>
+        <message>
+            <source>Frame times are recorded only for games with %1 again, after you log in again.</source>
+            <translation>Po ponownym zalogowaniu czasy klatek znów będą nagrywane tylko dla gier z %1.</translation>
+        </message>
     </context>
     <context>
         <name>TelemetryPanel</name>
         <message>
-            <source>Game</source>
-            <translation>Gra</translation>
-        </message>
-        <message>
-            <source>AppID</source>
-            <translation>AppID</translation>
-        </message>
-        <message>
-            <source>Playtime</source>
-            <translation>Czas gry</translation>
-        </message>
-        <message>
-            <source>Last 2 weeks</source>
-            <translation>Ostatnie 2 tygodnie</translation>
-        </message>
-        <message>
             <source>Last played</source>
             <translation>Ostatnio grano</translation>
-        </message>
-        <message>
-            <source>Sessions</source>
-            <translation>Sesje</translation>
-        </message>
-        <message>
-            <source>Avg frametime</source>
-            <translation>Śr. czas klatki</translation>
-        </message>
-        <message>
-            <source>1% low FPS</source>
-            <translation>1% low FPS</translation>
-        </message>
-        <message>
-            <source>Avg FPS</source>
-            <translation>Śr. FPS</translation>
-        </message>
-        <message>
-            <source>Last session</source>
-            <translation>Ostatnia sesja</translation>
-        </message>
-        <message>
-            <source>Started</source>
-            <translation>Początek</translation>
-        </message>
-        <message>
-            <source>Program</source>
-            <translation>Program</translation>
-        </message>
-        <message>
-            <source>Length</source>
-            <translation>Długość</translation>
-        </message>
-        <message>
-            <source>Median</source>
-            <translation>Mediana</translation>
-        </message>
-        <message>
-            <source>1% low</source>
-            <translation>1% low</translation>
-        </message>
-        <message>
-            <source>0.1% low</source>
-            <translation>0.1% low</translation>
-        </message>
-        <message>
-            <source>Measured from</source>
-            <translation>Źródło pomiaru</translation>
-        </message>
-        <message>
-            <source>File</source>
-            <translation>Plik</translation>
         </message>
         <message>
             <source>Played in total</source>
@@ -2420,32 +2780,124 @@ Nazwa:</translation>
             <translation>Ostatnie dwa tygodnie</translation>
         </message>
         <message>
-            <source>MangoHud sessions</source>
-            <translation>Sesje MangoHud</translation>
+            <source>Recorded sessions</source>
+            <translation>Nagrane sesje</translation>
         </message>
         <message>
-            <source>Frametime</source>
-            <translation>Czas klatki</translation>
+            <source>Copy launch option</source>
+            <translation>Kopiuj opcję uruchamiania</translation>
         </message>
         <message>
-            <source>Click a game above. Frametime shows for sessions MangoHud logged; set its output_folder and press Shift+F2 in a game to start logging.</source>
-            <translation>Kliknij grę powyżej. Czas klatki pojawia się dla sesji zapisanych przez MangoHud; ustaw jego output_folder i w grze naciśnij Shift+F2, żeby zacząć logowanie.</translation>
+            <source>Copies %1. Paste it into the game's Launch Options in Steam (Properties → General); the next time you play, CAIRN records every frame.</source>
+            <translation>Kopiuje %1. Wklej to w opcje uruchamiania gry w Steamie (Właściwości → Ogólne); przy następnej grze CAIRN zapisze każdą klatkę.</translation>
         </message>
         <message>
-            <source>Show tables</source>
-            <translation>Pokaż tabele</translation>
+            <source>Performance</source>
+            <translation>Wydajność</translation>
         </message>
         <message>
-            <source>Hide tables</source>
-            <translation>Ukryj tabele</translation>
+            <source>Games</source>
+            <translation>Gry</translation>
+        </message>
+        <message>
+            <source>Find a game</source>
+            <translation>Znajdź grę</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Frame times:&lt;/b&gt; CAIRN's frame recorder (a Vulkan layer, libcairn_frames.so) is not installed. It comes with the CAIRN package.</source>
+            <translation>&lt;b&gt;Czasy klatek:&lt;/b&gt; rejestrator klatek CAIRN (warstwa Vulkan, libcairn_frames.so) nie jest zainstalowany. Jest częścią pakietu CAIRN.</translation>
+        </message>
+        <message numerus="yes">
+            <source>&lt;b&gt;Frame times&lt;/b&gt; are recorded by CAIRN itself for games whose Steam Launch Options hold &lt;code&gt;%1&lt;/code&gt; (Properties → General). Every frame is kept, so the lows are exact. Works for Vulkan games and Proton games (DXVK, VKD3D-Proton); not for OpenGL ones. %n session(s) in &lt;code&gt;%2&lt;/code&gt;.</source>
+            <translation>
+                <numerusform>&lt;b&gt;Czasy klatek&lt;/b&gt; nagrywa sam CAIRN dla gier, które mają w opcjach uruchamiania Steama &lt;code&gt;%1&lt;/code&gt; (Właściwości → Ogólne). Zapisywana jest każda klatka, więc spadki są dokładne. Działa dla gier Vulkan i Proton (DXVK, VKD3D-Proton); nie dla OpenGL. %n sesja w &lt;code&gt;%2&lt;/code&gt;.</numerusform>
+                <numerusform>&lt;b&gt;Czasy klatek&lt;/b&gt; nagrywa sam CAIRN dla gier, które mają w opcjach uruchamiania Steama &lt;code&gt;%1&lt;/code&gt; (Właściwości → Ogólne). Zapisywana jest każda klatka, więc spadki są dokładne. Działa dla gier Vulkan i Proton (DXVK, VKD3D-Proton); nie dla OpenGL. %n sesje w &lt;code&gt;%2&lt;/code&gt;.</numerusform>
+                <numerusform>&lt;b&gt;Czasy klatek&lt;/b&gt; nagrywa sam CAIRN dla gier, które mają w opcjach uruchamiania Steama &lt;code&gt;%1&lt;/code&gt; (Właściwości → Ogólne). Zapisywana jest każda klatka, więc spadki są dokładne. Działa dla gier Vulkan i Proton (DXVK, VKD3D-Proton); nie dla OpenGL. %n sesji w &lt;code&gt;%2&lt;/code&gt;.</numerusform>
+            </translation>
+        </message>
+        <message numerus="yes">
+            <source>%n frame(s)</source>
+            <translation>
+                <numerusform>%n klatka</numerusform>
+                <numerusform>%n klatki</numerusform>
+                <numerusform>%n klatek</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>none recorded yet</source>
+            <translation>jeszcze nic nie nagrano</translation>
         </message>
         <message>
             <source>Most played</source>
             <translation>Najczęściej grane</translation>
         </message>
         <message>
+            <source>Most played lately (2 weeks)</source>
+            <translation>Najwięcej grane ostatnio (2 tygodnie)</translation>
+        </message>
+        <message>
+            <source>Highest average FPS</source>
+            <translation>Najwyższe średnie FPS</translation>
+        </message>
+        <message>
+            <source>Most recorded runs</source>
+            <translation>Najwięcej nagranych uruchomień</translation>
+        </message>
+        <message>
+            <source>All games</source>
+            <translation>Wszystkie gry</translation>
+        </message>
+        <message>
+            <source>Installed</source>
+            <translation>Zainstalowane</translation>
+        </message>
+        <message>
+            <source>Linux native</source>
+            <translation>Natywne linuksowe</translation>
+        </message>
+        <message>
+            <source>Windows (Proton)</source>
+            <translation>Windows (Proton)</translation>
+        </message>
+        <message>
+            <source>With recorded runs</source>
+            <translation>Z nagranymi uruchomieniami</translation>
+        </message>
+        <message>
+            <source>Played in the last 2 weeks</source>
+            <translation>Grane w ostatnich 2 tygodniach</translation>
+        </message>
+        <message>
+            <source>top %1</source>
+            <translation>pierwsze %1</translation>
+        </message>
+        <message>
+            <source>all</source>
+            <translation>wszystkie</translation>
+        </message>
+        <message>
+            <source>Look up their names on Steam</source>
+            <translation>Sprawdź ich nazwy w Steamie</translation>
+        </message>
+        <message>
+            <source>Asks store.steampowered.com for the name of each; only the AppIDs are sent. The names are kept on this computer.</source>
+            <translation>Pyta store.steampowered.com o nazwę każdej; wysyłane są tylko AppID. Nazwy zostają na tym komputerze.</translation>
+        </message>
+        <message numerus="yes">
+            <source>Looking up %n name(s)…</source>
+            <translation>
+                <numerusform>Sprawdzam %n nazwę…</numerusform>
+                <numerusform>Sprawdzam %n nazwy…</numerusform>
+                <numerusform>Sprawdzam %n nazw…</numerusform>
+            </translation>
+        </message>
+        <message>
             <source>When you last played</source>
             <translation>Kiedy ostatnio grano</translation>
+        </message>
+        <message>
+            <source>Frame times</source>
+            <translation>Czasy klatek</translation>
         </message>
         <message>
             <source>&lt;b&gt;Playtime:&lt;/b&gt; no localconfig.vdf with playtime found.</source>
@@ -2456,64 +2908,12 @@ Nazwa:</translation>
             <translation>&lt;b&gt;Czas gry&lt;/b&gt; konta %1 z &lt;code&gt;%2&lt;/code&gt;, zapisany przez Steama %3. Steam aktualizuje go w trakcie działania; minut z gry offline albo na innym komputerze może brakować.</translation>
         </message>
         <message>
-            <source>&lt;b&gt;Frametime:&lt;/b&gt; no MangoHud log folder is set (output_folder in ~/.config/MangoHud/MangoHud.conf), so there is nothing to measure from. Add a folder in Settings if your logs are elsewhere.</source>
-            <translation>&lt;b&gt;Czas klatki:&lt;/b&gt; nie ustawiono folderu logów MangoHud (output_folder w ~/.config/MangoHud/MangoHud.conf), więc nie ma z czego mierzyć. Dodaj folder w Ustawieniach, jeśli logi leżą gdzie indziej.</translation>
-        </message>
-        <message numerus="yes">
-            <source>&lt;b&gt;Frametime:&lt;/b&gt; MangoHud logs in &lt;code&gt;%1&lt;/code&gt; (%2): %n session(s).</source>
-            <translation>
-                <numerusform>&lt;b&gt;Czas klatki:&lt;/b&gt; logi MangoHud w &lt;code&gt;%1&lt;/code&gt; (%2): %n sesja.</numerusform>
-                <numerusform>&lt;b&gt;Czas klatki:&lt;/b&gt; logi MangoHud w &lt;code&gt;%1&lt;/code&gt; (%2): %n sesje.</numerusform>
-                <numerusform>&lt;b&gt;Czas klatki:&lt;/b&gt; logi MangoHud w &lt;code&gt;%1&lt;/code&gt; (%2): %n sesji.</numerusform>
-            </translation>
-        </message>
-        <message>
-            <source>&lt;b&gt;Frametime:&lt;/b&gt; MangoHud is set to log into &lt;code&gt;%1&lt;/code&gt; (%2), but that folder does not exist, so MangoHud cannot write logs there.</source>
-            <translation>&lt;b&gt;Czas klatki:&lt;/b&gt; MangoHud ma zapisywać logi do &lt;code&gt;%1&lt;/code&gt; (%2), ale ten folder nie istnieje, więc MangoHud nie może tam nic zapisać.</translation>
-        </message>
-        <message>
             <source>AppID %1</source>
             <translation>AppID %1</translation>
         </message>
         <message>
-            <source>Lowest 1% low of all sessions</source>
-            <translation>Najniższy 1% low ze wszystkich sesji</translation>
-        </message>
-        <message>
-            <source>Logs not tied to a game (%1)</source>
-            <translation>Logi bez przypisanej gry (%1)</translation>
-        </message>
-        <message>
-            <source>Select a game to see its MangoHud sessions.</source>
-            <translation>Zaznacz grę, żeby zobaczyć jej sesje MangoHud.</translation>
-        </message>
-        <message>
-            <source>unreadable: %1</source>
-            <translation>nieczytelny: %1</translation>
-        </message>
-        <message>
-            <source>MangoHud summary (every frame)</source>
-            <translation>podsumowanie MangoHud (każda klatka)</translation>
-        </message>
-        <message numerus="yes">
-            <source>%n sample(s), every %1 ms — lows are approximate</source>
-            <translation>
-                <numerusform>%n próbka co %1 ms — lowy przybliżone</numerusform>
-                <numerusform>%n próbki co %1 ms — lowy przybliżone</numerusform>
-                <numerusform>%n próbek co %1 ms — lowy przybliżone</numerusform>
-            </translation>
-        </message>
-        <message>
-            <source>MangoHud logs whose program name matches no installed game:</source>
-            <translation>Logi MangoHud, których nazwa programu nie pasuje do żadnej zainstalowanej gry:</translation>
-        </message>
-        <message>
-            <source>MangoHud sessions of %1:</source>
-            <translation>Sesje MangoHud gry %1:</translation>
-        </message>
-        <message>
-            <source>%1 has no MangoHud sessions. Frametime appears only for sessions logged by MangoHud.</source>
-            <translation>%1 nie ma sesji MangoHud. Czas klatki pojawia się tylko dla sesji zapisanych przez MangoHud.</translation>
+            <source>AppID %1 (no longer on Steam)</source>
+            <translation>AppID %1 (już nie ma w Steamie)</translation>
         </message>
         <message numerus="yes">
             <source>about %n day(s) of play</source>
@@ -2527,13 +2927,13 @@ Nazwa:</translation>
             <source>most: %1</source>
             <translation>najwięcej: %1</translation>
         </message>
-        <message>
-            <source>no MangoHud logs yet</source>
-            <translation>brak logów MangoHud</translation>
-        </message>
-        <message>
-            <source>%1 — %2, last played %3</source>
-            <translation>%1 — %2, ostatnio %3</translation>
+        <message numerus="yes">
+            <source>%n game(s) you played are not named in Steam's files any more (shown by AppID).</source>
+            <translation>
+                <numerusform>%n gra, w którą grałeś, nie ma już nazwy w plikach Steama (pokazana po AppID).</numerusform>
+                <numerusform>%n gry, w które grałeś, nie mają już nazw w plikach Steama (pokazane po AppID).</numerusform>
+                <numerusform>%n gier, w które grałeś, nie ma już nazw w plikach Steama (pokazane po AppID).</numerusform>
+            </translation>
         </message>
         <message>
             <source>%1
@@ -2542,16 +2942,104 @@ Nazwa:</translation>
 %2 grania, ostatnio %3</translation>
         </message>
         <message>
-            <source>Frametime — %1</source>
-            <translation>Czas klatki — %1</translation>
-        </message>
-        <message>
             <source>%1 · %2</source>
             <translation>%1 · %2</translation>
         </message>
         <message>
+            <source>%1 · %2 · no frame times</source>
+            <translation>%1 · %2 · bez czasów klatek</translation>
+        </message>
+        <message>
+            <source>No runs of %1 recorded yet. With the background service on, every game you start is recorded; frame times need %2 in its Steam Launch Options, or the setting for every game in Settings.</source>
+            <translation>Nie nagrano jeszcze uruchomień %1. Przy włączonej usłudze w tle nagrywana jest każda uruchomiona gra; czasy klatek wymagają %2 w opcjach uruchamiania Steama albo ustawienia dla każdej gry w Ustawieniach.</translation>
+        </message>
+        <message>
+            <source>Pick a game above.</source>
+            <translation>Wybierz grę powyżej.</translation>
+        </message>
+        <message>
+            <source>The frame times of this run were not recorded: CAIRN saw the game run and recorded the CPU and GPU below. For frame times, put %1 in its Steam Launch Options, or switch them on for every game in Settings.</source>
+            <translation>Czasy klatek tego uruchomienia nie zostały nagrane: CAIRN widział działającą grę i nagrał CPU i GPU poniżej. Dla czasów klatek wpisz %1 w opcje uruchamiania Steama albo włącz je dla każdej gry w Ustawieniach.</translation>
+        </message>
+        <message>
+            <source>Ran %1, from %2.</source>
+            <translation>Działała %1, od %2.</translation>
+        </message>
+        <message>
+            <source>GPU utilization</source>
+            <translation>Obciążenie GPU</translation>
+        </message>
+        <message>
+            <source>GPU temperature</source>
+            <translation>Temperatura GPU</translation>
+        </message>
+        <message>
+            <source>GPU clock</source>
+            <translation>Taktowanie GPU</translation>
+        </message>
+        <message>
+            <source>CPU utilization</source>
+            <translation>Obciążenie CPU</translation>
+        </message>
+        <message>
+            <source>CPU temperature</source>
+            <translation>Temperatura CPU</translation>
+        </message>
+        <message>
+            <source>VRAM</source>
+            <translation>VRAM</translation>
+        </message>
+        <message>
+            <source>%1: not recorded</source>
+            <translation>%1: nie nagrano</translation>
+        </message>
+        <message>
+            <source>%1 · average %2 %3</source>
+            <translation>%1 · średnio %2 %3</translation>
+        </message>
+        <message>
+            <source>System during this session · %1</source>
+            <translation>System podczas tej sesji · %1</translation>
+        </message>
+        <message>
             <source>average %1 ms</source>
             <translation>średnio %1 ms</translation>
+        </message>
+        <message>
+            <source>%1 FPS</source>
+            <translation>%1 FPS</translation>
+        </message>
+        <message numerus="yes">
+            <source>%n run(s)</source>
+            <translation>
+                <numerusform>%n uruchomienie</numerusform>
+                <numerusform>%n uruchomienia</numerusform>
+                <numerusform>%n uruchomień</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>%1 played, last %2</source>
+            <translation>grano %1, ostatnio %2</translation>
+        </message>
+        <message numerus="yes">
+            <source>%n recorded run(s)</source>
+            <translation>
+                <numerusform>%n nagrane uruchomienie</numerusform>
+                <numerusform>%n nagrane uruchomienia</numerusform>
+                <numerusform>%n nagranych uruchomień</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>average %1 FPS</source>
+            <translation>średnio %1 FPS</translation>
+        </message>
+        <message>
+            <source>Games (%1 of %2)</source>
+            <translation>Gry (%1 z %2)</translation>
+        </message>
+        <message>
+            <source>Games (%1)</source>
+            <translation>Gry (%1)</translation>
         </message>
         <message>
             <source>1% low %1 FPS</source>
@@ -2560,14 +3048,6 @@ Nazwa:</translation>
         <message>
             <source>Average %1 FPS · 1% low %2 · 0.1% low %3 · %4</source>
             <translation>Średnio %1 FPS · 1% low %2 · 0.1% low %3 · %4</translation>
-        </message>
-        <message>
-            <source>from MangoHud's per-frame summary</source>
-            <translation>z podsumowania MangoHud (każda klatka)</translation>
-        </message>
-        <message>
-            <source>from samples every %1 ms, lows approximate</source>
-            <translation>z próbek co %1 ms, lowy przybliżone</translation>
         </message>
     </context>
     <context>
@@ -2791,6 +3271,44 @@ Nazwa:</translation>
         <message>
             <source>Delete</source>
             <translation>Usuń</translation>
+        </message>
+    </context>
+    <context>
+        <name>Watch</name>
+        <message>
+            <source>Save backup failed</source>
+            <translation>Kopia zapisów nie powiodła się</translation>
+        </message>
+        <message>
+            <source>Saves backed up</source>
+            <translation>Zapisy skopiowane</translation>
+        </message>
+        <message>
+            <source>%1: %2</source>
+            <translation>%1: %2</translation>
+        </message>
+    </context>
+    <context>
+        <name>service</name>
+        <message>
+            <source>%1 did not answer</source>
+            <translation>%1 nie odpowiada</translation>
+        </message>
+        <message>
+            <source>cannot write %1: %2</source>
+            <translation>nie da się zapisać %1: %2</translation>
+        </message>
+        <message>
+            <source>%1 failed</source>
+            <translation>%1 nie powiodło się</translation>
+        </message>
+        <message>
+            <source>Neither systemd nor OpenRC runs here.</source>
+            <translation>Nie działa tu ani systemd, ani OpenRC.</translation>
+        </message>
+        <message>
+            <source>cannot remove %1</source>
+            <translation>nie można usunąć %1</translation>
         </message>
     </context>
     <context>
@@ -3260,20 +3778,12 @@ Nazwa:</translation>
             <translation>Błąd</translation>
         </message>
         <message>
-            <source>output_folder in %1</source>
-            <translation>output_folder w %1</translation>
+            <source>not a CAIRN frame log</source>
+            <translation>to nie jest dziennik klatek CAIRN</translation>
         </message>
         <message>
-            <source>added by you</source>
-            <translation>dodany przez Ciebie</translation>
-        </message>
-        <message>
-            <source>no frame metrics in this file</source>
-            <translation>brak danych o klatkach w tym pliku</translation>
-        </message>
-        <message>
-            <source>the log has no samples</source>
-            <translation>log nie ma próbek</translation>
+            <source>the log has no frames</source>
+            <translation>dziennik nie zawiera klatek</translation>
         </message>
         <message>
             <source>%1 min</source>
@@ -3422,6 +3932,10 @@ Nazwa:</translation>
         <message>
             <source>the trash did not take %1 (a disk without a trash folder?)</source>
             <translation>kosz nie przyjął %1 (dysk bez folderu kosza?)</translation>
+        </message>
+        <message>
+            <source>automatic, after the game closed</source>
+            <translation>automatyczna, po zamknięciu gry</translation>
         </message>
     </context>
 </TS>

@@ -90,4 +90,9 @@ bool deleteVariant(VariantSet &s, const QString &id, QString *error = nullptr);
 // argument there. Only this user's processes are visible.
 UseCheck checkPathUse(const QString &path, const QString &procRoot = QStringLiteral("/proc"));
 
+// Processes of this user whose program is called `fileName` (case-insensitive):
+// by /proc/<pid>/exe, by the first argument (also a Windows path, as Wine shows
+// it) and by the 15-character comm.
+QList<int> processesNamed(const QString &fileName, const QString &procRoot = QStringLiteral("/proc"));
+
 } // namespace slc

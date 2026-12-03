@@ -426,4 +426,42 @@ UseCheck checkPathUse(const QString &path, const QString &procRoot)
     return u;
 }
 
+QList<int> processesNamed(const QString &fileName, const QString &procRoot)
+{
+    QList<int> out;
+    const QString want = fileName.toLower();
+    if (want.isEmpty())
+        return out;
+    auto baseName = [](QString p) {
+        p.replace(QLatin1Char('\\'), QLatin1Char('/'));
+        return p.mid(p.lastIndexOf(QLatin1Char('/')) + 1).toLower();
+    };
+    const QDir proc(procRoot);
+    for (const QString &pidText : proc.entryList(QDir::Dirs | QDir::NoDotAndDotDot)) {
+        bool ok = false;
+        const int pid = pidText.toInt(&ok);
+        if (!ok)
+            continue;
+        const QString base = proc.filePath(pidText);
+        if (baseName(QFileInfo(base + QStringLiteral("/exe")).symLinkTarget()) == want) {
+            out << pid;
+            continue;
+        }
+        QFile cmd(base + QStringLiteral("/cmdline"));
+        if (cmd.open(QIODevice::ReadOnly)) {
+            const QByteArray argv0 = cmd.read(4096).split('\0').value(0);
+            if (!argv0.isEmpty() && baseName(QString::fromUtf8(argv0)) == want) {
+                out << pid;
+                continue;
+            }
+        }
+        // comm is cut to 15 characters, so it only tells for short names.
+        QFile comm(base + QStringLiteral("/comm"));
+        if (want.size() <= 15 && comm.open(QIODevice::ReadOnly)
+            && QString::fromUtf8(comm.readAll()).trimmed().toLower() == want)
+            out << pid;
+    }
+    return out;
+}
+
 } // namespace slc

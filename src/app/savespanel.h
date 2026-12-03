@@ -10,6 +10,7 @@
 #include "localdb.h"
 #include "saves.h"
 #include "scanner.h"
+#include "watcher.h"
 
 #include <QFutureWatcher>
 #include <QSet>
@@ -19,7 +20,9 @@
 #include <memory>
 #include <QWidget>
 
+class QAction;
 class QLabel;
+class QStackedWidget;
 class QLineEdit;
 class QPushButton;
 class QTableWidget;
@@ -33,7 +36,8 @@ public:
     explicit SavesPanel(slc::LocalDb *db, QWidget *parent = nullptr);
     ~SavesPanel() override;
 
-    void setScan(const slc::ScanResult *r);
+    // The manifest may be null (not downloaded); it is shared with background jobs.
+    void setScan(const slc::ScanResult *r, std::shared_ptr<const slc::SaveManifest> manifest = {});
     void showApp(quint32 appid);
     // Backs up every game whose saves changed. `quiet`: no dialogs, a line in the status bar.
     void backUpAll(bool quiet);
@@ -50,16 +54,13 @@ public:
 
 signals:
     void status(const QString &message);
+    void manifestChanged(std::shared_ptr<const slc::SaveManifest> manifest);
 
 private:
-    struct Row {
-        slc::SaveGame game;
-        QString installPath;  // to see whether the game is running
-    };
+    using Row = slc::WatchGame;
     const Row *rowFor(quint32 appid) const;
     void backUpGames(const QStringList &keys, bool quiet, const QString &kind);
     void restoreBackup(const slc::SaveGame &g, const slc::SaveBackup &b);
-    bool running(const Row &r) const;
     void watchGames();
     void rebuildGames();
     void fillGames();
@@ -76,6 +77,9 @@ private:
     void removeFolder();
     void addGame();
     void removeGame();
+    void pickProgram();
+    bool downloadManifest(QWidget *parent);   // asks nothing; the caller already did
+    QString manifestStatus() const;
     void options();
     void scheduleAuto();
     void prune(const slc::SaveGame &g);
@@ -92,14 +96,17 @@ private:
     QLineEdit *m_filter = nullptr;
     QTableWidget *m_gameTable = nullptr;
     QLabel *m_title = nullptr;
+    QStackedWidget *m_rightStack = nullptr;   // a hint until a game is picked
     QLabel *m_info = nullptr;
     QTableWidget *m_sourceTable = nullptr;
     QTableWidget *m_backupTable = nullptr;
     QPushButton *m_backup = nullptr;
-    QPushButton *m_restore = nullptr;
-    QPushButton *m_delete = nullptr;
-    QPushButton *m_removeFolder = nullptr;
-    QPushButton *m_removeGame = nullptr;
+    QAction *m_restore = nullptr;
+    QAction *m_delete = nullptr;
+    QAction *m_removeFolder = nullptr;
+    QAction *m_removeGame = nullptr;
+    QAction *m_program = nullptr;
+    std::shared_ptr<const slc::SaveManifest> m_manifest;
     QTimer *m_timer = nullptr;
     QTimer *m_watch = nullptr;
     QSet<QString> m_running;          // auto-backup games seen running at the last look

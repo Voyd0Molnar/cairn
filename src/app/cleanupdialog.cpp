@@ -14,6 +14,7 @@
 #include "variants.h"
 
 #include <QDir>
+#include <QFrame>
 #include <QHBoxLayout>
 #include <QHeaderView>
 #include <QLabel>
@@ -64,8 +65,22 @@ CleanupDialog::CleanupDialog(const ScanResult *scan, LocalDb *db, const QString 
     buttons->addWidget(cancel);
     buttons->addWidget(m_go);
 
+    // Second copies of games go together with their old manifest, which Steam would
+    // write back if it is running; they wait until Steam is closed.
+    m_steamBar = new QFrame;
+    m_steamBar->setObjectName(QStringLiteral("steambar"));
+    m_steamBar->setStyleSheet(QStringLiteral("QFrame#steambar { background: palette(alternate-base); border-radius: 6px; }"));
+    m_steamText = new QLabel;
+    m_steamText->setWordWrap(true);
+    auto *recheck = new QPushButton(tr("Check again"));
+    auto *sb = new QHBoxLayout(m_steamBar);
+    sb->addWidget(m_steamText, 1);
+    sb->addWidget(recheck);
+    connect(recheck, &QPushButton::clicked, this, &CleanupDialog::checkSteam);
+
     auto *lay = new QVBoxLayout(this);
     lay->addWidget(intro);
+    lay->addWidget(m_steamBar);
     lay->addWidget(m_table, 1);
     lay->addLayout(ticks);
     lay->addWidget(m_trash);
@@ -75,7 +90,7 @@ CleanupDialog::CleanupDialog(const ScanResult *scan, LocalDb *db, const QString 
 
     connect(all, &QPushButton::clicked, this, [this] {
         for (int r = 0; r < m_table->rowCount(); ++r)
-            m_table->item(r, 0)->setCheckState(m_items[r].recommended ? Qt::Checked : Qt::Unchecked);
+            m_table->item(r, 0)->setCheckState(m_items[r].recommended && !blocked(m_items[r]) ? Qt::Checked : Qt::Unchecked);
     });
     connect(none, &QPushButton::clicked, this, [this] {
         for (int r = 0; r < m_table->rowCount(); ++r)
@@ -84,6 +99,15 @@ CleanupDialog::CleanupDialog(const ScanResult *scan, LocalDb *db, const QString 
     connect(m_table, &QTableWidget::itemChanged, this, &CleanupDialog::updateSummary);
     connect(cancel, &QPushButton::clicked, this, &QDialog::reject);
     connect(m_go, &QPushButton::clicked, this, &CleanupDialog::cleanUp);
+    m_steamRunning = !steamPids().isEmpty();
+    fill();
+}
+
+bool CleanupDialog::blocked(const CleanupItem &c) const { return m_steamRunning && !c.manifest.isEmpty(); }
+
+void CleanupDialog::checkSteam()
+{
+    m_steamRunning = !steamPids().isEmpty();
     fill();
 }
 
@@ -94,15 +118,16 @@ void CleanupDialog::fill()
     for (int r = 0; r < m_items.size(); ++r) {
         const CleanupItem &c = m_items[r];
         auto *what = new QTableWidgetItem(QStringLiteral("%1 — %2").arg(c.appName, itemKindText(c.kind)));
-        what->setFlags(Qt::ItemIsUserCheckable | Qt::ItemIsEnabled | Qt::ItemIsSelectable);
-        what->setCheckState(c.recommended ? Qt::Checked : Qt::Unchecked);
+        const bool wait = blocked(c);
+        what->setFlags(wait ? Qt::ItemIsSelectable : Qt::ItemIsUserCheckable | Qt::ItemIsEnabled | Qt::ItemIsSelectable);
+        what->setCheckState(c.recommended && !wait ? Qt::Checked : Qt::Unchecked);
         if (c.mayHoldSaves)
             what->setIcon(QIcon::fromTheme(QStringLiteral("document-save")));
         m_table->setItem(r, 0, what);
         auto *size = new QTableWidgetItem(c.bytes < 0 ? QStringLiteral("…") : c.files == 0 ? tr("empty") : formatBytes(c.bytes));
         size->setTextAlignment(Qt::AlignRight | Qt::AlignVCenter);
         m_table->setItem(r, 1, size);
-        auto *why = new QTableWidgetItem(c.reason);
+        auto *why = new QTableWidgetItem(wait ? tr("Close Steam first. ") + c.reason : c.reason);
         why->setToolTip(c.reason);
         m_table->setItem(r, 2, why);
         auto *where = new QTableWidgetItem(c.path);
@@ -111,6 +136,17 @@ void CleanupDialog::fill()
     }
     m_table->resizeColumnsToContents();
     m_table->setColumnWidth(2, qMin(m_table->columnWidth(2), 420));
+    int waiting = 0;
+    qint64 waitingBytes = 0;
+    for (const CleanupItem &c : m_items)
+        if (blocked(c)) {
+            ++waiting;
+            waitingBytes += qMax<qint64>(0, c.bytes);
+        }
+    m_steamBar->setVisible(waiting > 0);
+    m_steamText->setText(tr("<b>Steam is running.</b> %n second copy(ies) of games (%1) go together with their old "
+                            "manifest, which Steam would write back. Close Steam (Steam → Exit), then check again.",
+                            nullptr, waiting).arg(formatBytes(waitingBytes)));
     updateSummary();
 }
 
@@ -139,7 +175,7 @@ void CleanupDialog::updateSummary()
 void CleanupDialog::runRecommended()
 {
     for (int r = 0; r < m_table->rowCount(); ++r)
-        m_table->item(r, 0)->setCheckState(m_items[r].recommended ? Qt::Checked : Qt::Unchecked);
+        m_table->item(r, 0)->setCheckState(m_items[r].recommended && !blocked(m_items[r]) ? Qt::Checked : Qt::Unchecked);
     show();
     if (!ticked().isEmpty())
         cleanUp();
@@ -164,7 +200,7 @@ void CleanupDialog::cleanUp()
     if (withSaves)
         text += tr("<p>%n prefix(es) may hold saves; whatever saves are found in them are backed up first.</p>", nullptr, withSaves);
     if (manifests && !steamPids().isEmpty())
-        text += tr("<p>Steam is running: second copies of games and their manifests are skipped until Steam is closed.</p>");
+        text += tr("<p>Steam has started in the meantime: second copies of games are skipped until it is closed again.</p>");
     QMessageBox mb(toTrash ? QMessageBox::Question : QMessageBox::Warning, tr("Clean up"), text, QMessageBox::Cancel, this);
     QPushButton *go = mb.addButton(toTrash ? tr("Move to trash") : tr("Delete"), QMessageBox::DestructiveRole);
     mb.setDefaultButton(QMessageBox::Cancel);

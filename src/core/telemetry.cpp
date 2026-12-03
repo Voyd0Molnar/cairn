@@ -38,24 +38,6 @@ QString norm(QString s)
     return out;
 }
 
-QList<QByteArray> splitCsv(const QByteArray &line)
-{
-    QList<QByteArray> f = line.trimmed().split(',');
-    for (QByteArray &x : f)
-        x = x.trimmed();
-    return f;
-}
-
-double percentile(QList<double> v, double p)
-{
-    if (v.isEmpty())
-        return -1;
-    std::sort(v.begin(), v.end());
-    const double idx = p * (v.size() - 1);
-    const qsizetype lo = qsizetype(std::floor(idx)), hi = qsizetype(std::ceil(idx));
-    return v[lo] + (v[hi] - v[lo]) * (idx - lo);
-}
-
 } // namespace
 
 QList<Playtime> readPlaytime(const QList<SteamRoot> &roots)
@@ -106,216 +88,141 @@ QList<Playtime> readPlaytime(const QList<SteamRoot> &roots)
     return out;
 }
 
-QList<LogSource> mangoHudLogFolders(const QString &home, const QStringList &extra)
+QString frameLogFolder()
 {
-    QList<LogSource> out;
-    auto add = [&out](QString folder, const QString &origin) {
-        folder = QDir::cleanPath(folder);
-        for (const LogSource &s : out)
-            if (s.folder == folder)
-                return;
-        out.append({folder, origin, QFileInfo(folder).isDir()});
-    };
-    const QString cfgHome = home == QDir::homePath() ? qEnvironmentVariable("XDG_CONFIG_HOME", home + QStringLiteral("/.config"))
-                                                      : home + QStringLiteral("/.config");
-    const QDir cfg(cfgHome + QStringLiteral("/MangoHud"));
-    QStringList confs = cfg.entryList({QStringLiteral("*.conf")}, QDir::Files);
-    confs.removeAll(QStringLiteral("MangoHud.conf"));
-    confs.prepend(QStringLiteral("MangoHud.conf"));
-    for (const QString &c : confs) {
-        QFile f(cfg.filePath(c));
-        if (!f.open(QIODevice::ReadOnly))
-            continue;
-        for (const QByteArray &raw : f.readAll().split('\n')) {
-            const QByteArray line = raw.trimmed();
-            if (line.startsWith('#') || !line.startsWith("output_folder"))
-                continue;
-            const qsizetype eq = line.indexOf('=');
-            if (eq < 0)
-                continue;
-            QString folder = QString::fromUtf8(line.mid(eq + 1)).trimmed();
-            if (folder.startsWith(QLatin1Char('~')))
-                folder = home + folder.mid(1);
-            add(folder, QCoreApplication::translate("slc", "output_folder in %1").arg(f.fileName()));
-        }
-    }
-    for (const QString &e : extra)
-        add(e, QCoreApplication::translate("slc", "added by you"));
-    return out;
+    QString state = QString::fromLocal8Bit(qgetenv("XDG_STATE_HOME"));
+    if (!state.startsWith(QLatin1Char('/')))
+        state = QDir::homePath() + QStringLiteral("/.local/state");
+    return state + QStringLiteral("/cairn/frames");
 }
 
-Session parseMangoHudLog(const QString &csvPath)
-{
-    Session s;
-    s.file = csvPath;
-    const QString base = QFileInfo(csvPath).completeBaseName();
-    static const QRegularExpression re(QStringLiteral("^(.*)_(\\d{4}-\\d{2}-\\d{2}_\\d{2}-\\d{2}-\\d{2})$"));
-    const QRegularExpressionMatch m = re.match(base);
-    if (m.hasMatch()) {
-        s.program = m.captured(1);
-        s.started = QDateTime::fromString(m.captured(2), QStringLiteral("yyyy-MM-dd_HH-mm-ss"));
-    } else {
-        s.program = base;
-        s.started = QFileInfo(csvPath).birthTime().isValid() ? QFileInfo(csvPath).birthTime() : QFileInfo(csvPath).lastModified();
-    }
+QString frameLaunchOption() { return QStringLiteral("CAIRN_FRAMES=1 %command%"); }
 
+QString frameLayerManifest()
+{
+    QStringList dirs{QStringLiteral("/usr/share/vulkan/implicit_layer.d"), QStringLiteral("/usr/local/share/vulkan/implicit_layer.d"),
+                     QStringLiteral("/etc/vulkan/implicit_layer.d")};
+    QString data = QString::fromLocal8Bit(qgetenv("XDG_DATA_HOME"));
+    if (!data.startsWith(QLatin1Char('/')))
+        data = QDir::homePath() + QStringLiteral("/.local/share");
+    dirs.prepend(data + QStringLiteral("/vulkan/implicit_layer.d"));
+    for (const QString &d : std::as_const(dirs))
+        if (QFileInfo::exists(d + QStringLiteral("/cairn_frames.json")))
+            return d + QStringLiteral("/cairn_frames.json");
+    return {};
+}
+
+namespace {
+
+// Reads a CAIRN frame log: "# key=value" lines, a "frame_ms" header, one frame time per line.
+bool readFrameLog(const QString &csvPath, Session &s, QList<double> &frames)
+{
+    s.file = csvPath;
     QFile f(csvPath);
     if (!f.open(QIODevice::ReadOnly)) {
         s.error = f.errorString();
-        return s;
+        return false;
     }
-    int ftCol = -1, fpsCol = -1, elCol = -1;
-    bool inFrames = false;
-    QList<double> frametimes, fps, elapsed;
+    bool header = true, ours = false;
     while (!f.atEnd()) {
-        const QByteArray line = f.readLine();
-        if (!inFrames) {
-            if (line.startsWith("fps,") || line.contains(",frametime,") || line.startsWith("frametime,")) {
-                const QList<QByteArray> h = splitCsv(line);
-                ftCol = int(h.indexOf("frametime"));
-                fpsCol = int(h.indexOf("fps"));
-                elCol = int(h.indexOf("elapsed"));
-                inFrames = ftCol >= 0;
+        const QByteArray line = f.readLine().trimmed();
+        if (header) {
+            if (line.startsWith("# cairn-frames")) {
+                ours = true;
+            } else if (line.startsWith("# ")) {
+                const qsizetype eq = line.indexOf('=');
+                const QByteArray k = line.mid(2, eq - 2), v = line.mid(eq + 1);
+                if (k == "appid")
+                    s.appid = v.toUInt();
+                else if (k == "program")
+                    s.program = QString::fromUtf8(v);
+                else if (k == "started")
+                    s.started = QDateTime::fromString(QString::fromLatin1(v), Qt::ISODate);
+            } else if (line == "frame_ms") {
+                header = false;
             }
             continue;
         }
-        const QList<QByteArray> v = splitCsv(line);
-        if (v.size() <= ftCol)
-            continue;
         bool ok = false;
-        const double ft = v[ftCol].toDouble(&ok);
-        if (!ok || ft <= 0)
-            continue;
-        frametimes << ft;
-        if (fpsCol >= 0 && fpsCol < v.size())
-            fps << v[fpsCol].toDouble();
-        if (elCol >= 0 && elCol < v.size())
-            elapsed << v[elCol].toDouble();
+        const double ms = line.toDouble(&ok);
+        if (ok && ms > 0)
+            frames << ms;
     }
-    if (!inFrames) {
-        s.error = QCoreApplication::translate("slc", "no frame metrics in this file");
+    if (!ours || header) {
+        s.error = QCoreApplication::translate("slc", "not a CAIRN frame log");
+        return false;
+    }
+    if (!s.started.isValid())
+        s.started = QFileInfo(csvPath).lastModified();
+    return true;
+}
+
+} // namespace
+
+Session parseFrameLog(const QString &csvPath)
+{
+    Session s;
+    QList<double> frames;
+    if (!readFrameLog(csvPath, s, frames))
         return s;
-    }
-    s.samples = int(frametimes.size());
-    if (s.samples == 0) {
-        s.error = QCoreApplication::translate("slc", "the log has no samples");
+    s.samples = int(frames.size());
+    if (frames.isEmpty()) {
+        s.error = QCoreApplication::translate("slc", "the log has no frames");
         return s;
     }
     double sum = 0;
-    for (double x : frametimes)
+    for (double x : std::as_const(frames))
         sum += x;
-    s.stats.avgFrametimeMs = sum / frametimes.size();
-    s.stats.medianFrametimeMs = percentile(frametimes, 0.5);
+    s.seconds = sum / 1000.0;
+    s.stats.avgFrametimeMs = sum / frames.size();
     s.stats.avgFps = 1000.0 / s.stats.avgFrametimeMs;
-    // 1% low: the average FPS of the slowest 1% of samples.
-    QList<double> sorted = frametimes;
-    std::sort(sorted.begin(), sorted.end(), std::greater<double>());
-    auto lowFps = [&sorted](double share) {
-        const qsizetype n = qMax<qsizetype>(1, qsizetype(sorted.size() * share));
+    // Every frame is in the log, so the lows are exact: the average FPS of the slowest 1% / 0.1%.
+    std::sort(frames.begin(), frames.end(), std::greater<double>());
+    s.stats.medianFrametimeMs = frames[frames.size() / 2];
+    auto lowFps = [&frames](double share) {
+        const qsizetype n = qMax<qsizetype>(1, qsizetype(frames.size() * share));
         double t = 0;
         for (qsizetype i = 0; i < n; ++i)
-            t += sorted[i];
+            t += frames[i];
         return 1000.0 / (t / n);
     };
     s.stats.low1Fps = lowFps(0.01);
     s.stats.low01Fps = lowFps(0.001);
-    // MangoHud writes "elapsed" in nanoseconds since the log started.
-    if (elapsed.size() >= 2) {
-        s.seconds = (elapsed.last() - elapsed.first()) / 1e9;
-        s.sampleIntervalMs = int(std::lround(s.seconds * 1000.0 / (elapsed.size() - 1)));
-        if (s.seconds <= 0 || s.seconds > 7 * 24 * 3600) { // not nanoseconds after all
-            s.seconds = 0;
-            s.sampleIntervalMs = 0;
-        }
-    }
-    if (s.seconds <= 0)
-        s.seconds = sum / 1000.0;
-
-    // MangoHud's own summary is computed from every frame, not from samples.
-    const QString summary = QFileInfo(csvPath).path() + QLatin1Char('/') + base + QStringLiteral("_summary.csv");
-    QFile sf(summary);
-    if (sf.open(QIODevice::ReadOnly)) {
-        const QList<QByteArray> h = splitCsv(sf.readLine());
-        const QList<QByteArray> v = splitCsv(sf.readLine());
-        auto val = [&](const char *name) {
-            const qsizetype i = h.indexOf(QByteArray(name));
-            bool ok = false;
-            const double d = i >= 0 && i < v.size() ? v[i].toDouble(&ok) : -1;
-            return ok ? d : -1.0;
-        };
-        const double avgFt = val("Average Frame Time");
-        const double avgFps = val("Average FPS");
-        const double low1 = val("1% Min FPS");
-        const double low01 = val("0.1% Min FPS");
-        if (avgFps > 0 || avgFt > 0) {
-            s.summaryFile = summary;
-            s.fromSummary = true;
-            if (avgFt > 0)
-                s.stats.avgFrametimeMs = avgFt;
-            if (avgFps > 0)
-                s.stats.avgFps = avgFps;
-            if (low1 > 0)
-                s.stats.low1Fps = low1;
-            if (low01 > 0)
-                s.stats.low01Fps = low01;
-        }
-    }
     return s;
 }
 
-QVector<QPointF> readFrametimes(const QString &csvPath)
+QVector<QPointF> readFrametimes(const QString &csvPath, int maxPoints)
 {
     QVector<QPointF> out;
-    QFile f(csvPath);
-    if (!f.open(QIODevice::ReadOnly))
+    Session s;
+    QList<double> frames;
+    if (!readFrameLog(csvPath, s, frames) || frames.isEmpty())
         return out;
-    int ftCol = -1, elCol = -1;
-    bool inFrames = false;
-    double t = 0, firstEl = -1;
-    while (!f.atEnd()) {
-        const QByteArray line = f.readLine();
-        if (!inFrames) {
-            if (line.startsWith("fps,") || line.contains(",frametime,") || line.startsWith("frametime,")) {
-                const QList<QByteArray> h = splitCsv(line);
-                ftCol = int(h.indexOf("frametime"));
-                elCol = int(h.indexOf("elapsed"));
-                inFrames = ftCol >= 0;
-            }
-            continue;
+    // A long session has hundreds of thousands of frames: one point per bucket, the slowest
+    // frame in it, so stutters still show.
+    const qsizetype per = qMax<qsizetype>(1, (frames.size() + maxPoints - 1) / qMax(1, maxPoints));
+    double t = 0;
+    for (qsizetype i = 0; i < frames.size(); i += per) {
+        double worst = 0, start = t;
+        for (qsizetype j = i; j < qMin(frames.size(), i + per); ++j) {
+            worst = qMax(worst, frames[j]);
+            t += frames[j] / 1000.0;
         }
-        const QList<QByteArray> v = splitCsv(line);
-        if (v.size() <= ftCol)
-            continue;
-        bool ok = false;
-        const double ft = v[ftCol].toDouble(&ok);
-        if (!ok || ft <= 0)
-            continue;
-        if (elCol >= 0 && elCol < v.size()) {
-            const double el = v[elCol].toDouble();
-            if (firstEl < 0)
-                firstEl = el;
-            t = (el - firstEl) / 1e9;
-        } else {
-            t += ft / 1000.0;
-        }
-        out << QPointF(t, ft);
+        out << QPointF(start, worst);
     }
     return out;
 }
 
-QList<Session> readMangoHudLogs(const QList<LogSource> &folders)
+QList<Session> readFrameLogs(const QString &folder, double minSeconds)
 {
     QList<Session> out;
-    for (const LogSource &src : folders) {
-        if (!src.exists)
+    QDirIterator it(folder, {QStringLiteral("*.csv")}, QDir::Files);
+    while (it.hasNext()) {
+        Session s = parseFrameLog(it.next());
+        // Launchers and splash screens that showed a few frames are not sessions.
+        if (s.error.isEmpty() && s.seconds < minSeconds)
             continue;
-        QDirIterator it(src.folder, {QStringLiteral("*.csv")}, QDir::Files);
-        while (it.hasNext()) {
-            const QString f = it.next();
-            if (f.endsWith(QLatin1String("_summary.csv")))
-                continue;
-            out.append(parseMangoHudLog(f));
-        }
+        out.append(s);
     }
     std::sort(out.begin(), out.end(), [](const Session &a, const Session &b) { return a.started > b.started; });
     return out;
@@ -334,6 +241,8 @@ void matchSessions(QList<Session> &sessions, const ScanResult &scan)
     }
     QSet<QString> unmatched;
     for (Session &s : sessions) {
+        if (s.appid) // Steam told the game its AppID, and the layer wrote it down
+            continue;
         s.appid = byName.value(norm(s.program));
         if (!s.appid)
             unmatched.insert(norm(s.program));

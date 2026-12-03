@@ -7,6 +7,8 @@
 
 #include "saves.h"
 
+#include "manifest.h"
+
 #include <QCoreApplication>
 #include <QCryptographicHash>
 #include <QDir>
@@ -16,6 +18,7 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QRegularExpression>
 #include <QSaveFile>
 #include <QSet>
 #include <QStandardPaths>
@@ -33,7 +36,9 @@ const QSet<QString> &notSaves()
         QStringLiteral("my videos"), QStringLiteral("microsoft"), QStringLiteral("temp"), QStringLiteral("d3dscache"),
         QStringLiteral("nvidia"), QStringLiteral("nvidia corporation"), QStringLiteral("amd"), QStringLiteral("crashdumps"),
         QStringLiteral("cache"), QStringLiteral("packages"), QStringLiteral("connecteddevicesplatform"),
-        QStringLiteral("comms"), QStringLiteral("virtualstore"), QStringLiteral("gameanalytics")};
+        QStringLiteral("comms"), QStringLiteral("virtualstore"), QStringLiteral("gameanalytics"),
+        QStringLiteral("dxvk"), QStringLiteral("vkd3d-proton"), QStringLiteral("wine_gecko"), QStringLiteral("wine_mono"),
+        QStringLiteral("unity"), QStringLiteral("unrealengine"), QStringLiteral("crashreportclient")};
     return s;
 }
 
@@ -46,6 +51,9 @@ bool isHolder(const QString &name)
 
 bool hasFiles(const QString &dir)
 {
+    const QFileInfo fi(dir);
+    if (fi.isFile())
+        return true;
     QDirIterator it(dir, QDir::Files | QDir::Hidden | QDir::NoSymLinks, QDirIterator::Subdirectories);
     return it.hasNext();
 }
@@ -102,7 +110,8 @@ void addNativeGuesses(const SaveGame &g, const QString &home, QList<SaveSource> 
         if (n.size() < 3)
             return false;
         for (const QString &want : names)
-            if (n == want || (want.size() >= 6 && (n.contains(want) || (want.contains(n) && n.size() >= 6))))
+            // A part of the name counts only when it is a good part of it ("global" is not CS: Global Offensive).
+            if (n == want || (want.size() >= 6 && (n.contains(want) || (want.contains(n) && n.size() >= qMax(6, int(want.size()) / 2)))))
                 return true;
         return false;
     };
@@ -205,6 +214,202 @@ QString steamSaveKey(quint32 appid)
 
 QList<SaveSource> discoverSaveSources(const SaveGame &game, const QList<SteamRoot> &roots, const QString &home)
 {
+    SaveContext ctx;
+    ctx.roots = roots;
+    ctx.home = home;
+    return discoverSaveSources(game, ctx);
+}
+
+namespace {
+
+bool isInside(const QString &child, const QString &parent)
+{
+    return child.startsWith(parent + QLatin1Char('/'));
+}
+
+bool hasWildcard(const QString &s)
+{
+    return s.contains(QLatin1Char('*')) || s.contains(QLatin1Char('?')) || s.contains(QLatin1Char('['));
+}
+
+// The manifest's paths for one game, resolved in one place: natively, or inside a prefix.
+void addManifestSources(const SaveManifest::Game &mg, const SaveGame &game, const SaveContext &ctx,
+                        bool inPrefix, QList<SaveSource> &out)
+{
+    const QString home = ctx.home;
+    const QString user = game.prefix + QStringLiteral("/pfx/drive_c/users/steamuser");
+    const QString driveC = game.prefix + QStringLiteral("/pfx/drive_c");
+    const QString xdgData = ctx.xdgData.isEmpty() ? home + QStringLiteral("/.local/share") : ctx.xdgData;
+    const QString xdgConfig = ctx.xdgConfig.isEmpty() ? home + QStringLiteral("/.config") : ctx.xdgConfig;
+    const QString os = inPrefix ? QStringLiteral("windows") : QStringLiteral("linux");
+    const QString gameDir = QFileInfo(ctx.installPath).fileName();
+
+    QHash<QString, QString> vars;
+    if (inPrefix) {
+        vars.insert(QStringLiteral("home"), user);
+        vars.insert(QStringLiteral("osUserName"), QStringLiteral("steamuser"));
+        vars.insert(QStringLiteral("winAppData"), user + QStringLiteral("/AppData/Roaming"));
+        vars.insert(QStringLiteral("winLocalAppData"), user + QStringLiteral("/AppData/Local"));
+        vars.insert(QStringLiteral("winLocalAppDataLow"), user + QStringLiteral("/AppData/LocalLow"));
+        vars.insert(QStringLiteral("winDocuments"), user + QStringLiteral("/Documents"));
+        vars.insert(QStringLiteral("winPublic"), driveC + QStringLiteral("/users/Public"));
+        vars.insert(QStringLiteral("winProgramData"), driveC + QStringLiteral("/ProgramData"));
+        vars.insert(QStringLiteral("winDir"), driveC + QStringLiteral("/windows"));
+    } else {
+        vars.insert(QStringLiteral("home"), home);
+        vars.insert(QStringLiteral("osUserName"), QFileInfo(home).fileName());
+        vars.insert(QStringLiteral("xdgData"), xdgData);
+        vars.insert(QStringLiteral("xdgConfig"), xdgConfig);
+    }
+    if (!ctx.installPath.isEmpty()) {
+        vars.insert(QStringLiteral("base"), ctx.installPath);
+        vars.insert(QStringLiteral("game"), gameDir);
+    }
+    vars.insert(QStringLiteral("storeUserId"), QStringLiteral("*"));
+    vars.insert(QStringLiteral("storeGameId"), game.appid ? QString::number(game.appid) : QString());
+
+    // A match this broad is a whole folder of other things, never just saves.
+    QSet<QString> tooBroad{QDir::cleanPath(home), QDir::cleanPath(user), QDir::cleanPath(driveC), QDir::cleanPath(xdgData),
+                           QDir::cleanPath(xdgConfig), QDir::cleanPath(ctx.installPath)};
+    for (const QString &v : vars)
+        tooBroad.insert(QDir::cleanPath(v));
+    QStringList roots;
+    for (const SteamRoot &r : ctx.roots)
+        roots << r.path;
+
+    static const QRegularExpression placeholder(QStringLiteral("<([A-Za-z]+)>"));
+    for (const SaveManifest::File &f : mg.files) {
+        if (!f.when.isEmpty()) {
+            bool fits = false;
+            for (const SaveManifest::When &w : f.when)
+                if ((w.os.isEmpty() || w.os == os) && (w.store.isEmpty() || game.custom || w.store == QLatin1String("steam")))
+                    fits = true;
+            if (!fits)
+                continue;
+        }
+        const bool isSave = f.tags.isEmpty() || f.tags.contains(QLatin1String("save"));
+        // <root> stands for each Steam library root; everything else has one value.
+        const QStringList rootValues = f.path.contains(QLatin1String("<root>")) ? roots : QStringList{QString()};
+        for (const QString &root : rootValues) {
+            QString path = f.path;
+            path.replace(QLatin1String("<root>"), root);
+            bool unknown = false;
+            QString resolved;
+            qsizetype last = 0;
+            for (auto it = placeholder.globalMatch(path); it.hasNext();) {
+                const QRegularExpressionMatch m = it.next();
+                resolved += path.mid(last, m.capturedStart() - last);
+                const QString v = vars.value(m.captured(1));
+                if (v.isEmpty()) {
+                    unknown = true; // e.g. a Windows-only folder when looking natively
+                    break;
+                }
+                resolved += v;
+                last = m.capturedEnd();
+            }
+            if (unknown)
+                continue;
+            resolved += path.mid(last);
+            resolved.replace(QLatin1Char('\\'), QLatin1Char('/'));
+            if (!resolved.startsWith(QLatin1Char('/')))
+                continue;
+            QStringList hits = globPaths(QDir::cleanPath(resolved), inPrefix);
+            // "<folder>/*.sav": the folder, not each file in it, unless that folder is the game's
+            // own (or as broad): then the files one by one.
+            const QString lastPart = resolved.section(QLatin1Char('/'), -1);
+            if (hasWildcard(lastPart) && !lastPart.contains(QLatin1String("**")) && hits.size() > 1) {
+                const QString parent = QFileInfo(hits.first()).path();
+                bool sameParent = true;
+                for (const QString &h : std::as_const(hits))
+                    sameParent = sameParent && QFileInfo(h).path() == parent && QFileInfo(h).isFile();
+                if (sameParent && !tooBroad.contains(parent) && !isInside(ctx.installPath, parent) && !isInside(home, parent)
+                    && !hasWildcard(resolved.section(QLatin1Char('/'), 0, -2)))
+                    hits = {parent};
+            }
+            for (const QString &hit : std::as_const(hits)) {
+                if (tooBroad.contains(hit) || isInside(ctx.installPath, hit) || isInside(home, hit) || !hasFiles(hit))
+                    continue;
+                QString label = hit;
+                if (inPrefix && hit.startsWith(driveC + QLatin1Char('/')))
+                    label = QStringLiteral("C:\\") + hit.mid(driveC.size() + 1).replace(QLatin1Char('/'), QLatin1Char('\\'));
+                else if (!ctx.installPath.isEmpty() && isInside(hit, ctx.installPath))
+                    label = QStringLiteral("[") + gameDir + QStringLiteral("]/") + hit.mid(ctx.installPath.size() + 1);
+                else if (isInside(hit, home))
+                    label = QStringLiteral("~") + hit.mid(home.size());
+                out.append({hit, label, QStringLiteral("manifest"), isSave});
+            }
+        }
+    }
+}
+
+} // namespace
+
+QStringList globPaths(const QString &pattern, bool caseless, int limit)
+{
+    const QStringList parts = pattern.split(QLatin1Char('/'), Qt::SkipEmptyParts);
+    QStringList current{QStringLiteral("")};
+    const Qt::CaseSensitivity cs = caseless ? Qt::CaseInsensitive : Qt::CaseSensitive;
+    const QDir::Filters all = QDir::AllEntries | QDir::NoDotAndDotDot | QDir::Hidden | QDir::System;
+    for (int i = 0; i < parts.size() && !current.isEmpty(); ++i) {
+        const QString &part = parts[i];
+        QStringList next;
+        QSet<QString> seen;
+        auto add = [&](const QString &p) {
+            if (!seen.contains(p)) {
+                seen.insert(p);
+                next << p;
+            }
+        };
+        for (const QString &c : std::as_const(current)) {
+            const QString dir = c.isEmpty() ? QStringLiteral("/") : c;
+            if (part == QLatin1String("**")) {
+                add(c);
+                QDirIterator it(dir, QDir::Dirs | QDir::NoDotAndDotDot | QDir::Hidden | QDir::NoSymLinks, QDirIterator::Subdirectories);
+                for (int n = 0; it.hasNext() && n < 5000; ++n)
+                    add(it.next());
+            } else if (hasWildcard(part)) {
+                const QRegularExpression re(QRegularExpression::wildcardToRegularExpression(part, QRegularExpression::NonPathWildcardConversion),
+                                            caseless ? QRegularExpression::CaseInsensitiveOption : QRegularExpression::NoPatternOption);
+                for (const QString &name : QDir(dir).entryList(all))
+                    if (re.match(name).hasMatch())
+                        add(c + QLatin1Char('/') + name);
+            } else {
+                const QString exact = c + QLatin1Char('/') + part;
+                if (QFileInfo::exists(exact)) {
+                    add(exact);
+                } else if (caseless) {
+                    for (const QString &name : QDir(dir).entryList(all))
+                        if (name.compare(part, cs) == 0)
+                            add(c + QLatin1Char('/') + name);
+                }
+            }
+            if (next.size() > limit * 20)
+                break;
+        }
+        current = next;
+    }
+    if (current.size() > limit)
+        current = current.mid(0, limit);
+    current.removeAll(QString());
+    return current;
+}
+
+QList<SaveSource> discoverSaveSources(const SaveGame &game, const SaveContext &ctx)
+{
+    const QString home = ctx.home;
+    const QList<SteamRoot> &roots = ctx.roots;
+    // What the manifest knows, exact.
+    QList<SaveSource> known;
+    if (ctx.manifest) {
+        if (const SaveManifest::Game *mg = ctx.manifest->find(game.custom ? 0 : game.appid,
+                                                               game.installDir.isEmpty() ? QFileInfo(ctx.installPath).fileName() : game.installDir,
+                                                               game.name)) {
+            if (!game.prefix.isEmpty() && QFileInfo(game.prefix + QStringLiteral("/pfx")).isDir())
+                addManifestSources(*mg, game, ctx, true, known);
+            if (game.hasLinuxBuild || game.custom || game.prefix.isEmpty())
+                addManifestSources(*mg, game, ctx, false, known);
+        }
+    }
     QList<SaveSource> out;
     if (!game.prefix.isEmpty() && QFileInfo(game.prefix + QStringLiteral("/pfx")).isDir())
         addPrefixSources(game.prefix, out);
@@ -218,15 +423,49 @@ QList<SaveSource> discoverSaveSources(const SaveGame &game, const QList<SteamRoo
             }
         }
     }
-    addNativeGuesses(game, home, out);
-    // The same folder can turn up twice (a guess that is also in the prefix).
+    if (!game.custom)
+        addNativeGuesses(game, home, out);
+
+    // Exact ones first; one inside another (or inside Steam's Cloud copy) is already in it.
     QList<SaveSource> unique;
-    QSet<QString> seen;
+    auto covered = [&unique](const QString &p) {
+        for (const SaveSource &u : unique)
+            if (u.path == p || isInside(p, u.path))
+                return true;
+        return false;
+    };
     for (const SaveSource &s : out)
-        if (!seen.contains(s.path)) {
-            seen.insert(s.path);
+        if (s.origin == QLatin1String("steam-cloud") && !covered(s.path))
             unique.append(s);
+    std::stable_sort(known.begin(), known.end(), [](const SaveSource &a, const SaveSource &b) { return a.path.size() < b.path.size(); });
+    QList<SaveSource> exact;
+    for (const SaveSource &s : std::as_const(known))
+        if (!covered(s.path)) {
+            // Inside another known folder: already in it, unless that one is only settings
+            // (switched off) and this one holds saves (Skyrim: the folder is config, Saves/ in it is not).
+            bool inExact = false;
+            for (const SaveSource &e : exact)
+                if (e.path == s.path || (isInside(s.path, e.path) && (e.enabled || !s.enabled)))
+                    inExact = true;
+            if (!inExact)
+                exact.append(s);
         }
+    unique = exact + unique;
+    for (SaveSource s : std::as_const(out)) {
+        if (s.origin == QLatin1String("steam-cloud") || covered(s.path))
+            continue;
+        if (!exact.isEmpty()) {
+            // A guess around a known save folder holds more than saves: the exact one does.
+            bool holdsKnown = false;
+            for (const SaveSource &e : exact)
+                if (isInside(e.path, s.path))
+                    holdsKnown = true;
+            if (holdsKnown)
+                continue;
+            s.enabled = false; // the manifest knows better; still offered
+        }
+        unique.append(s);
+    }
     return unique;
 }
 
@@ -243,6 +482,11 @@ QString saveFingerprint(const QList<SaveSource> &sources)
             continue;
         h.addData(s.path.toUtf8());
         QStringList lines;
+        const QFileInfo single(s.path);
+        if (single.isFile()) {
+            h.addData(QStringLiteral("|%1|%2").arg(QString::number(single.size()), QString::number(single.lastModified().toMSecsSinceEpoch())).toUtf8());
+            continue;
+        }
         QDirIterator it(s.path, QDir::Files | QDir::Hidden | QDir::NoSymLinks, QDirIterator::Subdirectories);
         while (it.hasNext()) {
             it.next();
@@ -287,7 +531,7 @@ SaveBackupResult backupSaves(const SaveGame &game, const QList<SaveSource> &sour
     SaveBackupResult r;
     QList<SaveSource> todo;
     for (const SaveSource &s : sources)
-        if (s.enabled && QFileInfo(s.path).isDir())
+        if (s.enabled && (QFileInfo(s.path).isDir() || QFileInfo(s.path).isFile()))
             todo.append(s);
     if (todo.isEmpty()) {
         r.error = QCoreApplication::translate("slc", "no save folder is selected for this game");
@@ -406,7 +650,7 @@ SaveRestoreResult restoreSaves(const SaveBackup &backup, const SaveGame &game, c
     // Save what is there now, so the restore can be undone.
     QList<SaveSource> current;
     for (const SaveBackup::Entry &e : backup.entries)
-        if (QFileInfo(e.path).isDir())
+        if (QFileInfo(e.path).isDir() || QFileInfo(e.path).isFile())
             current.append({e.path, e.label, e.origin, true});
     if (!current.isEmpty()) {
         const SaveBackupResult safety = backupSaves(game, current, store, QStringLiteral("before-restore"),
@@ -439,7 +683,7 @@ SaveRestoreResult restoreSaves(const SaveBackup &backup, const SaveGame &game, c
             break;
         }
         QString err;
-        if (QFileInfo(target).isDir()) {
+        if (QFileInfo::exists(target)) {
             if (!exchangePaths(staging, target, &err)) {
                 QString rmErr;
                 removeTree(staging, parent, &rmErr);

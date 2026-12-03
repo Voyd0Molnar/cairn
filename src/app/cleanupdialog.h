@@ -31,6 +31,8 @@ public:
 
 private:
     void fill();
+    bool blocked(const slc::CleanupItem &c) const;   // needs Steam closed while it runs
+    void checkSteam();
     void updateSummary();
     QList<slc::CleanupItem> ticked() const;
     void cleanUp();
@@ -44,5 +46,8 @@ private:
     QRadioButton *m_trash = nullptr;
     QRadioButton *m_delete = nullptr;
     QPushButton *m_go = nullptr;
+    QWidget *m_steamBar = nullptr;
+    QLabel *m_steamText = nullptr;
+    bool m_steamRunning = false;
     bool m_changed = false;
 };

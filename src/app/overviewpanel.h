@@ -27,7 +27,6 @@ public:
         const slc::ScanResult *scan = nullptr;
         const AppExtras *extras = nullptr;
         QStringList gamesWithSaves;            // save keys with save folders found
-        QList<slc::LogSource> logSources;
         QString saveStore;
         bool measuring = false;
     };
@@ -41,6 +40,7 @@ signals:
     void changeProton(int app);
     void showLibraryMap();
     void showAllTools();
+    void status(const QString &message);
 
 private:
     QWidget *card(const QString &title, const QString &icon, QWidget *body);

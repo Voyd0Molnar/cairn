@@ -59,48 +59,46 @@ private slots:
         QCOMPARE(formatMinutes(90), QStringLiteral("1.5 h"));
     }
 
-    void mangoLog()
+    void frameLog()
     {
         QTemporaryDir t;
-        QByteArray csv = "os,cpu,gpu,ram,kernel,driver,cpuscheduler\n"
-                         "Arch,Ryzen,Radeon,32GB,6.18,Mesa,\n"
-                         "--------------------FRAME METRICS--------------------\n"
-                         "fps,frametime,cpu_load,gpu_load,elapsed\n";
-        // 99 samples at 10 ms and one at 100 ms, 100 ms apart.
-        for (int i = 0; i < 100; ++i) {
-            const double ft = i == 50 ? 100.0 : 10.0;
-            csv += QByteArray::number(1000.0 / ft) + ',' + QByteArray::number(ft) + ",10,90,"
-                + QByteArray::number(qint64(i) * 100000000LL) + '\n';
-        }
-        const QString file = t.path() + QStringLiteral("/logs/Cyberpunk2077.exe_2026-11-30_21-15-02.csv");
+        QByteArray csv = "# cairn-frames 1\n# appid=0\n# program=Cyberpunk2077.exe\n# started=2026-11-30T21:15:02\nframe_ms\n";
+        // 999 frames at 10 ms and one at 100 ms.
+        for (int i = 0; i < 1000; ++i)
+            csv += i == 500 ? "100.000\n" : "10.000\n";
+        const QString file = t.path() + QStringLiteral("/frames/0_Cyberpunk2077.exe_2026-11-30_21-15-02_77.csv");
         write(file, csv);
-        Session s = parseMangoHudLog(file);
+        Session s = parseFrameLog(file);
         QVERIFY2(s.error.isEmpty(), qPrintable(s.error));
         QCOMPARE(s.program, QStringLiteral("Cyberpunk2077.exe"));
         QCOMPARE(s.started, QDateTime(QDate(2026, 11, 30), QTime(21, 15, 2)));
-        QCOMPARE(s.samples, 100);
-        QCOMPARE(s.sampleIntervalMs, 100);
-        QVERIFY(qAbs(s.seconds - 9.9) < 0.01);
-        QVERIFY(qAbs(s.stats.avgFrametimeMs - 10.9) < 0.001);
+        QCOMPARE(s.samples, 1000);
+        QVERIFY(qAbs(s.seconds - 10.09) < 0.001);
+        QVERIFY(qAbs(s.stats.avgFrametimeMs - 10.09) < 0.001);
         QCOMPARE(s.stats.medianFrametimeMs, 10.0);
-        QVERIFY(qAbs(s.stats.low1Fps - 10.0) < 0.001); // the one 100 ms sample
-        QVERIFY(!s.fromSummary);
+        QVERIFY(qAbs(s.stats.low01Fps - 10.0) < 0.001);           // the one 100 ms frame
+        QVERIFY(qAbs(s.stats.low1Fps - 1000.0 / 19.0) < 0.001);   // it and nine 10 ms frames
 
-        write(t.path() + QStringLiteral("/logs/Cyberpunk2077.exe_2026-11-30_21-15-02_summary.csv"),
-              "0.1% Min FPS,1% Min FPS,97% Percentile FPS,Average FPS,GPU Load,CPU Load,Average Frame Time\n"
-              "8.5,41.2,120,88.0,90,20,11.36\n");
-        s = parseMangoHudLog(file);
-        QVERIFY(s.fromSummary);
-        QCOMPARE(s.stats.low1Fps, 41.2);
-        QCOMPARE(s.stats.avgFrametimeMs, 11.36);
+        // The chart gets at most maxPoints, and a stutter is not averaged away.
+        const QVector<QPointF> pts = readFrametimes(file, 100);
+        QCOMPARE(pts.size(), 100);
+        double worst = 0;
+        for (const QPointF &p : pts)
+            worst = qMax(worst, p.y());
+        QCOMPARE(worst, 100.0);
 
-        write(t.path() + QStringLiteral("/logs/broken_2026-11-30_21-15-02.csv"), "nothing here\n");
-        const QList<Session> all = readMangoHudLogs({{t.path() + QStringLiteral("/logs"), {}, true}});
+        // A launcher's few frames, a broken file and someone else's CSV.
+        write(t.path() + QStringLiteral("/frames/1_launcher.exe_2026-11-30_21-14-00_70.csv"),
+              "# cairn-frames 1\n# appid=1091500\n# program=launcher.exe\nframe_ms\n16.6\n16.6\n");
+        write(t.path() + QStringLiteral("/frames/broken.csv"), "nothing here\n");
+        const QList<Session> all = readFrameLogs(t.path() + QStringLiteral("/frames"));
         QCOMPARE(all.size(), 2);
         int broken = 0;
         for (const Session &x : all)
             broken += !x.error.isEmpty();
         QCOMPARE(broken, 1);
+        Session withId = parseFrameLog(t.path() + QStringLiteral("/frames/1_launcher.exe_2026-11-30_21-14-00_70.csv"));
+        QCOMPARE(withId.appid, 1091500u);
 
         // Matching by install folder and by an executable inside it.
         ScanResult scan;
@@ -123,21 +121,6 @@ private slots:
         QCOMPARE(ss.first().appid, 1091500u);
     }
 
-    void logFolders()
-    {
-        QTemporaryDir t;
-        write(t.path() + QStringLiteral("/.config/MangoHud/MangoHud.conf"),
-              "# comment\noutput_folder=~/mangologs\nlog_interval=100\n");
-        write(t.path() + QStringLiteral("/.config/MangoHud/Game.conf"), "output_folder=/nonexistent/x\n");
-        QDir().mkpath(t.path() + QStringLiteral("/mangologs"));
-        const QList<LogSource> f = mangoHudLogFolders(t.path(), {t.path() + QStringLiteral("/extra")});
-        QCOMPARE(f.size(), 3);
-        QCOMPARE(f[0].folder, t.path() + QStringLiteral("/mangologs"));
-        QVERIFY(f[0].exists);
-        QCOMPARE(f[1].folder, QStringLiteral("/nonexistent/x"));
-        QVERIFY(!f[1].exists);
-        QCOMPARE(f[2].origin, QStringLiteral("added by you"));
-    }
 };
 
 QTEST_GUILESS_MAIN(TstTelemetry)

@@ -7,7 +7,10 @@
 
 #include "overviewpanel.h"
 
+#include "service.h"
+
 #include "cleanup.h"
+#include "proton.h"
 #include "saves.h"
 
 #include <QDesktopServices>
@@ -112,16 +115,21 @@ void OverviewPanel::rebuild()
     // --- leftovers ----------------------------------------------------------------------
     {
         const QList<CleanupItem> items = cleanupSuggestions(*s);
-        qint64 all = 0, safe = 0;
+        const bool steamRunning = !steamPids().isEmpty();
+        qint64 all = 0, safe = 0, later = 0;
         int safeCount = 0;
         bool pending = false;
         for (const CleanupItem &c : items) {
             pending = pending || c.bytes < 0;
             all += qMax<qint64>(0, c.bytes);
-            if (c.recommended) {
-                safe += qMax<qint64>(0, c.bytes);
-                ++safeCount;
+            if (!c.recommended)
+                continue;
+            if (steamRunning && !c.manifest.isEmpty()) {
+                later += qMax<qint64>(0, c.bytes); // second copies wait until Steam is closed
+                continue;
             }
+            safe += qMax<qint64>(0, c.bytes);
+            ++safeCount;
         }
         auto *w = new QWidget;
         auto *v = new QVBoxLayout(w);
@@ -134,7 +142,9 @@ void OverviewPanel::rebuild()
                                    "unfinished downloads.", nullptr, int(items.size()))
                               + (pending ? QStringLiteral(" <i>%1</i>").arg(tr("Still measuring…")) : QString())));
             v->addWidget(text(tr("%1 of it (%n item(s)) is safe to remove right away. Prefixes that may hold saves are "
-                                 "left for you to decide.", nullptr, safeCount).arg(pending && safe == 0 ? QStringLiteral("…") : formatBytes(safe))));
+                                 "left for you to decide.", nullptr, safeCount).arg(pending && safe == 0 ? QStringLiteral("…") : formatBytes(safe))
+                              + (later > 0 ? QStringLiteral(" ") + tr("Another %1 (second copies of games) can go once Steam is closed.").arg(formatBytes(later))
+                                           : QString())));
             auto *row = new QHBoxLayout;
             auto *quick = new QPushButton(QIcon::fromTheme(QStringLiteral("edit-clear-all")),
                                           tr("Clean up the safe ones (%1)").arg(pending && safe == 0 ? QStringLiteral("…") : formatBytes(safe)));
@@ -155,7 +165,13 @@ void OverviewPanel::rebuild()
         const QList<SaveBackup> backups = listSaveBackups(m_d.saveStore);
         QSet<QString> backedUp;
         QDateTime newest;
+        int safety = 0;
         for (const SaveBackup &b : backups) {
+            // Copies made by a cleanup or before a restore are a safety net, not a backup the user made.
+            if (b.kind == QLatin1String("before-cleanup") || b.kind == QLatin1String("before-restore")) {
+                ++safety;
+                continue;
+            }
             backedUp.insert(b.key);
             if (b.created > newest)
                 newest = b.created;
@@ -172,6 +188,8 @@ void OverviewPanel::rebuild()
             body += QStringLiteral(" <b>%1</b>").arg(tr("%n of them have never been backed up.", nullptr, never));
         if (newest.isValid())
             body += QStringLiteral("<br>") + tr("Newest backup: %1.").arg(QLocale().toString(newest, QLocale::ShortFormat));
+        if (safety)
+            body += QStringLiteral("<br>") + tr("Plus %n safety copy(ies) made before a cleanup or a restore.", nullptr, safety);
         v->addWidget(text(body));
         auto *row = new QHBoxLayout;
         auto *all = new QPushButton(QIcon::fromTheme(QStringLiteral("document-save-all")), tr("Back up all changed"));
@@ -235,9 +253,16 @@ void OverviewPanel::rebuild()
             auto *bar = new QProgressBar;
             bar->setRange(0, 1000);
             bar->setValue(int(1000 - 1000.0 * l.space.available / l.space.total));
-            bar->setTextVisible(true);
-            bar->setFormat(tr("%1 free of %2").arg(formatBytes(l.space.available), formatBytes(l.space.total)));
-            v->addWidget(text(QStringLiteral("%1 <small>(%2)</small>").arg(esc(l.mount.mountPoint), esc(l.mount.fsType))));
+            // A slim bar, the numbers beside the name: text over a bar is hard to read.
+            bar->setTextVisible(false);
+            bar->setMaximumHeight(8);
+            auto *row = new QHBoxLayout;
+            row->addWidget(text(QStringLiteral("%1 <small>(%2)</small>").arg(esc(l.mount.mountPoint), esc(l.mount.fsType))), 1);
+            auto *nums = new QLabel(QStringLiteral("<small>%1</small>").arg(tr("%1 free of %2").arg(formatBytes(l.space.available),
+                                                                                                   formatBytes(l.space.total))));
+            nums->setWordWrap(false);
+            row->addWidget(nums);
+            v->addLayout(row);
             v->addWidget(bar);
         }
         if (unavailable) {
@@ -255,27 +280,12 @@ void OverviewPanel::rebuild()
         cards << card(tr("Disks"), QStringLiteral("drive-harddisk"), w);
     }
 
-    // --- mangohud (only when something is off) ------------------------------------------
-    for (const LogSource &src : m_d.logSources) {
-        if (src.exists)
-            continue;
-        auto *w = new QWidget;
-        auto *v = new QVBoxLayout(w);
-        v->setContentsMargins(0, 0, 0, 0);
-        v->addWidget(text(tr("MangoHud is set to write its logs to <code>%1</code>, which does not exist, so there is no "
-                             "frametime data. Point output_folder somewhere real, e.g. <code>~/mangologs</code>.")
-                              .arg(esc(src.folder))));
-        const QString conf = src.origin.section(QLatin1Char(' '), -1);
-        if (QFileInfo::exists(conf)) {
-            auto *open = new QPushButton(tr("Open MangoHud.conf"));
-            auto *row = new QHBoxLayout;
-            row->addWidget(open);
-            row->addStretch();
-            v->addLayout(row);
-            connect(open, &QPushButton::clicked, this, [conf] { QDesktopServices::openUrl(QUrl::fromLocalFile(conf)); });
-        }
-        cards << card(tr("Frametime logs"), QStringLiteral("utilities-system-monitor"), w);
-        break;
+    // --- background services: each its own card, on and off in one click -------------------
+    for (service::Unit u : {service::Unit::Saves, service::Unit::Games}) {
+        auto *row = new ServiceRow(u, false);
+        connect(row, &ServiceRow::changed, this, &OverviewPanel::status);
+        cards << card(u == service::Unit::Saves ? tr("Save backups") : tr("Game monitor"),
+                      u == service::Unit::Saves ? QStringLiteral("document-save") : QStringLiteral("utilities-system-monitor"), row);
     }
 
     for (int i = 0; i < cards.size(); ++i)

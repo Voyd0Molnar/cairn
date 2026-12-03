@@ -45,33 +45,31 @@ struct FrameStats {
 };
 
 struct Session {
-    QString file;              // the CSV
-    QString summaryFile;       // MangoHud's *_summary.csv, if written
-    QString program;           // name in the file name, e.g. Cyberpunk2077.exe
+    QString file;              // the frame log; empty for a session with metrics only
+    QString metricsFile;       // CPU/GPU while it ran, if recorded
+    bool hasFrames = true;     // false: CAIRN saw the game run but its frames were not recorded
+    QString program;           // e.g. Cyberpunk2077.exe
     QDateTime started;
     double seconds = 0;
-    int samples = 0;
-    int sampleIntervalMs = 0;  // estimated from the log
+    int samples = 0;           // frames: the log has every one
     FrameStats stats;
-    bool fromSummary = false;  // stats from MangoHud's own per-frame summary
-    quint32 appid = 0;         // 0 = could not tie it to a game
+    quint32 appid = 0;         // from Steam (SteamAppId), else matched by program name; 0 = unknown
     QString error;
 };
 
-struct LogSource {
-    QString folder;
-    QString origin;            // "output_folder in ~/.config/MangoHud/MangoHud.conf", ...
-    bool exists = false;
-};
+// CAIRN records frame times itself, with a Vulkan layer (libcairn_frames.so)
+// that is active only for programs started with CAIRN_FRAMES=1. In Steam:
+// Launch Options "CAIRN_FRAMES=1 %command%". Proton games present through
+// Vulkan (DXVK, VKD3D-Proton), so they are covered; OpenGL games are not.
+QString frameLogFolder();          // $XDG_STATE_HOME/cairn/frames
+QString frameLaunchOption();       // CAIRN_FRAMES=1 %command%
+QString frameLayerManifest();      // its implicit_layer.d JSON, empty if not installed
 
-// Where MangoHud writes logs: output_folder from its config files, plus
-// folders the user added.
-QList<LogSource> mangoHudLogFolders(const QString &home, const QStringList &extra = {});
-
-Session parseMangoHudLog(const QString &csvPath);
-// The log's samples as (seconds since start, frametime in ms), for charts.
-QVector<QPointF> readFrametimes(const QString &csvPath);
-QList<Session> readMangoHudLogs(const QList<LogSource> &folders);
+Session parseFrameLog(const QString &csvPath);
+// (seconds since start, frame time in ms), at most `maxPoints`: the slowest frame of each stretch.
+QVector<QPointF> readFrametimes(const QString &csvPath, int maxPoints = 4000);
+// Newest first; sessions shorter than `minSeconds` (launchers, splash screens) are left out.
+QList<Session> readFrameLogs(const QString &folder, double minSeconds = 10);
 
 // Ties each session to an installed game: by the game's name, its install
 // folder, or a matching .exe inside it.

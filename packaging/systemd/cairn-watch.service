@@ -1,0 +1,14 @@
+[Unit]
+Description=CAIRN: back up game saves when a game closes
+After=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/cairn --watch
+Restart=on-failure
+RestartSec=30
+Nice=10
+IOSchedulingClass=idle
+
+[Install]
+WantedBy=default.target

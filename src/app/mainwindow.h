@@ -30,6 +30,7 @@ class QLabel;
 class QLineEdit;
 class QProgressBar;
 class QTabWidget;
+class QToolBar;
 class QTableWidget;
 class QTextBrowser;
 class QTimer;
@@ -42,13 +43,15 @@ class QNetworkAccessManager;
 class QUrl;
 
 // Everything read in the background on a rescan.
+namespace slc { class SaveManifest; }
+
 struct ScanBundle {
     ScanResult scan;
     QList<ProtonInfo> proton;
     QList<Playtime> playtime;
-    QList<LogSource> logSources;
     QList<Session> sessions;
     QStringList gamesWithSaves;   // save keys of games where save folders were found
+    std::shared_ptr<const slc::SaveManifest> manifest;  // Ludusavi save locations, if downloaded
 };
 class QAbstractItemView;
 
@@ -89,6 +92,7 @@ private:
     void changeProton(int app);
     void fetchProtonDb(quint32 appid, bool quiet);
     void fetchProtonDbAll();
+    void lookUpNames(QList<quint32> appids, int named = 0, int gone = 0);
     void toggleFavourite(const QString &prefixPath, quint32 appid);
     void openSettings();
     void detailsLink(const QUrl &url);
@@ -134,7 +138,6 @@ private:
     QList<QWidget *> m_advancedTabs;
     QAction *m_advancedAct = nullptr;
     QStringList m_gamesWithSaves;
-    QList<LogSource> m_logSources;
     // Buttons under the details panel, for the selected game.
     QPushButton *m_bSaves = nullptr, *m_bRestoreSaves = nullptr, *m_bPoint = nullptr, *m_bProton = nullptr,
                 *m_bPrefix = nullptr, *m_bSteam = nullptr, *m_bOpen = nullptr, *m_bCopy = nullptr;
@@ -158,6 +161,10 @@ private:
     QComboBox *m_modeCombo = nullptr;
     QCheckBox *m_toolsCheck = nullptr;
     QComboBox *m_platformCombo = nullptr;
+    QAction *m_platformAct = nullptr;   // shown only on the Library tab
+    QToolBar *m_filterBar = nullptr;    // search and filters: only where there is a list to filter
+    QWidget *m_detailBox = nullptr;     // the side panel: only next to the views it describes
+    void updateChrome();
     QTabWidget *m_tabs = nullptr;
     QTreeView *m_tree = nullptr;
     QTableView *m_table = nullptr;

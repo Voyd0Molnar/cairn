@@ -21,11 +21,37 @@ It backs up game saves on its own, apart from Steam Cloud: for Steam games
 non-Steam shortcuts, and games added by hand with their save folders. Backups
 skip unchanged saves, can go to another disk, and restoring first backs up
 what is there now. Any game can back up its saves by itself when it closes,
-and the newest backup goes back with one click.
+and the newest backup goes back with one click. With the background service
+on (a systemd or OpenRC user service, `cairn --watch`) that also happens
+while the window is closed. Exact save locations of over 20 000 games can be
+downloaded on request from the Ludusavi manifest (built from PCGamingWiki);
+without it, save folders are guessed from the prefix and the game's name.
 
-Telemetry is drawn as charts: most played games with their covers, when
-each was last played, and for MangoHud sessions the frametime over time with
-the average and 1% low, plus an FPS histogram.
+Telemetry follows the theme (the Ember theme gives it, and the whole app, a
+dark look with a red accent) and has two pages. **Performance** shows what the computer does
+right now as cards with a value and a small graph, and the chosen one large:
+FPS, frame time and 1% low of a game being recorded, GPU utilization, clock,
+temperature, power, VRAM and fan for each GPU (AMD and Intel from sysfs,
+NVIDIA through NVML), CPU utilization, busiest core, clock and temperature,
+and RAM. It can record every sample to a CSV. A laptop's discrete GPU that is
+asleep is not woken to be read. **Games** lists the games with their covers,
+sorted by playtime, recent play, last played, average FPS or recorded runs, and narrowed to installed, Linux native, Proton, recorded or recently
+played games; each recorded run shows its frame times with the average and
+1% low, an FPS histogram, and the GPU and CPU during it. Games Steam's files
+no longer name can be looked up on Steam's store, when you ask (only their
+AppIDs are sent).
+
+With the game monitor on, every game you start is recorded: Steam
+games (found by the SteamAppId Steam gives them) and games added by hand with
+their program. Frame times need the Vulkan layer in the game; Settings can
+switch it on for every game Steam starts (`CAIRN_FRAMES=1` for the whole
+session through `~/.config/environment.d`). CAIRN records frame times itself with a small Vulkan
+layer that is active only for games started with `CAIRN_FRAMES=1 %command%`
+in their Steam Launch Options. It keeps every frame, so the lows are exact.
+While such a game runs, CAIRN (the window, or the background service)
+records CPU and GPU metrics next to it.
+It covers Vulkan games and Proton games (DXVK, VKD3D-Proton); OpenGL games
+and 32-bit games are not covered. No MangoHud needed.
 
 It can save a Proton prefix as a restore point and put it back later. On
 Btrfs, XFS, bcachefs and ZFS 2.2+ the copy is a reflink: instant, and it takes
@@ -34,8 +60,8 @@ runs, and the state it replaces is saved first. Every change goes to a log.
 
 For each game it shows the Proton version Steam is set to use (and warns when
 that version is not installed), lets you change it while Steam is closed,
-shows Steam's local playtime, and reads MangoHud logs for frametime and 1%
-lows. ProtonDB summaries are off by default and fetched only when you ask.
+and shows Steam's local playtime. ProtonDB summaries are off by default and
+fetched only when you ask.
 
 It can keep named variants of a game's install folder (say, Original and
 Modded) and switch between them by swapping two folders in one rename, so
@@ -59,7 +85,8 @@ MPL-2.0.
 
 ## Build
 
-Needs Qt 6.10+ (Core, Sql with the SQLite driver, Widgets, Concurrent, Test), CMake and a C++20 compiler.
+Needs Qt 6.10+ (Core, Sql with the SQLite driver, Widgets, Concurrent, Network, Test), the Vulkan
+headers (for the frame time layer; `-DCAIRN_FRAME_LAYER=OFF` leaves it out), CMake and a C++20 compiler.
 
 ```
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo
@@ -76,12 +103,14 @@ sudo pacman -U packaging/arch/cairn-*.pkg.tar.zst
 
 ## Translations
 
-English and Polish; the language follows the desktop unless set in Settings.
-After changing strings in the code:
+English, Danish, German, Polish and Russian; the language follows the desktop
+unless set in Settings. After changing strings in the code:
 
 ```
-/usr/lib/qt6/bin/lupdate -no-obsolete -locations none src -ts translations/cairn_pl.ts
-python3 translations/fill.py   # writes translations/pl.py into the .ts
+/usr/lib/qt6/bin/lupdate -no-obsolete -locations none src -ts translations/cairn_pl.ts \
+    translations/cairn_de.ts translations/cairn_ru.ts translations/cairn_da.ts
+python3 translations/fill.py --list   # renumbers strings.txt; new strings show up per language
+python3 translations/fill.py          # writes pl.py and de/ru/da.txt into the .ts files
 ```
 
 ## Use
@@ -93,7 +122,29 @@ cairn --json          # JSON report
 cairn --steam-root /path/to/Steam
 cairn --list-restore-points
 cairn --create-restore-point 1145360 --label "before mods"
+cairn --list-saves    # every game and the save folders CAIRN would back up
+cairn --watch         # no window: back up saves when games close (the cairn-watch service)
+cairn --monitor       # no window: record every game run (the cairn-monitor service)
 ```
+
+Two background services, each with an on/off switch on the Overview (and in
+More → Settings, and Saves → Backup options):
+
+- **Save backups** (`cairn-watch`, `cairn --watch`): backs up the saves of
+  games set to back up automatically when they close.
+- **Game monitor** (`cairn-monitor`, `cairn --monitor`): records every game
+  you start, how long it ran, CPU, GPU, and FPS when frame times are on.
+
+By hand:
+
+```
+systemctl --user enable --now cairn-watch.service cairn-monitor.service     # systemd
+rc-update --user add cairn-watch default; rc-update --user add cairn-monitor default   # OpenRC 0.60+
+```
+
+Frame times: put `CAIRN_FRAMES=1 %command%` in a game's Launch Options in
+Steam. Logs go to `~/.local/state/cairn/frames`, metrics recorded with them
+and by the Record button to `~/.local/state/cairn/metrics`.
 
 Restoring is done in the window, where it shows what will change and asks first.
 

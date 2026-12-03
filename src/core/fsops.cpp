@@ -324,8 +324,32 @@ CopyResult copyTree(const QString &src, const QString &dst, const std::atomic_bo
     const QByteArray s = QFile::encodeName(src);
     const QByteArray d = QFile::encodeName(dst);
     struct stat st {};
-    if (lstat(s.constData(), &st) != 0 || !S_ISDIR(st.st_mode)) {
+    if (lstat(s.constData(), &st) != 0 || (!S_ISDIR(st.st_mode) && !S_ISREG(st.st_mode))) {
         c.res.error = QCoreApplication::translate("slc", "%1 is not a folder").arg(src);
+        return c.res;
+    }
+    if (S_ISREG(st.st_mode)) {
+        // A single file (a save source can be one file in a shared folder).
+        Fd sf(open(s.constData(), O_RDONLY | O_NOFOLLOW | O_CLOEXEC));
+        if (sf.fd < 0) {
+            c.res.error = errnoText("open", s, errno);
+            return c.res;
+        }
+        Fd df(open(d.constData(), O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC, 0600));
+        if (df.fd < 0) {
+            c.res.error = errnoText("create", d, errno);
+            return c.res;
+        }
+        if (!c.copyData(sf.fd, df.fd, st, s))
+            return c.res;
+        fchmod(df.fd, st.st_mode & 07777);
+        const struct timespec t[2] = {st.st_atim, st.st_mtim};
+        futimens(df.fd, t);
+        c.res.files = 1;
+        c.res.bytes = st.st_size;
+        c.res.ok = true;
+        if (progress)
+            progress(1, st.st_size);
         return c.res;
     }
     if (mkdir(d.constData(), 0700) != 0) {
