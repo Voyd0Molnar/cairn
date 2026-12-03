@@ -161,6 +161,188 @@
         </message>
     </context>
     <context>
+        <name>GameLogsPanel</name>
+        <message>
+            <source>Proton</source>
+            <translation>Proton</translation>
+        </message>
+        <message>
+            <source>DXVK and VKD3D</source>
+            <translation>DXVK und VKD3D</translation>
+        </message>
+        <message>
+            <source>Steam</source>
+            <translation>Steam</translation>
+        </message>
+        <message>
+            <source>CAIRN's services</source>
+            <translation>Dienste von CAIRN</translation>
+        </message>
+        <message>
+            <source>Proton writes a log only when asked: put &lt;code&gt;PROTON_LOG=1 %command%&lt;/code&gt; in a game's Launch Options in Steam, or switch it on for every game here.</source>
+            <translation>Proton schreibt nur auf Wunsch ein Protokoll: Trage &lt;code&gt;PROTON_LOG=1 %command%&lt;/code&gt; in die Startoptionen eines Spiels in Steam ein oder schalte es hier für jedes Spiel ein.</translation>
+        </message>
+        <message>
+            <source>Copy launch option</source>
+            <translation>Startoption kopieren</translation>
+        </message>
+        <message>
+            <source>Copied. Paste it into the game's Launch Options in Steam (Properties → General).</source>
+            <translation>Kopiert. Füge es in die Startoptionen des Spiels in Steam ein (Eigenschaften → Allgemein).</translation>
+        </message>
+        <message>
+            <source>Sets PROTON_LOG=1 for your whole login session (%1); the logs go to %2. Takes effect after you log in again. A log can grow to hundreds of MB, so switch it off once you have what you need.</source>
+            <translation>Setzt PROTON_LOG=1 für die ganze Sitzung (%1); die Protokolle landen in %2. Wirkt nach der nächsten Anmeldung. Ein Protokoll kann Hunderte MB groß werden, also schalte es wieder aus, sobald du hast, was du brauchst.</translation>
+        </message>
+        <message>
+            <source>Every game</source>
+            <translation>Jedes Spiel</translation>
+        </message>
+        <message>
+            <source>Proton logs</source>
+            <translation>Proton-Protokolle</translation>
+        </message>
+        <message>
+            <source>Proton will write a log for every game you start after you log in again.</source>
+            <translation>Proton schreibt nach der nächsten Anmeldung für jedes gestartete Spiel ein Protokoll.</translation>
+        </message>
+        <message>
+            <source>Proton logs for every game are off after you log in again.</source>
+            <translation>Proton-Protokolle für jedes Spiel sind nach der nächsten Anmeldung aus.</translation>
+        </message>
+        <message>
+            <source>Show all logs</source>
+            <translation>Alle Protokolle zeigen</translation>
+        </message>
+        <message>
+            <source>Look again</source>
+            <translation>Erneut suchen</translation>
+        </message>
+        <message>
+            <source>Log</source>
+            <translation>Protokoll</translation>
+        </message>
+        <message>
+            <source>Changed</source>
+            <translation>Geändert</translation>
+        </message>
+        <message>
+            <source>Size</source>
+            <translation>Größe</translation>
+        </message>
+        <message>
+            <source>Find in the log</source>
+            <translation>Im Protokoll suchen</translation>
+        </message>
+        <message>
+            <source>All lines</source>
+            <translation>Alle Zeilen</translation>
+        </message>
+        <message>
+            <source>Warnings and errors</source>
+            <translation>Warnungen und Fehler</translation>
+        </message>
+        <message>
+            <source>Errors only</source>
+            <translation>Nur Fehler</translation>
+        </message>
+        <message>
+            <source>Show the whole log</source>
+            <translation>Ganzes Protokoll zeigen</translation>
+        </message>
+        <message>
+            <source>Open folder</source>
+            <translation>Ordner öffnen</translation>
+        </message>
+        <message>
+            <source>Move to trash</source>
+            <translation>In den Papierkorb</translation>
+        </message>
+        <message>
+            <source>Move %1 to the trash?</source>
+            <translation>%1 in den Papierkorb verschieben?</translation>
+        </message>
+        <message>
+            <source>The trash did not take %1.</source>
+            <translation>Der Papierkorb hat %1 nicht angenommen.</translation>
+        </message>
+        <message>
+            <source>AppID %1</source>
+            <translation>AppID %1</translation>
+        </message>
+        <message>
+            <source>Logs of &lt;b&gt;%1&lt;/b&gt;</source>
+            <translation>Protokolle von &lt;b&gt;%1&lt;/b&gt;</translation>
+        </message>
+        <message numerus="yes">
+            <source>%n log(s)</source>
+            <translation>
+                <numerusform>%n Protokoll</numerusform>
+                <numerusform>%n Protokolle</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>No logs of this game yet. Turn Proton logs on above, start the game, then look again.</source>
+            <translation>Noch keine Protokolle dieses Spiels. Schalte oben die Proton-Protokolle ein, starte das Spiel und suche dann erneut.</translation>
+        </message>
+        <message>
+            <source>Pick a log on the left</source>
+            <translation>Wähle links ein Protokoll</translation>
+        </message>
+        <message>
+            <source>Proton's logs tell why a Windows game did not start or crashed: missing DLLs, unhandled exceptions, Vulkan errors. DXVK's and VKD3D's logs sit next to the game's program. Steam's say which Proton it picked and how downloads went.</source>
+            <translation>Proton-Protokolle sagen, warum ein Windows-Spiel nicht startete oder abstürzte: fehlende DLLs, unbehandelte Ausnahmen, Vulkan-Fehler. Die Protokolle von DXVK und VKD3D liegen neben dem Programm des Spiels. Die von Steam sagen, welches Proton es gewählt hat und wie Downloads liefen.</translation>
+        </message>
+        <message>
+            <source>%1 · %2 error(s), %3 warning(s), %4 fixme(s)</source>
+            <translation>%1 · %2 Fehler, %3 Warnungen, %4 Fixmes</translation>
+        </message>
+        <message>
+            <source>Proton version not in the log</source>
+            <translation>Proton-Version steht nicht im Protokoll</translation>
+        </message>
+        <message>
+            <source>Missing libraries:</source>
+            <translation>Fehlende Bibliotheken:</translation>
+        </message>
+        <message>
+            <source>often fixed with protontricks (e.g. vcrun2022) or another Proton version</source>
+            <translation>oft mit protontricks (z. B. vcrun2022) oder einer anderen Proton-Version behoben</translation>
+        </message>
+        <message>
+            <source>Crashes:</source>
+            <translation>Abstürze:</translation>
+        </message>
+        <message>
+            <source>Graphics (Vulkan, DXVK, VKD3D):</source>
+            <translation>Grafik (Vulkan, DXVK, VKD3D):</translation>
+        </message>
+        <message>
+            <source>check the GPU driver, or try PROTON_USE_WINED3D=1</source>
+            <translation>prüfe den GPU-Treiber oder versuche PROTON_USE_WINED3D=1</translation>
+        </message>
+        <message>
+            <source>Most frequent other errors:</source>
+            <translation>Häufigste andere Fehler:</translation>
+        </message>
+        <message>
+            <source>No missing libraries, crashes or graphics errors found.</source>
+            <translation>Keine fehlenden Bibliotheken, Abstürze oder Grafikfehler gefunden.</translation>
+        </message>
+        <message>
+            <source>Nothing yet: the service has not run, or has had nothing to say.</source>
+            <translation>Noch nichts: Der Dienst lief noch nicht oder hatte nichts zu sagen.</translation>
+        </message>
+        <message>
+            <source>Only the last %1 are shown; the whole log may be slow to show.</source>
+            <translation>Nur die letzten %1 werden gezeigt; das ganze Protokoll kann langsam erscheinen.</translation>
+        </message>
+        <message>
+            <source>%1 of %2 lines</source>
+            <translation>%1 von %2 Zeilen</translation>
+        </message>
+    </context>
+    <context>
         <name>LibraryView</name>
         <message>
             <source>Sort: Name</source>
@@ -364,10 +546,6 @@
             <translation>Probleme</translation>
         </message>
         <message>
-            <source>Log</source>
-            <translation>Protokoll</translation>
-        </message>
-        <message>
             <source>Right-click to choose columns</source>
             <translation>Rechtsklick, um Spalten zu wählen</translation>
         </message>
@@ -490,6 +668,22 @@
         <message>
             <source> · scanned %1</source>
             <translation> · eingelesen %1</translation>
+        </message>
+        <message>
+            <source>Game logs</source>
+            <translation>Spielprotokolle</translation>
+        </message>
+        <message>
+            <source>History</source>
+            <translation>Verlauf</translation>
+        </message>
+        <message>
+            <source>Play</source>
+            <translation>Spielen</translation>
+        </message>
+        <message>
+            <source>Manage</source>
+            <translation>Verwalten</translation>
         </message>
         <message numerus="yes">
             <source>%n game(s) installed</source>
@@ -1372,6 +1566,129 @@ und wähle dann „Eigenes“ im Menü Design (nach Änderungen erneut wählen, 
         </message>
     </context>
     <context>
+        <name>PlayPanel</name>
+        <message>
+            <source>Play</source>
+            <translation>Spielen</translation>
+        </message>
+        <message>
+            <source>Saves</source>
+            <translation>Spielstände</translation>
+        </message>
+        <message>
+            <source>Logs</source>
+            <translation>Protokolle</translation>
+        </message>
+        <message>
+            <source>Telemetry</source>
+            <translation>Telemetrie</translation>
+        </message>
+        <message>
+            <source>Steam page</source>
+            <translation>Steam-Seite</translation>
+        </message>
+        <message>
+            <source>Pick a game</source>
+            <translation>Wähle ein Spiel</translation>
+        </message>
+        <message>
+            <source>Pick a game in the library to play it. Manage shows where its files are and what can be done with them.</source>
+            <translation>Wähle ein Spiel in der Bibliothek, um es zu spielen. Verwalten zeigt, wo seine Dateien liegen und was sich mit ihnen tun lässt.</translation>
+        </message>
+        <message>
+            <source>%1 played</source>
+            <translation>%1 gespielt</translation>
+        </message>
+        <message>
+            <source>Not played yet</source>
+            <translation>Noch nicht gespielt</translation>
+        </message>
+        <message>
+            <source>last %1</source>
+            <translation>zuletzt %1</translation>
+        </message>
+        <message>
+            <source>Running</source>
+            <translation>Läuft</translation>
+        </message>
+        <message>
+            <source>Size</source>
+            <translation>Größe</translation>
+        </message>
+        <message>
+            <source>Runs</source>
+            <translation>Läuft</translation>
+        </message>
+        <message>
+            <source>non-Steam shortcut</source>
+            <translation>Nicht-Steam-Verknüpfung</translation>
+        </message>
+        <message>
+            <source>Linux native</source>
+            <translation>Linux nativ</translation>
+        </message>
+        <message>
+            <source>Windows, through Proton</source>
+            <translation>Windows, über Proton</translation>
+        </message>
+        <message>
+            <source>backed up %1</source>
+            <translation>gesichert am %1</translation>
+        </message>
+        <message>
+            <source>never backed up</source>
+            <translation>nie gesichert</translation>
+        </message>
+        <message>
+            <source>automatic</source>
+            <translation>automatisch</translation>
+        </message>
+        <message>
+            <source>by hand</source>
+            <translation>von Hand</translation>
+        </message>
+        <message>
+            <source>%1, %2</source>
+            <translation>%1, %2</translation>
+        </message>
+        <message>
+            <source> · %1 FPS on average, 1% low %2</source>
+            <translation> · im Schnitt %1 FPS, 1%-Tief %2</translation>
+        </message>
+        <message>
+            <source>Last recorded run</source>
+            <translation>Letzter aufgezeichneter Lauf</translation>
+        </message>
+        <message>
+            <source>Not started</source>
+            <translation>Nicht gestartet</translation>
+        </message>
+        <message>
+            <source>Steam did not take the request. Is it installed?</source>
+            <translation>Steam hat die Anfrage nicht angenommen. Ist es installiert?</translation>
+        </message>
+        <message>
+            <source>Asked Steam to start %1.</source>
+            <translation>Steam gebeten, %1 zu starten.</translation>
+        </message>
+        <message>
+            <source>%1 is a Windows program, and neither umu-run nor Wine is installed.</source>
+            <translation>%1 ist ein Windows-Programm, und weder umu-run noch Wine ist installiert.</translation>
+        </message>
+        <message>
+            <source>%1 cannot be started: it is not a program (or not marked executable).</source>
+            <translation>%1 kann nicht gestartet werden: Es ist kein Programm (oder nicht ausführbar markiert).</translation>
+        </message>
+        <message>
+            <source>Started %1.</source>
+            <translation>%1 gestartet.</translation>
+        </message>
+        <message>
+            <source>Started %1 with %2.</source>
+            <translation>%1 mit %2 gestartet.</translation>
+        </message>
+    </context>
+    <context>
         <name>PrefixBrowser</name>
         <message>
             <source>Prefix of %1</source>
@@ -1765,6 +2082,17 @@ und wähle dann „Eigenes“ im Menü Design (nach Änderungen erneut wählen, 
         <message>
             <source>full copy</source>
             <translation>volle Kopie</translation>
+        </message>
+    </context>
+    <context>
+        <name>RecentStrip</name>
+        <message>
+            <source>Continue playing</source>
+            <translation>Weiterspielen</translation>
+        </message>
+        <message>
+            <source>%1 played · last %2</source>
+            <translation>%1 gespielt · zuletzt %2</translation>
         </message>
     </context>
     <context>
@@ -2295,6 +2623,14 @@ und wähle dann „Eigenes“ im Menü Design (nach Änderungen erneut wählen, 
             <translation>CAIRN schaut einmal pro Minute, ob das Spiel läuft; endet es, werden die Spielstände gesichert, falls sie sich geändert haben. Funktioniert, solange CAIRN offen ist, oder immer mit eingeschaltetem Hintergrunddienst (Sicherungsoptionen).</translation>
         </message>
         <message>
+            <source>Play</source>
+            <translation>Spielen</translation>
+        </message>
+        <message>
+            <source>Starts the game added by hand: natively, or a Windows program through umu-run or Wine</source>
+            <translation>Startet das von Hand hinzugefügte Spiel: nativ oder ein Windows-Programm über umu-run oder Wine</translation>
+        </message>
+        <message>
             <source>Pick a game on the left to see where its saves are and its backups.</source>
             <translation>Wähle links ein Spiel, um zu sehen, wo seine Spielstände liegen, und seine Sicherungen.</translation>
         </message>
@@ -2552,6 +2888,10 @@ Name:</translation>
         <message>
             <source>&lt;b&gt;Where games keep their saves&lt;/b&gt;</source>
             <translation>&lt;b&gt;Wo Spiele ihre Spielstände ablegen&lt;/b&gt;</translation>
+        </message>
+        <message>
+            <source>A backup is running in the background; try again in a moment.</source>
+            <translation>Im Hintergrund läuft gerade eine Sicherung; versuche es gleich noch einmal.</translation>
         </message>
         <message>
             <source>Saves: %1 backed up, %2 unchanged, %3 with no save folders</source>
@@ -3287,6 +3627,14 @@ Name:</translation>
             </translation>
         </message>
         <message>
+            <source>%1 is not the manifest of this copy; not touching it</source>
+            <translation>%1 ist nicht das Manifest dieser Kopie; wird nicht angefasst</translation>
+        </message>
+        <message>
+            <source>%1 could not be removed</source>
+            <translation>%1 konnte nicht entfernt werden</translation>
+        </message>
+        <message>
             <source>Empty Proton prefix.</source>
             <translation>Leeres Proton-Präfix.</translation>
         </message>
@@ -3325,6 +3673,10 @@ Name:</translation>
         <message>
             <source>the trash did not take %1 (a disk without a trash folder?)</source>
             <translation>der Papierkorb hat %1 nicht angenommen (eine Platte ohne Papierkorb-Ordner?)</translation>
+        </message>
+        <message>
+            <source>the folder is gone, but its manifest is not: %1. Steam may list the game there again; remove it by hand with Steam closed.</source>
+            <translation>der Ordner ist weg, sein Manifest aber nicht: %1. Steam zeigt das Spiel dort vielleicht wieder an; entferne es bei geschlossenem Steam von Hand.</translation>
         </message>
         <message>
             <source>%1 is on another filesystem; not touching it</source>
@@ -3835,6 +4187,10 @@ Name:</translation>
             <translation>%1 ist keine Variantendatei, die diese Version versteht</translation>
         </message>
         <message>
+            <source>A switch to "%1" stopped half-way and could not be finished: %2. The game folder already holds "%1". Nothing else can be changed until it is finished; it is tried again each time.</source>
+            <translation>Ein Wechsel zu „%1“ blieb auf halbem Weg stehen und konnte nicht abgeschlossen werden: %2. Der Spielordner enthält schon „%1“. Bis er abgeschlossen ist, lässt sich nichts anderes ändern; es wird jedes Mal erneut versucht.</translation>
+        </message>
+        <message>
             <source>could not finish an interrupted switch: %1</source>
             <translation>ein unterbrochener Wechsel konnte nicht abgeschlossen werden: %1</translation>
         </message>
@@ -3847,8 +4203,16 @@ Name:</translation>
             <translation>Ein Wechsel wurde unterbrochen, bevor er etwas änderte; nichts wurde geändert.</translation>
         </message>
         <message>
+            <source>could not record the finished switch: %1</source>
+            <translation>der abgeschlossene Wechsel konnte nicht gespeichert werden: %1</translation>
+        </message>
+        <message>
             <source>the game folder %1 does not exist</source>
             <translation>der Spielordner %1 existiert nicht</translation>
+        </message>
+        <message>
+            <source>an interrupted switch has to be finished first</source>
+            <translation>erst muss ein unterbrochener Wechsel abgeschlossen werden</translation>
         </message>
         <message>
             <source>variants are already set up for this game</source>
@@ -3893,6 +4257,30 @@ Name:</translation>
         <message>
             <source>automatic, after the game closed</source>
             <translation>automatisch, nachdem das Spiel beendet wurde</translation>
+        </message>
+        <message>
+            <source>Which Proton Steam picked (compat_log)</source>
+            <translation>Welches Proton Steam gewählt hat (compat_log)</translation>
+        </message>
+        <message>
+            <source>Downloads and updates (content_log)</source>
+            <translation>Downloads und Updates (content_log)</translation>
+        </message>
+        <message>
+            <source>Steam's console (console-linux)</source>
+            <translation>Steam-Konsole (console-linux)</translation>
+        </message>
+        <message>
+            <source>Games started and stopped (gameprocess_log)</source>
+            <translation>Gestartete und beendete Spiele (gameprocess_log)</translation>
+        </message>
+        <message>
+            <source>Shader pre-caching (shader_log)</source>
+            <translation>Shader-Vorkompilierung (shader_log)</translation>
+        </message>
+        <message>
+            <source>Steam Cloud (cloud_log)</source>
+            <translation>Steam Cloud (cloud_log)</translation>
         </message>
     </context>
 </TS>

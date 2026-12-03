@@ -166,6 +166,51 @@ private slots:
             QVERIFY(b.kind == QLatin1String("before-restore") || b.id == b2.backup.id);
     }
 
+    void sameSizeSameTimeIsStillAChange()
+    {
+        QTemporaryDir t;
+        const QString dir = t.path() + QStringLiteral("/saves");
+        write(dir + QStringLiteral("/slot.sav"), "AAAA");
+        const QList<SaveSource> src{{dir, QStringLiteral("saves"), QStringLiteral("manual"), true}};
+        const QString before = saveFingerprint(src);
+        QCOMPARE(saveFingerprint(src), before); // stable while nothing changes
+        // Other content, same size, and the modification time put back as a game or cp -p would.
+        const QDateTime mtime = QFileInfo(dir + QStringLiteral("/slot.sav")).lastModified();
+        QThread::msleep(20);
+        write(dir + QStringLiteral("/slot.sav"), "BBBB");
+        QFile f(dir + QStringLiteral("/slot.sav"));
+        QVERIFY(f.open(QIODevice::ReadWrite));
+        QVERIFY(f.setFileTime(mtime, QFileDevice::FileModificationTime));
+        f.close();
+        QCOMPARE(QFileInfo(dir + QStringLiteral("/slot.sav")).lastModified(), mtime);
+        QVERIFY(saveFingerprint(src) != before);
+    }
+
+    void linkedSaveFolder()
+    {
+        // The save folder is a link to another disk: back up what it points at, and restore there.
+        QTemporaryDir t;
+        const QString real = t.path() + QStringLiteral("/otherdisk/Saves");
+        write(real + QStringLiteral("/slot.sav"), "one");
+        const QString link = t.path() + QStringLiteral("/home/Game/Saves");
+        QDir().mkpath(QFileInfo(link).path());
+        QVERIFY(QFile::link(real, link));
+        SaveGame g;
+        g.key = QStringLiteral("custom-link");
+        g.name = QStringLiteral("Linked");
+        g.custom = true;
+        const QString store = t.path() + QStringLiteral("/store");
+        const QList<SaveSource> src{{link, QStringLiteral("Saves"), QStringLiteral("manual"), true}};
+        const SaveBackupResult b = backupSaves(g, src, store, QStringLiteral("manual"), {}, false);
+        QVERIFY2(b.ok, qPrintable(b.error));
+        QCOMPARE(b.backup.files, 1);
+        write(real + QStringLiteral("/slot.sav"), "two");
+        const SaveRestoreResult r = restoreSaves(b.backup, g, store);
+        QVERIFY2(r.ok, qPrintable(r.error));
+        QVERIFY(QFileInfo(link).isSymLink());                  // the link is still a link
+        QCOMPARE(read(real + QStringLiteral("/slot.sav")), QByteArray("one"));
+    }
+
     void nothingSelected()
     {
         QTemporaryDir t;

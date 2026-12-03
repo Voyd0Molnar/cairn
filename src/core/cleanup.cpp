@@ -13,6 +13,7 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QRegularExpression>
 
 namespace slc {
 
@@ -29,6 +30,28 @@ bool insideLeftoverFolder(const QString &path)
             || name == QLatin1String("downloading") || name == QLatin1String("common");
     // steamapps/workshop/content/<appid>
     return name == QLatin1String("content") && grand == QLatin1String("workshop");
+}
+
+// The manifest of a second copy goes with it, and only if it is what it should be:
+// steamapps/appmanifest_<digits>.acf in the same steamapps as the copy (…/steamapps/common/<dir>).
+bool manifestBelongs(const QString &manifest, const QString &copy)
+{
+    static const QRegularExpression name(QStringLiteral("^appmanifest_\\d+\\.acf$"));
+    const QFileInfo m(QDir::cleanPath(manifest));
+    const QString steamapps = QFileInfo(QFileInfo(QDir::cleanPath(copy)).path()).path();
+    return name.match(m.fileName()).hasMatch() && m.path() == steamapps
+        && QFileInfo(steamapps).fileName() == QLatin1String("steamapps");
+}
+
+// Removes the manifest; empty when done (or nothing to do), else why not.
+QString removeManifest(const CleanupItem &item, bool toTrash)
+{
+    if (item.manifest.isEmpty() || !QFileInfo::exists(item.manifest))
+        return {};
+    if (!manifestBelongs(item.manifest, item.path))
+        return QCoreApplication::translate("slc", "%1 is not the manifest of this copy; not touching it").arg(item.manifest);
+    const bool ok = toTrash ? QFile::moveToTrash(item.manifest) : QFile::remove(item.manifest);
+    return ok ? QString() : QCoreApplication::translate("slc", "%1 could not be removed").arg(item.manifest);
 }
 
 } // namespace
@@ -101,27 +124,29 @@ CleanupResult removeLeftover(const CleanupItem &item, bool toTrash)
         r.error = QCoreApplication::translate("slc", "%1 is not in one of Steam's own folders; not touching it").arg(path);
         return r;
     }
-    if (!QFileInfo::exists(path)) {
-        r.ok = true; // already gone
-        return r;
-    }
-    if (toTrash) {
+    // The folder may be gone already (an earlier cleanup that stopped half-way): its manifest still has to go.
+    const bool folderThere = QFileInfo::exists(path) || QFileInfo(path).isSymLink();
+    if (folderThere && toTrash) {
         QString where;
         if (!QFile::moveToTrash(path, &where)) {
             r.error = QCoreApplication::translate("slc", "the trash did not take %1 (a disk without a trash folder?)").arg(path);
             return r;
         }
         r.trashedTo = where;
-        if (!item.manifest.isEmpty() && QFileInfo::exists(item.manifest))
-            QFile::moveToTrash(item.manifest);
-    } else {
+    } else if (folderThere) {
         QString err;
         if (!removeTree(path, QFileInfo(path).path(), &err)) {
             r.error = err;
             return r;
         }
-        if (!item.manifest.isEmpty() && QFileInfo::exists(item.manifest))
-            QFile::remove(item.manifest);
+    }
+    // Without its manifest gone, Steam would list the copy again: that is not a success.
+    const QString manifestError = removeManifest(item, toTrash);
+    if (!manifestError.isEmpty()) {
+        r.error = QCoreApplication::translate("slc", "the folder is gone, but its manifest is not: %1. Steam may list the "
+                                                     "game there again; remove it by hand with Steam closed.")
+                      .arg(manifestError);
+        return r;
     }
     r.ok = true;
     return r;

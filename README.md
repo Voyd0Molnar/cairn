@@ -16,6 +16,22 @@ games with saves never backed up, games set to a Proton that is not
 installed, and free space per disk. The map, table, restore points, variants,
 telemetry and log are one click away under "Show all tools".
 
+The **Library** opens with the games you played lately as banners ("Continue
+playing"), then every game as a cover. A chosen game shows two pages on the
+side: **Play** (its artwork, a Play button, size, how it runs, its saves and its
+last recorded run) and **Manage** (where its files are, sizes, Proton, restore
+points and the rest). Steam games and non-Steam shortcuts start through Steam
+(`steam://rungameid`); games added by hand start from the Saves tab, natively
+or through umu-run or Wine.
+
+The **Game logs** tab gathers what explains a game that does not start or
+crashes: Proton's logs (turned on per game with `PROTON_LOG=1 %command%`, or for
+every game with one switch), DXVK's and VKD3D's logs next to the game, Steam's
+own logs (which Proton it picked, downloads, shader pre-caching) and the
+output of CAIRN's services. Errors are coloured and can be shown alone; for a
+Proton log the likely problems come first: missing DLLs, crashes, Vulkan and
+DXVK errors, the most frequent other errors.
+
 It backs up game saves on its own, apart from Steam Cloud: for Steam games
 (found in each game's Proton prefix and in Steam's local Cloud folder),
 non-Steam shortcuts, and games added by hand with their save folders. Backups

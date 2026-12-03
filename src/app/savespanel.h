@@ -106,10 +106,12 @@ private:
     QAction *m_removeFolder = nullptr;
     QAction *m_removeGame = nullptr;
     QAction *m_program = nullptr;
+    QPushButton *m_playCustom = nullptr;   // games added by hand start from here
     std::shared_ptr<const slc::SaveManifest> m_manifest;
     QTimer *m_timer = nullptr;
     QTimer *m_watch = nullptr;
     QSet<QString> m_running;          // auto-backup games seen running at the last look
+    QStringList m_queued;             // games that closed while a background backup was running
     QStringList m_autoKeys;
     class QCheckBox *m_autoCheck = nullptr;
     QPushButton *m_restoreLatest = nullptr;

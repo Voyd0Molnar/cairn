@@ -132,6 +132,42 @@ private slots:
         c.path = sa + QStringLiteral("/shadercache"); // the folder itself, not an app's entry
         QVERIFY(!removeLeftover(c, false).ok);
     }
+
+    void manifestGoesOrItSays()
+    {
+        QTemporaryDir t;
+        const QString sa = t.path() + QStringLiteral("/lib/steamapps");
+        // An earlier cleanup took the folder but not the manifest: this one finishes the job.
+        write(sa + QStringLiteral("/appmanifest_80.acf"), "\"AppState\" { }");
+        CleanupItem c;
+        c.path = sa + QStringLiteral("/common/Gone");
+        c.manifest = sa + QStringLiteral("/appmanifest_80.acf");
+        QVERIFY(removeLeftover(c, false).ok);
+        QVERIFY(!QFileInfo::exists(c.manifest));
+
+        // A manifest that is not this copy's is not touched, and that is an error.
+        write(sa + QStringLiteral("/common/Copy/game.exe"), "MZ");
+        write(t.path() + QStringLiteral("/elsewhere/appmanifest_80.acf"), "x");
+        c.path = sa + QStringLiteral("/common/Copy");
+        c.manifest = t.path() + QStringLiteral("/elsewhere/appmanifest_80.acf");
+        CleanupResult r = removeLeftover(c, false);
+        QVERIFY(!r.ok);
+        QVERIFY(!r.error.isEmpty());
+        QVERIFY(QFileInfo::exists(c.manifest));
+
+        // The manifest cannot go (its folder is read-only): no false success.
+        write(sa + QStringLiteral("/common/Copy2/game.exe"), "MZ");
+        write(sa + QStringLiteral("/appmanifest_81.acf"), "\"AppState\" { }");
+        c.path = sa + QStringLiteral("/common/Copy2");
+        c.manifest = sa + QStringLiteral("/appmanifest_81.acf");
+        // Folder first, by hand, so only the manifest is left to fail.
+        QVERIFY(QDir(c.path).removeRecursively());
+        QFile::setPermissions(sa, QFileDevice::ReadOwner | QFileDevice::ExeOwner);
+        r = removeLeftover(c, false);
+        QFile::setPermissions(sa, QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ExeOwner);
+        QVERIFY(!r.ok);
+        QVERIFY(r.error.contains(QStringLiteral("appmanifest_81.acf")));
+    }
 };
 
 QTEST_GUILESS_MAIN(TstCleanup)

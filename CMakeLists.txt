@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(cairn VERSION 0.13.0 LANGUAGES CXX)
+project(cairn VERSION 0.15.1 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -31,6 +31,7 @@ add_library(slc_core STATIC
     src/core/manifest.cpp
     src/core/watcher.cpp
     src/core/sysmetrics.cpp
+    src/core/gamelogs.cpp
     src/core/cleanup.cpp
 )
 target_include_directories(slc_core PUBLIC src/core)
@@ -54,6 +55,8 @@ add_executable(cairn
     src/app/charts.cpp
     src/app/watchmain.cpp
     src/app/performancepanel.cpp
+    src/app/launchpanel.cpp
+    src/app/gamelogspanel.cpp
     src/app/service.cpp
     resources/resources.qrc
 )
@@ -78,7 +81,7 @@ install(FILES README.md docs/SPEC.md DESTINATION ${CMAKE_INSTALL_DOCDIR})
 install(FILES packaging/systemd/cairn-watch.service packaging/systemd/cairn-monitor.service DESTINATION ${CMAKE_INSTALL_PREFIX}/lib/systemd/user)
 install(PROGRAMS packaging/openrc/cairn-watch packaging/openrc/cairn-monitor DESTINATION ${CMAKE_INSTALL_FULL_SYSCONFDIR}/user/init.d)
 
-foreach(t vdf scanner mounts sizes restore proton telemetry variants saves cleanup manifest sysmetrics)
+foreach(t vdf scanner mounts sizes restore proton telemetry variants saves cleanup manifest sysmetrics gamelogs)
     add_executable(tst_${t} tests/tst_${t}.cpp)
     target_link_libraries(tst_${t} PRIVATE slc_core Qt6::Test)
     add_test(NAME ${t} COMMAND tst_${t})

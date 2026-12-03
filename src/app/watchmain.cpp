@@ -135,7 +135,7 @@ int runWatch(const QStringList &extraRoots)
 {
     QLockFile lock(watcherLockPath());
     lock.setStaleLockTime(0); // only a live process holds it
-    if (!lock.tryLock(0)) {
+    if (!lock.tryLock(5000)) {
         say(QStringLiteral("Another CAIRN watcher is already running (%1).").arg(watcherLockPath()));
         return 0;
     }
@@ -164,7 +164,7 @@ int runMonitor()
 {
     QLockFile lock(monitorLockPath());
     lock.setStaleLockTime(0); // only a live process holds it
-    if (!lock.tryLock(0)) {
+    if (!lock.tryLock(5000)) {
         say(QStringLiteral("Another CAIRN game monitor is already running (%1).").arg(monitorLockPath()));
         return 0;
     }

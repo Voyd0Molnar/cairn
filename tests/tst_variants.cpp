@@ -138,6 +138,52 @@ private slots:
         QVERIFY(loadVariants(variantStoreFor(lib), 1, QStringLiteral("Game"), game).note.isEmpty());
     }
 
+    void stuckSwitchKeepsItsJournal()
+    {
+        QTemporaryDir t;
+        const QString lib = t.path() + QStringLiteral("/lib");
+        const QString game = lib + QStringLiteral("/steamapps/common/Game");
+        write(game + QStringLiteral("/a.txt"), "A");
+        VariantSet s = loadVariants(variantStoreFor(lib), 1, QStringLiteral("Game"), game);
+        QVERIFY(startVariants(s, QStringLiteral("A"), QStringLiteral("1")));
+        const QString a = s.liveId;
+        VariantCopyResult d = duplicateLive(s, QStringLiteral("B"), QStringLiteral("1"));
+        QVERIFY(d.ok);
+        const QString b = d.variant.id;
+        write(s.dataDir(b) + QStringLiteral("/a.txt"), "B");
+        QFile idx(s.appDir() + QStringLiteral("/variants.json"));
+        QVERIFY(idx.open(QIODevice::ReadOnly));
+        QJsonObject o = QJsonDocument::fromJson(idx.readAll()).object();
+        idx.close();
+        o.insert(QStringLiteral("switching"), QJsonObject{{QStringLiteral("from"), a}, {QStringLiteral("to"), b},
+                                                          {QStringLiteral("liveIno"), double(inode(game))},
+                                                          {QStringLiteral("buildId"), QStringLiteral("7")}});
+        QVERIFY(idx.open(QIODevice::WriteOnly));
+        idx.write(QJsonDocument(o).toJson());
+        idx.close();
+        QVERIFY(exchangePaths(game, s.dataDir(b)));
+        // Something in the way: the second rename cannot happen.
+        write(s.dataDir(a) + QStringLiteral("/blocker"), "x");
+
+        QString err;
+        VariantSet r = loadVariants(variantStoreFor(lib), 1, QStringLiteral("Game"), game, &err);
+        QVERIFY(r.pending);
+        QVERIFY(!err.isEmpty());
+        QCOMPARE(r.liveId, b);                 // what the game folder really holds
+        QVERIFY(!renameVariant(r, a, QStringLiteral("x"), &err));  // nothing may drop the journal
+        QVERIFY(!switchVariant(r, a, QStringLiteral("7")).ok);
+        // Still pending on the next look: the journal was kept.
+        QVERIFY(loadVariants(variantStoreFor(lib), 1, QStringLiteral("Game"), game).pending);
+        // Out of the way, and the next load finishes it.
+        QFile::remove(s.dataDir(a) + QStringLiteral("/blocker"));
+        QDir().rmdir(s.dataDir(a));
+        VariantSet done = loadVariants(variantStoreFor(lib), 1, QStringLiteral("Game"), game);
+        QVERIFY(!done.pending);
+        QCOMPARE(done.liveId, b);
+        QCOMPARE(read(done.dataDir(a) + QStringLiteral("/a.txt")), QByteArray("A"));
+        QVERIFY(loadVariants(variantStoreFor(lib), 1, QStringLiteral("Game"), game).note.isEmpty());
+    }
+
     void pathUse()
     {
         QTemporaryDir t;

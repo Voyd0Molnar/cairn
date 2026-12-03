@@ -8,6 +8,11 @@
 #include "mainwindow.h"
 
 #include "manifest.h"
+#include "gamelogspanel.h"
+#include "launchpanel.h"
+#include <QButtonGroup>
+#include <QStackedWidget>
+#include <QToolButton>
 #include "service.h"
 #include "sysmetrics.h"
 #include "watcher.h"
@@ -265,6 +270,25 @@ void MainWindow::buildUi()
     connect(m_overview, &OverviewPanel::showAllTools, this, [this] { m_advancedAct->setChecked(true); });
     m_restore = new RestorePanel(&m_db);
     m_telemetry = new TelemetryPanel;
+    m_play = new PlayPanel(&m_db);
+    m_recent = new RecentStrip;
+    m_gameLogs = new GameLogsPanel;
+    auto toStatus = [this](const QString &m) { statusBar()->showMessage(m, 8000); };
+    connect(m_play, &PlayPanel::status, this, toStatus);
+    connect(m_recent, &RecentStrip::picked, this, &MainWindow::pickInLibrary);
+    connect(m_gameLogs, &GameLogsPanel::status, this, toStatus);
+    connect(m_play, &PlayPanel::openSaves, this, [this](quint32 appid) {
+        m_saves->showApp(appid);
+        m_tabs->setCurrentWidget(m_saves);
+    });
+    connect(m_play, &PlayPanel::openLogs, this, [this](quint32 appid) {
+        m_gameLogs->showApp(appid);
+        m_tabs->setCurrentWidget(m_gameLogs);
+    });
+    connect(m_play, &PlayPanel::openTelemetry, this, [this](quint32 appid) {
+        m_telemetry->showApp(appid);
+        m_tabs->setCurrentWidget(m_telemetry);
+    });
     m_variants = new VariantsPanel(&m_db);
     m_saves = new SavesPanel(&m_db);
     connect(m_saves, &SavesPanel::status, this, [this](const QString &s) {
@@ -278,15 +302,29 @@ void MainWindow::buildUi()
     m_tabs = new QTabWidget;
     m_tabs->setDocumentMode(true);
     m_tabs->addTab(m_overview, QIcon::fromTheme(QStringLiteral("go-home")), tr("Overview"));
-    m_tabs->addTab(m_library, QIcon::fromTheme(QStringLiteral("view-list-icons"), QIcon::fromTheme(QStringLiteral("applications-games"))), tr("Library"));
+    // The Library tab: the games played last, then every game.
+    m_libraryPage = new QWidget;
+    {
+        auto *lv = new QVBoxLayout(m_libraryPage);
+        lv->setContentsMargins(0, 0, 0, 0);
+        lv->setSpacing(0);
+        auto *strip = new QWidget;
+        auto *sl = new QVBoxLayout(strip);
+        sl->setContentsMargins(12, 10, 12, 0);
+        sl->addWidget(m_recent);
+        lv->addWidget(strip);
+        lv->addWidget(m_library, 1);
+    }
+    m_tabs->addTab(m_libraryPage, QIcon::fromTheme(QStringLiteral("view-list-icons"), QIcon::fromTheme(QStringLiteral("applications-games"))), tr("Library"));
     m_tabs->addTab(m_saves, QIcon::fromTheme(QStringLiteral("document-save-all"), QIcon::fromTheme(QStringLiteral("document-save"))), tr("Saves"));
     m_tabs->addTab(m_tree, QIcon::fromTheme(QStringLiteral("folder-tree"), QIcon::fromTheme(QStringLiteral("view-list-tree"))), tr("Map"));
     m_tabs->addTab(m_table, QIcon::fromTheme(QStringLiteral("view-list-details")), tr("Table"));
     m_tabs->addTab(m_restore, QIcon::fromTheme(QStringLiteral("document-revert")), tr("Restore points"));
     m_tabs->addTab(m_variants, QIcon::fromTheme(QStringLiteral("edit-copy")), tr("Game variants"));
     m_tabs->addTab(m_telemetry, QIcon::fromTheme(QStringLiteral("office-chart-line"), QIcon::fromTheme(QStringLiteral("utilities-system-monitor"))), tr("Telemetry"));
+    m_tabs->addTab(m_gameLogs, QIcon::fromTheme(QStringLiteral("text-x-log"), QIcon::fromTheme(QStringLiteral("text-plain"))), tr("Game logs"));
     m_tabs->addTab(m_problems, QIcon::fromTheme(QStringLiteral("dialog-warning")), tr("Problems"));
-    m_tabs->addTab(m_restore->logWidget(), QIcon::fromTheme(QStringLiteral("view-history"), QIcon::fromTheme(QStringLiteral("document-open-recent"))), tr("Log"));
+    m_tabs->addTab(m_restore->logWidget(), QIcon::fromTheme(QStringLiteral("view-history"), QIcon::fromTheme(QStringLiteral("document-open-recent"))), tr("History"));
     m_advancedTabs = {m_tree, m_table, m_restore, m_variants, m_problems, m_restore->logWidget()};
     connect(m_tabs, &QTabWidget::currentChanged, this, [this](int i) {
         updateChrome();
@@ -355,12 +393,44 @@ void MainWindow::buildUi()
     });
     connect(m_bOpen, &QPushButton::clicked, this, &MainWindow::openSelected);
     connect(m_bCopy, &QPushButton::clicked, this, &MainWindow::copySelected);
+    auto *manage = new QWidget;
+    auto *ml = new QVBoxLayout(manage);
+    ml->setContentsMargins(0, 0, 0, 0);
+    ml->addWidget(m_details, 1);
+    ml->addLayout(btns);
+    // Play | Manage over the side panel, for a game that can be played.
+    m_sideNav = new QWidget;
+    m_sideNav->setObjectName(QStringLiteral("sideNav"));
+    auto *nl = new QHBoxLayout(m_sideNav);
+    nl->setContentsMargins(6, 0, 6, 0);
+    nl->setSpacing(0);
+    m_sidePages = new QButtonGroup(this);
+    int page = 0;
+    for (const QString &name : {tr("Play"), tr("Manage")}) {
+        auto *b = new QToolButton;
+        b->setText(name);
+        b->setCheckable(true);
+        b->setCursor(Qt::PointingHandCursor);
+        b->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+        m_sidePages->addButton(b, page++);
+        nl->addWidget(b);
+    }
+    m_sideStack = new QStackedWidget;
+    m_sideStack->addWidget(m_play);
+    m_sideStack->addWidget(manage);
+    connect(m_sidePages, &QButtonGroup::idClicked, this, [this](int id) {
+        QSettings().setValue(QStringLiteral("side/page"), id);
+        setSidePage(id);
+    });
     auto *detailBox = new QWidget;
     m_detailBox = detailBox;
     auto *dl = new QVBoxLayout(detailBox);
     dl->setContentsMargins(0, 0, 0, 0);
-    dl->addWidget(m_details, 1);
-    dl->addLayout(btns);
+    dl->setSpacing(0);
+    dl->addWidget(m_sideNav);
+    dl->addWidget(m_sideStack, 1);
+    m_sideNav->hide();
+    m_sideStack->setCurrentIndex(1);
 
     // Details on the right, like a game library's side panel.
     auto *split = new QSplitter(Qt::Horizontal);
@@ -427,6 +497,7 @@ void MainWindow::rescan()
             b.proton << readProtonInfo(b.scan, root);
         b.playtime = readPlaytime(b.scan.roots);
         b.sessions = readGameSessions(frameLogFolder(), metricsLogFolder());
+        b.gameLogs = findGameLogs(b.scan, QDir::homePath());
         matchSessions(b.sessions, b.scan);
         // Exact save locations, when the user has downloaded them.
         if (QFileInfo::exists(SaveManifest::defaultPath())) {
@@ -476,6 +547,8 @@ void MainWindow::scanFinished()
     m_variants->setScan(nullptr);
     m_saves->setScan(nullptr);
     m_telemetry->setData(nullptr, {}, {});
+    m_play->setData(nullptr, {}, {}, {});
+    m_gameLogs->setScan(nullptr, {});
     m_curApp = m_curItem = -1;
     ScanBundle b = m_scanWatcher.result();
     m_result = std::make_unique<ScanResult>(std::move(b.scan));
@@ -494,7 +567,11 @@ void MainWindow::scanFinished()
     m_telemetry->setPlatforms(m_extras.platform);
     m_telemetry->setGone(gone);
     m_telemetry->setData(m_result.get(), b.playtime, b.sessions);
-    m_telemetry->setWatchGames(saveGamesFrom(*m_result, m_db)); // games added by hand get monitored too
+    const QList<WatchGame> watchGames = saveGamesFrom(*m_result, m_db);
+    m_telemetry->setWatchGames(watchGames); // games added by hand get monitored too
+    m_play->setData(m_result.get(), m_extras.platform, b.playtime, b.sessions);
+    m_recent->setGames(m_result->roots, m_play->recent(4));
+    m_gameLogs->setScan(m_result.get(), b.gameLogs);
     addSideProblems();
     m_treeFilter->setScan(m_result.get(), &m_extras);
     m_tableFilter->setScan(m_result.get(), &m_extras);
@@ -744,6 +821,15 @@ void MainWindow::showDetails(const QModelIndex &proxyIndex)
     m_curApp = proxyIndex.isValid() ? proxyIndex.data(Role::App).toInt() : -1;
     m_curItem = proxyIndex.isValid() ? proxyIndex.data(Role::Item).toInt() : -1;
     updateActions();
+    // A game that can be played gets the Play page too.
+    {
+        const bool game = m_result && m_curApp >= 0 && m_curApp < m_result->apps.size()
+            && PlayPanel::playable(m_result->apps[m_curApp]) && NodeType(proxyIndex.data(Role::Node).toInt()) == NodeType::App;
+        m_play->showApp(game ? m_result->apps[m_curApp].appid : 0);
+        m_sideNav->setVisible(game);
+        const bool inLibrary = m_tabs->currentWidget() == m_libraryPage;
+        setSidePage(game && inLibrary ? QSettings().value(QStringLiteral("side/page"), 0).toInt() : 1);
+    }
     if (!m_result || !proxyIndex.isValid()) {
         m_details->clear();
         return;
@@ -972,11 +1058,14 @@ void MainWindow::updateChrome()
     if (!m_filterBar || !m_detailBox || !m_platformAct)
         return; // still being built
     QWidget *w = m_tabs->currentWidget();
-    const bool browsing = w == m_library || w == m_tree || w == m_table || w == m_problems;
+    const bool browsing = w == m_libraryPage || w == m_tree || w == m_table || w == m_problems;
     m_filterBar->setVisible(browsing);
     m_detailBox->setVisible(browsing);
     // Linux native / Proton is a way to browse the library; the other tabs show everything.
-    m_platformAct->setVisible(w == m_library);
+    m_platformAct->setVisible(w == m_libraryPage);
+    // In the library a game is there to be played first; in the map and the table, to be managed.
+    if (m_sidePages)
+        setSidePage(w == m_libraryPage && !m_sideNav->isHidden() ? QSettings().value(QStringLiteral("side/page"), 0).toInt() : 1);
 }
 
 void MainWindow::setAdvanced(bool on)
@@ -1867,4 +1956,50 @@ void MainWindow::lookUpNames(QList<quint32> appids, int named, int gone)
         }
         QTimer::singleShot(appids.isEmpty() ? 0 : 400, this, [this, appids, named, gone] { lookUpNames(appids, named, gone); });
     });
+}
+
+void MainWindow::setSidePage(int page)
+{
+    if (m_sideNav->isHidden())
+        page = 1;
+    m_sideStack->setCurrentIndex(page);
+    if (QAbstractButton *b = m_sidePages->button(page))
+        b->setChecked(true);
+    // The page bar takes its colours from the theme, like Telemetry's.
+    const QPalette p = palette();
+    const QColor win = p.color(QPalette::Window), text = p.color(QPalette::WindowText), accent = p.color(QPalette::Highlight);
+    auto mixed = [](const QColor &a, const QColor &b, double t) {
+        return QColor::fromRgbF(a.redF() + (b.redF() - a.redF()) * t, a.greenF() + (b.greenF() - a.greenF()) * t,
+                                a.blueF() + (b.blueF() - a.blueF()) * t);
+    };
+    m_sideNav->setStyleSheet(QStringLiteral(
+        "QWidget#sideNav QToolButton { border: none; border-bottom: 3px solid transparent; color: %1; padding: 9px 12px 7px 12px;"
+        " font-weight: 600; background: transparent; }"
+        "QWidget#sideNav QToolButton:hover { color: %2; }"
+        "QWidget#sideNav QToolButton:checked { color: %2; border-bottom: 3px solid %3; }")
+                                 .arg(mixed(win, text, 0.55).name(), text.name(), accent.name()));
+}
+
+// "Continue playing" chose a game: show it in the library, on the Play page.
+void MainWindow::pickInLibrary(quint32 appid)
+{
+    if (!m_result)
+        return;
+    QSettings().setValue(QStringLiteral("side/page"), 0);
+    // Twice at most: a search or the platform filter may hide the game; then they go.
+    for (int attempt = 0; attempt < 2; ++attempt) {
+        QAbstractItemModel *model = m_library->view()->model();
+        for (int r = 0; r < model->rowCount(); ++r) {
+            const QModelIndex i = model->index(r, 0);
+            const int app = i.data(Role::App).toInt();
+            if (app >= 0 && app < m_result->apps.size() && m_result->apps[app].appid == appid) {
+                m_library->view()->setCurrentIndex(i);
+                m_library->view()->scrollTo(i);
+                return;
+            }
+        }
+        m_search->clear();
+        m_platformCombo->setCurrentIndex(0);
+        applyFilter();
+    }
 }

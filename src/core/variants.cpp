@@ -170,11 +170,22 @@ VariantSet loadVariants(const QString &store, quint32 appid, const QString &appN
         const Ids atFrom = ids(s.dataDir(from));
         bool exchanged = false;
         if (atTo.ok && atTo.ino == liveIno) {
+            // The swap happened; the formerly live files still wait under the new variant's name.
             QString err;
-            if (renamePath(s.dataDir(to), s.dataDir(from), &err))
-                exchanged = true;
-            else if (error)
-                *error = QCoreApplication::translate("slc", "could not finish an interrupted switch: %1").arg(err);
+            if (!renamePath(s.dataDir(to), s.dataDir(from), &err)) {
+                // Half done and still stuck: say so, keep the journal (no save), and change nothing else.
+                s.liveId = to;
+                s.pending = true;
+                s.note = QCoreApplication::translate("slc", "A switch to \"%1\" stopped half-way and could not be finished: %2. "
+                                                            "The game folder already holds \"%1\". Nothing else can be changed "
+                                                            "until it is finished; it is tried again each time.")
+                             .arg(s.find(to) ? s.find(to)->name : to, err);
+                if (error)
+                    *error = QCoreApplication::translate("slc", "could not finish an interrupted switch: %1").arg(err);
+                markLive(s);
+                return s;
+            }
+            exchanged = true;
         } else if (atFrom.ok && atFrom.ino == liveIno) {
             exchanged = true;
         }
@@ -189,8 +200,13 @@ VariantSet loadVariants(const QString &store, quint32 appid, const QString &appN
         } else {
             s.note = QCoreApplication::translate("slc", "A switch was interrupted before it changed anything; nothing was changed.");
         }
+        // Only now may the journal go. If writing fails it stays, and the next load does this again.
         QString err;
-        save(s, &err);
+        if (!save(s, &err)) {
+            s.pending = true;
+            if (error)
+                *error = QCoreApplication::translate("slc", "could not record the finished switch: %1").arg(err);
+        }
     }
     markLive(s);
     return s;
@@ -221,6 +237,11 @@ bool canSwap(const VariantSet &s, QString *why)
 
 bool startVariants(VariantSet &s, const QString &name, const QString &buildId, QString *error)
 {
+    if (s.pending) {
+        if (error)
+            *error = QCoreApplication::translate("slc", "an interrupted switch has to be finished first");
+        return false;
+    }
     if (s.started()) {
         if (error)
             *error = QCoreApplication::translate("slc", "variants are already set up for this game");
@@ -250,6 +271,10 @@ VariantCopyResult duplicateLive(VariantSet &s, const QString &name, const QStrin
                                 const std::atomic_bool *cancel, const CopyProgress &progress)
 {
     VariantCopyResult r;
+    if (s.pending) {
+        r.error = QCoreApplication::translate("slc", "an interrupted switch has to be finished first");
+        return r;
+    }
     if (!s.started()) {
         r.error = QCoreApplication::translate("slc", "name the current files first");
         return r;
@@ -298,6 +323,10 @@ VariantCopyResult duplicateLive(VariantSet &s, const QString &name, const QStrin
 SwitchResult switchVariant(VariantSet &s, const QString &id, const QString &buildId)
 {
     SwitchResult r;
+    if (s.pending) {
+        r.error = QCoreApplication::translate("slc", "an interrupted switch has to be finished first");
+        return r;
+    }
     if (!s.find(id)) {
         r.error = QCoreApplication::translate("slc", "no such variant");
         return r;
@@ -355,6 +384,11 @@ SwitchResult switchVariant(VariantSet &s, const QString &id, const QString &buil
 
 bool renameVariant(VariantSet &s, const QString &id, const QString &name, QString *error)
 {
+    if (s.pending) {
+        if (error)
+            *error = QCoreApplication::translate("slc", "an interrupted switch has to be finished first");
+        return false;
+    }
     Variant *v = findMut(s, id);
     if (!v) {
         if (error)
@@ -367,6 +401,11 @@ bool renameVariant(VariantSet &s, const QString &id, const QString &name, QStrin
 
 bool deleteVariant(VariantSet &s, const QString &id, QString *error)
 {
+    if (s.pending) {
+        if (error)
+            *error = QCoreApplication::translate("slc", "an interrupted switch has to be finished first");
+        return false;
+    }
     if (id == s.liveId) {
         if (error)
             *error = QCoreApplication::translate("slc", "the live variant is the game itself; switch to another one first");

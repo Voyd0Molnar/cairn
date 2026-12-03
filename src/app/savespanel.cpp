@@ -8,6 +8,7 @@
 #include "savespanel.h"
 
 #include "manifest.h"
+#include "launchpanel.h"
 #include "progress.h"
 #include "service.h"
 #include "restore.h"
@@ -174,7 +175,12 @@ SavesPanel::SavesPanel(LocalDb *db, QWidget *parent) : QWidget(parent), m_db(db)
     auto *right = new QWidget;
     auto *rl = new QVBoxLayout(right);
     rl->setContentsMargins(0, 0, 0, 0);
-    rl->addWidget(m_title);
+    m_playCustom = new QPushButton(QIcon::fromTheme(QStringLiteral("media-playback-start")), tr("Play"));
+    m_playCustom->setToolTip(tr("Starts the game added by hand: natively, or a Windows program through umu-run or Wine"));
+    auto *titleRow = new QHBoxLayout;
+    titleRow->addWidget(m_title, 1);
+    titleRow->addWidget(m_playCustom);
+    rl->addLayout(titleRow);
     rl->addWidget(m_autoCheck);
     rl->addWidget(m_info);
     rl->addLayout(srcBar);
@@ -234,6 +240,17 @@ SavesPanel::SavesPanel(LocalDb *db, QWidget *parent) : QWidget(parent), m_db(db)
     connect(addGameBtn, &QPushButton::clicked, this, &SavesPanel::addGame);
     connect(m_removeGame, &QAction::triggered, this, &SavesPanel::removeGame);
     connect(m_program, &QAction::triggered, this, &SavesPanel::pickProgram);
+    connect(m_playCustom, &QPushButton::clicked, this, [this] {
+        const SaveGame *g = current();
+        if (!g || !g->custom)
+            return;
+        for (const Row &r : std::as_const(m_games))
+            if (r.game.key == g->key) {
+                const QString line = startCustomGame(this, g->name, r.program, false);
+                if (!line.isEmpty())
+                    emit status(line);
+            }
+    });
     connect(allBtn, &QPushButton::clicked, this, [this] { backUpAll(false); });
     connect(optBtn, &QAction::triggered, this, &SavesPanel::options);
     connect(addFolderBtn, &QPushButton::clicked, this, &SavesPanel::addFolder);
@@ -285,6 +302,11 @@ SavesPanel::SavesPanel(LocalDb *db, QWidget *parent) : QWidget(parent), m_db(db)
         }
         fillGames();
         fillBackups();
+        if (!m_queued.isEmpty()) {
+            const QStringList next = m_queued.contains(QStringLiteral("*")) ? QStringList() : m_queued;
+            m_queued.clear();
+            QTimer::singleShot(0, this, [this, next] { backUpGames(next, true, QStringLiteral("auto")); });
+        }
     });
     scheduleAuto();
     select(-1);
@@ -401,6 +423,11 @@ void SavesPanel::select(int i)
     const SaveGame *g = current();
     m_removeGame->setEnabled(g && g->custom);
     m_program->setEnabled(g && g->custom);
+    bool hasProgram = false;
+    if (g && g->custom)
+        for (const Row &r : std::as_const(m_games))
+            hasProgram = hasProgram || (r.game.key == g->key && !r.program.isEmpty());
+    m_playCustom->setVisible(hasProgram);
     m_backup->setEnabled(g);
     m_rightStack->setCurrentIndex(g ? 1 : 0);
     if (!g) {
@@ -868,8 +895,20 @@ void SavesPanel::backUpAll(bool quiet)
 
 void SavesPanel::backUpGames(const QStringList &keys, bool quiet, const QString &kind)
 {
-    if (!m_r || m_auto.isRunning())
+    if (!m_r)
         return;
+    if (m_auto.isRunning()) {
+        // A game closed while another backup runs: do it right after, do not drop it.
+        if (quiet && kind == QLatin1String("auto")) {
+            for (const QString &k : keys.isEmpty() ? QStringList{QStringLiteral("*")} : keys) {
+                if (!m_queued.contains(k))
+                    m_queued << k;
+            }
+        } else if (!quiet) {
+            QMessageBox::information(this, tr("Back up all"), tr("A backup is running in the background; try again in a moment."));
+        }
+        return;
+    }
     // Settings come from the database here, on the GUI thread; the work runs in the background.
     struct Job {
         Row row;

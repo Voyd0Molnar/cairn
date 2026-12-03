@@ -40,6 +40,9 @@ QList<SaveSource> saveSourcesFor(const WatchGame &g, const QList<SteamRoot> &roo
                                  const QList<LocalDb::SaveSourceSetting> &settings, const SaveManifest *manifest);
 
 bool gameRunning(const WatchGame &g);
+// A folder shared by many programs (/, home, /usr, a PATH folder): a process there
+// does not mean a game added by hand runs.
+bool sharedFolder(const QString &dir);
 
 // Watches the games with automatic backups switched on and backs up their saves
 // when they close. Used by the window and by `cairn --watch` alike; only one of

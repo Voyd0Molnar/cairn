@@ -161,6 +161,188 @@
         </message>
     </context>
     <context>
+        <name>GameLogsPanel</name>
+        <message>
+            <source>Proton</source>
+            <translation>Proton</translation>
+        </message>
+        <message>
+            <source>DXVK and VKD3D</source>
+            <translation>DXVK og VKD3D</translation>
+        </message>
+        <message>
+            <source>Steam</source>
+            <translation>Steam</translation>
+        </message>
+        <message>
+            <source>CAIRN's services</source>
+            <translation>CAIRNs tjenester</translation>
+        </message>
+        <message>
+            <source>Proton writes a log only when asked: put &lt;code&gt;PROTON_LOG=1 %command%&lt;/code&gt; in a game's Launch Options in Steam, or switch it on for every game here.</source>
+            <translation>Proton skriver kun en log, når du beder om det: sæt &lt;code&gt;PROTON_LOG=1 %command%&lt;/code&gt; i et spils opstartsindstillinger i Steam, eller slå det til for alle spil her.</translation>
+        </message>
+        <message>
+            <source>Copy launch option</source>
+            <translation>Kopiér opstartsindstilling</translation>
+        </message>
+        <message>
+            <source>Copied. Paste it into the game's Launch Options in Steam (Properties → General).</source>
+            <translation>Kopieret. Indsæt det i spillets opstartsindstillinger i Steam (Egenskaber → Generelt).</translation>
+        </message>
+        <message>
+            <source>Sets PROTON_LOG=1 for your whole login session (%1); the logs go to %2. Takes effect after you log in again. A log can grow to hundreds of MB, so switch it off once you have what you need.</source>
+            <translation>Sætter PROTON_LOG=1 for hele sessionen (%1); loggene gemmes i %2. Virker efter næste login. En log kan vokse til hundredvis af MB, så slå det fra, når du har det, du skal bruge.</translation>
+        </message>
+        <message>
+            <source>Every game</source>
+            <translation>Alle spil</translation>
+        </message>
+        <message>
+            <source>Proton logs</source>
+            <translation>Proton-logge</translation>
+        </message>
+        <message>
+            <source>Proton will write a log for every game you start after you log in again.</source>
+            <translation>Proton skriver en log for hvert spil, du starter, efter næste login.</translation>
+        </message>
+        <message>
+            <source>Proton logs for every game are off after you log in again.</source>
+            <translation>Proton-logge for alle spil er slået fra efter næste login.</translation>
+        </message>
+        <message>
+            <source>Show all logs</source>
+            <translation>Vis alle logge</translation>
+        </message>
+        <message>
+            <source>Look again</source>
+            <translation>Søg igen</translation>
+        </message>
+        <message>
+            <source>Log</source>
+            <translation>Log</translation>
+        </message>
+        <message>
+            <source>Changed</source>
+            <translation>Ændret</translation>
+        </message>
+        <message>
+            <source>Size</source>
+            <translation>Størrelse</translation>
+        </message>
+        <message>
+            <source>Find in the log</source>
+            <translation>Find i loggen</translation>
+        </message>
+        <message>
+            <source>All lines</source>
+            <translation>Alle linjer</translation>
+        </message>
+        <message>
+            <source>Warnings and errors</source>
+            <translation>Advarsler og fejl</translation>
+        </message>
+        <message>
+            <source>Errors only</source>
+            <translation>Kun fejl</translation>
+        </message>
+        <message>
+            <source>Show the whole log</source>
+            <translation>Vis hele loggen</translation>
+        </message>
+        <message>
+            <source>Open folder</source>
+            <translation>Åbn mappe</translation>
+        </message>
+        <message>
+            <source>Move to trash</source>
+            <translation>Flyt til papirkurven</translation>
+        </message>
+        <message>
+            <source>Move %1 to the trash?</source>
+            <translation>Flyt %1 til papirkurven?</translation>
+        </message>
+        <message>
+            <source>The trash did not take %1.</source>
+            <translation>Papirkurven tog ikke imod %1.</translation>
+        </message>
+        <message>
+            <source>AppID %1</source>
+            <translation>AppID %1</translation>
+        </message>
+        <message>
+            <source>Logs of &lt;b&gt;%1&lt;/b&gt;</source>
+            <translation>Logge for &lt;b&gt;%1&lt;/b&gt;</translation>
+        </message>
+        <message numerus="yes">
+            <source>%n log(s)</source>
+            <translation>
+                <numerusform>%n log</numerusform>
+                <numerusform>%n logge</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>No logs of this game yet. Turn Proton logs on above, start the game, then look again.</source>
+            <translation>Ingen logge for dette spil endnu. Slå Proton-logge til ovenfor, start spillet, og søg så igen.</translation>
+        </message>
+        <message>
+            <source>Pick a log on the left</source>
+            <translation>Vælg en log til venstre</translation>
+        </message>
+        <message>
+            <source>Proton's logs tell why a Windows game did not start or crashed: missing DLLs, unhandled exceptions, Vulkan errors. DXVK's and VKD3D's logs sit next to the game's program. Steam's say which Proton it picked and how downloads went.</source>
+            <translation>Proton-logge fortæller, hvorfor et Windows-spil ikke startede eller gik ned: manglende DLL'er, ubehandlede undtagelser, Vulkan-fejl. DXVK- og VKD3D-logge ligger ved siden af spillets program. Steams fortæller, hvilken Proton den valgte, og hvordan downloads gik.</translation>
+        </message>
+        <message>
+            <source>%1 · %2 error(s), %3 warning(s), %4 fixme(s)</source>
+            <translation>%1 · %2 fejl, %3 advarsler, %4 fixmes</translation>
+        </message>
+        <message>
+            <source>Proton version not in the log</source>
+            <translation>Proton-versionen står ikke i loggen</translation>
+        </message>
+        <message>
+            <source>Missing libraries:</source>
+            <translation>Manglende biblioteker:</translation>
+        </message>
+        <message>
+            <source>often fixed with protontricks (e.g. vcrun2022) or another Proton version</source>
+            <translation>løses ofte med protontricks (f.eks. vcrun2022) eller en anden Proton-version</translation>
+        </message>
+        <message>
+            <source>Crashes:</source>
+            <translation>Nedbrud:</translation>
+        </message>
+        <message>
+            <source>Graphics (Vulkan, DXVK, VKD3D):</source>
+            <translation>Grafik (Vulkan, DXVK, VKD3D):</translation>
+        </message>
+        <message>
+            <source>check the GPU driver, or try PROTON_USE_WINED3D=1</source>
+            <translation>tjek GPU-driveren, eller prøv PROTON_USE_WINED3D=1</translation>
+        </message>
+        <message>
+            <source>Most frequent other errors:</source>
+            <translation>Hyppigste andre fejl:</translation>
+        </message>
+        <message>
+            <source>No missing libraries, crashes or graphics errors found.</source>
+            <translation>Ingen manglende biblioteker, nedbrud eller grafikfejl fundet.</translation>
+        </message>
+        <message>
+            <source>Nothing yet: the service has not run, or has had nothing to say.</source>
+            <translation>Intet endnu: tjenesten har ikke kørt eller har ikke haft noget at sige.</translation>
+        </message>
+        <message>
+            <source>Only the last %1 are shown; the whole log may be slow to show.</source>
+            <translation>Kun de sidste %1 vises; hele loggen kan være langsom at vise.</translation>
+        </message>
+        <message>
+            <source>%1 of %2 lines</source>
+            <translation>%1 af %2 linjer</translation>
+        </message>
+    </context>
+    <context>
         <name>LibraryView</name>
         <message>
             <source>Sort: Name</source>
@@ -364,10 +546,6 @@
             <translation>Problemer</translation>
         </message>
         <message>
-            <source>Log</source>
-            <translation>Log</translation>
-        </message>
-        <message>
             <source>Right-click to choose columns</source>
             <translation>Højreklik for at vælge kolonner</translation>
         </message>
@@ -490,6 +668,22 @@
         <message>
             <source> · scanned %1</source>
             <translation> · scannet %1</translation>
+        </message>
+        <message>
+            <source>Game logs</source>
+            <translation>Spillogge</translation>
+        </message>
+        <message>
+            <source>History</source>
+            <translation>Historik</translation>
+        </message>
+        <message>
+            <source>Play</source>
+            <translation>Spil</translation>
+        </message>
+        <message>
+            <source>Manage</source>
+            <translation>Administrer</translation>
         </message>
         <message numerus="yes">
             <source>%n game(s) installed</source>
@@ -1372,6 +1566,129 @@ og vælg så "Eget" i menuen Tema (vælg det igen for at genindlæse efter ændr
         </message>
     </context>
     <context>
+        <name>PlayPanel</name>
+        <message>
+            <source>Play</source>
+            <translation>Spil</translation>
+        </message>
+        <message>
+            <source>Saves</source>
+            <translation>Gemte spil</translation>
+        </message>
+        <message>
+            <source>Logs</source>
+            <translation>Logge</translation>
+        </message>
+        <message>
+            <source>Telemetry</source>
+            <translation>Telemetri</translation>
+        </message>
+        <message>
+            <source>Steam page</source>
+            <translation>Steam-side</translation>
+        </message>
+        <message>
+            <source>Pick a game</source>
+            <translation>Vælg et spil</translation>
+        </message>
+        <message>
+            <source>Pick a game in the library to play it. Manage shows where its files are and what can be done with them.</source>
+            <translation>Vælg et spil i biblioteket for at spille det. Administrer viser, hvor dets filer ligger, og hvad man kan gøre med dem.</translation>
+        </message>
+        <message>
+            <source>%1 played</source>
+            <translation>%1 spillet</translation>
+        </message>
+        <message>
+            <source>Not played yet</source>
+            <translation>Ikke spillet endnu</translation>
+        </message>
+        <message>
+            <source>last %1</source>
+            <translation>sidst %1</translation>
+        </message>
+        <message>
+            <source>Running</source>
+            <translation>Kører</translation>
+        </message>
+        <message>
+            <source>Size</source>
+            <translation>Størrelse</translation>
+        </message>
+        <message>
+            <source>Runs</source>
+            <translation>Kører</translation>
+        </message>
+        <message>
+            <source>non-Steam shortcut</source>
+            <translation>ikke-Steam-genvej</translation>
+        </message>
+        <message>
+            <source>Linux native</source>
+            <translation>Linux-native</translation>
+        </message>
+        <message>
+            <source>Windows, through Proton</source>
+            <translation>Windows, gennem Proton</translation>
+        </message>
+        <message>
+            <source>backed up %1</source>
+            <translation>sikkerhedskopieret %1</translation>
+        </message>
+        <message>
+            <source>never backed up</source>
+            <translation>aldrig sikkerhedskopieret</translation>
+        </message>
+        <message>
+            <source>automatic</source>
+            <translation>automatisk</translation>
+        </message>
+        <message>
+            <source>by hand</source>
+            <translation>manuelt</translation>
+        </message>
+        <message>
+            <source>%1, %2</source>
+            <translation>%1, %2</translation>
+        </message>
+        <message>
+            <source> · %1 FPS on average, 1% low %2</source>
+            <translation> · %1 FPS i gennemsnit, 1% low %2</translation>
+        </message>
+        <message>
+            <source>Last recorded run</source>
+            <translation>Seneste optagede kørsel</translation>
+        </message>
+        <message>
+            <source>Not started</source>
+            <translation>Ikke startet</translation>
+        </message>
+        <message>
+            <source>Steam did not take the request. Is it installed?</source>
+            <translation>Steam tog ikke imod anmodningen. Er det installeret?</translation>
+        </message>
+        <message>
+            <source>Asked Steam to start %1.</source>
+            <translation>Bad Steam om at starte %1.</translation>
+        </message>
+        <message>
+            <source>%1 is a Windows program, and neither umu-run nor Wine is installed.</source>
+            <translation>%1 er et Windows-program, og hverken umu-run eller Wine er installeret.</translation>
+        </message>
+        <message>
+            <source>%1 cannot be started: it is not a program (or not marked executable).</source>
+            <translation>%1 kan ikke startes: det er ikke et program (eller ikke markeret som eksekverbart).</translation>
+        </message>
+        <message>
+            <source>Started %1.</source>
+            <translation>%1 startet.</translation>
+        </message>
+        <message>
+            <source>Started %1 with %2.</source>
+            <translation>%1 startet med %2.</translation>
+        </message>
+    </context>
+    <context>
         <name>PrefixBrowser</name>
         <message>
             <source>Prefix of %1</source>
@@ -1765,6 +2082,17 @@ og vælg så "Eget" i menuen Tema (vælg det igen for at genindlæse efter ændr
         <message>
             <source>full copy</source>
             <translation>fuld kopi</translation>
+        </message>
+    </context>
+    <context>
+        <name>RecentStrip</name>
+        <message>
+            <source>Continue playing</source>
+            <translation>Fortsæt med at spille</translation>
+        </message>
+        <message>
+            <source>%1 played · last %2</source>
+            <translation>%1 spillet · sidst %2</translation>
         </message>
     </context>
     <context>
@@ -2295,6 +2623,14 @@ og vælg så "Eget" i menuen Tema (vælg det igen for at genindlæse efter ændr
             <translation>CAIRN tjekker én gang i minuttet, om spillet kører; når det stopper, sikkerhedskopieres de gemte spil, hvis de er ændret. Virker, mens CAIRN er åbent, eller altid med baggrundstjenesten slået til (Indstillinger for sikkerhedskopi).</translation>
         </message>
         <message>
+            <source>Play</source>
+            <translation>Spil</translation>
+        </message>
+        <message>
+            <source>Starts the game added by hand: natively, or a Windows program through umu-run or Wine</source>
+            <translation>Starter spillet tilføjet manuelt: native eller et Windows-program gennem umu-run eller Wine</translation>
+        </message>
+        <message>
             <source>Pick a game on the left to see where its saves are and its backups.</source>
             <translation>Vælg et spil til venstre for at se, hvor dets gemte spil ligger, og dets sikkerhedskopier.</translation>
         </message>
@@ -2552,6 +2888,10 @@ Navn:</translation>
         <message>
             <source>&lt;b&gt;Where games keep their saves&lt;/b&gt;</source>
             <translation>&lt;b&gt;Hvor spil gemmer&lt;/b&gt;</translation>
+        </message>
+        <message>
+            <source>A backup is running in the background; try again in a moment.</source>
+            <translation>En sikkerhedskopiering kører i baggrunden; prøv igen om lidt.</translation>
         </message>
         <message>
             <source>Saves: %1 backed up, %2 unchanged, %3 with no save folders</source>
@@ -3287,6 +3627,14 @@ Navn:</translation>
             </translation>
         </message>
         <message>
+            <source>%1 is not the manifest of this copy; not touching it</source>
+            <translation>%1 er ikke denne kopis manifest; rører det ikke</translation>
+        </message>
+        <message>
+            <source>%1 could not be removed</source>
+            <translation>%1 kunne ikke fjernes</translation>
+        </message>
+        <message>
             <source>Empty Proton prefix.</source>
             <translation>Tomt Proton-præfiks.</translation>
         </message>
@@ -3325,6 +3673,10 @@ Navn:</translation>
         <message>
             <source>the trash did not take %1 (a disk without a trash folder?)</source>
             <translation>papirkurven tog ikke imod %1 (en disk uden papirkursmappe?)</translation>
+        </message>
+        <message>
+            <source>the folder is gone, but its manifest is not: %1. Steam may list the game there again; remove it by hand with Steam closed.</source>
+            <translation>mappen er væk, men dens manifest er ikke: %1. Steam viser måske spillet der igen; fjern det manuelt, mens Steam er lukket.</translation>
         </message>
         <message>
             <source>%1 is on another filesystem; not touching it</source>
@@ -3835,6 +4187,10 @@ Navn:</translation>
             <translation>%1 er ikke en variantfil, denne version forstår</translation>
         </message>
         <message>
+            <source>A switch to "%1" stopped half-way and could not be finished: %2. The game folder already holds "%1". Nothing else can be changed until it is finished; it is tried again each time.</source>
+            <translation>Et skift til "%1" stoppede halvvejs og kunne ikke afsluttes: %2. Spilmappen indeholder allerede "%1". Intet andet kan ændres, før det er afsluttet; det prøves igen hver gang.</translation>
+        </message>
+        <message>
             <source>could not finish an interrupted switch: %1</source>
             <translation>kunne ikke afslutte et afbrudt skift: %1</translation>
         </message>
@@ -3847,8 +4203,16 @@ Navn:</translation>
             <translation>Et skift blev afbrudt, før det ændrede noget; intet blev ændret.</translation>
         </message>
         <message>
+            <source>could not record the finished switch: %1</source>
+            <translation>kunne ikke gemme det afsluttede skift: %1</translation>
+        </message>
+        <message>
             <source>the game folder %1 does not exist</source>
             <translation>spilmappen %1 findes ikke</translation>
+        </message>
+        <message>
+            <source>an interrupted switch has to be finished first</source>
+            <translation>et afbrudt skift skal afsluttes først</translation>
         </message>
         <message>
             <source>variants are already set up for this game</source>
@@ -3893,6 +4257,30 @@ Navn:</translation>
         <message>
             <source>automatic, after the game closed</source>
             <translation>automatisk, efter spillet lukkede</translation>
+        </message>
+        <message>
+            <source>Which Proton Steam picked (compat_log)</source>
+            <translation>Hvilken Proton Steam valgte (compat_log)</translation>
+        </message>
+        <message>
+            <source>Downloads and updates (content_log)</source>
+            <translation>Downloads og opdateringer (content_log)</translation>
+        </message>
+        <message>
+            <source>Steam's console (console-linux)</source>
+            <translation>Steams konsol (console-linux)</translation>
+        </message>
+        <message>
+            <source>Games started and stopped (gameprocess_log)</source>
+            <translation>Spil startet og stoppet (gameprocess_log)</translation>
+        </message>
+        <message>
+            <source>Shader pre-caching (shader_log)</source>
+            <translation>Shader-forkompilering (shader_log)</translation>
+        </message>
+        <message>
+            <source>Steam Cloud (cloud_log)</source>
+            <translation>Steam Cloud (cloud_log)</translation>
         </message>
     </context>
 </TS>

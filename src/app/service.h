@@ -46,6 +46,12 @@ bool framesForEveryGame();
 bool setFramesForEveryGame(bool on, QString *error);
 QString framesEnvLines();
 
+// Proton logs of every game: PROTON_LOG=1 and PROTON_LOG_DIR (CAIRN's proton-logs folder)
+// for the whole login session, the same way. Logs can grow to hundreds of MB.
+QString protonLogEnvFile();
+bool protonLogsForEveryGame();
+bool setProtonLogsForEveryGame(bool on, QString *error);
+
 } // namespace service
 
 // An on/off switch.

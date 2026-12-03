@@ -23,6 +23,8 @@
 #include <QSet>
 #include <QStandardPaths>
 
+#include <sys/stat.h>
+
 namespace slc {
 
 namespace {
@@ -195,6 +197,18 @@ bool fromJson(const QString &dir, SaveBackup &b)
                           qint64(e.value(QStringLiteral("files")).toDouble()), qint64(e.value(QStringLiteral("bytes")).toDouble())});
     }
     return true;
+}
+
+// The path itself, or where it leads if it is a symbolic link (which a copy never follows).
+QString realPath(const QString &path)
+{
+    const QFileInfo fi(path);
+    if (fi.isSymLink()) {
+        const QString target = fi.canonicalFilePath();
+        if (!target.isEmpty())
+            return target;
+    }
+    return QDir::cleanPath(path);
 }
 
 QString safeKey(const QString &key)
@@ -474,25 +488,39 @@ QString defaultSaveStore()
     return QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/cairn/save-backups");
 }
 
+// What changes when a file's content changes: size and modification time, and also
+// the inode change time and the inode. A program can set the modification time back
+// (cp -p, touch -d, some games), but every write moves the change time, and nothing
+// but the clock can set that. A new file under the old name has a new inode.
+QString fileStamp(const QString &path)
+{
+    struct stat st {};
+    if (::lstat(QFile::encodeName(path).constData(), &st) != 0)
+        return QStringLiteral("?");
+    return QStringLiteral("%1|%2.%3|%4.%5|%6")
+        .arg(qint64(st.st_size))
+        .arg(qint64(st.st_mtim.tv_sec)).arg(qint64(st.st_mtim.tv_nsec))
+        .arg(qint64(st.st_ctim.tv_sec)).arg(qint64(st.st_ctim.tv_nsec))
+        .arg(quint64(st.st_ino));
+}
+
 QString saveFingerprint(const QList<SaveSource> &sources)
 {
     QCryptographicHash h(QCryptographicHash::Sha1);
+    h.addData("2"); // the format: a fingerprint made before ctime and inode counted never matches
     for (const SaveSource &s : sources) {
         if (!s.enabled)
             continue;
         h.addData(s.path.toUtf8());
-        QStringList lines;
-        const QFileInfo single(s.path);
-        if (single.isFile()) {
-            h.addData(QStringLiteral("|%1|%2").arg(QString::number(single.size()), QString::number(single.lastModified().toMSecsSinceEpoch())).toUtf8());
+        if (QFileInfo(s.path).isFile()) {
+            h.addData(QStringLiteral("|%1").arg(fileStamp(s.path)).toUtf8());
             continue;
         }
+        QStringList lines;
         QDirIterator it(s.path, QDir::Files | QDir::Hidden | QDir::NoSymLinks, QDirIterator::Subdirectories);
         while (it.hasNext()) {
-            it.next();
-            const QFileInfo fi = it.fileInfo();
-            lines << QStringLiteral("%1|%2|%3").arg(fi.filePath().mid(s.path.size()), QString::number(fi.size()),
-                                                     QString::number(fi.lastModified().toMSecsSinceEpoch()));
+            const QString f = it.next();
+            lines << f.mid(s.path.size()) + QLatin1Char('|') + fileStamp(f);
         }
         lines.sort();
         h.addData(lines.join(QLatin1Char('\n')).toUtf8());
@@ -573,7 +601,8 @@ SaveBackupResult backupSaves(const SaveGame &game, const QList<SaveSource> &sour
     bool reflinked = false, copied = false;
     qint64 doneFiles = 0, doneBytes = 0;
     for (int i = 0; i < todo.size(); ++i) {
-        const CopyResult c = copyTree(todo[i].path, partial + QStringLiteral("/data/") + QString::number(i), cancel,
+        // A save folder can be a link to another disk (common on a Steam Deck): copy what it points at.
+        const CopyResult c = copyTree(realPath(todo[i].path), partial + QStringLiteral("/data/") + QString::number(i), cancel,
                                       [&](qint64 f, qint64 by) {
                                           if (progress)
                                               progress(doneFiles + f, doneBytes + by);
@@ -597,9 +626,11 @@ SaveBackupResult backupSaves(const SaveGame &game, const QList<SaveSource> &sour
     b.method = reflinked && copied ? QStringLiteral("reflink+copy") : reflinked ? QStringLiteral("reflink") : QStringLiteral("copy");
     QSaveFile jf(partial + QStringLiteral("/backup.json"));
     if (!jf.open(QIODevice::WriteOnly) || jf.write(QJsonDocument(toJson(b)).toJson()) < 0 || !jf.commit()) {
+        const QString why = QCoreApplication::translate("slc", "cannot write backup.json: %1").arg(jf.errorString());
         QString rmErr;
-        removeTree(partial, keyDir, &rmErr);
-        r.error = QCoreApplication::translate("slc", "cannot write backup.json: %1").arg(jf.errorString());
+        r.error = removeTree(partial, keyDir, &rmErr)
+            ? why
+            : QCoreApplication::translate("slc", "%1; the unfinished copy is still at %2 (%3)").arg(why, partial, rmErr);
         return r;
     }
     b.dir = keyDir + QLatin1Char('/') + id;
@@ -663,7 +694,8 @@ SaveRestoreResult restoreSaves(const SaveBackup &backup, const SaveGame &game, c
     }
     QStringList warnings;
     for (const SaveBackup::Entry &e : backup.entries) {
-        const QString target = QDir::cleanPath(e.path);
+        // Put the saves back where the link points, and keep the link.
+        const QString target = realPath(e.path);
         const QString parent = QFileInfo(target).path();
         const QString staging = target + QStringLiteral(".cairn-restoring");
         if (QFileInfo::exists(staging)) {
@@ -686,8 +718,10 @@ SaveRestoreResult restoreSaves(const SaveBackup &backup, const SaveGame &game, c
         if (QFileInfo::exists(target)) {
             if (!exchangePaths(staging, target, &err)) {
                 QString rmErr;
-                removeTree(staging, parent, &rmErr);
                 r.error = QCoreApplication::translate("slc", "swapping %1 failed: %2").arg(e.label, err);
+                // Left behind, it would block every later restore of this folder: say where it is.
+                if (!removeTree(staging, parent, &rmErr))
+                    r.error += QStringLiteral("; ") + QCoreApplication::translate("slc", "the unfinished copy is still at %1 (%2)").arg(staging, rmErr);
                 break;
             }
             if (!removeTree(staging, parent, &err))

@@ -322,6 +322,60 @@ zmienia oceny platformy.
 - Filtr Linux/Proton w Grach dostaje listę platform po jej policzeniu (wcześniej pusty po pierwszym
   skanie).
 
+### 0.14 — zakładki Graj i Logi gier
+
+- **Graj:** „Graj dalej” (4 ostatnio grane jako bannery z pamięci podręcznej Steama), siatka
+  wszystkich gier (zainstalowane gry Steama, skróty spoza Steama, gry dodane ręcznie; sortowanie:
+  ostatnio grane, najwięcej grane, A–Z; wyszukiwanie), panel gry z obrazem hero i logo, czasem gry,
+  platformą i przyciskiem Graj. Gry Steama i skróty: `steam://rungameid/<id>` (skróty z 64-bitowym
+  ID). Gry dodane ręcznie: natywnie, `.exe` przez umu-run, a bez niego przez Wine; opcjonalnie
+  z `CAIRN_FRAMES=1`. Działające gry oznaczone (sprawdzanie co 5 s, gdy zakładka jest widoczna).
+- **Logi gier:** logi Protona (`steam-<appid>.log` w katalogu domowym i w
+  `~/.local/state/cairn/proton-logs`), DXVK/VKD3D (`*_d3d11.log`, `*_dxgi.log`, … do trzech
+  folderów w głąb gry), Steama (compat, gameprocess, content, console, shader, cloud) i usług
+  CAIRN (journalctl albo plik logu OpenRC). Podgląd ostatnich 8 MB (całość na życzenie), kolory
+  poziomów, filtr „tylko błędy”/„ostrzeżenia i błędy”, wyszukiwanie. Dla logu Protona podsumowanie:
+  wersja, liczby, brakujące DLL, awarie, błędy grafiki, najczęstsze inne błędy (adresy ukryte, żeby
+  powtórzenia liczyły się raz). Przełącznik „każda gra” zapisuje
+  `~/.config/environment.d/61-cairn-proton-log.conf` (PROTON_LOG=1, PROTON_LOG_DIR).
+- Zakładka „Log” (historia działań CAIRN) nazywa się teraz „Historia”.
+
+### 0.15 — Biblioteka z Graj/Zarządzaj, poprawki błędów
+
+- Zakładka Graj połączona z Biblioteką: „Graj dalej” nad siatką okładek; panel boczny wybranej gry
+  ma strony **Graj** (obraz hero, przycisk Graj, rozmiar, sposób uruchamiania, stan kopii zapisów,
+  ostatnie nagrane uruchomienie) i **Zarządzaj** (dotychczasowe szczegóły i akcje). W Bibliotece
+  domyślnie Graj (zapamiętywane), w Mapie i Tabeli Zarządzaj. Gry dodane ręcznie uruchamia przycisk
+  Graj w Zapisach.
+- **Warianty:** odzyskiwanie przerwanego przełączenia, któremu nie udał się drugi `rename`, nie
+  usuwa już dziennika i nie pisze „nic nie zmieniono” — zostawia dziennik, oznacza zestaw jako
+  `pending`, pokazuje, co jest w folderze gry, i blokuje inne zmiany do czasu dokończenia; błąd zapisu
+  indeksu po dokończeniu też zostawia dziennik.
+- **Odcisk zapisów:** oprócz rozmiaru i mtime liczy się ctime i i-węzeł (mtime da się cofnąć,
+  ctime nie), więc podmiana treści o tym samym rozmiarze z zachowanym czasem nie umyka kopii.
+  Jednorazowo po aktualizacji każda gra dostanie jedną dodatkową kopię (zmiana formatu odcisku).
+- **Sprzątanie:** manifest drugiej kopii jest usuwany także wtedy, gdy folder zniknął wcześniej;
+  przed usunięciem sprawdzane jest, że to `steamapps/appmanifest_<id>.acf` tej samej biblioteki;
+  nieudane usunięcie manifestu to błąd, nie sukces.
+- **Usługi:** sprawdzanie, czy usługa działa, tylko czyta blokadę (PID i czy proces żyje) zamiast ją
+  brać — wcześniej usługa startująca w tej samej chwili mogła uznać, że inna już działa, i wyjść
+  z kodem 0 (systemd jej nie wznawiał). Usługi czekają na blokadę do 5 s.
+- **Kopie automatyczne w oknie:** gra zamknięta w trakcie innej kopii w tle trafia do kolejki zamiast
+  przepaść; ręczne „Skopiuj wszystkie” w tym czasie mówi, że trwa kopia.
+- Nieudane sprzątanie niedokończonej kopii przy zapisie `backup.json` i przy przywracaniu jest
+  zgłaszane z miejscem, gdzie została.
+
+### 0.15.1 — poprawki
+
+- Gra dodana ręcznie z programem w folderze współdzielonym (`/usr/bin`, inny folder z PATH, katalog
+  domowy, `/`) nie jest już „zawsze uruchomiona”: proces w takim folderze nic o grze nie mówi, liczy
+  się tylko nazwa programu. Wcześniej automatyczna kopia po zamknięciu nigdy nie startowała, a monitor
+  nagrywał bez końca.
+- Folder zapisów będący dowiązaniem (np. na inny dysk) jest kopiowany z miejsca, na które wskazuje,
+  i tam przywracany; dowiązanie zostaje. Wcześniej kopia kończyła się błędem „nie jest folderem”,
+  a przywracanie podmieniłoby dowiązanie na folder.
+- „Graj dalej” znajduje grę także wtedy, gdy wyszukiwanie lub filtr platformy ją ukrywa (czyści je).
+
 ## Poza zakresem
 
 - **Menedżer modów** (load order, `plugins.txt`, LOOT, BSA/BA2, FOMOD, SKSE/F4SE/NVSE,

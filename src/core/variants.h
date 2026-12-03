@@ -40,6 +40,10 @@ struct VariantSet {
     QString liveId;
     QList<Variant> variants;
     QString note;         // e.g. an interrupted switch that was completed on load
+    // A switch stopped half-way and could not be finished on load: the game folder holds the
+    // new variant, the old live files still sit under the new one's name. The journal stays in
+    // the index so the next load tries again; until then nothing else may change.
+    bool pending = false;
 
     QString appDir() const { return store + QLatin1Char('/') + QString::number(appid); }
     QString dataDir(const QString &id) const { return appDir() + QStringLiteral("/data-") + id; }

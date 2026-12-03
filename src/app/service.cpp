@@ -7,6 +7,7 @@
 
 #include "service.h"
 
+#include "gamelogs.h"
 #include "telemetry.h"
 #include "watcher.h"
 
@@ -184,6 +185,27 @@ QString framesEnvFile() { return configHome() + QStringLiteral("/environment.d/6
 QString framesEnvLines() { return QStringLiteral("CAIRN_FRAMES=1\nCAIRN_FRAMES_GAMES_ONLY=1\n"); }
 
 bool framesForEveryGame() { return QFileInfo::exists(framesEnvFile()); }
+
+QString protonLogEnvFile() { return configHome() + QStringLiteral("/environment.d/61-cairn-proton-log.conf"); }
+
+bool protonLogsForEveryGame() { return QFileInfo::exists(protonLogEnvFile()); }
+
+bool setProtonLogsForEveryGame(bool on, QString *error)
+{
+    if (!on) {
+        if (QFileInfo::exists(protonLogEnvFile()) && !QFile::remove(protonLogEnvFile())) {
+            if (error)
+                *error = QCoreApplication::translate("service", "cannot remove %1").arg(protonLogEnvFile());
+            return false;
+        }
+        return true;
+    }
+    QDir().mkpath(slc::protonLogFolder());
+    return writeFile(protonLogEnvFile(),
+                     QStringLiteral("# Written by CAIRN: Proton writes a log for every game (Game logs tab).\n"
+                                    "PROTON_LOG=1\nPROTON_LOG_DIR=%1\n").arg(slc::protonLogFolder()).toUtf8(),
+                     false, error);
+}
 
 bool setFramesForEveryGame(bool on, QString *error)
 {

@@ -169,7 +169,7 @@ void VariantsPanel::load()
     QString err;
     m_set = loadVariants(variantStoreFor(m_r->libraries[a->library].path), a->appid, a->name, installPathOf(*a), &err);
     if (!m_set.note.isEmpty())
-        log(QStringLiteral("variant-recover"), m_set.appDir(), m_set.installPath, true, m_set.note);
+        log(QStringLiteral("variant-recover"), m_set.appDir(), m_set.installPath, !m_set.pending, m_set.note);
     if (!err.isEmpty())
         QMessageBox::warning(this, tr("Game variants"), err);
     fill();

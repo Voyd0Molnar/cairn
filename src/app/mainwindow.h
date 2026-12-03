@@ -7,6 +7,8 @@
 
 #pragma once
 
+#include "gamelogs.h"
+
 #include "mapmodel.h"
 #include "restorepanel.h"
 #include "telemetrypanel.h"
@@ -52,6 +54,7 @@ struct ScanBundle {
     QList<Session> sessions;
     QStringList gamesWithSaves;   // save keys of games where save folders were found
     std::shared_ptr<const slc::SaveManifest> manifest;  // Ludusavi save locations, if downloaded
+    QList<slc::LogFile> gameLogs;                        // Proton, DXVK, Steam and service logs
 };
 class QAbstractItemView;
 
@@ -130,6 +133,15 @@ private:
     QAction *m_createPointAct = nullptr;
     RestorePanel *m_restore = nullptr;
     TelemetryPanel *m_telemetry = nullptr;
+    class PlayPanel *m_play = nullptr;          // the side panel's Play page
+    class RecentStrip *m_recent = nullptr;      // "Continue playing" above the library
+    QWidget *m_libraryPage = nullptr;           // the Library tab: the strip and the grid
+    QWidget *m_sideNav = nullptr;               // Play | Manage
+    class QButtonGroup *m_sidePages = nullptr;
+    class QStackedWidget *m_sideStack = nullptr;
+    void setSidePage(int page);                 // 0 Play, 1 Manage
+    void pickInLibrary(quint32 appid);
+    class GameLogsPanel *m_gameLogs = nullptr;
     VariantsPanel *m_variants = nullptr;
     LibraryView *m_library = nullptr;
     SavesPanel *m_saves = nullptr;

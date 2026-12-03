@@ -7,6 +7,7 @@
 
 #include "sysmetrics.h"
 #include "telemetry.h"
+#include "watcher.h"
 
 #include <QDir>
 #include <QFile>
@@ -157,6 +158,15 @@ private slots:
         QCOMPARE(all[1].appid, 10u);
         QVERIFY(all[1].hasFrames);
         QVERIFY(all[1].metricsFile.endsWith(QLatin1String("10_a.exe_2026-12-03_20-00-00.metrics.csv")));
+    }
+
+    void sharedFolders()
+    {
+        QVERIFY(sharedFolder(QStringLiteral("/usr/bin")));
+        QVERIFY(sharedFolder(QStringLiteral("/usr/bin/")));
+        QVERIFY(sharedFolder(QDir::homePath()));
+        QVERIFY(sharedFolder(QStringLiteral("/")));
+        QVERIFY(!sharedFolder(QDir::homePath() + QStringLiteral("/Games/Hollow Knight")));
     }
 
     void steamGamesFromProc()

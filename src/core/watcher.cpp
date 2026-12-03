@@ -16,6 +16,9 @@
 #include <QFileInfo>
 #include <QLockFile>
 #include <QSettings>
+#include <csignal>
+#include <cerrno>
+#include <QSysInfo>
 #include <QStandardPaths>
 
 namespace slc {
@@ -93,6 +96,21 @@ QList<SaveSource> saveSourcesFor(const WatchGame &g, const QList<SteamRoot> &roo
     return mergeSaveSources(discoverSaveSources(g.game, ctx), settings);
 }
 
+bool sharedFolder(const QString &dir)
+{
+    const QString d = QDir::cleanPath(dir);
+    if (d == QLatin1String("/") || d == QDir::cleanPath(QDir::homePath()))
+        return true;
+    static const QStringList system{QStringLiteral("/usr"), QStringLiteral("/bin"), QStringLiteral("/sbin"), QStringLiteral("/lib"),
+                                    QStringLiteral("/lib64"), QStringLiteral("/opt"), QStringLiteral("/etc"), QStringLiteral("/tmp")};
+    if (system.contains(d))
+        return true;
+    for (const QString &p : QString::fromLocal8Bit(qgetenv("PATH")).split(QLatin1Char(':'), Qt::SkipEmptyParts))
+        if (QDir::cleanPath(p) == d)
+            return true;
+    return false;
+}
+
 bool gameRunning(const WatchGame &g)
 {
     if (!g.game.prefix.isEmpty() && checkPrefixUse(g.game.prefix).inUse())
@@ -102,9 +120,10 @@ bool gameRunning(const WatchGame &g)
     if (!g.program.isEmpty()) {
         // A folder: anything running from inside it. A program: also by its name,
         // because launchers (Lutris, Heroic, Wine) often start it by a Windows path.
+        // A folder many programs share (a PATH folder, home) says nothing about the game.
         const QFileInfo fi(g.program);
         const QString dir = fi.isDir() ? fi.absoluteFilePath() : fi.absolutePath();
-        if (checkPathUse(dir).inUse())
+        if (!sharedFolder(dir) && checkPathUse(dir).inUse())
             return true;
         if (!fi.isDir() && !processesNamed(fi.fileName()).isEmpty())
             return true;
@@ -231,14 +250,18 @@ QString watcherLockPath()
 
 namespace {
 
+// Whether a live process holds the lock, without taking it: taking it, even for a moment,
+// could make a service that starts just then think another one runs and quit.
 bool lockHeld(const QString &path)
 {
     QLockFile lock(path);
-    if (lock.tryLock(0)) {
-        lock.unlock();
+    qint64 pid = 0;
+    QString host, app;
+    if (!lock.getLockInfo(&pid, &host, &app) || pid <= 0)
         return false;
-    }
-    return lock.error() == QLockFile::LockFailedError;
+    if (!host.isEmpty() && host != QSysInfo::machineHostName())
+        return false;
+    return ::kill(pid_t(pid), 0) == 0 || errno == EPERM;
 }
 
 } // namespace
@@ -247,14 +270,6 @@ QString monitorLockPath() { return QFileInfo(watcherLockPath()).path() + QString
 
 bool monitorServiceRunning() { return lockHeld(monitorLockPath()); }
 
-bool serviceRunning()
-{
-    QLockFile lock(watcherLockPath());
-    if (lock.tryLock(0)) {
-        lock.unlock();
-        return false;
-    }
-    return lock.error() == QLockFile::LockFailedError;
-}
+bool serviceRunning() { return lockHeld(watcherLockPath()); }
 
 } // namespace slc
