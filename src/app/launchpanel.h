@@ -7,6 +7,7 @@
 
 #pragma once
 
+#include "launchopts.h"
 #include "localdb.h"
 #include "mapmodel.h"
 #include "telemetry.h"
@@ -59,6 +60,39 @@ private:
     QHBoxLayout *m_row = nullptr;
 };
 
+// A game's Steam Launch Options as switches (frame times, Proton log, GameMode,
+// Wayland, …), written into the account's localconfig.vdf while Steam is closed.
+class LaunchOptionsBox : public QWidget {
+    Q_OBJECT
+public:
+    explicit LaunchOptionsBox(QWidget *parent = nullptr);
+    void setRoots(const QList<slc::SteamRoot> &roots);
+    void showApp(quint32 appid, bool proton);   // 0: none
+    void steamStateChanged();                   // look whether Steam runs again
+
+signals:
+    void status(const QString &message);
+
+private:
+    void load();
+    void syncChecks();
+    void apply();
+    void updateState();
+
+    QList<slc::SteamAccount> m_accounts;
+    quint32 m_appid = 0;
+    bool m_proton = false;
+    QString m_saved;           // what the file holds now
+    bool m_steamRunning = false;
+    class QToolButton *m_head = nullptr;
+    QWidget *m_body = nullptr;
+    class QComboBox *m_account = nullptr;
+    QList<QCheckBox *> m_checks;   // as launchToggles()
+    class QLineEdit *m_line = nullptr;
+    QLabel *m_note = nullptr;
+    QPushButton *m_apply = nullptr;
+};
+
 // The "Play" page of the side panel: the game's artwork, a Play button, and what is
 // worth knowing before playing: size, how it runs, its saves, its last recorded run.
 // Steam games and non-Steam shortcuts start through Steam (steam://rungameid).
@@ -107,6 +141,7 @@ private:
     QPushButton *m_logs = nullptr;
     QPushButton *m_stats = nullptr;
     QPushButton *m_steamPage = nullptr;
+    LaunchOptionsBox *m_options = nullptr;
     QTimer *m_poll = nullptr;
 };
 

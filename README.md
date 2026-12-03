@@ -106,7 +106,19 @@ Recorded runs take room after long sessions (a frame log is a few MB per
 hour). Telemetry → Games shows how much they take; **Clean up…** deletes
 runs older than a number of days, every run of one game, or everything, and
 **Delete this run** removes a single one. Both ask first; the files are
-deleted for good.
+deleted for good. **Keep runs** deletes old ones on its own (after 7 days
+to a year, or never): the game monitor service does it hourly.
+
+When a game's last run is clearly slower than the runs before it (average
+FPS down 15 % or more, or the 1% low down 25 %, against up to 5 earlier runs
+of 2 minutes or more), Telemetry marks it and the game monitor shows a
+notification, naming the Proton version if that changed.
+
+The Play page has a game's **Launch options** as switches: CAIRN's frame
+recorder, the Proton log, GameMode, native Wayland, HDR and WineD3D, plus
+the whole line to edit. CAIRN writes them into the Steam account's
+`localconfig.vdf`, touching nothing else there, only while Steam is closed
+(Steam rewrites the file when it exits) and after keeping a copy.
 
 Problems that do not matter to you can be dismissed from the Problems list
 (Dismiss, or the Delete key, after a confirmation). They stay away after a

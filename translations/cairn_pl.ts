@@ -352,6 +352,101 @@
         </message>
     </context>
     <context>
+        <name>LaunchOptionsBox</name>
+        <message>
+            <source>Launch options</source>
+            <translation>Opcje uruchamiania</translation>
+        </message>
+        <message>
+            <source>Launch options are kept per Steam account.</source>
+            <translation>Opcje uruchamiania są zapisywane osobno dla każdego konta Steam.</translation>
+        </message>
+        <message>
+            <source>Record frame times (CAIRN)</source>
+            <translation>Nagrywaj czasy klatek (CAIRN)</translation>
+        </message>
+        <message>
+            <source>CAIRN's own recorder: FPS, 1% lows and frame times in Telemetry.</source>
+            <translation>Własny rejestrator CAIRN: FPS, 1% low i czasy klatek w Telemetrii.</translation>
+        </message>
+        <message>
+            <source>Write a Proton log</source>
+            <translation>Zapisuj log Protona</translation>
+        </message>
+        <message>
+            <source>steam-&lt;appid&gt;.log in your home folder, shown in Game logs. Large; switch it off when you are done.</source>
+            <translation>steam-&lt;appid&gt;.log w folderze domowym, widoczny w Logach gier. Duży; wyłącz, gdy skończysz.</translation>
+        </message>
+        <message>
+            <source>Feral GameMode</source>
+            <translation>Feral GameMode</translation>
+        </message>
+        <message>
+            <source>Runs the game through gamemoderun: CPU governor and priorities for games.</source>
+            <translation>Uruchamia grę przez gamemoderun: governor CPU i priorytety dla gier.</translation>
+        </message>
+        <message>
+            <source>Native Wayland (Proton 10 and newer)</source>
+            <translation>Natywny Wayland (Proton 10 i nowszy)</translation>
+        </message>
+        <message>
+            <source>Proton's Wayland driver instead of XWayland.</source>
+            <translation>Sterownik Wayland Protona zamiast XWayland.</translation>
+        </message>
+        <message>
+            <source>HDR (with native Wayland)</source>
+            <translation>HDR (z natywnym Waylandem)</translation>
+        </message>
+        <message>
+            <source>Needs native Wayland and an HDR screen.</source>
+            <translation>Wymaga natywnego Waylanda i ekranu HDR.</translation>
+        </message>
+        <message>
+            <source>WineD3D instead of DXVK</source>
+            <translation>WineD3D zamiast DXVK</translation>
+        </message>
+        <message>
+            <source>OpenGL-based Direct3D: slower, sometimes starts games DXVK cannot.</source>
+            <translation>Direct3D na OpenGL: wolniejsze, czasem uruchamia gry, których DXVK nie potrafi.</translation>
+        </message>
+        <message>
+            <source>No launch options</source>
+            <translation>Brak opcji uruchamiania</translation>
+        </message>
+        <message>
+            <source>Everything Steam passes, as in the game's Properties → General → Launch Options. The switches above change only their own part.</source>
+            <translation>Wszystko, co przekazuje Steam, jak we Właściwościach gry → Ogólne → Opcje uruchamiania. Przełączniki powyżej zmieniają tylko swoją część.</translation>
+        </message>
+        <message>
+            <source>Save to Steam</source>
+            <translation>Zapisz w Steamie</translation>
+        </message>
+        <message>
+            <source>Account: %1</source>
+            <translation>Konto: %1</translation>
+        </message>
+        <message>
+            <source>Close Steam to save: it rewrites its settings when it exits and would undo the change.</source>
+            <translation>Zamknij Steam, aby zapisać: przy wyjściu nadpisuje swoje ustawienia i cofnąłby zmianę.</translation>
+        </message>
+        <message>
+            <source>Steam is running: changes can be saved once it is closed.</source>
+            <translation>Steam działa: zmiany można zapisać po jego zamknięciu.</translation>
+        </message>
+        <message>
+            <source>Not saved yet.</source>
+            <translation>Jeszcze nie zapisano.</translation>
+        </message>
+        <message>
+            <source>Launch options removed. A copy of the old settings: %1</source>
+            <translation>Opcje uruchamiania usunięte. Kopia starych ustawień: %1</translation>
+        </message>
+        <message>
+            <source>Launch options saved: %1. A copy of the old settings: %2</source>
+            <translation>Opcje uruchamiania zapisane: %1. Kopia starych ustawień: %2</translation>
+        </message>
+    </context>
+    <context>
         <name>LibraryView</name>
         <message>
             <source>Sort: Name</source>
@@ -3246,6 +3341,14 @@ Nazwa:</translation>
             <translation>Nagrywaj każdą uruchomioną grę (nie tylko gry z nagrywanymi czasami klatek)</translation>
         </message>
         <message>
+            <source>Show a notification when a game ran clearly slower than its earlier runs</source>
+            <translation>Pokaż powiadomienie, gdy gra działała wyraźnie wolniej niż wcześniej</translation>
+        </message>
+        <message>
+            <source>After a run with recorded frame times, 2 minutes or longer: average FPS down 15 % or more, or the 1% low down 25 % or more, against the runs before.</source>
+            <translation>Po uruchomieniu z nagrywanymi czasami klatek, trwającym co najmniej 2 minuty: średni FPS niższy o 15 % lub więcej albo 1% low niższy o 25 % lub więcej, względem wcześniejszych uruchomień.</translation>
+        </message>
+        <message>
             <source>Frame times of every game</source>
             <translation>Czasy klatek każdej gry</translation>
         </message>
@@ -3429,6 +3532,38 @@ Nazwa:</translation>
             <translation>Usuwa nagrane uruchomienia: starsze, jednej gry albo wszystkie.</translation>
         </message>
         <message>
+            <source>for good</source>
+            <translation>na zawsze</translation>
+        </message>
+        <message numerus="yes">
+            <source>for %n day(s)</source>
+            <translation>
+                <numerusform>przez %n dzień</numerusform>
+                <numerusform>przez %n dni</numerusform>
+                <numerusform>przez %n dni</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>Older runs are deleted on their own: by the game monitor service (hourly) and when this page opens. Recordings made with Record stay.</source>
+            <translation>Starsze uruchomienia są usuwane same: przez usługę monitora gier (co godzinę) i przy otwarciu tej strony. Nagrania z przycisku Nagrywaj zostają.</translation>
+        </message>
+        <message>
+            <source>Keep recorded runs</source>
+            <translation>Przechowywanie nagranych uruchomień</translation>
+        </message>
+        <message numerus="yes">
+            <source>%n recorded log(s) are older than that (%1) and will be deleted for good now. Go ahead?</source>
+            <translation>
+                <numerusform>%n nagrany log jest starszy (%1) i zostanie teraz trwale usunięty. Kontynuować?</numerusform>
+                <numerusform>%n nagrane logi są starsze (%1) i zostaną teraz trwale usunięte. Kontynuować?</numerusform>
+                <numerusform>%n nagranych logów jest starszych (%1) i zostanie teraz trwale usuniętych. Kontynuować?</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>Keep runs</source>
+            <translation>Trzymaj uruchomienia</translation>
+        </message>
+        <message>
             <source>&lt;b&gt;Playtime:&lt;/b&gt; no localconfig.vdf with playtime found.</source>
             <translation>&lt;b&gt;Czas gry:&lt;/b&gt; nie znaleziono localconfig.vdf z czasem gry.</translation>
         </message>
@@ -3485,6 +3620,10 @@ Nazwa:</translation>
         <message>
             <source>Pick a game above.</source>
             <translation>Wybierz grę powyżej.</translation>
+        </message>
+        <message>
+            <source>The last run was slower than before:</source>
+            <translation>Ostatnie uruchomienie było wolniejsze niż wcześniej:</translation>
         </message>
         <message>
             <source>The frame times of this run were not recorded: CAIRN saw the game run and recorded the CPU and GPU below. For frame times, put %1 in its Steam Launch Options, or switch them on for every game in Settings.</source>
@@ -3677,6 +3816,10 @@ Nazwa:</translation>
         <message>
             <source>Delete the run of %1 from %2 (%3)? Its logs are deleted for good.</source>
             <translation>Usunąć uruchomienie %1 z %2 (%3)? Jego logi zostaną usunięte trwale.</translation>
+        </message>
+        <message>
+            <source>Ran slower than before last time:</source>
+            <translation>Ostatnio działały wolniej niż wcześniej:</translation>
         </message>
         <message>
             <source>average %1 ms</source>
@@ -3953,6 +4096,10 @@ Nazwa:</translation>
     <context>
         <name>Watch</name>
         <message>
+            <source>%1 ran slower than before</source>
+            <translation>%1 — wolniej niż wcześniej</translation>
+        </message>
+        <message>
             <source>Save backup failed</source>
             <translation>Kopia zapisów nie powiodła się</translation>
         </message>
@@ -4047,12 +4194,36 @@ Nazwa:</translation>
             <translation>zmieniony config.vdf nie przeszedł sprawdzenia; nic nie zapisano</translation>
         </message>
         <message>
+            <source>localconfig.vdf cannot be read: %1 (line %2)</source>
+            <translation>nie można odczytać localconfig.vdf: %1 (linia %2)</translation>
+        </message>
+        <message>
             <source>cannot read %1: %2</source>
             <translation>nie da się odczytać %1: %2</translation>
         </message>
         <message>
+            <source>localconfig.vdf has no UserLocalConfigStore/Software/Valve/Steam/apps block</source>
+            <translation>localconfig.vdf nie ma bloku UserLocalConfigStore/Software/Valve/Steam/apps</translation>
+        </message>
+        <message>
+            <source>the game's entry in localconfig.vdf is not a block</source>
+            <translation>wpis gry w localconfig.vdf nie jest blokiem</translation>
+        </message>
+        <message>
+            <source>the edited localconfig.vdf did not check out; nothing was written</source>
+            <translation>zmieniony localconfig.vdf nie przeszedł sprawdzenia; nic nie zapisano</translation>
+        </message>
+        <message>
+            <source>Steam is running. Close Steam first: it rewrites localconfig.vdf when it exits and would undo the change.</source>
+            <translation>Steam działa. Najpierw zamknij Steam: przy wyjściu nadpisuje localconfig.vdf i cofnąłby zmianę.</translation>
+        </message>
+        <message>
             <source>cannot create %1</source>
             <translation>nie da się utworzyć %1</translation>
+        </message>
+        <message>
+            <source>cannot save a backup of localconfig.vdf to %1; nothing was written</source>
+            <translation>nie można zapisać kopii localconfig.vdf w %1; nic nie zapisano</translation>
         </message>
         <message>
             <source>cannot save a backup of config.vdf to %1; nothing was written</source>
@@ -4753,6 +4924,22 @@ Nazwa:</translation>
         <message>
             <source>Steam Cloud (cloud_log)</source>
             <translation>Steam Cloud (cloud_log)</translation>
+        </message>
+        <message numerus="yes">
+            <source>average %1 FPS, %2 in the %n run(s) before (%3)</source>
+            <translation>
+                <numerusform>średnio %1 FPS, %2 w %n wcześniejszym uruchomieniu (%3)</numerusform>
+                <numerusform>średnio %1 FPS, %2 w %n wcześniejszych uruchomieniach (%3)</numerusform>
+                <numerusform>średnio %1 FPS, %2 w %n wcześniejszych uruchomieniach (%3)</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>1% low %1, was %2 (%3)</source>
+            <translation>1% low %1, było %2 (%3)</translation>
+        </message>
+        <message>
+            <source>It ran with %1, before with %2.</source>
+            <translation>Tym razem z %1, wcześniej z %2.</translation>
         </message>
     </context>
 </TS>

@@ -262,6 +262,65 @@ private slots:
         QVERIFY(freed > 0);
     }
 
+    void keepingRunsForAWhile()
+    {
+        QTemporaryDir t;
+        const QString frames = t.path() + QStringLiteral("/frames"), metrics = t.path() + QStringLiteral("/metrics");
+        const QString old = frames + QStringLiteral("/19680_Alice.exe_2026-10-01_10-00-00_1.csv");
+        const QString oldMetrics = metrics + QStringLiteral("/19680_Alice.exe_2026-10-01_10-00-00.metrics.csv");
+        const QString oldManual = metrics + QStringLiteral("/manual_2026-10-01_10-00-00.csv");
+        const QString fresh = metrics + QStringLiteral("/19680_Alice.exe_2026-12-02_10-00-00.metrics.csv");
+        for (const QString &f : {old, oldMetrics, oldManual, fresh})
+            write(f, "x");
+        const QDateTime now = QDateTime::currentDateTime();
+        for (const QString &f : {old, oldMetrics, oldManual}) {
+            QFile file(f);
+            QVERIFY(file.open(QIODevice::ReadWrite));
+            QVERIFY(file.setFileTime(now.addDays(-60), QFileDevice::FileModificationTime));
+        }
+        QCOMPARE(pruneRecordings(frames, metrics, 0, now), 0);       // 0: kept for good
+        QCOMPARE(pruneRecordings(frames, metrics, 90, now), 0);
+        qint64 freed = 0;
+        QCOMPARE(pruneRecordings(frames, metrics, 30, now, &freed), 2);
+        QCOMPARE(freed, 2);
+        QVERIFY(!QFileInfo::exists(old) && !QFileInfo::exists(oldMetrics));
+        QVERIFY(QFileInfo::exists(oldManual));  // made with Record: stays
+        QVERIFY(QFileInfo::exists(fresh));
+    }
+
+    void slowerThanBefore()
+    {
+        auto run = [](int daysAgo, double fps, double low, const QString &tool, double seconds = 600) {
+            Session s;
+            s.appid = 1422450;
+            s.hasFrames = true;
+            s.started = QDateTime(QDate(2026, 12, 3), QTime(12, 0)).addDays(-daysAgo);
+            s.seconds = seconds;
+            s.stats.avgFps = fps;
+            s.stats.low1Fps = low;
+            s.tool = tool;
+            return s;
+        };
+        const QString ge = QStringLiteral("GE-Proton11-12"), valve = QStringLiteral("Proton 10.0");
+        QList<Session> runs{run(4, 120, 60, ge), run(3, 126, 62, ge), run(2, 118, 58, ge)};
+        QVERIFY(!slowdownOf(runs, 1422450));                     // nothing new yet
+        runs.prepend(run(0, 115, 57, ge));
+        QVERIFY(!slowdownOf(runs, 1422450));                     // within the usual spread
+        runs.prepend(run(0, 120, 30, valve, 30));
+        QVERIFY(!slowdownOf(runs, 1422450));                     // too short to say
+        runs.removeFirst();
+        runs.prepend(run(0, 90, 55, valve));
+        const auto d = slowdownOf(runs, 1422450);
+        QVERIFY(d);
+        QCOMPARE(d->baseRuns, 4);
+        QCOMPARE(d->toolBefore, ge);
+        QVERIFY(d->fpsChange < -0.2 && d->fpsChange > -0.3);
+        QCOMPARE(slowdowns(runs).size(), 1);
+        runs.prepend(run(0, 119, 25, valve));                     // the lows alone can tell
+        QVERIFY(slowdownOf(runs, 1422450));
+        QVERIFY(!slowdownOf(runs, 19680));
+    }
+
     void tools()
     {
         QCOMPARE(toolFromPaths(QStringLiteral("/s/steamapps/common/Proton - Experimental:/s/steamapps/common/SteamLinuxRuntime_sniper")),

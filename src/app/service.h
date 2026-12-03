@@ -115,4 +115,5 @@ private:
     QCheckBox *m_every = nullptr;
     QCheckBox *m_frames = nullptr;
     QCheckBox *m_notify = nullptr;
+    QCheckBox *m_notifySlow = nullptr;
 };

@@ -138,6 +138,11 @@ private:
     void deleteRun();
     void reloadSessions();
     QLabel *m_storage = nullptr;
+    QComboBox *m_keep = nullptr;
+    // Games whose last run went clearly worse than the ones before.
+    void fillSlowdowns();
+    QLabel *m_slowAll = nullptr;
+    QLabel *m_slowOne = nullptr;
     class QPushButton *m_cleanUp = nullptr;
     class QPushButton *m_deleteRun = nullptr;     // the focused game's runs with frame times, newest first
     // Runs recorded since the scan (by the game monitor or the frame layer) show when the tab opens.

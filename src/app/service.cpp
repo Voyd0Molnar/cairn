@@ -374,12 +374,17 @@ ServiceSettings::ServiceSettings(QWidget *parent) : QWidget(parent)
                              .arg(slc::frameLaunchOption(), service::framesEnvFile()));
     m_notify = new QCheckBox(tr("Show a notification when the service backs saves up"));
     m_notify->setChecked(s.value(QStringLiteral("saves/notify"), true).toBool());
+    m_notifySlow = new QCheckBox(tr("Show a notification when a game ran clearly slower than its earlier runs"));
+    m_notifySlow->setToolTip(tr("After a run with recorded frame times, 2 minutes or longer: average FPS down 15 % or more, "
+                                "or the 1% low down 25 % or more, against the runs before."));
+    m_notifySlow->setChecked(s.value(QStringLiteral("telemetry/notifySlowdown"), true).toBool());
     auto *v = new QVBoxLayout(this);
     v->setContentsMargins(0, 0, 0, 0);
     v->addWidget(box);
     v->addWidget(m_every);
     v->addWidget(m_frames);
     v->addWidget(m_notify);
+    v->addWidget(m_notifySlow);
 }
 
 void ServiceSettings::apply(QWidget *dialogParent, const std::function<void(const QString &)> &status)
@@ -387,6 +392,7 @@ void ServiceSettings::apply(QWidget *dialogParent, const std::function<void(cons
     QSettings s;
     s.setValue(QStringLiteral("monitor/everyGame"), m_every->isChecked());
     s.setValue(QStringLiteral("saves/notify"), m_notify->isChecked());
+    s.setValue(QStringLiteral("telemetry/notifySlowdown"), m_notifySlow->isChecked());
     s.sync(); // the services read the same file
     QStringList lines;
     if (m_frames->isChecked() != m_framesWas) {

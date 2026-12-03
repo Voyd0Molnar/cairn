@@ -7,11 +7,15 @@
 
 #pragma once
 
+#include "telemetry.h"
+
 #include <QDateTime>
 #include <QFile>
 #include <QHash>
 #include <QList>
 #include <QString>
+
+#include <optional>
 #include <QStringList>
 #include <QVector>
 
@@ -199,9 +203,35 @@ QList<RecordingFile> recordingFiles(const QString &frameFolder, const QString &m
 int deleteRecordings(const QStringList &paths, const QString &frameFolder, const QString &metricsFolder,
                      qint64 *freed = nullptr, QStringList *failed = nullptr);
 
+// Keeping recorded runs for a while only (Telemetry → Games, "Keep runs"): 0 = for good.
+// The game monitor and the window both apply it. Recordings made with Record stay.
+int recordingKeepDays();
+void setRecordingKeepDays(int days);
+// Deletes the game logs last written more than `days` ago. Returns how many went.
+int pruneRecordings(const QString &frameFolder, const QString &metricsFolder, int days,
+                    const QDateTime &now = QDateTime::currentDateTime(), qint64 *freed = nullptr);
+
 // Every recorded game session, newest first: frame logs (with the metrics
 // recorded while they ran, matched by game and time) and metrics logs of games
 // whose frames were not recorded. Manual recordings are not sessions.
 QList<Session> readGameSessions(const QString &frameFolder, const QString &metricsFolder, double minSeconds = 10);
+
+// A game's last run went clearly worse than the runs before it: average FPS down by 15 %
+// or more, or the 1% low by 25 % or more, against the median of up to 5 earlier runs
+// (at least 2). Only runs with frame times, 2 minutes or longer, count: menus and
+// loading screens say little.
+struct Slowdown {
+    quint32 appid = 0;
+    Session run;                 // the last run
+    int baseRuns = 0;
+    double baseFps = 0, baseLow = 0;
+    double fpsChange = 0, lowChange = 0;   // fractions, negative = worse
+    QString toolBefore;          // the tool most of the earlier runs used, if it was recorded
+};
+std::optional<Slowdown> slowdownOf(const QList<Session> &sessions, quint32 appid);
+// "average 90 FPS, 121 in the 4 runs before (−26 %) …", translated.
+QString slowdownText(const Slowdown &d);
+// Every game whose last run is such a run.
+QList<Slowdown> slowdowns(const QList<Session> &sessions);
 
 } // namespace slc

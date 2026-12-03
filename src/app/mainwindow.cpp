@@ -56,6 +56,7 @@
 #include <QProgressBar>
 #include <QPushButton>
 #include <QSettings>
+#include <QScrollArea>
 #include <QSplitter>
 #include <QStatusBar>
 #include <QTabWidget>
@@ -457,7 +458,12 @@ void MainWindow::buildUi()
         nl->addWidget(b);
     }
     m_sideStack = new QStackedWidget;
-    m_sideStack->addWidget(m_play);
+    auto *playScroll = new QScrollArea; // launch options make the page long on small screens
+    playScroll->setWidget(m_play);
+    playScroll->setWidgetResizable(true);
+    playScroll->setFrameShape(QFrame::NoFrame);
+    playScroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    m_sideStack->addWidget(playScroll);
     m_sideStack->addWidget(manage);
     connect(m_sidePages, &QButtonGroup::idClicked, this, [this](int id) {
         QSettings().setValue(QStringLiteral("side/page"), id);
@@ -537,6 +543,7 @@ void MainWindow::rescan()
         for (const SteamRoot &root : b.scan.roots)
             b.proton << readProtonInfo(b.scan, root);
         b.playtime = readPlaytime(b.scan.roots);
+        pruneRecordings(frameLogFolder(), metricsLogFolder(), recordingKeepDays()); // the days the user keeps them
         b.sessions = readGameSessions(frameLogFolder(), metricsLogFolder());
         b.gameLogs = findGameLogs(b.scan, QDir::homePath());
         matchSessions(b.sessions, b.scan);

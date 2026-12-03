@@ -443,6 +443,32 @@ zmienia oceny platformy.
 - **Wykresy procentowe** (użycie GPU/CPU w uruchomieniu) kończą się na 100 %, zamiast zaokrąglać
   zapas w górę do 200 %.
 
+### 0.17.0 — przechowywanie logów, spadki wydajności, opcje uruchamiania
+
+- **Przechowywanie nagranych uruchomień** (Telemetria → Gry, „Trzymaj uruchomienia”: na zawsze,
+  7/14/30/90/365 dni; `telemetry/keepDays`). Usługa monitora gier usuwa starsze co godzinę (nie w
+  trakcie nagrywania), okno — przy skanie i przy otwarciu strony. Nagrania z przycisku Nagrywaj
+  zostają. Wybór krótszego okresu pyta, ile i co zostanie usunięte. Rdzeń: `pruneRecordings`.
+- **Spadki wydajności** (`slowdownOf`/`slowdowns`): ostatnie uruchomienie gry z czasami klatek,
+  ≥ 2 min, porównane z medianą do 5 wcześniejszych (co najmniej 2): średni FPS niższy o ≥ 15 % albo
+  1% low o ≥ 25 %. Telemetria: linia „Ostatnio działały wolniej” z linkami do gier i ostrzeżenie
+  przy wybranej grze; tekst podaje wartości, zmianę w % i zmianę Protona (narzędzie większości
+  wcześniejszych uruchomień). Usługa monitora: 10 s po zakończeniu gry sprawdza uruchomienia
+  zakończone w ostatnich 5 min i wysyła powiadomienie (raz na uruchomienie; opcja w ustawieniach
+  usług, `telemetry/notifySlowdown`).
+- **Opcje uruchamiania** (strona Graj, sekcja zwijana): przełączniki `CAIRN_FRAMES=1`,
+  `PROTON_LOG=1`, `gamemoderun` (tylko gdy zainstalowany, albo by wyłączyć), `PROTON_ENABLE_WAYLAND=1`,
+  `PROTON_ENABLE_HDR=1`, `PROTON_USE_WINED3D=1` (opcje Protona ukryte dla gier natywnych) i cała
+  linia do edycji. Przełączniki zmieniają tylko swoje słowa: zmienne trafiają przed `%command%`
+  (inna wartość tej samej zmiennej jest zastępowana), wrapper tuż przed `%command%`; same argumenty
+  gry (bez `%command%`) przechodzą za `%command%`. Zapis do
+  `userdata/<konto>/config/localconfig.vdf` (UserLocalConfigStore/Software/Valve/Steam/apps/<appid>/
+  LaunchOptions) w miejscu, z kontrolą wyniku, tylko gdy Steam nie działa, po kopii w
+  `~/.local/share/cairn/config-backups/localconfig-<konto>.vdf.<czas>`. Konta z loginusers.vdf,
+  ostatnio używane pierwsze; wybór konta, gdy jest więcej niż jedno. Rdzeń: `launchopts.{h,cpp}`,
+  test `tst_launchopts`.
+- Strona Graj jest przewijana (QScrollArea).
+
 ## Poza zakresem
 
 - **Menedżer modów** (load order, `plugins.txt`, LOOT, BSA/BA2, FOMOD, SKSE/F4SE/NVSE,

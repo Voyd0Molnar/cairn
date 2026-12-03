@@ -352,6 +352,101 @@
         </message>
     </context>
     <context>
+        <name>LaunchOptionsBox</name>
+        <message>
+            <source>Launch options</source>
+            <translation>Параметры запуска</translation>
+        </message>
+        <message>
+            <source>Launch options are kept per Steam account.</source>
+            <translation>Параметры запуска хранятся для каждой учётной записи Steam отдельно.</translation>
+        </message>
+        <message>
+            <source>Record frame times (CAIRN)</source>
+            <translation>Записывать время кадров (CAIRN)</translation>
+        </message>
+        <message>
+            <source>CAIRN's own recorder: FPS, 1% lows and frame times in Telemetry.</source>
+            <translation>Собственный рекордер CAIRN: FPS, 1% low и время кадров в Телеметрии.</translation>
+        </message>
+        <message>
+            <source>Write a Proton log</source>
+            <translation>Писать лог Proton</translation>
+        </message>
+        <message>
+            <source>steam-&lt;appid&gt;.log in your home folder, shown in Game logs. Large; switch it off when you are done.</source>
+            <translation>steam-&lt;appid&gt;.log в домашней папке, виден в Логах игр. Большой; выключите, когда закончите.</translation>
+        </message>
+        <message>
+            <source>Feral GameMode</source>
+            <translation>Feral GameMode</translation>
+        </message>
+        <message>
+            <source>Runs the game through gamemoderun: CPU governor and priorities for games.</source>
+            <translation>Запускает игру через gamemoderun: регулятор CPU и приоритеты для игр.</translation>
+        </message>
+        <message>
+            <source>Native Wayland (Proton 10 and newer)</source>
+            <translation>Нативный Wayland (Proton 10 и новее)</translation>
+        </message>
+        <message>
+            <source>Proton's Wayland driver instead of XWayland.</source>
+            <translation>Wayland-драйвер Proton вместо XWayland.</translation>
+        </message>
+        <message>
+            <source>HDR (with native Wayland)</source>
+            <translation>HDR (с нативным Wayland)</translation>
+        </message>
+        <message>
+            <source>Needs native Wayland and an HDR screen.</source>
+            <translation>Нужны нативный Wayland и HDR-экран.</translation>
+        </message>
+        <message>
+            <source>WineD3D instead of DXVK</source>
+            <translation>WineD3D вместо DXVK</translation>
+        </message>
+        <message>
+            <source>OpenGL-based Direct3D: slower, sometimes starts games DXVK cannot.</source>
+            <translation>Direct3D через OpenGL: медленнее, иногда запускает игры, которые не запускает DXVK.</translation>
+        </message>
+        <message>
+            <source>No launch options</source>
+            <translation>Нет параметров запуска</translation>
+        </message>
+        <message>
+            <source>Everything Steam passes, as in the game's Properties → General → Launch Options. The switches above change only their own part.</source>
+            <translation>Всё, что передаёт Steam, как в Свойствах игры → Общие → Параметры запуска. Переключатели выше меняют только свою часть.</translation>
+        </message>
+        <message>
+            <source>Save to Steam</source>
+            <translation>Сохранить в Steam</translation>
+        </message>
+        <message>
+            <source>Account: %1</source>
+            <translation>Учётная запись: %1</translation>
+        </message>
+        <message>
+            <source>Close Steam to save: it rewrites its settings when it exits and would undo the change.</source>
+            <translation>Закройте Steam, чтобы сохранить: при выходе он перезаписывает свои настройки и отменил бы изменение.</translation>
+        </message>
+        <message>
+            <source>Steam is running: changes can be saved once it is closed.</source>
+            <translation>Steam запущен: изменения можно сохранить после его закрытия.</translation>
+        </message>
+        <message>
+            <source>Not saved yet.</source>
+            <translation>Ещё не сохранено.</translation>
+        </message>
+        <message>
+            <source>Launch options removed. A copy of the old settings: %1</source>
+            <translation>Параметры запуска удалены. Копия старых настроек: %1</translation>
+        </message>
+        <message>
+            <source>Launch options saved: %1. A copy of the old settings: %2</source>
+            <translation>Параметры запуска сохранены: %1. Копия старых настроек: %2</translation>
+        </message>
+    </context>
+    <context>
         <name>LibraryView</name>
         <message>
             <source>Sort: Name</source>
@@ -3246,6 +3341,14 @@ Name:</source>
             <translation>Записывать каждую запущенную мной игру (не только игры с записанным временем кадров)</translation>
         </message>
         <message>
+            <source>Show a notification when a game ran clearly slower than its earlier runs</source>
+            <translation>Уведомлять, когда игра работала заметно медленнее, чем раньше</translation>
+        </message>
+        <message>
+            <source>After a run with recorded frame times, 2 minutes or longer: average FPS down 15 % or more, or the 1% low down 25 % or more, against the runs before.</source>
+            <translation>После запуска с записанным временем кадров длиной 2 минуты или больше: средний FPS ниже на 15 % или больше либо 1% low ниже на 25 % или больше по сравнению с прошлыми запусками.</translation>
+        </message>
+        <message>
             <source>Frame times of every game</source>
             <translation>Время кадров каждой игры</translation>
         </message>
@@ -3445,6 +3548,38 @@ Name:</source>
             <translation>Удаляет записанные запуски: старые, одной игры или все.</translation>
         </message>
         <message>
+            <source>for good</source>
+            <translation>всегда</translation>
+        </message>
+        <message numerus="yes">
+            <source>for %n day(s)</source>
+            <translation>
+                <numerusform>%n день</numerusform>
+                <numerusform>%n дня</numerusform>
+                <numerusform>%n дней</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>Older runs are deleted on their own: by the game monitor service (hourly) and when this page opens. Recordings made with Record stay.</source>
+            <translation>Старые запуски удаляются сами: службой монитора игр (раз в час) и при открытии этой страницы. Записи кнопкой «Запись» остаются.</translation>
+        </message>
+        <message>
+            <source>Keep recorded runs</source>
+            <translation>Хранение записанных запусков</translation>
+        </message>
+        <message numerus="yes">
+            <source>%n recorded log(s) are older than that (%1) and will be deleted for good now. Go ahead?</source>
+            <translation>
+                <numerusform>%n записанный лог старше (%1) и будет сейчас удалён безвозвратно. Продолжить?</numerusform>
+                <numerusform>%n записанных лога старше (%1) и будут сейчас удалены безвозвратно. Продолжить?</numerusform>
+                <numerusform>%n записанных логов старше (%1) и будут сейчас удалены безвозвратно. Продолжить?</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>Keep runs</source>
+            <translation>Хранить запуски</translation>
+        </message>
+        <message>
             <source>AppID %1 (no longer on Steam)</source>
             <translation>AppID %1 (больше нет в Steam)</translation>
         </message>
@@ -3485,6 +3620,10 @@ Name:</source>
         <message>
             <source>Pick a game above.</source>
             <translation>Выберите игру выше.</translation>
+        </message>
+        <message>
+            <source>The last run was slower than before:</source>
+            <translation>Последний запуск был медленнее, чем раньше:</translation>
         </message>
         <message>
             <source>The frame times of this run were not recorded: CAIRN saw the game run and recorded the CPU and GPU below. For frame times, put %1 in its Steam Launch Options, or switch them on for every game in Settings.</source>
@@ -3677,6 +3816,10 @@ Name:</source>
         <message>
             <source>Delete the run of %1 from %2 (%3)? Its logs are deleted for good.</source>
             <translation>Удалить запуск %1 от %2 (%3)? Его логи будут удалены безвозвратно.</translation>
+        </message>
+        <message>
+            <source>Ran slower than before last time:</source>
+            <translation>В последний раз работали медленнее, чем раньше:</translation>
         </message>
         <message>
             <source>average %1 ms</source>
@@ -3953,6 +4096,10 @@ Name:</source>
     <context>
         <name>Watch</name>
         <message>
+            <source>%1 ran slower than before</source>
+            <translation>%1 — медленнее, чем раньше</translation>
+        </message>
+        <message>
             <source>Save backup failed</source>
             <translation>Копирование сохранений не удалось</translation>
         </message>
@@ -4099,12 +4246,36 @@ Name:</source>
             <translation>изменённый config.vdf не прошёл проверку; ничего не записано</translation>
         </message>
         <message>
+            <source>localconfig.vdf cannot be read: %1 (line %2)</source>
+            <translation>не удаётся прочитать localconfig.vdf: %1 (строка %2)</translation>
+        </message>
+        <message>
             <source>cannot read %1: %2</source>
             <translation>не удаётся прочитать %1: %2</translation>
         </message>
         <message>
+            <source>localconfig.vdf has no UserLocalConfigStore/Software/Valve/Steam/apps block</source>
+            <translation>в localconfig.vdf нет блока UserLocalConfigStore/Software/Valve/Steam/apps</translation>
+        </message>
+        <message>
+            <source>the game's entry in localconfig.vdf is not a block</source>
+            <translation>запись игры в localconfig.vdf не является блоком</translation>
+        </message>
+        <message>
+            <source>the edited localconfig.vdf did not check out; nothing was written</source>
+            <translation>изменённый localconfig.vdf не прошёл проверку; ничего не записано</translation>
+        </message>
+        <message>
+            <source>Steam is running. Close Steam first: it rewrites localconfig.vdf when it exits and would undo the change.</source>
+            <translation>Steam запущен. Сначала закройте Steam: при выходе он перезаписывает localconfig.vdf и отменил бы изменение.</translation>
+        </message>
+        <message>
             <source>cannot create %1</source>
             <translation>не удаётся создать %1</translation>
+        </message>
+        <message>
+            <source>cannot save a backup of localconfig.vdf to %1; nothing was written</source>
+            <translation>не удаётся сохранить копию localconfig.vdf в %1; ничего не записано</translation>
         </message>
         <message>
             <source>cannot save a backup of config.vdf to %1; nothing was written</source>
@@ -4753,6 +4924,22 @@ Name:</source>
         <message>
             <source>Steam Cloud (cloud_log)</source>
             <translation>Steam Cloud (cloud_log)</translation>
+        </message>
+        <message numerus="yes">
+            <source>average %1 FPS, %2 in the %n run(s) before (%3)</source>
+            <translation>
+                <numerusform>в среднем %1 FPS, %2 в %n предыдущем запуске (%3)</numerusform>
+                <numerusform>в среднем %1 FPS, %2 в %n предыдущих запусках (%3)</numerusform>
+                <numerusform>в среднем %1 FPS, %2 в %n предыдущих запусках (%3)</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>1% low %1, was %2 (%3)</source>
+            <translation>1% low %1, было %2 (%3)</translation>
+        </message>
+        <message>
+            <source>It ran with %1, before with %2.</source>
+            <translation>На этот раз с %1, раньше с %2.</translation>
         </message>
     </context>
 </TS>

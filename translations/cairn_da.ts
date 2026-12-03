@@ -343,6 +343,101 @@
         </message>
     </context>
     <context>
+        <name>LaunchOptionsBox</name>
+        <message>
+            <source>Launch options</source>
+            <translation>Startindstillinger</translation>
+        </message>
+        <message>
+            <source>Launch options are kept per Steam account.</source>
+            <translation>Startindstillinger gemmes for hver Steam-konto.</translation>
+        </message>
+        <message>
+            <source>Record frame times (CAIRN)</source>
+            <translation>Optag frametider (CAIRN)</translation>
+        </message>
+        <message>
+            <source>CAIRN's own recorder: FPS, 1% lows and frame times in Telemetry.</source>
+            <translation>CAIRNs egen optager: FPS, 1%-lows og frametider i Telemetri.</translation>
+        </message>
+        <message>
+            <source>Write a Proton log</source>
+            <translation>Skriv en Proton-log</translation>
+        </message>
+        <message>
+            <source>steam-&lt;appid&gt;.log in your home folder, shown in Game logs. Large; switch it off when you are done.</source>
+            <translation>steam-&lt;appid&gt;.log i din hjemmemappe, vist under Spillogs. Stor; slå den fra, når du er færdig.</translation>
+        </message>
+        <message>
+            <source>Feral GameMode</source>
+            <translation>Feral GameMode</translation>
+        </message>
+        <message>
+            <source>Runs the game through gamemoderun: CPU governor and priorities for games.</source>
+            <translation>Kører spillet gennem gamemoderun: CPU-governor og prioriteter til spil.</translation>
+        </message>
+        <message>
+            <source>Native Wayland (Proton 10 and newer)</source>
+            <translation>Native Wayland (Proton 10 og nyere)</translation>
+        </message>
+        <message>
+            <source>Proton's Wayland driver instead of XWayland.</source>
+            <translation>Protons Wayland-driver i stedet for XWayland.</translation>
+        </message>
+        <message>
+            <source>HDR (with native Wayland)</source>
+            <translation>HDR (med native Wayland)</translation>
+        </message>
+        <message>
+            <source>Needs native Wayland and an HDR screen.</source>
+            <translation>Kræver native Wayland og en HDR-skærm.</translation>
+        </message>
+        <message>
+            <source>WineD3D instead of DXVK</source>
+            <translation>WineD3D i stedet for DXVK</translation>
+        </message>
+        <message>
+            <source>OpenGL-based Direct3D: slower, sometimes starts games DXVK cannot.</source>
+            <translation>Direct3D over OpenGL: langsommere, starter nogle gange spil, DXVK ikke kan.</translation>
+        </message>
+        <message>
+            <source>No launch options</source>
+            <translation>Ingen startindstillinger</translation>
+        </message>
+        <message>
+            <source>Everything Steam passes, as in the game's Properties → General → Launch Options. The switches above change only their own part.</source>
+            <translation>Alt, hvad Steam giver videre, som i spillets Egenskaber → Generelt → Startindstillinger. Kontakterne ovenfor ændrer kun deres egen del.</translation>
+        </message>
+        <message>
+            <source>Save to Steam</source>
+            <translation>Gem i Steam</translation>
+        </message>
+        <message>
+            <source>Account: %1</source>
+            <translation>Konto: %1</translation>
+        </message>
+        <message>
+            <source>Close Steam to save: it rewrites its settings when it exits and would undo the change.</source>
+            <translation>Luk Steam for at gemme: den skriver sine indstillinger igen, når den lukker, og ville fortryde ændringen.</translation>
+        </message>
+        <message>
+            <source>Steam is running: changes can be saved once it is closed.</source>
+            <translation>Steam kører: ændringer kan gemmes, når den er lukket.</translation>
+        </message>
+        <message>
+            <source>Not saved yet.</source>
+            <translation>Ikke gemt endnu.</translation>
+        </message>
+        <message>
+            <source>Launch options removed. A copy of the old settings: %1</source>
+            <translation>Startindstillinger fjernet. En kopi af de gamle indstillinger: %1</translation>
+        </message>
+        <message>
+            <source>Launch options saved: %1. A copy of the old settings: %2</source>
+            <translation>Startindstillinger gemt: %1. En kopi af de gamle indstillinger: %2</translation>
+        </message>
+    </context>
+    <context>
         <name>LibraryView</name>
         <message>
             <source>Sort: Name</source>
@@ -3210,6 +3305,14 @@ Navn:</translation>
             <translation>Optag hvert spil, jeg starter (ikke kun spil med optagede billedtider)</translation>
         </message>
         <message>
+            <source>Show a notification when a game ran clearly slower than its earlier runs</source>
+            <translation>Vis en notifikation, når et spil kørte tydeligt langsommere end før</translation>
+        </message>
+        <message>
+            <source>After a run with recorded frame times, 2 minutes or longer: average FPS down 15 % or more, or the 1% low down 25 % or more, against the runs before.</source>
+            <translation>Efter en kørsel med optagne frametider på 2 minutter eller mere: gennemsnitlig FPS faldet 15 % eller mere, eller 1%-low faldet 25 % eller mere, i forhold til kørslerne før.</translation>
+        </message>
+        <message>
             <source>Frame times of every game</source>
             <translation>Billedtider for hvert spil</translation>
         </message>
@@ -3405,6 +3508,36 @@ Navn:</translation>
             <translation>Sletter optagne kørsler: ældre, ét spils eller dem alle.</translation>
         </message>
         <message>
+            <source>for good</source>
+            <translation>for altid</translation>
+        </message>
+        <message numerus="yes">
+            <source>for %n day(s)</source>
+            <translation>
+                <numerusform>i %n dag</numerusform>
+                <numerusform>i %n dage</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>Older runs are deleted on their own: by the game monitor service (hourly) and when this page opens. Recordings made with Record stay.</source>
+            <translation>Ældre kørsler slettes af sig selv: af spilmonitor-tjenesten (hver time) og når denne side åbnes. Optagelser lavet med Optag bliver.</translation>
+        </message>
+        <message>
+            <source>Keep recorded runs</source>
+            <translation>Behold optagne kørsler</translation>
+        </message>
+        <message numerus="yes">
+            <source>%n recorded log(s) are older than that (%1) and will be deleted for good now. Go ahead?</source>
+            <translation>
+                <numerusform>%n optaget log er ældre (%1) og slettes nu for altid. Fortsæt?</numerusform>
+                <numerusform>%n optagne logs er ældre (%1) og slettes nu for altid. Fortsæt?</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>Keep runs</source>
+            <translation>Behold kørsler</translation>
+        </message>
+        <message>
             <source>AppID %1 (no longer on Steam)</source>
             <translation>AppID %1 (ikke længere på Steam)</translation>
         </message>
@@ -3444,6 +3577,10 @@ Navn:</translation>
         <message>
             <source>Pick a game above.</source>
             <translation>Vælg et spil ovenfor.</translation>
+        </message>
+        <message>
+            <source>The last run was slower than before:</source>
+            <translation>Den seneste kørsel var langsommere end før:</translation>
         </message>
         <message>
             <source>The frame times of this run were not recorded: CAIRN saw the game run and recorded the CPU and GPU below. For frame times, put %1 in its Steam Launch Options, or switch them on for every game in Settings.</source>
@@ -3630,6 +3767,10 @@ Navn:</translation>
         <message>
             <source>Delete the run of %1 from %2 (%3)? Its logs are deleted for good.</source>
             <translation>Slet kørslen af %1 fra %2 (%3)? Dens logs slettes for altid.</translation>
+        </message>
+        <message>
+            <source>Ran slower than before last time:</source>
+            <translation>Kørte langsommere end før sidst:</translation>
         </message>
         <message>
             <source>average %1 ms</source>
@@ -3903,6 +4044,10 @@ Navn:</translation>
     <context>
         <name>Watch</name>
         <message>
+            <source>%1 ran slower than before</source>
+            <translation>%1 kørte langsommere end før</translation>
+        </message>
+        <message>
             <source>Save backup failed</source>
             <translation>Sikkerhedskopi af gemte spil mislykkedes</translation>
         </message>
@@ -4047,12 +4192,36 @@ Navn:</translation>
             <translation>den redigerede config.vdf bestod ikke kontrollen; intet blev skrevet</translation>
         </message>
         <message>
+            <source>localconfig.vdf cannot be read: %1 (line %2)</source>
+            <translation>localconfig.vdf kan ikke læses: %1 (linje %2)</translation>
+        </message>
+        <message>
             <source>cannot read %1: %2</source>
             <translation>kan ikke læse %1: %2</translation>
         </message>
         <message>
+            <source>localconfig.vdf has no UserLocalConfigStore/Software/Valve/Steam/apps block</source>
+            <translation>localconfig.vdf har ingen UserLocalConfigStore/Software/Valve/Steam/apps-blok</translation>
+        </message>
+        <message>
+            <source>the game's entry in localconfig.vdf is not a block</source>
+            <translation>spillets post i localconfig.vdf er ikke en blok</translation>
+        </message>
+        <message>
+            <source>the edited localconfig.vdf did not check out; nothing was written</source>
+            <translation>den ændrede localconfig.vdf bestod ikke kontrollen; intet blev skrevet</translation>
+        </message>
+        <message>
+            <source>Steam is running. Close Steam first: it rewrites localconfig.vdf when it exits and would undo the change.</source>
+            <translation>Steam kører. Luk Steam først: den skriver localconfig.vdf igen, når den lukker, og ville fortryde ændringen.</translation>
+        </message>
+        <message>
             <source>cannot create %1</source>
             <translation>kan ikke oprette %1</translation>
+        </message>
+        <message>
+            <source>cannot save a backup of localconfig.vdf to %1; nothing was written</source>
+            <translation>kan ikke gemme en kopi af localconfig.vdf i %1; intet blev skrevet</translation>
         </message>
         <message>
             <source>cannot save a backup of config.vdf to %1; nothing was written</source>
@@ -4701,6 +4870,21 @@ Navn:</translation>
         <message>
             <source>Steam Cloud (cloud_log)</source>
             <translation>Steam Cloud (cloud_log)</translation>
+        </message>
+        <message numerus="yes">
+            <source>average %1 FPS, %2 in the %n run(s) before (%3)</source>
+            <translation>
+                <numerusform>gennemsnit %1 FPS, %2 i den %n kørsel før (%3)</numerusform>
+                <numerusform>gennemsnit %1 FPS, %2 i de %n kørsler før (%3)</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>1% low %1, was %2 (%3)</source>
+            <translation>1%-low %1, var %2 (%3)</translation>
+        </message>
+        <message>
+            <source>It ran with %1, before with %2.</source>
+            <translation>Den kørte med %1, før med %2.</translation>
         </message>
     </context>
 </TS>

@@ -130,6 +130,15 @@ TelemetryPanel::TelemetryPanel(QWidget *parent) : QWidget(parent)
         m_namesText->setText(tr("Looking up %n name(s)…", nullptr, int(ids.size())));
         emit lookUpNames(ids);
     });
+    m_slowAll = new QLabel;
+    m_slowAll->setWordWrap(true);
+    m_slowAll->setTextFormat(Qt::RichText);
+    m_slowAll->hide();
+    connect(m_slowAll, &QLabel::linkActivated, this, [this](const QString &id) { focusGame(id.toUInt()); });
+    m_slowOne = new QLabel;
+    m_slowOne->setWordWrap(true);
+    m_slowOne->setTextFormat(Qt::RichText);
+    m_slowOne->hide();
     m_top = new BarChart;
     m_timelineTitle = heading(tr("When you last played"));
     m_timeline = new TimelineChart;
@@ -181,10 +190,12 @@ TelemetryPanel::TelemetryPanel(QWidget *parent) : QWidget(parent)
     pl->addLayout(tiles);
     pl->addLayout(gameBar);
     pl->addWidget(m_namesBar);
+    pl->addWidget(m_slowAll);
     pl->addWidget(m_top);
     pl->addWidget(m_timelineTitle);
     pl->addWidget(m_timeline);
     pl->addLayout(sessionRow);
+    pl->addWidget(m_slowOne);
     pl->addLayout(charts);
     pl->addWidget(m_sessionStats);
     pl->addWidget(m_sysBox);
@@ -224,9 +235,42 @@ TelemetryPanel::TelemetryPanel(QWidget *parent) : QWidget(parent)
     m_cleanUp = new QPushButton(QIcon::fromTheme(QStringLiteral("edit-clear-history")), tr("Clean up…"));
     m_cleanUp->setToolTip(tr("Deletes recorded runs: older ones, one game's, or all of them."));
     connect(m_cleanUp, &QPushButton::clicked, this, &TelemetryPanel::cleanUp);
+    m_keep = new QComboBox;
+    for (int d : {0, 7, 14, 30, 90, 365})
+        m_keep->addItem(d == 0 ? tr("for good") : tr("for %n day(s)", nullptr, d), d);
+    m_keep->setCurrentIndex(qMax(0, m_keep->findData(recordingKeepDays())));
+    m_keep->setToolTip(tr("Older runs are deleted on their own: by the game monitor service (hourly) and when this page "
+                          "opens. Recordings made with Record stay."));
+    connect(m_keep, &QComboBox::activated, this, [this] {
+        const int days = m_keep->currentData().toInt();
+        if (days > 0) {
+            const QDateTime cut = QDateTime::currentDateTime().addDays(-days);
+            int n = 0;
+            qint64 bytes = 0;
+            for (const RecordingFile &f : recordingFiles(frameLogFolder(), metricsLogFolder()))
+                if (!f.manual && f.modified < cut) {
+                    ++n;
+                    bytes += f.size;
+                }
+            if (n && QMessageBox::question(this, tr("Keep recorded runs"),
+                                           tr("%n recorded log(s) are older than that (%1) and will be deleted for good now. "
+                                              "Go ahead?", nullptr, n).arg(formatBytes(bytes)),
+                                           QMessageBox::Yes | QMessageBox::Cancel, QMessageBox::Cancel)
+                         != QMessageBox::Yes) {
+                const QSignalBlocker b(m_keep);
+                m_keep->setCurrentIndex(qMax(0, m_keep->findData(recordingKeepDays())));
+                return;
+            }
+        }
+        setRecordingKeepDays(days);
+        QSettings().sync(); // the service reads the same file
+        reloadSessions();   // prunes first
+    });
     auto *storageRow = new QHBoxLayout;
     storageRow->setContentsMargins(0, 8, 0, 0);
     storageRow->addWidget(m_storage, 1);
+    storageRow->addWidget(new QLabel(tr("Keep runs")));
+    storageRow->addWidget(m_keep);
     storageRow->addWidget(m_cleanUp);
     pl->addLayout(storageRow);
     pl->addWidget(m_sourceLabel);
@@ -347,6 +391,7 @@ void TelemetryPanel::reloadSessions()
     }
     const ScanResult scan = *m_scan; // a copy: a rescan may replace the original meanwhile
     m_reload->setFuture(QtConcurrent::run([scan] {
+        pruneRecordings(frameLogFolder(), metricsLogFolder(), recordingKeepDays());
         QList<Session> sessions = readGameSessions(frameLogFolder(), metricsLogFolder());
         matchSessions(sessions, scan); // logs without an AppID, by program name, as after a scan
         return sessions;
@@ -361,6 +406,7 @@ void TelemetryPanel::setData(const ScanResult *scan, const QList<Playtime> &play
     m_sessions = sessions;
     m_covers.clear();
     updateStorage();
+    fillSlowdowns();
 
     QStringList lines;
     QHash<QString, QDateTime> files;
@@ -675,6 +721,11 @@ void TelemetryPanel::focusGame(quint32 appid)
                                     : tr("Pick a game above."));
     showSession(m_focusSessions.isEmpty() ? -1 : 0);
     fillCompare();
+    const auto slow = slowdownOf(m_sessions, appid);
+    m_slowOne->setText(slow ? QStringLiteral("⚠ <b>%1</b> %2")
+                                  .arg(tr("The last run was slower than before:"), esc(slowdownText(*slow)))
+                            : QString());
+    m_slowOne->setVisible(bool(slow));
 }
 
 void TelemetryPanel::showSession(int i)
@@ -1049,3 +1100,14 @@ void TelemetryPanel::deleteRun()
     updateStorage();
     reloadSessions();
 }
+
+void TelemetryPanel::fillSlowdowns()
+{
+    QStringList links;
+    for (const Slowdown &d : slowdowns(m_sessions))
+        links << QStringLiteral("<a href=\"%1\">%2</a>").arg(d.appid).arg(esc(nameOf(d.appid)));
+    m_slowAll->setText(links.isEmpty() ? QString()
+                                       : QStringLiteral("⚠ %1 %2").arg(tr("Ran slower than before last time:"), links.join(QStringLiteral(", "))));
+    m_slowAll->setVisible(!links.isEmpty());
+}
+

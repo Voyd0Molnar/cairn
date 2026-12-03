@@ -38,14 +38,32 @@ void say(const QString &s)
     std::fflush(stdout);
 }
 
-void notify(const QString &title, const QString &body)
+void notify(const QString &title, const QString &body, const QString &setting = QStringLiteral("saves/notify"))
 {
-    if (!QSettings().value(QStringLiteral("saves/notify"), true).toBool())
+    if (!QSettings().value(setting, true).toBool())
         return;
     const QString tool = QStandardPaths::findExecutable(QStringLiteral("notify-send"));
     if (!tool.isEmpty())
         QProcess::startDetached(tool, {QStringLiteral("--app-name=CAIRN"), QStringLiteral("--icon=io.github.re_v0.Cairn"),
                                        QStringLiteral("--expire-time=6000"), title, body});
+}
+
+// A game just played clearly worse than its earlier runs: say so once per run.
+void checkSlowdowns(const QHash<quint32, QString> &names)
+{
+    static QSet<QString> told;
+    const QDateTime now = QDateTime::currentDateTime();
+    for (const Slowdown &d : slowdowns(readGameSessions(frameLogFolder(), metricsLogFolder()))) {
+        const QDateTime end = d.run.started.addSecs(qint64(d.run.seconds));
+        if (end.secsTo(now) > 5 * 60 || told.contains(d.run.file))
+            continue;
+        told.insert(d.run.file);
+        const QString name = names.value(d.appid, QStringLiteral("AppID %1").arg(d.appid));
+        const QString text = slowdownText(d);
+        say(QStringLiteral("%1 ran slower than before: %2").arg(name, text));
+        notify(QCoreApplication::translate("Watch", "%1 ran slower than before").arg(name), text,
+               QStringLiteral("telemetry/notifySlowdown"));
+    }
 }
 
 struct Watch {
@@ -223,9 +241,14 @@ int runMonitor()
         for (const QString &n : after)
             if (!before.contains(n))
                 say(QStringLiteral("%1 started; recording its metrics.").arg(n));
+        bool ended = false;
         for (const QString &n : before)
-            if (!after.contains(n))
+            if (!after.contains(n)) {
                 say(QStringLiteral("%1 ended; its metrics log is closed.").arg(n));
+                ended = true;
+            }
+        if (ended) // the frame layer writes its last lines when the game exits: look a little later
+            QTimer::singleShot(10 * 1000, [names] { checkSlowdowns(*names); });
         if (running.isEmpty())
             metrics.stop();
     });
@@ -252,6 +275,21 @@ int runMonitor()
             loadNames();
     });
     reload.start(60 * 1000);
+
+    // Old runs go after the days the user chose to keep them (Telemetry → Games); looked at hourly.
+    auto prune = [&metrics] {
+        if (metrics.isActive())
+            return; // not while a game is being recorded
+        QSettings().sync();
+        qint64 freed = 0;
+        if (const int n = pruneRecordings(frameLogFolder(), metricsLogFolder(), recordingKeepDays(), QDateTime::currentDateTime(), &freed))
+            say(QStringLiteral("Deleted %1 recorded log(s) older than %2 days (%3).")
+                    .arg(n).arg(recordingKeepDays()).arg(formatBytes(freed)));
+    };
+    prune();
+    QTimer hourly;
+    QObject::connect(&hourly, &QTimer::timeout, prune);
+    hourly.start(60 * 60 * 1000);
     return QCoreApplication::exec();
 }
 

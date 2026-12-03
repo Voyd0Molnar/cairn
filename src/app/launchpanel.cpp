@@ -18,6 +18,10 @@
 #include <QGridLayout>
 #include <QCoreApplication>
 #include <QDesktopServices>
+#include <QStandardPaths>
+#include <QToolButton>
+#include <QLineEdit>
+#include <QComboBox>
 #include <QFileInfo>
 #include <QHBoxLayout>
 #include <QLabel>
@@ -235,6 +239,9 @@ PlayPanel::PlayPanel(LocalDb *db, QWidget *parent) : QWidget(parent), m_db(db)
     v->addWidget(m_play);
     v->addWidget(m_facts);
     v->addLayout(more);
+    m_options = new LaunchOptionsBox;
+    connect(m_options, &LaunchOptionsBox::status, this, &PlayPanel::status);
+    v->addWidget(m_options);
     v->addStretch();
 
     m_poll = new QTimer(this);
@@ -261,6 +268,7 @@ void PlayPanel::setData(const ScanResult *scan, const QHash<quint32, Platform> &
     m_scan = scan;
     m_platforms = platforms;
     m_sessions = sessions;
+    m_options->setRoots(scan ? scan->roots : QList<SteamRoot>{});
     m_played.clear();
     for (const Playtime &p : playtime) {
         auto &x = m_played[p.appid];
@@ -312,6 +320,7 @@ void PlayPanel::refresh()
                            "with them."));
         m_state->clear();
         m_facts->clear();
+        m_options->showApp(0, false);
         return;
     }
     const GameArt art = findGameArt(m_scan->roots, app->appid);
@@ -351,6 +360,7 @@ void PlayPanel::refresh()
     if (measured)
         facts += rowHtml(tr("Size"), formatBytes(size));
     const Platform pf = m_platforms.value(app->appid, Platform::Unknown);
+    m_options->showApp(shortcut ? 0 : app->appid, pf != Platform::Linux);
     if (shortcut)
         facts += rowHtml(tr("Runs"), tr("non-Steam shortcut"));
     else if (pf == Platform::Linux)
@@ -400,6 +410,7 @@ void PlayPanel::play()
 
 void PlayPanel::lookForRunning()
 {
+    m_options->steamStateChanged();
     QSet<quint32> now;
     for (const RunningGame &r : runningSteamGames())
         now.insert(r.appid);
@@ -416,6 +427,177 @@ void PlayPanel::showEvent(QShowEvent *)
 }
 
 void PlayPanel::hideEvent(QHideEvent *) { m_poll->stop(); }
+
+LaunchOptionsBox::LaunchOptionsBox(QWidget *parent) : QWidget(parent)
+{
+    m_head = new QToolButton;
+    m_head->setText(tr("Launch options"));
+    m_head->setCheckable(true);
+    m_head->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+    m_head->setAutoRaise(true);
+    m_head->setChecked(QSettings().value(QStringLiteral("play/launchOptions"), false).toBool());
+    m_body = new QWidget;
+    m_account = new QComboBox;
+    m_account->setToolTip(tr("Launch options are kept per Steam account."));
+    static const QHash<QString, QPair<const char *, const char *>> texts{
+        {QStringLiteral("frames"), {QT_TR_NOOP("Record frame times (CAIRN)"),
+                                    QT_TR_NOOP("CAIRN's own recorder: FPS, 1% lows and frame times in Telemetry.")}},
+        {QStringLiteral("protonlog"), {QT_TR_NOOP("Write a Proton log"),
+                                       QT_TR_NOOP("steam-<appid>.log in your home folder, shown in Game logs. Large; switch it "
+                                                  "off when you are done.")}},
+        {QStringLiteral("gamemode"), {QT_TR_NOOP("Feral GameMode"),
+                                      QT_TR_NOOP("Runs the game through gamemoderun: CPU governor and priorities for games.")}},
+        {QStringLiteral("wayland"), {QT_TR_NOOP("Native Wayland (Proton 10 and newer)"),
+                                     QT_TR_NOOP("Proton's Wayland driver instead of XWayland.")}},
+        {QStringLiteral("hdr"), {QT_TR_NOOP("HDR (with native Wayland)"), QT_TR_NOOP("Needs native Wayland and an HDR screen.")}},
+        {QStringLiteral("wined3d"), {QT_TR_NOOP("WineD3D instead of DXVK"),
+                                     QT_TR_NOOP("OpenGL-based Direct3D: slower, sometimes starts games DXVK cannot.")}},
+    };
+    auto *bv = new QVBoxLayout(m_body);
+    bv->setContentsMargins(8, 0, 0, 0);
+    bv->setSpacing(4);
+    bv->addWidget(m_account);
+    for (const LaunchToggle &t : launchToggles()) {
+        const auto txt = texts.value(t.id);
+        auto *c = new QCheckBox(tr(txt.first));
+        QString tip = tr(txt.second) + QStringLiteral("\n") + (t.wrapper.isEmpty() ? t.env : t.wrapper);
+        c->setToolTip(tip);
+        connect(c, &QCheckBox::toggled, this, [this, t](bool on) {
+            m_line->setText(setToggle(m_line->text(), t, on));
+            updateState();
+        });
+        m_checks << c;
+        bv->addWidget(c);
+    }
+    m_line = new QLineEdit;
+    m_line->setPlaceholderText(tr("No launch options"));
+    m_line->setToolTip(tr("Everything Steam passes, as in the game's Properties → General → Launch Options. "
+                          "The switches above change only their own part."));
+    connect(m_line, &QLineEdit::textEdited, this, [this] {
+        syncChecks();
+        updateState();
+    });
+    bv->addWidget(m_line);
+    m_note = new QLabel;
+    m_note->setWordWrap(true);
+    m_apply = new QPushButton(QIcon::fromTheme(QStringLiteral("dialog-ok-apply")), tr("Save to Steam"));
+    connect(m_apply, &QPushButton::clicked, this, &LaunchOptionsBox::apply);
+    auto *row = new QHBoxLayout;
+    row->addWidget(m_note, 1);
+    row->addWidget(m_apply, 0, Qt::AlignTop);
+    bv->addLayout(row);
+    auto *v = new QVBoxLayout(this);
+    v->setContentsMargins(0, 0, 0, 0);
+    v->setSpacing(4);
+    v->addWidget(m_head);
+    v->addWidget(m_body);
+    auto fold = [this](bool open) {
+        m_head->setArrowType(open ? Qt::DownArrow : Qt::RightArrow);
+        m_body->setVisible(open);
+        QSettings().setValue(QStringLiteral("play/launchOptions"), open);
+    };
+    connect(m_head, &QToolButton::toggled, this, fold);
+    fold(m_head->isChecked());
+    connect(m_account, &QComboBox::currentIndexChanged, this, &LaunchOptionsBox::load);
+    hide();
+}
+
+void LaunchOptionsBox::setRoots(const QList<SteamRoot> &roots)
+{
+    const QString was = m_account->currentData().toString();
+    m_accounts = steamAccounts(roots);
+    const QSignalBlocker b(m_account);
+    m_account->clear();
+    for (const SteamAccount &a : std::as_const(m_accounts))
+        m_account->addItem(tr("Account: %1").arg(a.persona.isEmpty() ? a.id : a.persona), a.localConfig);
+    m_account->setCurrentIndex(qMax(0, m_account->findData(was)));
+    m_account->setVisible(m_accounts.size() > 1);
+    load();
+}
+
+void LaunchOptionsBox::showApp(quint32 appid, bool proton)
+{
+    if (appid == m_appid && proton == m_proton)
+        return;
+    m_appid = appid;
+    m_proton = proton;
+    setVisible(appid && !m_accounts.isEmpty());
+    const QList<LaunchToggle> &all = launchToggles();
+    for (int i = 0; i < all.size(); ++i)
+        m_checks[i]->setVisible(proton || !all[i].protonOnly);
+    load();
+}
+
+void LaunchOptionsBox::load()
+{
+    m_saved.clear();
+    QString err;
+    const QString file = m_account->currentData().toString();
+    if (m_appid && !file.isEmpty())
+        m_saved = readLaunchOptions(file, m_appid, &err);
+    m_line->setText(m_saved);
+    m_line->setCursorPosition(0);
+    m_line->setEnabled(err.isEmpty());
+    syncChecks();
+    m_steamRunning = !steamPids().isEmpty();
+    updateState();
+    if (!err.isEmpty())
+        m_note->setText(err);
+}
+
+void LaunchOptionsBox::syncChecks()
+{
+    const QList<LaunchToggle> &all = launchToggles();
+    const bool gamemode = !QStandardPaths::findExecutable(QStringLiteral("gamemoderun")).isEmpty();
+    for (int i = 0; i < all.size(); ++i) {
+        const QSignalBlocker b(m_checks[i]);
+        const bool on = toggleOn(m_line->text(), all[i]);
+        m_checks[i]->setChecked(on);
+        // Without GameMode installed it can only be switched off.
+        m_checks[i]->setEnabled(m_line->isEnabled() && (all[i].id != QLatin1String("gamemode") || gamemode || on));
+    }
+}
+
+void LaunchOptionsBox::steamStateChanged()
+{
+    if (!isVisible())
+        return;
+    const bool running = !steamPids().isEmpty();
+    if (running == m_steamRunning)
+        return;
+    m_steamRunning = running;
+    // Steam may have changed them itself while it ran.
+    if (!running && m_line->text() == m_saved)
+        load();
+    else
+        updateState();
+}
+
+void LaunchOptionsBox::updateState()
+{
+    const bool changed = m_line->text().trimmed() != m_saved.trimmed();
+    m_apply->setEnabled(changed && !m_steamRunning && m_line->isEnabled());
+    if (m_steamRunning)
+        m_note->setText(changed ? tr("Close Steam to save: it rewrites its settings when it exits and would undo the change.")
+                                : tr("Steam is running: changes can be saved once it is closed."));
+    else
+        m_note->setText(changed ? tr("Not saved yet.") : QString());
+}
+
+void LaunchOptionsBox::apply()
+{
+    const QString file = m_account->currentData().toString();
+    const QString options = m_line->text().trimmed();
+    const ApplyResult r = applyLaunchOptions(file, m_appid, options, defaultConfigBackupDir());
+    if (!r.ok) {
+        QMessageBox::warning(this, tr("Launch options"), r.error);
+        load();
+        return;
+    }
+    emit status(options.isEmpty() ? tr("Launch options removed. A copy of the old settings: %1").arg(r.backup)
+                                  : tr("Launch options saved: %1. A copy of the old settings: %2").arg(options, r.backup));
+    load();
+}
 
 QString startCustomGame(QWidget *parent, const QString &name, const QString &program, bool recordFrames)
 {

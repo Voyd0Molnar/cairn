@@ -9,7 +9,9 @@
 
 #include "telemetry.h"
 
+#include <QCoreApplication>
 #include <QDir>
+#include <QSettings>
 #include <QDirIterator>
 #include <QFileInfo>
 #include <QPointF>
@@ -956,4 +958,107 @@ int deleteRecordings(const QStringList &paths, const QString &frameFolder, const
     return gone;
 }
 
+int recordingKeepDays()
+{
+    return qMax(0, QSettings().value(QStringLiteral("telemetry/keepDays"), 0).toInt());
+}
+
+void setRecordingKeepDays(int days) { QSettings().setValue(QStringLiteral("telemetry/keepDays"), qMax(0, days)); }
+
+int pruneRecordings(const QString &frameFolder, const QString &metricsFolder, int days, const QDateTime &now, qint64 *freed)
+{
+    if (freed)
+        *freed = 0;
+    if (days <= 0)
+        return 0;
+    const QDateTime cut = now.addDays(-days);
+    QStringList old;
+    for (const RecordingFile &f : recordingFiles(frameFolder, metricsFolder))
+        if (!f.manual && f.modified < cut)
+            old << f.path;
+    return old.isEmpty() ? 0 : deleteRecordings(old, frameFolder, metricsFolder, freed);
+}
+
+namespace {
+
+double median(QVector<double> v)
+{
+    if (v.isEmpty())
+        return 0;
+    std::sort(v.begin(), v.end());
+    const qsizetype n = v.size();
+    return n % 2 ? v[n / 2] : (v[n / 2 - 1] + v[n / 2]) / 2;
+}
+
+} // namespace
+
+std::optional<Slowdown> slowdownOf(const QList<Session> &sessions, quint32 appid)
+{
+    QList<Session> runs;
+    for (const Session &s : sessions)
+        if (s.appid == appid && appid && s.hasFrames && s.error.isEmpty() && s.seconds >= 120 && s.stats.avgFps > 0)
+            runs << s;
+    std::sort(runs.begin(), runs.end(), [](const Session &a, const Session &b) { return a.started > b.started; });
+    if (runs.size() < 3)
+        return std::nullopt;
+    const Session &last = runs.first();
+    const QList<Session> base = runs.mid(1, 5);
+    QVector<double> fps, lows;
+    QHash<QString, int> tools;
+    for (const Session &s : base) {
+        fps << s.stats.avgFps;
+        if (s.stats.low1Fps > 0)
+            lows << s.stats.low1Fps;
+        if (!s.tool.isEmpty())
+            ++tools[s.tool];
+    }
+    Slowdown d;
+    d.appid = appid;
+    d.run = last;
+    d.baseRuns = int(base.size());
+    d.baseFps = median(fps);
+    d.baseLow = lows.size() >= 2 ? median(lows) : 0;
+    d.fpsChange = d.baseFps > 0 ? last.stats.avgFps / d.baseFps - 1 : 0;
+    d.lowChange = d.baseLow > 0 && last.stats.low1Fps > 0 ? last.stats.low1Fps / d.baseLow - 1 : 0;
+    int most = 0;
+    for (auto it = tools.constBegin(); it != tools.constEnd(); ++it)
+        if (it.value() > most) {
+            most = it.value();
+            d.toolBefore = it.key();
+        }
+    if (d.fpsChange <= -0.15 || d.lowChange <= -0.25)
+        return d;
+    return std::nullopt;
+}
+
+QList<Slowdown> slowdowns(const QList<Session> &sessions)
+{
+    QList<Slowdown> out;
+    QSet<quint32> seen;
+    for (const Session &s : sessions)
+        if (s.appid && !seen.contains(s.appid)) {
+            seen.insert(s.appid);
+            if (const auto d = slowdownOf(sessions, s.appid))
+                out << *d;
+        }
+    std::sort(out.begin(), out.end(), [](const Slowdown &a, const Slowdown &b) { return a.run.started > b.run.started; });
+    return out;
+}
+
+QString slowdownText(const Slowdown &d)
+{
+    auto pct = [](double c) { return QStringLiteral("%1%2 %").arg(c < 0 ? QStringLiteral("−") : QStringLiteral("+")).arg(qRound(qAbs(c) * 100)); };
+    QStringList parts;
+    parts << QCoreApplication::translate("slc", "average %1 FPS, %2 in the %n run(s) before (%3)", nullptr, d.baseRuns)
+                 .arg(QString::number(d.run.stats.avgFps, 'f', 0), QString::number(d.baseFps, 'f', 0), pct(d.fpsChange));
+    if (d.baseLow > 0 && d.run.stats.low1Fps > 0)
+        parts << QCoreApplication::translate("slc", "1% low %1, was %2 (%3)")
+                     .arg(QString::number(d.run.stats.low1Fps, 'f', 0), QString::number(d.baseLow, 'f', 0), pct(d.lowChange));
+    QString text = parts.join(QStringLiteral("; ")) + QLatin1Char('.');
+    if (!d.toolBefore.isEmpty() && !d.run.tool.isEmpty() && d.toolBefore != d.run.tool)
+        text += QLatin1Char(' ') + QCoreApplication::translate("slc", "It ran with %1, before with %2.").arg(d.run.tool, d.toolBefore);
+    return text;
+}
+
 } // namespace slc
+
