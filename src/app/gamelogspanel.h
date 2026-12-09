@@ -52,6 +52,8 @@ private:
     QLabel *m_onlyLabel = nullptr;
     QPushButton *m_showAll = nullptr;
     SwitchButton *m_everyGame = nullptr;
+    QLabel *m_sessionNote = nullptr;
+    void updateSessionNote();
     QTreeWidget *m_list = nullptr;
     QLabel *m_title = nullptr;
     QLabel *m_summary = nullptr;

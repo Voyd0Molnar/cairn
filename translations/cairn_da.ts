@@ -211,6 +211,10 @@
             <translation>Proton-logge for alle spil er slået fra efter næste login.</translation>
         </message>
         <message>
+            <source>This desktop session did not get PROTON_LOG=1, so games started now write no Proton log. Sessions that take their environment from systemd (KDE Plasma, GNOME, uwsm) pass it after you log in again; others (labwc, Wayfire, Niri, Hyprland on its own) never do. A game's own launch options work in every session: Library → Play → Launch options → Write a Proton log.</source>
+            <translation>Denne skrivebordssession fik ikke PROTON_LOG=1, så spil, der startes nu, skriver ingen Proton-log. Sessioner, der tager deres miljø fra systemd (KDE Plasma, GNOME, uwsm), giver det videre, når du logger ind igen; andre (labwc, Wayfire, Niri, Hyprland alene) gør det aldrig. Et spils egne startindstillinger virker i alle sessioner: Bibliotek → Spil → Startindstillinger → Skriv en Proton-log.</translation>
+        </message>
+        <message>
             <source>Show all logs</source>
             <translation>Vis alle logge</translation>
         </message>
@@ -3313,16 +3317,16 @@ Navn:</translation>
             <translation>Optag også billedtiderne for hvert spil, Steam starter</translation>
         </message>
         <message>
-            <source>Sets %1 for your whole login session in %2, so you do not have to put it in each game's Launch Options. Only programs Steam starts are recorded. Takes effect after you log in again.</source>
-            <translation>Sætter %1 for hele sessionen i %2, så du ikke skal skrive det i hvert spils opstartsindstillinger. Kun programmer, Steam starter, optages. Virker efter næste login.</translation>
-        </message>
-        <message>
             <source>Show a notification when the service backs saves up</source>
             <translation>Vis en notifikation, når tjenesten sikkerhedskopierer gemte spil</translation>
         </message>
         <message>
             <source>Record every game I start (not only games whose frame times are recorded)</source>
             <translation>Optag hvert spil, jeg starter (ikke kun spil med optagede billedtider)</translation>
+        </message>
+        <message>
+            <source>CAIRN's frame recorder then records every game Steam starts, in any desktop session, without %1 in each game's Launch Options. Only programs Steam starts for a game are recorded. Takes effect the next time a game starts.</source>
+            <translation>CAIRNs frameoptager optager så hvert spil, Steam starter, i enhver skrivebordssession, uden %1 i hvert spils startindstillinger. Kun programmer, Steam starter for et spil, optages. Virker fra næste spilstart.</translation>
         </message>
         <message>
             <source>Show a notification when a game ran clearly slower than its earlier runs</source>
@@ -3333,24 +3337,16 @@ Navn:</translation>
             <translation>Efter en kørsel med optagne frametider på 2 minutter eller mere: gennemsnitlig FPS faldet 15 % eller mere, eller 1%-low faldet 25 % eller mere, i forhold til kørslerne før.</translation>
         </message>
         <message>
+            <source>Frame times of every game Steam starts are recorded from the next game on.</source>
+            <translation>Frametider for hvert spil, Steam starter, optages fra næste spil.</translation>
+        </message>
+        <message>
+            <source>Frame times are recorded only for games with %1 again, from the next game on.</source>
+            <translation>Frametider optages igen kun for spil med %1, fra næste spil.</translation>
+        </message>
+        <message>
             <source>Frame times of every game</source>
             <translation>Billedtider for hvert spil</translation>
-        </message>
-        <message>
-            <source>%1 is only read by systemd sessions. Add these lines to your login profile (for example ~/.profile, with export in front):
-
-%2</source>
-            <translation>%1 læses kun af systemd-sessioner. Føj disse linjer til din loginprofil (f.eks. ~/.profile, med export foran):
-
-%2</translation>
-        </message>
-        <message>
-            <source>Frame times of every game Steam starts will be recorded after you log in again.</source>
-            <translation>Billedtider for hvert spil, Steam starter, optages efter næste login.</translation>
-        </message>
-        <message>
-            <source>Frame times are recorded only for games with %1 again, after you log in again.</source>
-            <translation>Efter næste login optages billedtider igen kun for spil med %1.</translation>
         </message>
     </context>
     <context>

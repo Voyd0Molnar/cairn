@@ -219,6 +219,10 @@
             <translation>Logi Protona dla każdej gry będą wyłączone po ponownym zalogowaniu.</translation>
         </message>
         <message>
+            <source>This desktop session did not get PROTON_LOG=1, so games started now write no Proton log. Sessions that take their environment from systemd (KDE Plasma, GNOME, uwsm) pass it after you log in again; others (labwc, Wayfire, Niri, Hyprland on its own) never do. A game's own launch options work in every session: Library → Play → Launch options → Write a Proton log.</source>
+            <translation>Ta sesja pulpitu nie dostała PROTON_LOG=1, więc gry uruchamiane teraz nie zapisują logu Protona. Sesje, które biorą środowisko z systemd (KDE Plasma, GNOME, uwsm), przekażą je po ponownym zalogowaniu; inne (labwc, Wayfire, Niri, sam Hyprland) nigdy. Opcje uruchamiania gry działają w każdej sesji: Biblioteka → Graj → Opcje uruchamiania → Zapisuj log Protona.</translation>
+        </message>
+        <message>
             <source>Show all logs</source>
             <translation>Pokaż wszystkie logi</translation>
         </message>
@@ -3349,16 +3353,16 @@ Nazwa:</translation>
             <translation>Nagrywaj też czasy klatek każdej gry uruchomionej przez Steama</translation>
         </message>
         <message>
-            <source>Sets %1 for your whole login session in %2, so you do not have to put it in each game's Launch Options. Only programs Steam starts are recorded. Takes effect after you log in again.</source>
-            <translation>Ustawia %1 dla całej sesji w %2, żeby nie trzeba było dopisywać tego do opcji uruchamiania każdej gry. Nagrywane są tylko programy uruchomione przez Steama. Działa po ponownym zalogowaniu.</translation>
-        </message>
-        <message>
             <source>Show a notification when the service backs saves up</source>
             <translation>Pokaż powiadomienie, gdy usługa skopiuje zapisy</translation>
         </message>
         <message>
             <source>Record every game I start (not only games whose frame times are recorded)</source>
             <translation>Nagrywaj każdą uruchomioną grę (nie tylko gry z nagrywanymi czasami klatek)</translation>
+        </message>
+        <message>
+            <source>CAIRN's frame recorder then records every game Steam starts, in any desktop session, without %1 in each game's Launch Options. Only programs Steam starts for a game are recorded. Takes effect the next time a game starts.</source>
+            <translation>Rejestrator klatek CAIRN nagrywa wtedy każdą grę uruchomioną przez Steam, w każdej sesji pulpitu, bez %1 w Opcjach uruchamiania każdej gry. Nagrywane są tylko programy, które Steam uruchamia dla gry. Działa od następnego uruchomienia gry.</translation>
         </message>
         <message>
             <source>Show a notification when a game ran clearly slower than its earlier runs</source>
@@ -3369,24 +3373,16 @@ Nazwa:</translation>
             <translation>Po uruchomieniu z nagrywanymi czasami klatek, trwającym co najmniej 2 minuty: średni FPS niższy o 15 % lub więcej albo 1% low niższy o 25 % lub więcej, względem wcześniejszych uruchomień.</translation>
         </message>
         <message>
+            <source>Frame times of every game Steam starts are recorded from the next game on.</source>
+            <translation>Czasy klatek każdej gry uruchomionej przez Steam będą nagrywane od następnej gry.</translation>
+        </message>
+        <message>
+            <source>Frame times are recorded only for games with %1 again, from the next game on.</source>
+            <translation>Czasy klatek znów będą nagrywane tylko dla gier z %1, od następnej gry.</translation>
+        </message>
+        <message>
             <source>Frame times of every game</source>
             <translation>Czasy klatek każdej gry</translation>
-        </message>
-        <message>
-            <source>%1 is only read by systemd sessions. Add these lines to your login profile (for example ~/.profile, with export in front):
-
-%2</source>
-            <translation>%1 czytają tylko sesje systemd. Dodaj te linie do profilu logowania (np. ~/.profile, z export na początku):
-
-%2</translation>
-        </message>
-        <message>
-            <source>Frame times of every game Steam starts will be recorded after you log in again.</source>
-            <translation>Czasy klatek każdej gry uruchomionej przez Steama będą nagrywane po ponownym zalogowaniu.</translation>
-        </message>
-        <message>
-            <source>Frame times are recorded only for games with %1 again, after you log in again.</source>
-            <translation>Po ponownym zalogowaniu czasy klatek znów będą nagrywane tylko dla gier z %1.</translation>
         </message>
     </context>
     <context>

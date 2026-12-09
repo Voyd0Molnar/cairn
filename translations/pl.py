@@ -1242,4 +1242,8 @@ PL = {
 "Launch options unchanged.": "Opcje uruchamiania bez zmian.",
 "Run deleted, %1 freed.": "Uruchomienie usunięte, zwolniono %1.",
 "The run of %1 was slower than the ones before:": "Uruchomienie z %1 było wolniejsze niż wcześniejsze:",
+"This desktop session did not get PROTON_LOG=1, so games started now write no Proton log. Sessions that take their environment from systemd (KDE Plasma, GNOME, uwsm) pass it after you log in again; others (labwc, Wayfire, Niri, Hyprland on its own) never do. A game's own launch options work in every session: Library → Play → Launch options → Write a Proton log.": "Ta sesja pulpitu nie dostała PROTON_LOG=1, więc gry uruchamiane teraz nie zapisują logu Protona. Sesje, które biorą środowisko z systemd (KDE Plasma, GNOME, uwsm), przekażą je po ponownym zalogowaniu; inne (labwc, Wayfire, Niri, sam Hyprland) nigdy. Opcje uruchamiania gry działają w każdej sesji: Biblioteka → Graj → Opcje uruchamiania → Zapisuj log Protona.",
+"CAIRN's frame recorder then records every game Steam starts, in any desktop session, without %1 in each game's Launch Options. Only programs Steam starts for a game are recorded. Takes effect the next time a game starts.": "Rejestrator klatek CAIRN nagrywa wtedy każdą grę uruchomioną przez Steam, w każdej sesji pulpitu, bez %1 w Opcjach uruchamiania każdej gry. Nagrywane są tylko programy, które Steam uruchamia dla gry. Działa od następnego uruchomienia gry.",
+"Frame times of every game Steam starts are recorded from the next game on.": "Czasy klatek każdej gry uruchomionej przez Steam będą nagrywane od następnej gry.",
+"Frame times are recorded only for games with %1 again, from the next game on.": "Czasy klatek znów będą nagrywane tylko dla gier z %1, od następnej gry.",
 }

@@ -44,7 +44,12 @@ QString manualCommand(Init i, Unit u);  // how to switch it on by hand
 QString framesEnvFile();
 bool framesForEveryGame();
 bool setFramesForEveryGame(bool on, QString *error);
-QString framesEnvLines();
+// The frame layer reads this file; until 0.17.2 the setting was framesEnvFile() in
+// ~/.config/environment.d, which only some desktop sessions pass to programs.
+QString framesFlagFile();
+void migrateFramesSetting();
+// The Proton log setting is still a session variable: false when this session did not get it.
+bool protonLogsInThisSession();
 
 // Proton logs of every game: PROTON_LOG=1 and PROTON_LOG_DIR (CAIRN's proton-logs folder)
 // for the whole login session, the same way. Logs can grow to hundreds of MB.

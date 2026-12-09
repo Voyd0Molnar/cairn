@@ -102,19 +102,51 @@ std::string programName()
     return name;
 }
 
-// With CAIRN_FRAMES_GAMES_ONLY=1 (set with CAIRN_FRAMES=1 for the whole session, so every
-// game is recorded) only programs Steam started are: not every Vulkan program on the desktop.
-bool wanted()
+// A program Steam started for a game (not Steam itself, not the desktop's own Vulkan programs).
+bool steamGame()
 {
-    const char *only = std::getenv("CAIRN_FRAMES_GAMES_ONLY");
-    if (!only || std::strcmp(only, "1") != 0)
-        return true;
     for (const char *var : {"SteamAppId", "SteamGameId"}) {
         const char *v = std::getenv(var);
         if (v && *v && std::strcmp(v, "0") != 0)
             return true;
     }
     return false;
+}
+
+// "Record the frame times of every game Steam starts" (CAIRN's settings): a file, so that it
+// works in every desktop session. A variable in ~/.config/environment.d reaches programs only
+// in sessions that take their environment from systemd (Plasma, GNOME, uwsm); labwc, Wayfire,
+// Niri or Hyprland on their own never pass it to Steam.
+bool everyGame()
+{
+    std::string p;
+    if (const char *c = std::getenv("XDG_CONFIG_HOME"); c && *c == '/')
+        p = c;
+    else if (const char *h = std::getenv("HOME"))
+        p = std::string(h) + "/.config";
+    else
+        return false;
+    p += "/cairn/frames-every-game";
+    return access(p.c_str(), F_OK) == 0;
+}
+
+bool decide()
+{
+    // CAIRN_FRAMES=1: the game's launch options, or a game CAIRN started. With
+    // CAIRN_FRAMES_GAMES_ONLY=1 (the old session-wide setting) only Steam's games.
+    const char *on = std::getenv("CAIRN_FRAMES");
+    if (on && std::strcmp(on, "1") == 0) {
+        const char *only = std::getenv("CAIRN_FRAMES_GAMES_ONLY");
+        return !(only && std::strcmp(only, "1") == 0) || steamGame();
+    }
+    return steamGame() && everyGame();
+}
+
+// Decided once per process. Everything else the layer passes on untouched.
+bool wanted()
+{
+    static const bool w = decide();
+    return w;
 }
 
 // Which compatibility tool runs the game: Steam passes their folders in
@@ -331,7 +363,8 @@ PFN_vkVoidFunction ownDeviceFunction(const char *name)
         return reinterpret_cast<PFN_vkVoidFunction>(&GetDeviceProcAddr);
     if (!std::strcmp(name, "vkDestroyDevice"))
         return reinterpret_cast<PFN_vkVoidFunction>(&DestroyDevice);
-    if (!std::strcmp(name, "vkQueuePresentKHR"))
+    // Only a recorded program has its presents counted; any other gets the next layer's own.
+    if (!std::strcmp(name, "vkQueuePresentKHR") && wanted())
         return reinterpret_cast<PFN_vkVoidFunction>(&QueuePresentKHR);
     return nullptr;
 }

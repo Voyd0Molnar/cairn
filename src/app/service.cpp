@@ -182,9 +182,20 @@ bool setEnabled(Init i, Unit u, bool on, QString *error, QStringList *commands)
 
 QString framesEnvFile() { return configHome() + QStringLiteral("/environment.d/60-cairn-frames.conf"); }
 
-QString framesEnvLines() { return QStringLiteral("CAIRN_FRAMES=1\nCAIRN_FRAMES_GAMES_ONLY=1\n"); }
+QString framesFlagFile() { return configHome() + QStringLiteral("/cairn/frames-every-game"); }
 
-bool framesForEveryGame() { return QFileInfo::exists(framesEnvFile()); }
+bool framesForEveryGame() { return QFileInfo::exists(framesFlagFile()); }
+
+void migrateFramesSetting()
+{
+    if (!QFileInfo::exists(framesEnvFile()))
+        return;
+    QString err;
+    if (QFileInfo::exists(framesFlagFile()) || writeFile(framesFlagFile(), QByteArray("# Written by CAIRN: record the frame times of every game Steam starts.\n"), false, &err))
+        QFile::remove(framesEnvFile());
+}
+
+bool protonLogsInThisSession() { return qgetenv("PROTON_LOG") == "1"; }
 
 QString protonLogEnvFile() { return configHome() + QStringLiteral("/environment.d/61-cairn-proton-log.conf"); }
 
@@ -209,16 +220,21 @@ bool setProtonLogsForEveryGame(bool on, QString *error)
 
 bool setFramesForEveryGame(bool on, QString *error)
 {
+    // The old session variable goes either way: the layer reads the file now.
+    if (QFileInfo::exists(framesEnvFile()) && !QFile::remove(framesEnvFile())) {
+        if (error)
+            *error = QCoreApplication::translate("service", "cannot remove %1").arg(framesEnvFile());
+        return false;
+    }
     if (!on) {
-        if (QFileInfo::exists(framesEnvFile()) && !QFile::remove(framesEnvFile())) {
+        if (QFileInfo::exists(framesFlagFile()) && !QFile::remove(framesFlagFile())) {
             if (error)
-                *error = QCoreApplication::translate("service", "cannot remove %1").arg(framesEnvFile());
+                *error = QCoreApplication::translate("service", "cannot remove %1").arg(framesFlagFile());
             return false;
         }
         return true;
     }
-    return writeFile(framesEnvFile(),
-                     ("# Written by CAIRN: record frame times of every game Steam starts (Telemetry).\n" + framesEnvLines()).toUtf8(),
+    return writeFile(framesFlagFile(), QByteArray("# Written by CAIRN: record the frame times of every game Steam starts.\n"),
                      false, error);
 }
 
@@ -369,9 +385,9 @@ ServiceSettings::ServiceSettings(QWidget *parent) : QWidget(parent)
     m_every->setChecked(s.value(QStringLiteral("monitor/everyGame"), true).toBool());
     m_frames = new QCheckBox(tr("Also record the frame times of every game Steam starts"));
     m_frames->setChecked(m_framesWas);
-    m_frames->setToolTip(tr("Sets %1 for your whole login session in %2, so you do not have to put it in each game's "
-                            "Launch Options. Only programs Steam starts are recorded. Takes effect after you log in again.")
-                             .arg(slc::frameLaunchOption(), service::framesEnvFile()));
+    m_frames->setToolTip(tr("CAIRN's frame recorder then records every game Steam starts, in any desktop session, without "
+                            "%1 in each game's Launch Options. Only programs Steam starts for a game are recorded. Takes "
+                            "effect the next time a game starts.").arg(slc::frameLaunchOption()));
     m_notify = new QCheckBox(tr("Show a notification when the service backs saves up"));
     m_notify->setChecked(s.value(QStringLiteral("saves/notify"), true).toBool());
     m_notifySlow = new QCheckBox(tr("Show a notification when a game ran clearly slower than its earlier runs"));
@@ -399,13 +415,8 @@ void ServiceSettings::apply(QWidget *dialogParent, const std::function<void(cons
         QString err;
         if (service::setFramesForEveryGame(m_frames->isChecked(), &err)) {
             m_framesWas = m_frames->isChecked();
-            if (m_framesWas && m_init != service::Init::Systemd)
-                QMessageBox::information(dialogParent, tr("Frame times of every game"),
-                                         tr("%1 is only read by systemd sessions. Add these lines to your login profile "
-                                            "(for example ~/.profile, with export in front):\n\n%2")
-                                             .arg(service::framesEnvFile(), service::framesEnvLines()));
-            lines << (m_framesWas ? tr("Frame times of every game Steam starts will be recorded after you log in again.")
-                                  : tr("Frame times are recorded only for games with %1 again, after you log in again.")
+            lines << (m_framesWas ? tr("Frame times of every game Steam starts are recorded from the next game on.")
+                                  : tr("Frame times are recorded only for games with %1 again, from the next game on.")
                                         .arg(slc::frameLaunchOption()));
         } else {
             QMessageBox::warning(dialogParent, tr("Frame times of every game"), err);

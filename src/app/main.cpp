@@ -10,6 +10,7 @@
 #include "report.h"
 #include "restore.h"
 #include "localdb.h"
+#include "service.h"
 #include "watchmain.h"
 
 #include <QApplication>
@@ -85,6 +86,9 @@ int main(int argc, char *argv[])
         if (qt->load(locale, QStringLiteral("qtbase"), QStringLiteral("_"), QLibraryInfo::path(QLibraryInfo::TranslationsPath)))
             QCoreApplication::installTranslator(qt);
     }
+    // Before 0.17.3 "frame times of every game" was a session variable (environment.d),
+    // which only some desktop sessions pass on; the frame layer reads a file now.
+    service::migrateFramesSetting();
     if (p.isSet(watch))
         return runWatch(p.values(root));
     if (p.isSet(monitorOpt))

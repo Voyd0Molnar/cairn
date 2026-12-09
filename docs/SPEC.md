@@ -290,9 +290,9 @@ zmienia oceny platformy.
   (`<appid>_<program>_<czas>.metrics.csv`); sprawdzanie /proc co 5 s (~10 ms). Program gry to
   `.exe` albo program z `steamapps/common`, nie pomocnicy Steama i Wine. Przełącznik
   `monitor/everyGame`.
-- **Czasy klatek każdej gry:** opcja zapisuje `~/.config/environment.d/60-cairn-frames.conf`
-  (`CAIRN_FRAMES=1`, `CAIRN_FRAMES_GAMES_ONLY=1`); warstwa nagrywa wtedy tylko procesy ze
-  `SteamAppId`/`SteamGameId`. Działa po ponownym zalogowaniu; poza systemd linie do profilu ręcznie.
+- **Czasy klatek każdej gry:** od 0.17.3 plik `~/.config/cairn/frames-every-game`, czytany przez
+  warstwę (wcześniej `~/.config/environment.d/60-cairn-frames.conf`; patrz 0.17.3); warstwa nagrywa
+  wtedy tylko procesy ze `SteamAppId`/`SteamGameId`. Działa od następnego uruchomienia gry.
 - Sesje w Telemetrii łączą log klatek z logiem metryk (ta sama gra, nakładający się czas); uruchomienia
   bez klatek też są sesjami.
 - **Ustawienia → Usługa w tle**: usługa, nagrywanie każdej gry, klatki każdej gry, powiadomienia,
@@ -498,6 +498,25 @@ zmienia oceny platformy.
   łańcuch.
 - Spadki wydajności: „wcześniej z” przy remisie narzędzi wskazuje ostatnio używane (zamiast
   przypadkowego z kolejności tablicy mieszającej).
+
+### 0.17.3 — telemetria poza KDE Plasma
+
+- **Przyczyna:** „czasy klatek każdej gry” były zmienną sesji w `~/.config/environment.d`. Ten plik
+  czyta menedżer systemd; programom przekazują go tylko sesje, które biorą środowisko z systemd
+  (KDE Plasma, GNOME, uwsm). W labwc, Wayfire, Niri, Window Makerze czy samym Hyprlandzie Steam nie
+  dostawał `CAIRN_FRAMES=1`, a manifest warstwy miał `enable_environment` na tej zmiennej — gry nie
+  miały czasów klatek (sprawdzone w labwc: systemd ma zmienną, sesja nie).
+- **Teraz:** manifest warstwy nie ma `enable_environment` (zostaje `disable_environment`
+  `DISABLE_CAIRN_FRAMES=1`); warstwa decyduje raz na proces: `CAIRN_FRAMES=1` jak dotąd (opcje
+  uruchamiania, gry dodane ręcznie; ze starym `CAIRN_FRAMES_GAMES_ONLY=1` tylko gry Steama), a bez
+  niej — gra Steama (`SteamAppId`/`SteamGameId` ≠ 0) i istnieje `~/.config/cairn/frames-every-game`.
+  Program, którego nie nagrywa, dostaje `vkQueuePresentKHR` następnej warstwy (warstwa nie liczy
+  jego klatek). Sprawdzone bez okna programem tworzącym instancję i urządzenie (64 i 32 bit): gra przy
+  włączonej opcji → przez warstwę; to samo bez opcji, inny program, stara zmienna bez gry → z pominięciem.
+- **Migracja:** okno i usługi przy starcie zamieniają stary plik environment.d na nowy plik opcji.
+- **Logi Protona dla każdej gry** zostają zmienną sesji (Proton czyta tylko swoje zmienne): zakładka
+  Logi gier mówi, gdy ta sesja jej nie dostała, i wskazuje opcje uruchamiania gry, które działają
+  wszędzie.
 
 ## Poza zakresem
 

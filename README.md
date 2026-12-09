@@ -59,11 +59,12 @@ AppIDs are sent).
 
 With the game monitor on, every game you start is recorded: Steam
 games (found by the SteamAppId Steam gives them) and games added by hand with
-their program. Frame times need the Vulkan layer in the game; Settings can
-switch it on for every game Steam starts (`CAIRN_FRAMES=1` for the whole
-session through `~/.config/environment.d`). CAIRN records frame times itself with a small Vulkan
-layer that is active only for games started with `CAIRN_FRAMES=1 %command%`
-in their Steam Launch Options. It keeps every frame, so the lows are exact.
+their program. CAIRN records frame times itself with a small Vulkan layer:
+for games with `CAIRN_FRAMES=1 %command%` in their Steam Launch Options, or
+for every game Steam starts when Settings say so. That setting is a file the
+layer reads (`~/.config/cairn/frames-every-game`), so it works in every
+desktop session (KDE Plasma, GNOME, labwc, Hyprland, Wayfire, Niri, …); other
+Vulkan programs pass through the layer untouched. It keeps every frame, so the lows are exact.
 While such a game runs, CAIRN (the window, or the background service)
 records CPU and GPU metrics next to it.
 It covers Vulkan games and Proton games (DXVK, VKD3D-Proton), 64-bit and

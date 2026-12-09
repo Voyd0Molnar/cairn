@@ -118,7 +118,16 @@ GameLogsPanel::GameLogsPanel(QWidget *parent) : QWidget(parent)
         }
         emit status(on ? tr("Proton will write a log for every game you start after you log in again.")
                        : tr("Proton logs for every game are off after you log in again."));
+        updateSessionNote();
     });
+    // The setting is a session variable: some desktop sessions never hand it to Steam.
+    m_sessionNote = new QLabel;
+    m_sessionNote->setWordWrap(true);
+    m_sessionNote->setText(tr("This desktop session did not get PROTON_LOG=1, so games started now write no Proton log. "
+                              "Sessions that take their environment from systemd (KDE Plasma, GNOME, uwsm) pass it after "
+                              "you log in again; others (labwc, Wayfire, Niri, Hyprland on its own) never do. A game's own "
+                              "launch options work in every session: Library → Play → Launch options → Write a Proton log."));
+    updateSessionNote();
 
     // Left: the logs, by kind.
     m_onlyLabel = new QLabel;
@@ -194,6 +203,7 @@ GameLogsPanel::GameLogsPanel(QWidget *parent) : QWidget(parent)
     auto *lay = new QVBoxLayout(this);
     lay->setContentsMargins(12, 10, 12, 10);
     lay->addLayout(top);
+    lay->addWidget(m_sessionNote);
     lay->addWidget(split, 1);
 
     connect(m_showAll, &QPushButton::clicked, this, [this] { showApp(0); });
@@ -401,3 +411,9 @@ void GameLogsPanel::showText()
         emit status(tr("%1 of %2 lines").arg(kept).arg(lines));
     m_view->moveCursor(QTextCursor::End);
 }
+
+void GameLogsPanel::updateSessionNote()
+{
+    m_sessionNote->setVisible(service::protonLogsForEveryGame() && !service::protonLogsInThisSession());
+}
+
