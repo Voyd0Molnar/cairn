@@ -1806,12 +1806,24 @@ og vælg så "Eget" i menuen Tema (vælg det igen for at genindlæse efter ændr
             <translation>&lt;b&gt;%1&lt;/b&gt; optages%2</translation>
         </message>
         <message>
+            <source>&lt;b&gt;%1&lt;/b&gt; is running · CPU and GPU are recorded, FPS is not</source>
+            <translation>&lt;b&gt;%1&lt;/b&gt; kører · CPU og GPU optages, FPS gør ikke</translation>
+        </message>
+        <message>
             <source>&lt;b&gt;%1&lt;/b&gt; is running · CPU and GPU are recorded · FPS needs &lt;code&gt;%2&lt;/code&gt;</source>
             <translation>&lt;b&gt;%1&lt;/b&gt; kører · CPU og GPU optages · FPS kræver &lt;code&gt;%2&lt;/code&gt;</translation>
         </message>
         <message>
+            <source>No game is running.</source>
+            <translation>Intet spil kører.</translation>
+        </message>
+        <message>
             <source>No game is being recorded. Start one with &lt;code&gt;%1&lt;/code&gt; to see its FPS here.</source>
             <translation>Intet spil optages. Start et med &lt;code&gt;%1&lt;/code&gt; for at se dets FPS her.</translation>
+        </message>
+        <message>
+            <source>FPS is recorded for games with %1 in their launch options (Library → Play → Launch options), or for every game when Settings say so.</source>
+            <translation>FPS optages for spil med %1 i startindstillingerne (Bibliotek → Spil → Startindstillinger) eller for hvert spil, når det er valgt i Indstillinger.</translation>
         </message>
         <message>
             <source>■  Stop  %1:%2</source>
@@ -3504,6 +3516,14 @@ Navn:</translation>
             </translation>
         </message>
         <message>
+            <source>Details</source>
+            <translation>Detaljer</translation>
+        </message>
+        <message>
+            <source>The spread of FPS, CPU and GPU over the run, and runs compared.</source>
+            <translation>Fordelingen af FPS, CPU og GPU over kørslen og sammenligning af kørsler.</translation>
+        </message>
+        <message>
             <source>Delete this run</source>
             <translation>Slet denne kørsel</translation>
         </message>
@@ -3599,6 +3619,10 @@ Navn:</translation>
             <translation>Vælg et spil ovenfor.</translation>
         </message>
         <message>
+            <source>&lt;b&gt;%1 FPS&lt;/b&gt; on average · 1% low %2 · played %3</source>
+            <translation>&lt;b&gt;%1 FPS&lt;/b&gt; i gennemsnit · 1%-low %2 · spillet %3</translation>
+        </message>
+        <message>
             <source>The frame times of this run were not recorded: CAIRN saw the game run and recorded the CPU and GPU below. For frame times, put %1 in its Steam Launch Options, or switch them on for every game in Settings.</source>
             <translation>Billedtiderne for denne kørsel blev ikke optaget: CAIRN så spillet køre og optog CPU og GPU nedenfor. For billedtider, sæt %1 i dets opstartsindstillinger i Steam, eller slå dem til for alle spil i Indstillinger.</translation>
         </message>
@@ -3641,6 +3665,10 @@ Navn:</translation>
         <message>
             <source>System during this session · %1</source>
             <translation>System under denne session · %1</translation>
+        </message>
+        <message>
+            <source>On average while it ran:</source>
+            <translation>I gennemsnit under kørslen:</translation>
         </message>
         <message>
             <source>Proton not recorded</source>

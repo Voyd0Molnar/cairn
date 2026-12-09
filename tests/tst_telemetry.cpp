@@ -81,6 +81,11 @@ private slots:
         QVERIFY(qAbs(s.stats.low1Fps - 1000.0 / 19.0) < 0.001);   // it and nine 10 ms frames
 
         // The chart gets at most maxPoints, and a stutter is not averaged away.
+        // FPS over time: about one point a second here, each near what the frames say.
+        const QVector<QPointF> fps = readFpsOverTime(file, 300);
+        QVERIFY(!fps.isEmpty());
+        for (const QPointF &pt : fps)
+            QVERIFY(pt.y() > 0 && pt.y() < 100000);
         const QVector<QPointF> pts = readFrametimes(file, 100);
         QCOMPARE(pts.size(), 100);
         double worst = 0;

@@ -518,6 +518,23 @@ zmienia oceny platformy.
   Logi gier mówi, gdy ta sesja jej nie dostała, i wskazuje opcje uruchamiania gry, które działają
   wszędzie.
 
+### 0.17.4 — spokojniejsza telemetria w widoku podstawowym
+
+- **Gry (widok podstawowy):** uruchomienie to jedna linia **FPS w czasie** (`readFpsOverTime`:
+  odcinki równego czasu, ≥ 1 s, do 300 punktów) z linią średniej, pod nią „**116 FPS** średnio ·
+  1% low 12 · grano 3,8 h” i jedna linia średnich CPU/GPU/VRAM. Histogram FPS, sześć wykresów
+  systemu, tabela A/B i „Kopiuj opcję uruchamiania” są pod przyciskiem **Szczegóły**
+  (`telemetry/details`, zapamiętywany); widok zaawansowany ma je zawsze. Porównanie Protonów w
+  podstawowym tylko, gdy gra ma uruchomienia na co najmniej dwóch narzędziach (bez tabeli A/B).
+- **Wydajność (widok podstawowy):** karty bez stopki min/śr/max (ma ją duży wykres), nagłówek
+  „Żadna gra nie działa.” zamiast instrukcji z `CAIRN_FRAMES=1` (jest w podpowiedzi), przycisk
+  Logi pod „Wszystkie metryki”.
+- **Wykresy (oba widoki):** oś czasów klatek kończy się przy max(3 × mediana, 1,3 × 90. percentyl)
+  punktów wykresu, gdy są wyższe wartości — kilkusekundowe pauzy (alt-tab, ładowanie) rysują się
+  przy górnej krawędzi zamiast spłaszczać resztę (wcześniej oś do 20 000 ms); linia odniesienia
+  ponad taką osią jest pomijana. Długie serie CPU/GPU są uśredniane do 600 punktów (`thinned`).
+  Etykiety osi czasu: tyle, ile się mieści (2–5), bez nakładania.
+
 ## Poza zakresem
 
 - **Menedżer modów** (load order, `plugins.txt`, LOOT, BSA/BA2, FOMOD, SKSE/F4SE/NVSE,

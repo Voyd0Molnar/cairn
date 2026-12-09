@@ -1837,12 +1837,24 @@ then pick "Custom" in the Theme menu (pick it again to reload after changes). A 
             <translation>&lt;b&gt;%1&lt;/b&gt; записывается%2</translation>
         </message>
         <message>
+            <source>&lt;b&gt;%1&lt;/b&gt; is running · CPU and GPU are recorded, FPS is not</source>
+            <translation>&lt;b&gt;%1&lt;/b&gt; запущена · CPU и GPU записываются, FPS — нет</translation>
+        </message>
+        <message>
             <source>&lt;b&gt;%1&lt;/b&gt; is running · CPU and GPU are recorded · FPS needs &lt;code&gt;%2&lt;/code&gt;</source>
             <translation>&lt;b&gt;%1&lt;/b&gt; запущена · CPU и GPU записываются · для FPS нужен &lt;code&gt;%2&lt;/code&gt;</translation>
         </message>
         <message>
+            <source>No game is running.</source>
+            <translation>Ни одна игра не запущена.</translation>
+        </message>
+        <message>
             <source>No game is being recorded. Start one with &lt;code&gt;%1&lt;/code&gt; to see its FPS here.</source>
             <translation>Ни одна игра не записывается. Запустите игру с &lt;code&gt;%1&lt;/code&gt;, чтобы видеть здесь её FPS.</translation>
+        </message>
+        <message>
+            <source>FPS is recorded for games with %1 in their launch options (Library → Play → Launch options), or for every game when Settings say so.</source>
+            <translation>FPS записывается для игр с %1 в параметрах запуска (Библиотека → Играть → Параметры запуска) или для каждой игры, если так выбрано в Настройках.</translation>
         </message>
         <message>
             <source>■  Stop  %1:%2</source>
@@ -3544,6 +3556,14 @@ Name:</source>
             </translation>
         </message>
         <message>
+            <source>Details</source>
+            <translation>Подробности</translation>
+        </message>
+        <message>
+            <source>The spread of FPS, CPU and GPU over the run, and runs compared.</source>
+            <translation>Распределение FPS, CPU и GPU за запуск и сравнение запусков.</translation>
+        </message>
+        <message>
             <source>Delete this run</source>
             <translation>Удалить этот запуск</translation>
         </message>
@@ -3642,6 +3662,10 @@ Name:</source>
             <translation>Выберите игру выше.</translation>
         </message>
         <message>
+            <source>&lt;b&gt;%1 FPS&lt;/b&gt; on average · 1% low %2 · played %3</source>
+            <translation>&lt;b&gt;%1 FPS&lt;/b&gt; в среднем · 1% low %2 · сыграно %3</translation>
+        </message>
+        <message>
             <source>The frame times of this run were not recorded: CAIRN saw the game run and recorded the CPU and GPU below. For frame times, put %1 in its Steam Launch Options, or switch them on for every game in Settings.</source>
             <translation>Время кадров этого запуска не записано: CAIRN видел, что игра шла, и записал CPU и GPU ниже. Для времени кадров добавьте %1 в её параметры запуска Steam или включите его для всех игр в настройках.</translation>
         </message>
@@ -3684,6 +3708,10 @@ Name:</source>
         <message>
             <source>System during this session · %1</source>
             <translation>Система во время этого сеанса · %1</translation>
+        </message>
+        <message>
+            <source>On average while it ran:</source>
+            <translation>В среднем за запуск:</translation>
         </message>
         <message>
             <source>Proton not recorded</source>

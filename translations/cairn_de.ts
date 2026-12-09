@@ -1806,12 +1806,24 @@ und wähle dann „Eigenes“ im Menü Design (nach Änderungen erneut wählen, 
             <translation>&lt;b&gt;%1&lt;/b&gt; wird aufgezeichnet%2</translation>
         </message>
         <message>
+            <source>&lt;b&gt;%1&lt;/b&gt; is running · CPU and GPU are recorded, FPS is not</source>
+            <translation>&lt;b&gt;%1&lt;/b&gt; läuft · CPU und GPU werden aufgezeichnet, FPS nicht</translation>
+        </message>
+        <message>
             <source>&lt;b&gt;%1&lt;/b&gt; is running · CPU and GPU are recorded · FPS needs &lt;code&gt;%2&lt;/code&gt;</source>
             <translation>&lt;b&gt;%1&lt;/b&gt; läuft · CPU und GPU werden aufgezeichnet · FPS braucht &lt;code&gt;%2&lt;/code&gt;</translation>
         </message>
         <message>
+            <source>No game is running.</source>
+            <translation>Kein Spiel läuft.</translation>
+        </message>
+        <message>
             <source>No game is being recorded. Start one with &lt;code&gt;%1&lt;/code&gt; to see its FPS here.</source>
             <translation>Kein Spiel wird aufgezeichnet. Starte eines mit &lt;code&gt;%1&lt;/code&gt;, um hier seine FPS zu sehen.</translation>
+        </message>
+        <message>
+            <source>FPS is recorded for games with %1 in their launch options (Library → Play → Launch options), or for every game when Settings say so.</source>
+            <translation>FPS werden für Spiele mit %1 in den Startoptionen aufgezeichnet (Bibliothek → Spielen → Startoptionen) oder für jedes Spiel, wenn es in den Einstellungen so gewählt ist.</translation>
         </message>
         <message>
             <source>■  Stop  %1:%2</source>
@@ -3504,6 +3516,14 @@ Name:</translation>
             </translation>
         </message>
         <message>
+            <source>Details</source>
+            <translation>Details</translation>
+        </message>
+        <message>
+            <source>The spread of FPS, CPU and GPU over the run, and runs compared.</source>
+            <translation>Die Verteilung der FPS, CPU und GPU über den Lauf und der Vergleich von Läufen.</translation>
+        </message>
+        <message>
             <source>Delete this run</source>
             <translation>Diesen Lauf löschen</translation>
         </message>
@@ -3599,6 +3619,10 @@ Name:</translation>
             <translation>Wähle oben ein Spiel.</translation>
         </message>
         <message>
+            <source>&lt;b&gt;%1 FPS&lt;/b&gt; on average · 1% low %2 · played %3</source>
+            <translation>&lt;b&gt;%1 FPS&lt;/b&gt; im Durchschnitt · 1%-Low %2 · gespielt %3</translation>
+        </message>
+        <message>
             <source>The frame times of this run were not recorded: CAIRN saw the game run and recorded the CPU and GPU below. For frame times, put %1 in its Steam Launch Options, or switch them on for every game in Settings.</source>
             <translation>Die Frame-Zeiten dieses Laufs wurden nicht aufgezeichnet: CAIRN hat das Spiel laufen sehen und CPU und GPU unten aufgezeichnet. Für Frame-Zeiten trage %1 in seine Steam-Startoptionen ein oder schalte sie in den Einstellungen für jedes Spiel ein.</translation>
         </message>
@@ -3641,6 +3665,10 @@ Name:</translation>
         <message>
             <source>System during this session · %1</source>
             <translation>System während dieser Sitzung · %1</translation>
+        </message>
+        <message>
+            <source>On average while it ran:</source>
+            <translation>Im Durchschnitt während des Laufs:</translation>
         </message>
         <message>
             <source>Proton not recorded</source>

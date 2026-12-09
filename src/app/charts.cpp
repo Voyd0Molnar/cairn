@@ -294,12 +294,13 @@ static double niceCeil(double v)
 
 LineChart::LineChart(QWidget *parent) : ChartBase(parent) { setMinimumHeight(180); }
 
-void LineChart::setSeries(const QVector<QPointF> &points, const QString &unit)
+void LineChart::setSeries(const QVector<QPointF> &points, const QString &unit, double ceiling)
 {
     m_points = points;
     m_unit = unit;
     m_maxY = 1;
     m_maxX = 1;
+    m_capped = false;
     // Scale to the 99.5th percentile so one hitch does not flatten the rest.
     QVector<double> ys;
     for (const QPointF &pt : m_points) {
@@ -311,6 +312,10 @@ void LineChart::setSeries(const QVector<QPointF> &points, const QString &unit)
         m_maxY = qMax(1.0, ys[qMin<qsizetype>(ys.size() - 1, qsizetype(ys.size() * 0.995))] * 1.15);
     }
     m_maxY = niceCeil(m_maxY);
+    if (ceiling > 0 && ceiling < m_maxY) {
+        m_maxY = niceCeil(ceiling);
+        m_capped = true;
+    }
     // A share is out of 100: the headroom above would turn a 90 % load into a 200 % axis.
     if (m_unit == QLatin1String("%") && (ys.isEmpty() || ys.last() <= 100.5))
         m_maxY = 100;
@@ -319,10 +324,50 @@ void LineChart::setSeries(const QVector<QPointF> &points, const QString &unit)
 
 void LineChart::setReferences(const QList<QPair<double, QString>> &lines)
 {
-    m_refs = lines;
-    for (const auto &r : m_refs)
+    m_refs.clear();
+    for (const auto &r : lines) {
+        // On a capped axis a line above the top is left out rather than stretching the axis again.
+        if (m_capped && r.first > m_maxY)
+            continue;
+        m_refs << r;
         m_maxY = qMax(m_maxY, niceCeil(r.first * 1.15));
+    }
     update();
+}
+
+QVector<QPointF> thinned(const QVector<QPointF> &points, int maxPoints)
+{
+    if (points.size() <= maxPoints || maxPoints < 2)
+        return points;
+    QVector<QPointF> out;
+    out.reserve(maxPoints);
+    const double per = double(points.size()) / maxPoints;
+    for (int b = 0; b < maxPoints; ++b) {
+        const qsizetype from = qsizetype(b * per), to = qMin<qsizetype>(points.size(), qsizetype((b + 1) * per));
+        if (to <= from)
+            continue;
+        double x = 0, y = 0;
+        for (qsizetype i = from; i < to; ++i) {
+            x += points[i].x();
+            y += points[i].y();
+        }
+        out << QPointF(x / (to - from), y / (to - from));
+    }
+    return out;
+}
+
+double readableCeiling(const QVector<QPointF> &points)
+{
+    if (points.size() < 20)
+        return 0;
+    QVector<double> ys;
+    ys.reserve(points.size());
+    for (const QPointF &p : points)
+        ys << p.y();
+    std::sort(ys.begin(), ys.end());
+    const double median = ys[ys.size() / 2], p90 = ys[qsizetype(ys.size() * 0.9)];
+    const double ceiling = qMax(3 * median, 1.3 * p90);
+    return ys.last() > ceiling ? ceiling : 0;
 }
 
 QRectF LineChart::plotRect() const
@@ -360,15 +405,20 @@ void LineChart::paintEvent(QPaintEvent *)
         p.drawText(QRectF(0, Y(v) - fm.height() / 2.0, pr.left() - 6, fm.height()), Qt::AlignRight | Qt::AlignVCenter,
                    QStringLiteral("%1 %2").arg(QString::number(v, 'f', step < 1 ? 1 : 0), m_unit));
     }
-    // Time axis in minutes.
-    for (int i = 0; i <= 5; ++i) {
-        const double x = m_maxX * i / 5;
+    // Time axis: as many labels as fit without touching (a narrow chart gets three).
+    auto timeLabel = [&](double x) {
+        return m_maxX < 120 ? QStringLiteral("%1 s").arg(int(x))
+                            : QStringLiteral("%1 min").arg(QString::number(x / 60, 'f', x < 600 && int(x) % 60 ? 1 : 0));
+    };
+    const int ticks = qBound(2, int(pr.width() / (fm.horizontalAdvance(timeLabel(m_maxX)) * 1.8)), 5);
+    for (int i = 0; i <= ticks; ++i) {
+        const double x = m_maxX * i / ticks;
         QColor t = textColor();
         t.setAlphaF(0.6f);
         p.setPen(t);
-        const QString label = m_maxX < 120 ? QStringLiteral("%1 s").arg(int(x)) : QStringLiteral("%1 min").arg(QString::number(x / 60, 'f', x < 600 && int(x) % 60 ? 1 : 0));
+        const QString label = timeLabel(x);
         const double w = fm.horizontalAdvance(label);
-        const double lx = i == 0 ? X(x) : i == 5 ? X(x) - w : X(x) - w / 2;
+        const double lx = i == 0 ? X(x) : i == ticks ? X(x) - w : X(x) - w / 2;
         p.drawText(QPointF(lx, pr.bottom() + fm.ascent() + 4), label);
     }
     // The series, revealed left to right.

@@ -144,6 +144,16 @@ private:
     QDateTime m_cleanedAt;
     // Games whose last run went clearly worse than the ones before.
     void fillSlowdowns();
+    // The basic view shows a run as a chart and a few numbers; "Details" brings the rest
+    // (FPS spread, CPU/GPU charts, run-to-run comparison), as the advanced view always has it.
+    bool detailed() const { return !m_simple || m_detailsOn; }
+    void applyDetail();
+    bool m_detailsOn = false;
+    class QToolButton *m_details = nullptr;
+    class QPushButton *m_copyLaunch = nullptr;
+    QLabel *m_sysSummary = nullptr;
+    QWidget *m_abBox = nullptr;
+    class QGridLayout *m_chartsGrid = nullptr;
     QLabel *m_slowAll = nullptr;
     QLabel *m_slowOne = nullptr;
     class QPushButton *m_cleanUp = nullptr;

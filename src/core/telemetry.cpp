@@ -193,6 +193,39 @@ Session parseFrameLog(const QString &csvPath)
     return s;
 }
 
+QVector<QPointF> readFpsOverTime(const QString &csvPath, int maxPoints)
+{
+    QVector<QPointF> out;
+    Session s;
+    QList<double> frames;
+    if (!readFrameLog(csvPath, s, frames) || frames.isEmpty())
+        return out;
+    double total = 0;
+    for (double f : std::as_const(frames))
+        total += f;
+    // Stretches of equal time, a second at the least; frames count for the stretch they began in.
+    const double width = qMax(1000.0, total / qMax(1, maxPoints));
+    double t = 0, start = 0, time = 0;
+    int count = 0;
+    auto flush = [&] {
+        if (count)
+            out << QPointF(start / 1000.0, count * 1000.0 / time);
+    };
+    for (double f : std::as_const(frames)) {
+        if (t - start >= width) {
+            flush();
+            start = t;
+            time = 0;
+            count = 0;
+        }
+        time += f;
+        t += f;
+        ++count;
+    }
+    flush();
+    return out;
+}
+
 QVector<QPointF> readFrametimes(const QString &csvPath, int maxPoints)
 {
     QVector<QPointF> out;

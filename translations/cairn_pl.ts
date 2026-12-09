@@ -1837,12 +1837,24 @@ a potem wybierz „Custom” w menu Motyw (wybierz ponownie po zmianach, żeby w
             <translation>&lt;b&gt;%1&lt;/b&gt; jest nagrywana%2</translation>
         </message>
         <message>
+            <source>&lt;b&gt;%1&lt;/b&gt; is running · CPU and GPU are recorded, FPS is not</source>
+            <translation>&lt;b&gt;%1&lt;/b&gt; działa · CPU i GPU są nagrywane, FPS nie</translation>
+        </message>
+        <message>
             <source>&lt;b&gt;%1&lt;/b&gt; is running · CPU and GPU are recorded · FPS needs &lt;code&gt;%2&lt;/code&gt;</source>
             <translation>&lt;b&gt;%1&lt;/b&gt; działa · CPU i GPU są nagrywane · FPS wymaga &lt;code&gt;%2&lt;/code&gt;</translation>
         </message>
         <message>
+            <source>No game is running.</source>
+            <translation>Żadna gra nie działa.</translation>
+        </message>
+        <message>
             <source>No game is being recorded. Start one with &lt;code&gt;%1&lt;/code&gt; to see its FPS here.</source>
             <translation>Żadna gra nie jest nagrywana. Uruchom grę z &lt;code&gt;%1&lt;/code&gt;, aby zobaczyć tu jej FPS.</translation>
+        </message>
+        <message>
+            <source>FPS is recorded for games with %1 in their launch options (Library → Play → Launch options), or for every game when Settings say so.</source>
+            <translation>FPS jest nagrywany dla gier z %1 w opcjach uruchamiania (Biblioteka → Graj → Opcje uruchamiania) albo dla każdej gry, gdy tak ustawiono w Ustawieniach.</translation>
         </message>
         <message>
             <source>■  Stop  %1:%2</source>
@@ -3524,6 +3536,14 @@ Nazwa:</translation>
             <translation>Czasy klatek</translation>
         </message>
         <message>
+            <source>Details</source>
+            <translation>Szczegóły</translation>
+        </message>
+        <message>
+            <source>The spread of FPS, CPU and GPU over the run, and runs compared.</source>
+            <translation>Rozkład FPS, CPU i GPU w trakcie uruchomienia oraz porównanie uruchomień.</translation>
+        </message>
+        <message>
             <source>Delete this run</source>
             <translation>Usuń to uruchomienie</translation>
         </message>
@@ -3638,6 +3658,10 @@ Nazwa:</translation>
             <translation>Wybierz grę powyżej.</translation>
         </message>
         <message>
+            <source>&lt;b&gt;%1 FPS&lt;/b&gt; on average · 1% low %2 · played %3</source>
+            <translation>&lt;b&gt;%1 FPS&lt;/b&gt; średnio · 1% low %2 · grano %3</translation>
+        </message>
+        <message>
             <source>The frame times of this run were not recorded: CAIRN saw the game run and recorded the CPU and GPU below. For frame times, put %1 in its Steam Launch Options, or switch them on for every game in Settings.</source>
             <translation>Czasy klatek tego uruchomienia nie zostały nagrane: CAIRN widział działającą grę i nagrał CPU i GPU poniżej. Dla czasów klatek wpisz %1 w opcje uruchamiania Steama albo włącz je dla każdej gry w Ustawieniach.</translation>
         </message>
@@ -3680,6 +3704,10 @@ Nazwa:</translation>
         <message>
             <source>System during this session · %1</source>
             <translation>System podczas tej sesji · %1</translation>
+        </message>
+        <message>
+            <source>On average while it ran:</source>
+            <translation>Średnio w trakcie gry:</translation>
         </message>
         <message>
             <source>Proton not recorded</source>

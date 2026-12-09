@@ -153,7 +153,20 @@ TelemetryPanel::TelemetryPanel(QWidget *parent) : QWidget(parent)
     auto *sessionRow = new QHBoxLayout;
     sessionRow->addWidget(m_focusTitle, 1);
     sessionRow->addWidget(m_sessionPick);
-    auto *copyLaunch = new QPushButton(QIcon::fromTheme(QStringLiteral("edit-copy")), tr("Copy launch option"));
+    m_detailsOn = st.value(QStringLiteral("telemetry/details"), false).toBool();
+    m_details = new QToolButton;
+    m_details->setText(tr("Details"));
+    m_details->setCheckable(true);
+    m_details->setChecked(m_detailsOn);
+    m_details->setToolTip(tr("The spread of FPS, CPU and GPU over the run, and runs compared."));
+    m_details->hide();
+    connect(m_details, &QToolButton::toggled, this, [this](bool on) {
+        m_detailsOn = on;
+        QSettings().setValue(QStringLiteral("telemetry/details"), on);
+        applyDetail();
+    });
+    sessionRow->addWidget(m_details);
+    auto *copyLaunch = m_copyLaunch = new QPushButton(QIcon::fromTheme(QStringLiteral("edit-copy")), tr("Copy launch option"));
     copyLaunch->setToolTip(tr("Copies %1. Paste it into the game's Launch Options in Steam (Properties → General); "
                               "the next time you play, CAIRN records every frame.").arg(frameLaunchOption()));
     connect(copyLaunch, &QPushButton::clicked, this, [] { QGuiApplication::clipboard()->setText(frameLaunchOption()); });
@@ -163,7 +176,7 @@ TelemetryPanel::TelemetryPanel(QWidget *parent) : QWidget(parent)
     m_deleteRun->hide();
     connect(m_deleteRun, &QPushButton::clicked, this, &TelemetryPanel::deleteRun);
     sessionRow->addWidget(m_deleteRun);
-    auto *charts = new QGridLayout;
+    auto *charts = m_chartsGrid = new QGridLayout;
     charts->addWidget(m_frametime, 0, 0);
     charts->addWidget(m_fpsHist, 0, 1);
     charts->setColumnStretch(0, 3);
@@ -198,6 +211,12 @@ TelemetryPanel::TelemetryPanel(QWidget *parent) : QWidget(parent)
     pl->addWidget(m_slowOne);
     pl->addLayout(charts);
     pl->addWidget(m_sessionStats);
+    m_sysSummary = new QLabel;
+    m_sysSummary->setWordWrap(true);
+    m_sysSummary->setTextFormat(Qt::RichText);
+    m_sysSummary->setTextInteractionFlags(Qt::TextSelectableByMouse);
+    m_sysSummary->hide();
+    pl->addWidget(m_sysSummary);
     pl->addWidget(m_sysBox);
     // Proton A/B.
     m_compareBox = new QWidget;
@@ -209,6 +228,9 @@ TelemetryPanel::TelemetryPanel(QWidget *parent) : QWidget(parent)
     m_runB = new QComboBox;
     for (QComboBox *c : {m_runA, m_runB})
         c->setSizeAdjustPolicy(QComboBox::AdjustToContents);
+    m_abBox = new QWidget;
+    auto *abLay = new QVBoxLayout(m_abBox);
+    abLay->setContentsMargins(0, 0, 0, 0);
     auto *abRow = new QHBoxLayout;
     abRow->addWidget(heading(tr("Compare two runs")));
     abRow->addSpacing(10);
@@ -223,8 +245,9 @@ TelemetryPanel::TelemetryPanel(QWidget *parent) : QWidget(parent)
     m_ab->setTextInteractionFlags(Qt::TextSelectableByMouse);
     cl->addWidget(m_byToolTitle);
     cl->addWidget(m_byTool);
-    cl->addLayout(abRow);
-    cl->addWidget(m_ab);
+    abLay->addLayout(abRow);
+    abLay->addWidget(m_ab);
+    cl->addWidget(m_abBox);
     m_compareBox->hide();
     pl->addWidget(m_compareBox);
     connect(m_runA, &QComboBox::currentIndexChanged, this, &TelemetryPanel::showAB);
@@ -364,6 +387,17 @@ void TelemetryPanel::setSimple(bool simple)
     m_timelineTitle->setVisible(!simple);
     m_timeline->setVisible(!simple && m_timeline->property("hasDots").toBool());
     m_sourceLabel->setVisible(!simple);
+    m_details->setVisible(simple);
+    applyDetail();
+}
+
+void TelemetryPanel::applyDetail()
+{
+    m_copyLaunch->setVisible(detailed());
+    m_chartsGrid->setColumnStretch(1, detailed() ? 1 : 0); // no histogram: the chart takes the row
+    // The run on show again, with or without its details.
+    showSession(m_sessionPick->currentIndex());
+    fillCompare();
 }
 
 void TelemetryPanel::setWatchGames(const QList<WatchGame> &games) { m_perf->setGames(games); }
@@ -742,24 +776,37 @@ void TelemetryPanel::showSession(int i)
         m_fpsHist->hide();
         m_sessionStats->clear();
         m_sysBox->hide();
+        m_sysSummary->hide();
         return;
     }
     const Session &s = m_focusSessions[i];
     if (s.hasFrames) {
-        const QVector<QPointF> pts = readFrametimes(s.file);
-        m_frametime->setSeries(pts, QStringLiteral("ms"));
-        QList<QPair<double, QString>> refs{{s.stats.avgFrametimeMs, tr("average %1 ms").arg(QString::number(s.stats.avgFrametimeMs, 'f', 1))}};
-        if (s.stats.low1Fps > 0)
-            refs << qMakePair(1000.0 / s.stats.low1Fps, tr("1% low %1 FPS").arg(QString::number(s.stats.low1Fps, 'f', 0)));
-        m_frametime->setReferences(refs);
+        if (detailed()) {
+            const QVector<QPointF> pts = readFrametimes(s.file);
+            // The game paused for seconds (alt-tab, loading) must not flatten the frames that matter.
+            m_frametime->setSeries(pts, QStringLiteral("ms"), readableCeiling(pts));
+            QList<QPair<double, QString>> refs{{s.stats.avgFrametimeMs, tr("average %1 ms").arg(QString::number(s.stats.avgFrametimeMs, 'f', 1))}};
+            if (s.stats.low1Fps > 0)
+                refs << qMakePair(1000.0 / s.stats.low1Fps, tr("1% low %1 FPS").arg(QString::number(s.stats.low1Fps, 'f', 0)));
+            m_frametime->setReferences(refs);
+        } else {
+            // The basic view: FPS over the run, one calm line.
+            m_frametime->setSeries(readFpsOverTime(s.file), QStringLiteral("FPS"));
+            m_frametime->setReferences({{s.stats.avgFps, tr("average %1 FPS").arg(QString::number(s.stats.avgFps, 'f', 0))}});
+        }
         QVector<double> fps;
         for (const QPointF &p : readFrametimes(s.file, 1 << 30)) // every frame, not the chart's slowest-per-stretch
             fps << 1000.0 / p.y();
         m_fpsHist->setValues(fps, 24, QStringLiteral("FPS"));
-        m_fpsHist->show();
-        m_sessionStats->setText(tr("Average %1 FPS · 1% low %2 · 0.1% low %3 · %4")
-                                    .arg(QString::number(s.stats.avgFps, 'f', 1), QString::number(s.stats.low1Fps, 'f', 1),
-                                         QString::number(s.stats.low01Fps, 'f', 1), tr("%n frame(s)", nullptr, s.samples)));
+        m_fpsHist->setVisible(detailed());
+        if (detailed())
+            m_sessionStats->setText(tr("Average %1 FPS · 1% low %2 · 0.1% low %3 · %4")
+                                        .arg(QString::number(s.stats.avgFps, 'f', 1), QString::number(s.stats.low1Fps, 'f', 1),
+                                             QString::number(s.stats.low01Fps, 'f', 1), tr("%n frame(s)", nullptr, s.samples)));
+        else
+            m_sessionStats->setText(tr("<b>%1 FPS</b> on average · 1% low %2 · played %3")
+                                        .arg(QString::number(s.stats.avgFps, 'f', 0), QString::number(s.stats.low1Fps, 'f', 0),
+                                             formatMinutes(qint64(s.seconds / 60))));
     } else {
         m_frametime->setSeries({}, QStringLiteral("ms"));
         m_frametime->setEmptyText(tr("The frame times of this run were not recorded: CAIRN saw the game run and recorded the "
@@ -773,6 +820,7 @@ void TelemetryPanel::showSession(int i)
     const MetricsLog log = s.metricsFile.isEmpty() ? MetricsLog{} : readMetricsLog(s.metricsFile);
     if (s.metricsFile.isEmpty() || !log.error.isEmpty() || log.t.size() < 2) {
         m_sysBox->hide();
+        m_sysSummary->hide();
         return;
     }
     int gpu = 0; // the card the game ran on: the busiest one
@@ -798,6 +846,7 @@ void TelemetryPanel::showSession(int i)
                             {QStringLiteral("cpu_util"), tr("CPU utilization"), QStringLiteral("%"), 1},
                             {QStringLiteral("cpu_temp"), tr("CPU temperature"), QStringLiteral("°C"), 1},
                             {g + QStringLiteral("vram_mib"), tr("VRAM"), QStringLiteral("GiB"), 1.0 / 1024.0}};
+    QStringList averages;
     for (int k = 0; k < items.size(); ++k) {
         QVector<QPointF> pts = log.series(items[k].column);
         double sum = 0;
@@ -805,9 +854,13 @@ void TelemetryPanel::showSession(int i)
             p.setY(p.y() * items[k].scale);
             sum += p.y();
         }
+        if (!pts.isEmpty() && items[k].unit != QLatin1String("MHz"))
+            averages << QStringLiteral("%1 <b>%2 %3</b>").arg(items[k].caption.toHtmlEscaped(),
+                                                              QLocale().toString(sum / pts.size(), 'f', items[k].scale < 1 ? 1 : 0),
+                                                              items[k].unit);
         LineChart *c = m_sysCharts[k];
         c->setEmptyText(tr("%1: not recorded").arg(items[k].caption));
-        c->setSeries(pts, items[k].unit);
+        c->setSeries(thinned(pts), items[k].unit);
         c->setReferences(pts.isEmpty() ? QList<QPair<double, QString>>()
                                        : QList<QPair<double, QString>>{{sum / pts.size(), tr("%1 · average %2 %3")
                                                                             .arg(items[k].caption,
@@ -815,7 +868,10 @@ void TelemetryPanel::showSession(int i)
                                                                                  items[k].unit)}});
     }
     m_sysTitle->setText(QStringLiteral("<b>%1</b>").arg(tr("System during this session · %1").arg(log.gpuNames.value(gpu).toHtmlEscaped())));
-    m_sysBox->show();
+    m_sysBox->setVisible(detailed());
+    // The basic view: the averages in one line, the charts behind "Details".
+    m_sysSummary->setText(tr("On average while it ran:") + QLatin1Char(' ') + averages.join(QStringLiteral(" · ")));
+    m_sysSummary->setVisible(!detailed() && !averages.isEmpty());
 }
 
 namespace {
@@ -860,8 +916,14 @@ void TelemetryPanel::fillCompare()
     for (const Session &s : std::as_const(m_focusSessions))
         if (s.hasFrames && s.stats.avgFps > 0)
             m_frameRuns << s;
-    m_compareBox->setVisible(m_frameRuns.size() >= 2);
-    if (m_frameRuns.size() < 2)
+    QSet<QString> toolsUsed;
+    for (const Session &s : std::as_const(m_frameRuns))
+        toolsUsed.insert(s.tool);
+    // The basic view compares only when there is something to compare: two Proton versions.
+    const bool show = m_frameRuns.size() >= 2 && (detailed() || toolsUsed.size() > 1);
+    m_compareBox->setVisible(show);
+    m_abBox->setVisible(detailed());
+    if (!show)
         return;
     // By tool: FPS weighted by how long each run was, the 1% low the same way.
     struct Agg {

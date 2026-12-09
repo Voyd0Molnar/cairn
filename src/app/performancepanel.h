@@ -140,6 +140,7 @@ private:
     QLabel *m_note = nullptr;
     QLabel *m_service = nullptr;
     QPushButton *m_allMetrics = nullptr;
+    QPushButton *m_logs = nullptr;
     bool m_simple = false;
     QComboBox *m_gpuPick = nullptr;
     QComboBox *m_interval = nullptr;

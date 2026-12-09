@@ -106,7 +106,9 @@ class LineChart : public ChartBase {
     Q_OBJECT
 public:
     explicit LineChart(QWidget *parent = nullptr);
-    void setSeries(const QVector<QPointF> &points, const QString &unit);
+    // `ceiling` > 0: the value axis ends there and higher points are drawn at the top, so a few
+    // huge values (a game paused for seconds) do not flatten everything else.
+    void setSeries(const QVector<QPointF> &points, const QString &unit, double ceiling = 0);
     void setReferences(const QList<QPair<double, QString>> &lines);   // value, label
     void setEmptyText(const QString &text) { m_empty = text; update(); }
     QSize sizeHint() const override { return {600, 220}; }
@@ -122,8 +124,16 @@ private:
     QString m_unit;
     QString m_empty;
     double m_maxY = 1, m_maxX = 1;
+    bool m_capped = false;
     int m_hoverX = -1;
 };
+
+// At most `maxPoints` points, each the average of its stretch: a run of hours sampled every
+// second reads as a line, not as noise.
+QVector<QPointF> thinned(const QVector<QPointF> &points, int maxPoints = 600);
+// Where a frame-time chart's axis should end so the usual frames can be read: 0 when the
+// largest value fits anyway.
+double readableCeiling(const QVector<QPointF> &points);
 
 // Vertical bars over equal value ranges.
 class Histogram : public ChartBase {

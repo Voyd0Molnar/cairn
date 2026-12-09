@@ -180,7 +180,7 @@ void MetricCard::paintEvent(QPaintEvent *)
     }
 
     const QFont small = scaled(font(), 0.75);
-    const double footH = QFontMetricsF(small).height();
+    const double footH = m_footer.isEmpty() ? 0 : QFontMetricsF(small).height(); // no footer: the line gets the room
     const QRectF spark(inner.left(), valuePos.y() + 8, inner.width(), inner.bottom() - footH - 4 - (valuePos.y() + 8));
     if (spark.height() > 8 && m_points.size() > 1)
         drawSeries(p, spark, m_points, m_x0, qMax(m_x1, m_x0 + 1), m_floor,
@@ -369,7 +369,7 @@ PerformancePanel::PerformancePanel(QWidget *parent) : QWidget(parent)
     m_record->setObjectName(QStringLiteral("recordButton"));
     m_record->setCursor(Qt::PointingHandCursor);
     m_record->setToolTip(tr("Write every sample to a CSV file in %1").arg(metricsLogFolder()));
-    auto *logs = new QPushButton(QIcon::fromTheme(QStringLiteral("document-open-folder")), tr("Logs"));
+    auto *logs = m_logs = new QPushButton(QIcon::fromTheme(QStringLiteral("document-open-folder")), tr("Logs"));
     m_service = new QLabel;
     m_service->setTextFormat(Qt::RichText);
     m_allMetrics = new QPushButton(tr("All metrics"));
@@ -451,6 +451,7 @@ PerformancePanel::PerformancePanel(QWidget *parent) : QWidget(parent)
     connect(m_record, &QPushButton::clicked, this, &PerformancePanel::toggleRecord);
     connect(m_allMetrics, &QPushButton::toggled, this, [this](bool on) {
         QSettings().setValue(QStringLiteral("perf/all"), on);
+        m_logs->setVisible(!m_simple || on);
         refresh();
     });
     connect(logs, &QPushButton::clicked, this, [] {
@@ -529,6 +530,7 @@ void PerformancePanel::setSimple(bool simple)
 {
     m_simple = simple;
     m_allMetrics->setVisible(simple);
+    m_logs->setVisible(!simple || m_allMetrics->isChecked());
     m_span->setVisible(!simple);
     m_interval->setVisible(!simple);
     m_note->setVisible(!simple);
@@ -647,7 +649,6 @@ void PerformancePanel::refresh()
 
     // Header: what game is live, recording state.
     const QColor accent = palette().color(QPalette::Highlight);
-    m_live->setToolTip(m_last.liveFrameLog);
     if (!m_last.liveFrameLog.isEmpty())
         m_live->setText(QStringLiteral("<span style='color:%1'>●</span> %2").arg(accent.name(),
                             tr("<b>%1</b> is being recorded%2").arg(m_last.liveProgram.toHtmlEscaped(),
@@ -655,10 +656,17 @@ void PerformancePanel::refresh()
     else if (!m_runningNames.isEmpty())
         // Running, recorded without frames: CPU and GPU yes, FPS needs the frame recorder.
         m_live->setText(QStringLiteral("<span style='color:%1'>●</span> %2").arg(accent.name(),
-                            tr("<b>%1</b> is running · CPU and GPU are recorded · FPS needs <code>%2</code>")
-                                .arg(m_runningNames.join(QStringLiteral(", ")).toHtmlEscaped(), frameLaunchOption())));
+                            m_simple ? tr("<b>%1</b> is running · CPU and GPU are recorded, FPS is not")
+                                           .arg(m_runningNames.join(QStringLiteral(", ")).toHtmlEscaped())
+                                     : tr("<b>%1</b> is running · CPU and GPU are recorded · FPS needs <code>%2</code>")
+                                           .arg(m_runningNames.join(QStringLiteral(", ")).toHtmlEscaped(), frameLaunchOption())));
     else
-        m_live->setText(tr("No game is being recorded. Start one with <code>%1</code> to see its FPS here.").arg(frameLaunchOption()));
+        m_live->setText(m_simple ? tr("No game is running.")
+                                 : tr("No game is being recorded. Start one with <code>%1</code> to see its FPS here.").arg(frameLaunchOption()));
+    m_live->setToolTip(m_simple && m_last.liveFrameLog.isEmpty()
+                           ? tr("FPS is recorded for games with %1 in their launch options (Library → Play → Launch options), or "
+                                "for every game when Settings say so.").arg(frameLaunchOption())
+                           : m_last.liveFrameLog);
     if (m_manual.recording()) {
         const qint64 secs = m_manual.started().secsTo(QDateTime::currentDateTime());
         m_record->setText(tr("■  Stop  %1:%2").arg(secs / 60).arg(secs % 60, 2, 10, QLatin1Char('0')));
@@ -706,8 +714,10 @@ void PerformancePanel::refresh()
         const double ceiling = has(ceilFixed) && ceilFixed > 0 ? ceilFixed : niceCeil(hi * 1.15);
         const double now = d.get(m_last, m_gpu);
         const QString value = asleep ? tr("asleep") : fmt(has(now) ? now * d.scale : kNoValue, d.decimals);
-        const QString footer = n ? tr("min %1 · avg %2 · max %3").arg(fmt(lo, d.decimals), fmt(sum / n, d.decimals), fmt(hi, d.decimals))
-                                 : QString();
+        // The basic view keeps the cards to a name, a number and a line; the large graph has the range.
+        const bool plain = m_simple && !m_allMetrics->isChecked();
+        const QString footer = n && !plain ? tr("min %1 · avg %2 · max %3").arg(fmt(lo, d.decimals), fmt(sum / n, d.decimals), fmt(hi, d.decimals))
+                                           : QString();
         // The last minute on a fixed time axis, like the big graph: a few seconds are not stretched over the card.
         c->setData(d.caption, value, d.unit, recent, 0, ceiling, footer, asleep || !has(now), m_now - 60, m_now);
         c->setSelected(d.key == m_selected);

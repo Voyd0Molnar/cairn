@@ -1246,4 +1246,10 @@ PL = {
 "CAIRN's frame recorder then records every game Steam starts, in any desktop session, without %1 in each game's Launch Options. Only programs Steam starts for a game are recorded. Takes effect the next time a game starts.": "Rejestrator klatek CAIRN nagrywa wtedy każdą grę uruchomioną przez Steam, w każdej sesji pulpitu, bez %1 w Opcjach uruchamiania każdej gry. Nagrywane są tylko programy, które Steam uruchamia dla gry. Działa od następnego uruchomienia gry.",
 "Frame times of every game Steam starts are recorded from the next game on.": "Czasy klatek każdej gry uruchomionej przez Steam będą nagrywane od następnej gry.",
 "Frame times are recorded only for games with %1 again, from the next game on.": "Czasy klatek znów będą nagrywane tylko dla gier z %1, od następnej gry.",
+"<b>%1</b> is running · CPU and GPU are recorded, FPS is not": "<b>%1</b> działa · CPU i GPU są nagrywane, FPS nie",
+"No game is running.": "Żadna gra nie działa.",
+"FPS is recorded for games with %1 in their launch options (Library → Play → Launch options), or for every game when Settings say so.": "FPS jest nagrywany dla gier z %1 w opcjach uruchamiania (Biblioteka → Graj → Opcje uruchamiania) albo dla każdej gry, gdy tak ustawiono w Ustawieniach.",
+"The spread of FPS, CPU and GPU over the run, and runs compared.": "Rozkład FPS, CPU i GPU w trakcie uruchomienia oraz porównanie uruchomień.",
+"<b>%1 FPS</b> on average · 1% low %2 · played %3": "<b>%1 FPS</b> średnio · 1% low %2 · grano %3",
+"On average while it ran:": "Średnio w trakcie gry:",
 }

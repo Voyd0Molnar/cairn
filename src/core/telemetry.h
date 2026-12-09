@@ -69,6 +69,9 @@ QString frameLayerManifest();      // its implicit_layer.d JSON, empty if not in
 Session parseFrameLog(const QString &csvPath);
 // (seconds since start, frame time in ms), at most `maxPoints`: the slowest frame of each stretch.
 QVector<QPointF> readFrametimes(const QString &csvPath, int maxPoints = 4000);
+// (seconds since start, FPS over that stretch of time), at most `maxPoints`: how the game ran,
+// as a line. A stretch the game spent frozen shows as a drop towards zero.
+QVector<QPointF> readFpsOverTime(const QString &csvPath, int maxPoints = 300);
 // Newest first; sessions shorter than `minSeconds` (launchers, splash screens) are left out.
 QList<Session> readFrameLogs(const QString &folder, double minSeconds = 10);
 
