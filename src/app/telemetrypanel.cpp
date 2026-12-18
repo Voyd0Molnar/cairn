@@ -668,7 +668,6 @@ void TelemetryPanel::fillGameChart()
     const int found = int(list.size());
     if (limit > 0 && list.size() > limit)
         list = list.mid(0, limit);
-    const QDateTime now = QDateTime::currentDateTime();
     QList<BarChart::Bar> bars;
     for (const GameRow *r : std::as_const(list)) {
         BarChart::Bar b;
@@ -680,9 +679,9 @@ void TelemetryPanel::fillGameChart()
             b.value = double(r->twoWeeks);
             b.valueText = formatMinutes(r->twoWeeks);
             break;
-        case ByLastPlayed: // the more recent, the longer
-            b.value = qMax(1.0, 730.0 - r->last.daysTo(now));
-            b.valueText = when(r->last);
+        case ByLastPlayed: // listed newest first; the bar is the time played, so it means something
+            b.value = double(r->minutes);
+            b.valueText = r->minutes > 0 ? tr("%1 · %2 played").arg(when(r->last), formatMinutes(r->minutes)) : when(r->last);
             break;
         case ByFps:
             b.value = r->avgFps;

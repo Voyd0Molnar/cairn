@@ -1916,6 +1916,10 @@ und wähle dann „Eigenes“ im Menü Design (nach Änderungen erneut wählen, 
             <translation>Läuft</translation>
         </message>
         <message>
+            <source>(game files %1)</source>
+            <translation>(Spieldateien %1)</translation>
+        </message>
+        <message>
             <source>Size</source>
             <translation>Größe</translation>
         </message>
@@ -3603,6 +3607,10 @@ Name:</translation>
         <message>
             <source>none recorded yet</source>
             <translation>noch nichts aufgezeichnet</translation>
+        </message>
+        <message>
+            <source>%1 · %2 played</source>
+            <translation>%1 · %2 gespielt</translation>
         </message>
         <message numerus="yes">
             <source>%n game(s) you played are not named in Steam's files any more (shown by AppID).</source>

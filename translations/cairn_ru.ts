@@ -1948,6 +1948,10 @@ then pick "Custom" in the Theme menu (pick it again to reload after changes). A 
             <translation>Запущена</translation>
         </message>
         <message>
+            <source>(game files %1)</source>
+            <translation>(файлы игры %1)</translation>
+        </message>
+        <message>
             <source>Size</source>
             <translation>Размер</translation>
         </message>
@@ -3646,6 +3650,10 @@ Name:</source>
         <message>
             <source>none recorded yet</source>
             <translation>пока ничего не записано</translation>
+        </message>
+        <message>
+            <source>%1 · %2 played</source>
+            <translation>%1 · сыграно %2</translation>
         </message>
         <message numerus="yes">
             <source>%n game(s) you played are not named in Steam's files any more (shown by AppID).</source>

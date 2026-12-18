@@ -106,6 +106,10 @@ void BarChart::paintEvent(QPaintEvent *)
     const int picW = rh * 2 / 3 + 6;
     const int labelW = qMin(width() / 3, 220);
     const QFontMetrics fm = fontMetrics();
+    // One scale for every row: the room left by the widest value, not each row's own.
+    int valueW = 0;
+    for (const Bar &b : m_bars)
+        valueW = qMax(valueW, fm.horizontalAdvance(b.valueText) + 12);
     for (int i = 0; i < m_bars.size(); ++i) {
         const Bar &b = m_bars[i];
         const int y = 4 + i * rh;
@@ -130,7 +134,6 @@ void BarChart::paintEvent(QPaintEvent *)
         p.drawText(QRect(picW, y, labelW - 8, rh), Qt::AlignVCenter | Qt::AlignLeft,
                    fm.elidedText(b.label, Qt::ElideRight, labelW - 8));
         const int x0 = picW + labelW;
-        const int valueW = fm.horizontalAdvance(b.valueText) + 12;
         const double full = qMax(10, width() - x0 - valueW - 6);
         // Each bar grows in a little after the one above it.
         const qreal local = qBound(0.0, progress() * 1.4 - i * 0.04, 1.0);

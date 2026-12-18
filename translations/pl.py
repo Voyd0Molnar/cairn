@@ -1255,4 +1255,6 @@ PL = {
 "What is this page for?": "Do czego służy ta strona?",
 "<p>Select a game or folder to see where it lives.</p>": "<p>Wybierz grę albo folder, żeby zobaczyć, gdzie leży.</p>",
 "Tools": "Narzędzia",
+"(game files %1)": "(pliki gry %1)",
+"%1 · %2 played": "%1 · grano %2",
 }

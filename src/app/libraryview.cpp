@@ -41,7 +41,7 @@ QColor nameColor(const QString &name, int shift)
     return QColor::fromHsl(int(h % 360), 70, 70 + shift);
 }
 
-void pill(QPainter *p, const QPoint &at, const QString &text, const QColor &bg, bool alignRight = false)
+int pill(QPainter *p, const QPoint &at, const QString &text, const QColor &bg, bool alignRight = false)
 {
     QFont f = p->font();
     f.setPointSizeF(qMax(6.5, f.pointSizeF() * 0.78));
@@ -56,6 +56,7 @@ void pill(QPainter *p, const QPoint &at, const QString &text, const QColor &bg, 
     p->drawRoundedRect(r, h / 2.0, h / 2.0);
     p->setPen(Qt::white);
     p->drawText(r, Qt::AlignCenter, text);
+    return w;
 }
 
 // Leftovers worth a badge: something measured above zero, or not measured yet.
@@ -214,19 +215,6 @@ void GameDelegate::paint(QPainter *p, const QStyleOptionViewItem &opt, const QMo
     // Badges.
     const int inset = qMax(5, m_w / 24);
     if (m_x) {
-        switch (m_x->platform.value(a.appid, Platform::Unknown)) {
-        case Platform::Linux:
-            pill(p, cover.topLeft() + QPoint(inset, inset), QObject::tr("Linux"), QColor(46, 125, 50, 225));
-            break;
-        case Platform::Windows:
-            pill(p, cover.topLeft() + QPoint(inset, inset), QObject::tr("Proton"), QColor(94, 53, 177, 225));
-            break;
-        case Platform::WindowsByChoice:
-            pill(p, cover.topLeft() + QPoint(inset, inset), QObject::tr("Proton*"), QColor(94, 53, 177, 225));
-            break;
-        case Platform::Unknown:
-            break;
-        }
         bool fav = false;
         for (const DataItem &d : a.items)
             fav = fav || (d.kind == ItemKind::Prefix && m_x->favPaths.contains(d.path));
@@ -264,6 +252,39 @@ void GameDelegate::paint(QPainter *p, const QStyleOptionViewItem &opt, const QMo
     sf.setPointSizeF(sf.pointSizeF() * 0.88);
     p->setFont(sf);
     p->setPen(Theme::dimmed());
+    // The platform sits in front of the facts, under the cover: on the cover it hid the games' logos.
+    int factsLeft = text.left();
+    if (m_x) {
+        QString name;
+        QColor bg;
+        switch (m_x->platform.value(a.appid, Platform::Unknown)) {
+        case Platform::Linux:
+            name = QObject::tr("Linux");
+            bg = QColor(46, 125, 50, 225);
+            break;
+        case Platform::Windows:
+            name = QObject::tr("Proton");
+            bg = QColor(94, 53, 177, 225);
+            break;
+        case Platform::WindowsByChoice:
+            name = QObject::tr("Proton*");
+            bg = QColor(94, 53, 177, 225);
+            break;
+        case Platform::Unknown:
+            break;
+        }
+        if (!name.isEmpty()) {
+            p->setFont(sf);
+            QFont pf = sf; // what pill() makes of it
+            pf.setPointSizeF(qMax(6.5, sf.pointSizeF() * 0.78));
+            pf.setBold(true);
+            const int ph = QFontMetrics(pf).height() + 2;
+            const int lineTop = text.top() + fm.height() + 1;
+            factsLeft += pill(p, QPoint(text.left(), lineTop + (QFontMetrics(sf).height() - ph) / 2), name, bg) + 6;
+            p->setFont(sf);
+            p->setPen(Theme::dimmed());
+        }
+    }
     QStringList facts;
     if (a.totalBytes() >= 0)
         facts << formatBytes(a.totalBytes());
@@ -272,8 +293,9 @@ void GameDelegate::paint(QPainter *p, const QStyleOptionViewItem &opt, const QMo
     if (m_x && m_x->minutes.value(a.appid, 0) > 0)
         facts << formatMinutes(m_x->minutes.value(a.appid));
     const QFontMetrics sfm(sf);
-    p->drawText(QRect(text.left(), text.top() + fm.height() + 1, text.width(), sfm.height()), Qt::AlignLeft | Qt::AlignVCenter,
-                sfm.elidedText(facts.join(QStringLiteral(" · ")), Qt::ElideRight, text.width()));
+    const int factsWidth = text.right() + 1 - factsLeft;
+    p->drawText(QRect(factsLeft, text.top() + fm.height() + 1, factsWidth, sfm.height()), Qt::AlignLeft | Qt::AlignVCenter,
+                sfm.elidedText(facts.join(QStringLiteral(" · ")), Qt::ElideRight, factsWidth));
     p->restore();
 }
 

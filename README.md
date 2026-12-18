@@ -1,170 +1,82 @@
 # CAIRN
 
-Compatdata, Archives, Installs & Restore Navigator.
+**C**ompatdata, **A**rchives, **I**nstalls & **R**estore **N**avigator.
 
-*A cairn is the stack of stones explorers left to mark a trail, and where they
-left notes and supplies for whoever came next.*
+> A cairn is a stack of stones explorers left to mark a trail, and where they left notes and supplies for whoever came next.
 
-A map of what Steam keeps where on Linux: game files, Proton prefixes, shader
-caches, workshop content and unfinished downloads, across every library, disk
-and filesystem. Scanning only reads; anything that writes asks first and goes
-to a log.
+CAIRN maps what Steam keeps where on Linux: game files, Proton prefixes, shader caches, Workshop content, and unfinished downloads across every library, disk, and filesystem. Around that map it adds save backups independent of Steam Cloud, Proton prefix restore points, frame-time telemetry (w linux) without MangoHud, and unified game logs that explain why a game failed to start.
 
-It opens on an overview that says what needs doing, each with its button:
-leftovers that can go (the safe ones in one click, to the trash by default),
-games with saves never backed up, games set to a Proton that is not
-installed, and free space per disk. The map, table, restore points, variants,
-telemetry and log are one click away under "Show all tools".
+* **Read-only scanning.** Anything that writes asks first and is logged.
+* **Offline by default.** Nothing is sent over the network unless you ask (see [Network](#network)).
+* **Native Qt 6 / C++20.** Follows your desktop theme.
+* **Languages:** English, Danish, German, Polish, and Russian.
 
-The **Library** opens with the games you played lately as banners ("Continue
-playing"), then every game as a cover. A chosen game shows two pages on the
-side: **Play** (its artwork, a Play button, size, how it runs, its saves and its
-last recorded run) and **Manage** (where its files are, sizes, Proton, restore
-points and the rest). Steam games and non-Steam shortcuts start through Steam
-(`steam://rungameid`); games added by hand start from the Saves page, natively
-or through umu-run or Wine.
+---
 
-The **Game logs** page gathers what explains a game that does not start or
-crashes: Proton's logs (turned on per game with `PROTON_LOG=1 %command%`, or for
-every game with one switch), DXVK's and VKD3D's logs next to the game, Steam's
-own logs (which Proton it picked, downloads, shader pre-caching) and the
-output of CAIRN's services. Errors are coloured and can be shown alone; for a
-Proton log the likely problems come first: missing DLLs, crashes, Vulkan and
-DXVK errors, the most frequent other errors.
+## Why this exists
 
-It backs up game saves on its own, apart from Steam Cloud: for Steam games
-(found in each game's Proton prefix and in Steam's local Cloud folder),
-non-Steam shortcuts, and games added by hand with their save folders. Backups
-skip unchanged saves, can go to another disk, and restoring first backs up
-what is there now. Any game can back up its saves by itself when it closes,
-and the newest backup goes back with one click. With the background service
-on (a systemd or OpenRC user service, `cairn --watch`) that also happens
-while the window is closed. Exact save locations of over 20 000 games can be
-downloaded on request from the Ludusavi manifest (built from PCGamingWiki);
-without it, save folders are guessed from the prefix and the game's name.
+Steam wipes a game's Proton prefix (`compatdata/<appid>/`) on uninstall, taking local saves and configs with it for anything without Steam Cloud. I also wanted proper save versioning for older games — after having to restart *Alice: Madness Returns* (and a few others) from scratch three times, I stopped trusting fragile local folders. Since saves, backups, and Proton versions naturally live alongside how a game is actually launched, adding a launcher and basic telemetry in one place just made sense instead of juggling a dozen separate tools for something others bundle together.
 
-Telemetry follows the theme (the Ember theme gives it, and the whole app, a
-dark look with a red accent) and has two pages. **Performance** shows what the computer does
-right now as cards with a value and a small graph, and the chosen one large:
-FPS, frame time and 1% low of a game being recorded, GPU utilization, clock,
-temperature, power, VRAM and fan for each GPU (AMD and Intel from sysfs,
-NVIDIA through NVML), CPU utilization, busiest core, clock and temperature,
-and RAM. It can record every sample to a CSV. A laptop's discrete GPU that is
-asleep is not woken to be read. **Games** lists the games with their covers,
-sorted by playtime, recent play, last played, average FPS or recorded runs, and narrowed to installed, Linux native, Proton, recorded or recently
-played games; each recorded run shows its frame times with the average and
-1% low, an FPS histogram, and the GPU and CPU during it. Games Steam's files
-no longer name can be looked up on Steam's store, when you ask (only their
-AppIDs are sent).
+---
 
-With the game monitor on, every game you start is recorded: Steam
-games (found by the SteamAppId Steam gives them) and games added by hand with
-their program. CAIRN records frame times itself with a small Vulkan layer:
-for games with `CAIRN_FRAMES=1 %command%` in their Steam Launch Options, or
-for every game Steam starts when Settings say so. That setting is a file the
-layer reads (`~/.config/cairn/frames-every-game`), so it works in every
-desktop session (KDE Plasma, GNOME, labwc, Hyprland, Wayfire, Niri, …); other
-Vulkan programs pass through the layer untouched. It keeps every frame, so the lows are exact.
-While such a game runs, CAIRN (the window, or the background service)
-records CPU and GPU metrics next to it.
-It covers Vulkan games and Proton games (DXVK, VKD3D-Proton), 64-bit and
-32-bit; OpenGL games are not covered. No MangoHud needed.
+![The library, with a game's Play page](docs/screenshot-library.webp)
+*The library, with a game's Play page*  
 
-It can save a Proton prefix as a restore point and put it back later. On
-Btrfs, XFS, bcachefs and ZFS 2.2+ the copy is a reflink: instant, and it takes
-no extra space until the prefix changes. Restoring is refused while the game
-runs, and the state it replaces is saved first. Every change goes to a log.
+![The overview](docs/screenshot-overview.webp)
+*The overview*  
 
-For each game it shows the Proton version Steam is set to use (and warns when
-that version is not installed), lets you change it while Steam is closed,
-and shows Steam's local playtime. ProtonDB summaries are off by default and
-fetched only when you ask.
+![Telemetry: what you played and a recorded run](docs/screenshot-telemetry.webp)
+*Telemetry: what you played and a recorded run*  
 
-It can keep named variants of a game's install folder (say, Original and
-Modded) and switch between them by swapping two folders in one rename, so
-Steam always sees a plain folder. A prefix browser shows a prefix with Windows
-paths and quick links to saves and settings.
+*Screenshots in the Ember theme.*
 
-The Library page shows the games as a grid of covers, taken from Steam's own
-cache; missing covers can be downloaded from Steam's image server on request.
-Games are marked Linux native or Windows (Proton), with a filter for each.
-Themes: Native follows the desktop; the others are the same palettes as
-B.LAIR_QT, and a B.LAIR_QT theme.json works as a custom theme. The interface
-font and the font for paths can be changed under More → Font.
+---
 
-It can move a game to another Steam library (another disk) together with
-what Steam's own move leaves behind: the Proton prefix with the saves, the
-shader cache and the workshop content. On one filesystem it renames; across
-disks it copies first and switches only when everything is in place, and a
-move that stops half-way is finished on the next start.
+## What it does
 
-For each recorded run, CAIRN notes which Proton ran the game, so Telemetry →
-Games can compare them: average FPS and 1% low per Proton version, and any
-two runs side by side (FPS, lows, frame time, GPU and CPU load, temperature,
-power) with the difference in percent.
+* **Overview** — Actionable summary with one button per task: leftovers that can be removed (safe ones in one click, moved to the trash by default), games whose saves were never backed up, games set to a Proton version that is not installed, free space per disk, and toggles for the two background services. The full set of tools (map, table, restore points, variants, problems, history) is one click away.
+* **Library** — Recently played games as banners, followed by your library as covers marked **Linux** native or **Proton**. Selecting a game opens two side pages:
+  * **Play:** artwork, Play button, runtime info, saves status, last recorded run, and launch options.
+  * **Manage:** file paths, disk usage breakdown, Proton version, and restore points.
+  * Manually added games launch natively or via `umu-run` or Wine.
+* **Launch options as switches** — Toggle CAIRN's frame recorder, Proton log, GameMode, native Wayland, HDR, and WineD3D, or edit the full command line directly. Written into the Steam account's `localconfig.vdf`, touching nothing else, only while Steam is closed, and after keeping a backup copy.
+* **Saves** — Backups CAIRN keeps itself, independent of Steam Cloud, for Steam games, non-Steam shortcuts, and manually added games. Unchanged saves are skipped, backups can go to another disk, and restoring backs up what is there now first. A game can back up its saves when it closes, even with the window closed (the `cairn-watch` user service). Exact save locations for over 20,000 games come from the Ludusavi manifest once downloaded; without it, save folders are guessed.
+* **Telemetry** —
+  * **Performance:** live view of the computer right now — FPS, frame time, and 1% low of a recorded game; GPU load, clock, temperature, power, VRAM, and fan (AMD and Intel from `sysfs`, NVIDIA through NVML); CPU and RAM. A sleeping laptop GPU is not woken up to be read.
+  * **Games:** lists what you played, with each recorded run's FPS over time, average, and 1% low (details: frame times, FPS histogram, CPU and GPU during the run). Runs are compared per Proton version and any two side by side. When a game's last run is clearly slower than the runs before it, Telemetry flags it and the game monitor sends a notification.
+* **Frame times without MangoHud** — A lightweight Vulkan implicit layer records every frame so the lows are exact: for games with `CAIRN_FRAMES=1 %command%` in their launch options, or for every game Steam starts when enabled in Settings (works in any desktop session). Supports 64- and 32-bit Vulkan and Proton games (DXVK, VKD3D-Proton); not OpenGL. With the game monitor on (`cairn-monitor`), every game you start is recorded with its CPU and GPU metrics. Old runs are cleaned up on request or automatically after a chosen number of days.
+* **Game logs** — Proton logs (per game, or globally with one switch), DXVK and VKD3D logs, Steam's own logs, and CAIRN's services in one place. Errors are highlighted and can be filtered; for a Proton log, the likely causes come first (missing DLLs, crashes, Vulkan and DXVK errors).
+* **Proton** — The version each game is set to, a warning when it is not installed, and switching while Steam is closed. ProtonDB summaries only when you ask.
+* **Restore points** — A Proton prefix saved and put back later. On Btrfs, XFS, bcachefs, and ZFS 2.2+ the copy is a reflink: instant, no extra space until the prefix changes. Refused while the game runs; the state it replaces is saved first.
+* **Variants and moves** — Named copies of a game's install folder (say, *Original* and *Modded*), switched by swapping two folders so Steam always sees a plain folder. Moving a game to another library takes along what Steam's own move leaves behind: the prefix with its saves, the shader cache, and the Workshop content. A move that stops halfway finishes on the next start.
+* **Leftovers** — Prefixes and caches of uninstalled games, data left in the old library after a move, folders in `common/` no manifest claims, and second copies of a manifest Steam no longer points to. Problems that do not matter to you can be dismissed and stay away after a rescan.
 
-Recorded runs take room after long sessions (a frame log is a few MB per
-hour). Telemetry → Games shows how much they take; **Clean up…** deletes
-runs older than a number of days, every run of one game, or everything, and
-**Delete this run** removes a single one. Both ask first; the files are
-deleted for good. **Keep runs** deletes old ones on its own (after 7 days
-to a year, or never): the game monitor service does it hourly.
+## Install
 
-When a game's last run is clearly slower than the runs before it (average
-FPS down 15 % or more, or the 1% low down 25 %, against up to 5 earlier runs
-of 2 minutes or more), Telemetry marks it and the game monitor shows a
-notification, naming the Proton version if that changed.
-
-The Play page has a game's **Launch options** as switches: CAIRN's frame
-recorder, the Proton log, GameMode, native Wayland, HDR and WineD3D, plus
-the whole line to edit. CAIRN writes them into the Steam account's
-`localconfig.vdf`, touching nothing else there, only while Steam is closed
-(Steam rewrites the file when it exits) and after keeping a copy.
-
-Problems that do not matter to you can be dismissed from the Problems list
-(Dismiss, or the Delete key, after a confirmation). They stay away after a
-rescan until you bring them back; nothing on disk changes.
-
-It also finds leftovers: prefixes and caches of uninstalled games, data left
-in the old library after a game moved, folders in `common/` that no manifest
-claims, and second copies of a manifest that Steam no longer points to.
-
-## License
-
-MPL-2.0.
-
-## Build
-
-Needs Qt 6.10+ (Core, Sql with the SQLite driver, Widgets, Concurrent, Network, Test), the Vulkan
-headers (for the frame time layer; `-DCAIRN_FRAME_LAYER=OFF` leaves it out), CMake and a C++20 compiler.
-
-```
-cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo
-ninja -C build
-ctest --test-dir build
-```
-
-## Arch / CachyOS package
+Arch / CachyOS, from a checkout:
 
 ```
 ./packaging/arch/build.sh
 sudo pacman -U packaging/arch/cairn-*.pkg.tar.zst
 ```
 
-## Translations
-
-English, Danish, German, Polish and Russian; the language follows the desktop
-unless set in Settings. After changing strings in the code:
+The two background services can be switched on from the Overview, or by hand:
 
 ```
-/usr/lib/qt6/bin/lupdate -no-obsolete -locations none src -ts translations/cairn_pl.ts \
-    translations/cairn_de.ts translations/cairn_ru.ts translations/cairn_da.ts
-python3 translations/fill.py --list   # renumbers strings.txt; new strings show up per language
-python3 translations/fill.py          # writes pl.py and de/ru/da.txt into the .ts files
-# English plural forms ("1 game", "2 games"):
-/usr/lib/qt6/bin/lupdate -no-obsolete -locations none -pluralonly -source-language en \
-    -target-language en src -ts translations/cairn_en.ts
-python3 translations/en_plurals.py
+systemctl --user enable --now cairn-watch.service cairn-monitor.service                 # systemd
+rc-update --user add cairn-watch default; rc-update --user add cairn-monitor default   # OpenRC 0.60+
+```
+
+## Build
+
+Needs Qt 6.10+ (Core, Sql with the SQLite driver, Widgets, Concurrent, Network,
+Test), the Vulkan headers (for the frame time layer; `-DCAIRN_FRAME_LAYER=OFF`
+leaves it out), CMake and a C++20 compiler.
+
+```
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo
+ninja -C build
+ctest --test-dir build
 ```
 
 ## Use
@@ -177,33 +89,56 @@ cairn --steam-root /path/to/Steam
 cairn --list-restore-points
 cairn --create-restore-point 1145360 --label "before mods"
 cairn --list-saves    # every game and the save folders CAIRN would back up
-cairn --watch         # no window: back up saves when games close (the cairn-watch service)
-cairn --monitor       # no window: record every game run (the cairn-monitor service)
+cairn --watch         # no window: back up saves when games close (cairn-watch)
+cairn --monitor       # no window: record every game run (cairn-monitor)
 ```
 
-Two background services, each with an on/off switch on the Overview (and in
-More → Settings, and Saves → Backup options):
+Frame logs go to `~/.local/state/cairn/frames`, metrics to
+`~/.local/state/cairn/metrics`. Restoring is done in the window, where it shows
+what will change and asks first. Sizes are blocks in use; on Btrfs, XFS and ZFS,
+blocks shared between copies (reflinks, snapshots) count in each copy.
 
-- **Save backups** (`cairn-watch`, `cairn --watch`): backs up the saves of
-  games set to back up automatically when they close.
-- **Game monitor** (`cairn-monitor`, `cairn --monitor`): records every game
-  you start, how long it ran, CPU, GPU, and FPS when frame times are on.
+## Network
 
-By hand:
+CAIRN works offline. It goes online only for what you ask, one button each:
+
+- covers missing from Steam's cache, from Steam's image server;
+- names of games Steam's files no longer list, from Steam's store (only AppIDs
+  are sent);
+- ProtonDB summaries, per game or for all installed games;
+- the Ludusavi manifest of save locations, from GitHub.
+
+## Translations
+
+The language follows the desktop unless set in Settings. After changing
+strings in the code:
 
 ```
-systemctl --user enable --now cairn-watch.service cairn-monitor.service     # systemd
-rc-update --user add cairn-watch default; rc-update --user add cairn-monitor default   # OpenRC 0.60+
+/usr/lib/qt6/bin/lupdate -no-obsolete -locations none src -ts translations/cairn_pl.ts \
+    translations/cairn_de.ts translations/cairn_ru.ts translations/cairn_da.ts
+python3 translations/fill.py --list   # renumbers strings.txt; new strings show up per language
+python3 translations/fill.py          # writes pl.py and de/ru/da.txt into the .ts files
+# English plural forms ("1 game", "2 games"):
+/usr/lib/qt6/bin/lupdate -no-obsolete -locations none -pluralonly -source-language en \
+    -target-language en src -ts translations/cairn_en.ts
+python3 translations/en_plurals.py
 ```
 
-Frame times: put `CAIRN_FRAMES=1 %command%` in a game's Launch Options in
-Steam. Logs go to `~/.local/state/cairn/frames`, metrics recorded with them
-and by the Record button to `~/.local/state/cairn/metrics`.
+Design notes and what each version changed: [docs/SPEC.md](docs/SPEC.md) (in Polish).
 
-Restoring is done in the window, where it shows what will change and asks first.
+## Related
 
-Sizes are blocks in use. On Btrfs, XFS and ZFS, blocks shared between copies
-(reflinks, snapshots) are counted in each copy.
+Themes are shared with [B.LAIR_QT](https://github.com/Voyd0Molnar/Booruqt/): its
+`theme.json` works as a CAIRN custom theme. Same family as
+[HOARD](https://github.com/Voyd0Molnar/hoard) and
+[TALLY](https://github.com/Voyd0Molnar/tally).
 
-Design notes and what each version does are in
-[docs/SPEC.md](docs/SPEC.md).
+## Support
+
+[buymeacoffee.com/voyd0molnar](https://buymeacoffee.com/voyd0molnar)
+
+## License
+
+[MPL-2.0](LICENSE). Not affiliated with Valve; Steam and Proton are Valve's
+trademarks. Game covers and artwork, those in the screenshots included, come
+from Steam and belong to their owners.

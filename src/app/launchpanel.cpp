@@ -233,6 +233,8 @@ PlayPanel::PlayPanel(LocalDb *db, QWidget *parent) : QWidget(parent), m_db(db)
     m_meta->setWordWrap(true);
     m_state = new QLabel;
     m_state->setTextFormat(Qt::RichText);
+    m_state->setWordWrap(true);
+    m_state->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
     m_play = new QPushButton(tr("Play"));
     m_play->setObjectName(QStringLiteral("playButton"));
     m_play->setCursor(Qt::PointingHandCursor);
@@ -244,6 +246,7 @@ PlayPanel::PlayPanel(LocalDb *db, QWidget *parent) : QWidget(parent), m_db(db)
     m_facts = new QLabel;
     m_facts->setTextFormat(Qt::RichText);
     m_facts->setWordWrap(true);
+    m_facts->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred); // the side panel's width, not the text's
     m_facts->setTextInteractionFlags(Qt::TextSelectableByMouse);
     m_facts->setAlignment(Qt::AlignTop | Qt::AlignLeft);
     m_saves = new QPushButton(QIcon::fromTheme(QStringLiteral("document-save")), tr("Saves"));
@@ -376,6 +379,8 @@ void PlayPanel::refresh()
         return QStringLiteral("<tr><td style='padding-right:12px; opacity:0.7'>%1</td><td>%2</td></tr>").arg(k.toHtmlEscaped(), v);
     };
     QString facts = QStringLiteral("<table>");
+    // The same total as the library's tile (game, prefix, shader cache, workshop), then the game's
+    // own files when the rest adds something.
     qint64 size = 0;
     bool measured = false;
     for (const DataItem &d : app->items)
@@ -383,8 +388,13 @@ void PlayPanel::refresh()
             size += d.bytes;
             measured = true;
         }
-    if (measured)
-        facts += rowHtml(tr("Size"), formatBytes(size));
+    const qint64 total = app->totalBytes();
+    if (total >= 0) {
+        QString v = formatBytes(total);
+        if (measured && formatBytes(size) != v)
+            v += QStringLiteral(" <span style='opacity:0.7'>%1</span>").arg(tr("(game files %1)").arg(formatBytes(size)).toHtmlEscaped());
+        facts += rowHtml(tr("Size"), v);
+    }
     const Platform pf = m_platforms.value(app->appid, Platform::Unknown);
     m_options->showApp(shortcut ? 0 : app->appid, pf != Platform::Linux);
     if (shortcut)
@@ -513,6 +523,7 @@ LaunchOptionsBox::LaunchOptionsBox(QWidget *parent) : QWidget(parent)
     bv->addWidget(m_line);
     m_note = new QLabel;
     m_note->setWordWrap(true);
+    m_note->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred); // wraps beside the button, never widens the panel
     m_apply = new QPushButton(QIcon::fromTheme(QStringLiteral("dialog-ok-apply")), tr("Save to Steam"));
     connect(m_apply, &QPushButton::clicked, this, &LaunchOptionsBox::apply);
     auto *row = new QHBoxLayout;

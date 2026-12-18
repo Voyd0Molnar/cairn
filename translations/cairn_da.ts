@@ -1916,6 +1916,10 @@ og vælg så "Eget" i menuen Tema (vælg det igen for at genindlæse efter ændr
             <translation>Kører</translation>
         </message>
         <message>
+            <source>(game files %1)</source>
+            <translation>(spilfiler %1)</translation>
+        </message>
+        <message>
             <source>Size</source>
             <translation>Størrelse</translation>
         </message>
@@ -3603,6 +3607,10 @@ Navn:</translation>
         <message>
             <source>none recorded yet</source>
             <translation>intet optaget endnu</translation>
+        </message>
+        <message>
+            <source>%1 · %2 played</source>
+            <translation>%1 · %2 spillet</translation>
         </message>
         <message numerus="yes">
             <source>%n game(s) you played are not named in Steam's files any more (shown by AppID).</source>

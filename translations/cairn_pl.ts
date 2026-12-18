@@ -1948,6 +1948,10 @@ a potem wybierz „Custom” w menu Motyw (wybierz ponownie po zmianach, żeby w
             <translation>Działa</translation>
         </message>
         <message>
+            <source>(game files %1)</source>
+            <translation>(pliki gry %1)</translation>
+        </message>
+        <message>
             <source>Size</source>
             <translation>Rozmiar</translation>
         </message>
@@ -3642,6 +3646,10 @@ Nazwa:</translation>
         <message>
             <source>most: %1</source>
             <translation>najwięcej: %1</translation>
+        </message>
+        <message>
+            <source>%1 · %2 played</source>
+            <translation>%1 · grano %2</translation>
         </message>
         <message numerus="yes">
             <source>%n game(s) you played are not named in Steam's files any more (shown by AppID).</source>

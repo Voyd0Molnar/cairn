@@ -597,6 +597,25 @@ zmienia oceny platformy.
   offscreen stres-test nawigacji (każdy wiersz listy, przełączanie widoku 20×, zmiana czcionki i
   palety, zmniejszanie okna na każdej stronie) bez błędów sanitizerów.
 
+### 0.18.2 — strona Play nie jest ucinana, spójne rozmiary, paski ze skalą
+
+- Etykiety stanu („● Uruchomiona”), faktów i uwagi przy „Zapisz w Steam” zgłaszały ~585 px
+  minimum (zawijany rich text), więc strona Play była szersza niż panel boczny i ucinana po
+  prawej — razem z napisem „Graj”, wyśrodkowanym poza widocznym obszarem. Zawijają się teraz do
+  szerokości panelu; panel boczny ma minimum równe stronie Play (najdłuższy przełącznik opcji
+  uruchamiania w danym języku) plus pasek przewijania. Okno nadal ≤ 972 px we wszystkich
+  językach.
+- Rozmiar na stronie Play to ta sama suma co na kafelku (gra, prefiks, cache shaderów,
+  warsztat), z plikami gry w nawiasie, gdy reszta coś dokłada — wcześniej kafelek pokazywał
+  163,2 GiB, a Play 162,1 GiB (same pliki gry).
+- Plakietka platformy (Linux/Proton) przeniesiona z okładki pod nią, przed rozmiar: na okładce
+  zasłaniała logo gry. Plakietki stanu (brak Protona, resztki, niezainstalowana) zostają na okładce.
+- Telemetria → Gry: przy sortowaniu „Ostatnio grane” pasek liczony był z dni od ostatniej gry
+  (730 − dni), więc gry z ostatnich tygodni miały paski tej samej długości. Teraz kolejność jest
+  wg daty, a pasek to czas gry, podpisany („12/5/26 · grano 773 h”). Do tego każdy wiersz liczył
+  pełną długość od szerokości własnego podpisu — skala jest teraz wspólna (najszerszy podpis).
+- README: sekcje zamiast ściany tekstu, zrzuty (motyw Ember), sieć tylko na żądanie, wsparcie.
+
 ## Poza zakresem
 
 - **Menedżer modów** (load order, `plugins.txt`, LOOT, BSA/BA2, FOMOD, SKSE/F4SE/NVSE,

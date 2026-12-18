@@ -61,6 +61,7 @@
 #include <QScrollArea>
 #include <QSplitter>
 #include <QStatusBar>
+#include <QStyle>
 #include <QTabWidget>
 #include <QTableView>
 #include <QTableWidget>
@@ -2262,6 +2263,10 @@ void MainWindow::setSidePage(int page)
 {
     if (m_sideNav->isHidden())
         page = 1;
+    // The Play page is never cut at the right edge: the side panel is at least as wide as it needs
+    // (its longest launch option switch, in the language in use), plus its scroll bar.
+    m_detailBox->setMinimumWidth(qMax(320, m_play->minimumSizeHint().width()
+                                              + style()->pixelMetric(QStyle::PM_ScrollBarExtent) + 4));
     m_sideStack->setCurrentIndex(page);
     if (QAbstractButton *b = m_sidePages->button(page))
         b->setChecked(true);
