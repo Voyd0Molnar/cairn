@@ -720,10 +720,6 @@ Replace them with yours?</source>
             <translation>Чтение файлов Steam…</translation>
         </message>
         <message>
-            <source>&lt;p&gt;Select a disk, library, game or folder to see where it lives.&lt;/p&gt;&lt;p&gt;Scanning only reads. Restore points are made and used only when you ask, and every change is listed in the Log tab.&lt;/p&gt;</source>
-            <translation>&lt;p&gt;Выберите диск, библиотеку, игру или папку, чтобы увидеть, где они находятся.&lt;/p&gt;&lt;p&gt;Сканирование только читает. Точки восстановления создаются и используются только по вашему запросу, а каждое изменение записывается во вкладке «Журнал».&lt;/p&gt;</translation>
-        </message>
-        <message>
             <source>Measuring %v/%m</source>
             <translation>Измерение %v/%m</translation>
         </message>
@@ -838,6 +834,14 @@ Replace them with yours?</source>
         <message>
             <source>Manage</source>
             <translation>Управление</translation>
+        </message>
+        <message>
+            <source>What is this page for?</source>
+            <translation>Для чего эта страница?</translation>
+        </message>
+        <message>
+            <source>&lt;p&gt;Select a game or folder to see where it lives.&lt;/p&gt;</source>
+            <translation>&lt;p&gt;Выберите игру или папку, чтобы увидеть, где она лежит.&lt;/p&gt;</translation>
         </message>
         <message>
             <source>Bring back dismissed (%1)</source>
@@ -1380,6 +1384,10 @@ then pick "Custom" in the Theme menu (pick it again to reload after changes). A 
             </translation>
         </message>
         <message>
+            <source>Tools</source>
+            <translation>Инструменты</translation>
+        </message>
+        <message>
             <source>Font</source>
             <translation>Шрифт</translation>
         </message>
@@ -1678,11 +1686,19 @@ then pick "Custom" in the Theme menu (pick it again to reload after changes). A 
             <translation>Показать все инструменты (карта, таблица, точки восстановления, варианты, телеметрия, журнал)</translation>
         </message>
         <message numerus="yes">
-            <source>%n game(s) in %1 libraries.</source>
+            <source>%n game(s)</source>
             <translation>
-                <numerusform>%n игра в %1 библиотеках.</numerusform>
-                <numerusform>%n игры в %1 библиотеках.</numerusform>
-                <numerusform>%n игр в %1 библиотеках.</numerusform>
+                <numerusform>%n игра</numerusform>
+                <numerusform>%n игры</numerusform>
+                <numerusform>%n игр</numerusform>
+            </translation>
+        </message>
+        <message numerus="yes">
+            <source>%n library(ies)</source>
+            <translation>
+                <numerusform>%n библиотека</numerusform>
+                <numerusform>%n библиотеки</numerusform>
+                <numerusform>%n библиотек</numerusform>
             </translation>
         </message>
         <message>

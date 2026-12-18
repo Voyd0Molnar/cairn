@@ -6,6 +6,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 #include "overviewpanel.h"
+#include "theme.h"
 
 #include "service.h"
 
@@ -14,6 +15,7 @@
 #include "saves.h"
 
 #include <QDesktopServices>
+#include <QEvent>
 #include <QFileInfo>
 #include <QGridLayout>
 #include <QHBoxLayout>
@@ -50,9 +52,6 @@ OverviewPanel::OverviewPanel(QWidget *parent) : QWidget(parent)
 {
     m_headline = new QLabel;
     m_headline->setWordWrap(true);
-    QFont f = m_headline->font();
-    f.setPointSizeF(f.pointSizeF() * 1.25);
-    m_headline->setFont(f);
 
     auto *inner = new QWidget;
     m_grid = new QGridLayout(inner);
@@ -75,15 +74,26 @@ QWidget *OverviewPanel::card(const QString &title, const QString &icon, QWidget 
     auto *frame = new QFrame;
     frame->setObjectName(QStringLiteral("card"));
     // Cards follow the theme: the alternate base colour, rounded.
-    frame->setStyleSheet(QStringLiteral("QFrame#card { background: palette(alternate-base); border-radius: 10px; }"));
+    // Some themes give alternate-base the window's own colour: then a slightly lighter (or darker) shade.
+    const QColor win = palette().color(QPalette::Window);
+    QColor bg = palette().color(QPalette::AlternateBase);
+    if (qAbs(bg.lightness() - win.lightness()) < 6)
+        bg = win.lightness() < 128 ? win.lighter(118) : win.darker(106);
+    frame->setStyleSheet(QStringLiteral("QFrame#card { background: %1; border-radius: 10px; }").arg(bg.name()));
     auto *head = new QHBoxLayout;
-    auto *ic = new QLabel;
-    ic->setPixmap(QIcon::fromTheme(icon).pixmap(22, 22));
-    auto *t = new QLabel(QStringLiteral("<b>%1</b>").arg(esc(title)));
-    QFont f = t->font();
-    f.setPointSizeF(f.pointSizeF() * 1.1);
-    t->setFont(f);
-    head->addWidget(ic);
+    head->setSpacing(8);
+    // Some icon themes hand back a picture far larger than asked: the label is held at 22 px.
+    const QIcon qi = QIcon::fromTheme(icon);
+    if (!qi.isNull()) {
+        auto *ic = new QLabel;
+        ic->setFixedSize(22, 22);
+        ic->setScaledContents(true);
+        ic->setPixmap(qi.pixmap(QSize(22, 22), devicePixelRatioF()));
+        head->addWidget(ic);
+    }
+    auto *t = new QLabel(title);
+    Theme::heading(t, 2);
+    t->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
     head->addWidget(t, 1);
     auto *v = new QVBoxLayout(frame);
     v->setContentsMargins(14, 12, 14, 12);
@@ -102,7 +112,11 @@ void OverviewPanel::setData(const Data &d)
 void OverviewPanel::rebuild()
 {
     while (QLayoutItem *it = m_grid->takeAt(0)) {
-        delete it->widget();
+        // Later, not now: the button that asked for this rebuild may still be inside its clicked().
+        if (QWidget *w = it->widget()) {
+            w->hide();
+            w->deleteLater();
+        }
         delete it;
     }
     const ScanResult *s = m_d.scan;
@@ -290,10 +304,12 @@ void OverviewPanel::rebuild()
 
     for (int i = 0; i < cards.size(); ++i)
         m_grid->addWidget(cards[i], i / 2, i % 2);
-    auto *more = new QPushButton(tr("Show all tools (map, table, restore points, variants, telemetry, log)"));
-    more->setFlat(true);
-    connect(more, &QPushButton::clicked, this, &OverviewPanel::showAllTools);
-    m_grid->addWidget(more, int(cards.size() + 1) / 2, 0, 1, 2, Qt::AlignLeft);
+    if (!m_d.allTools) {
+        auto *more = new QPushButton(tr("Show all tools (map, table, restore points, variants, telemetry, log)"));
+        more->setFlat(true);
+        connect(more, &QPushButton::clicked, this, &OverviewPanel::showAllTools);
+        m_grid->addWidget(more, int(cards.size() + 1) / 2, 0, 1, 2, Qt::AlignLeft);
+    }
     m_grid->setRowStretch(int(cards.size() + 1) / 2 + 1, 1);
 
     int installed = 0;
@@ -302,6 +318,14 @@ void OverviewPanel::rebuild()
     int libs = 0;
     for (const Library &l : s->libraries)
         libs += l.available;
-    m_headline->setText(tr("%n game(s) in %1 libraries.", nullptr, installed).arg(libs)
+    m_headline->setText(tr("%n game(s)", nullptr, installed) + QStringLiteral(" · ") + tr("%n library(ies)", nullptr, libs)
                         + (m_d.measuring ? QStringLiteral(" <i>%1</i>").arg(tr("Measuring sizes…")) : QString()));
+}
+
+void OverviewPanel::changeEvent(QEvent *e)
+{
+    QWidget::changeEvent(e);
+    // The cards take their shade from the palette when they are made.
+    if (e->type() == QEvent::PaletteChange && m_d.scan)
+        rebuild();
 }

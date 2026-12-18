@@ -75,12 +75,14 @@ int main(int argc, char *argv[])
     p.addOptions({report, json, noSizes, root, listPoints, createPoint, label, watch, monitorOpt, listSavesOpt, manifestOpt});
     p.process(*app);
 
-    // Language: the saved choice, or the desktop's. English needs no file.
+    // Language: the saved choice, or the desktop's. English, and any language CAIRN has no
+    // file for, gets the English file: it holds only the plural forms ("1 game", "2 games").
     {
         const QString lang = QSettings().value(QStringLiteral("ui/language")).toString();
         const QLocale locale = lang.isEmpty() ? QLocale::system() : QLocale(lang);
         auto *own = new QTranslator(app.get());
-        if (own->load(locale, QStringLiteral("cairn"), QStringLiteral("_"), QStringLiteral(":/i18n")))
+        if (own->load(locale, QStringLiteral("cairn"), QStringLiteral("_"), QStringLiteral(":/i18n"))
+            || own->load(QStringLiteral(":/i18n/cairn_en")))
             QCoreApplication::installTranslator(own);
         auto *qt = new QTranslator(app.get()); // Qt's own dialogs: OK, Cancel, file pickers
         if (qt->load(locale, QStringLiteral("qtbase"), QStringLiteral("_"), QLibraryInfo::path(QLibraryInfo::TranslationsPath)))

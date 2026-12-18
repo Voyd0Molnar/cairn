@@ -39,10 +39,23 @@ QString installPathOf(const AppEntry &a)
 
 } // namespace
 
+QString VariantsPanel::helpText()
+{
+    return tr("A variant is a whole copy of the game's install folder, e.g. <i>Original</i> and "
+              "<i>Modded</i>. The live one sits where Steam expects it; the others wait in "
+              "<code>&lt;library&gt;/.cairn/variants</code>. Switching swaps two folders in one "
+              "step, so Steam always sees a plain folder. On Btrfs, XFS and ZFS the copies share "
+              "unchanged blocks. The Proton prefix is separate: use restore points for it.");
+}
+
 VariantsPanel::VariantsPanel(LocalDb *db, QWidget *parent) : QWidget(parent), m_db(db)
 {
     m_game = new QComboBox;
-    m_game->setSizeAdjustPolicy(QComboBox::AdjustToContents);
+    // A long game name must not widen the window.
+    m_game->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
+    m_game->setMinimumContentsLength(18);
+    m_game->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+    m_game->setMaximumWidth(420);
     m_add = new QPushButton(QIcon::fromTheme(QStringLiteral("list-add")), tr("Name current files…"));
     m_switch = new QPushButton(QIcon::fromTheme(QStringLiteral("system-switch-user"), QIcon::fromTheme(QStringLiteral("go-jump"))), tr("Switch to…"));
     m_rename = new QPushButton(QIcon::fromTheme(QStringLiteral("edit-rename")), tr("Rename…"));
@@ -50,13 +63,16 @@ VariantsPanel::VariantsPanel(LocalDb *db, QWidget *parent) : QWidget(parent), m_
     m_open = new QPushButton(QIcon::fromTheme(QStringLiteral("document-open-folder")), tr("Open folder"));
     auto *top = new QHBoxLayout;
     top->addWidget(new QLabel(tr("Game:")));
-    top->addWidget(m_game);
+    top->addWidget(m_game, 1);
     top->addStretch();
     top->addWidget(m_add);
     top->addWidget(m_switch);
-    top->addWidget(m_rename);
-    top->addWidget(m_delete);
-    top->addWidget(m_open);
+    // What acts on the selected variant sits under the table, so the page stays narrow.
+    auto *actions = new QHBoxLayout;
+    actions->addWidget(m_rename);
+    actions->addWidget(m_delete);
+    actions->addWidget(m_open);
+    actions->addStretch();
 
     m_info = new QLabel;
     m_info->setWordWrap(true);
@@ -71,18 +87,11 @@ VariantsPanel::VariantsPanel(LocalDb *db, QWidget *parent) : QWidget(parent), m_
     m_table->verticalHeader()->hide();
     m_table->horizontalHeader()->setStretchLastSection(true);
 
-    auto *hint = new QLabel(tr("A variant is a whole copy of the game's install folder, e.g. <i>Original</i> and "
-                               "<i>Modded</i>. The live one sits where Steam expects it; the others wait in "
-                               "<code>&lt;library&gt;/.cairn/variants</code>. Switching swaps two folders in one "
-                               "step, so Steam always sees a plain folder. On Btrfs, XFS and ZFS the copies share "
-                               "unchanged blocks. The Proton prefix is separate: use restore points for it."));
-    hint->setWordWrap(true);
-
     auto *lay = new QVBoxLayout(this);
     lay->addLayout(top);
     lay->addWidget(m_info);
     lay->addWidget(m_table, 1);
-    lay->addWidget(hint);
+    lay->addLayout(actions);
 
     connect(m_game, &QComboBox::currentIndexChanged, this, &VariantsPanel::load);
     connect(m_table, &QTableWidget::itemSelectionChanged, this, &VariantsPanel::fill);

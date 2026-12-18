@@ -52,12 +52,19 @@ public:
     };
     explicit RecentStrip(QWidget *parent = nullptr);
     void setGames(const QList<slc::SteamRoot> &roots, const QList<Entry> &games);
+    // One tile wide at least: the tiles that do not fit are hidden, not squeezed.
+    QSize minimumSizeHint() const override;
 
 signals:
     void picked(quint32 appid);
 
+protected:
+    void resizeEvent(QResizeEvent *e) override;
+
 private:
+    void fitTiles();
     QHBoxLayout *m_row = nullptr;
+    QList<QWidget *> m_tiles;
 };
 
 // A game's Steam Launch Options as switches (frame times, Proton log, GameMode,

@@ -26,6 +26,8 @@ class SwitchButton;
 class GameLogsPanel : public QWidget {
     Q_OBJECT
 public:
+    // What the page is for, shown behind the "?" in its header.
+    static QString helpText();
     explicit GameLogsPanel(QWidget *parent = nullptr);
     void setScan(const slc::ScanResult *scan, const QList<slc::LogFile> &logs);
     // Shows the logs of one game only (0: all of them).

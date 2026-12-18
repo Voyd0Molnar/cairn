@@ -21,10 +21,10 @@ playing"), then every game as a cover. A chosen game shows two pages on the
 side: **Play** (its artwork, a Play button, size, how it runs, its saves and its
 last recorded run) and **Manage** (where its files are, sizes, Proton, restore
 points and the rest). Steam games and non-Steam shortcuts start through Steam
-(`steam://rungameid`); games added by hand start from the Saves tab, natively
+(`steam://rungameid`); games added by hand start from the Saves page, natively
 or through umu-run or Wine.
 
-The **Game logs** tab gathers what explains a game that does not start or
+The **Game logs** page gathers what explains a game that does not start or
 crashes: Proton's logs (turned on per game with `PROTON_LOG=1 %command%`, or for
 every game with one switch), DXVK's and VKD3D's logs next to the game, Steam's
 own logs (which Proton it picked, downloads, shader pre-caching) and the
@@ -85,7 +85,7 @@ Modded) and switch between them by swapping two folders in one rename, so
 Steam always sees a plain folder. A prefix browser shows a prefix with Windows
 paths and quick links to saves and settings.
 
-The Library tab shows the games as a grid of covers, taken from Steam's own
+The Library page shows the games as a grid of covers, taken from Steam's own
 cache; missing covers can be downloaded from Steam's image server on request.
 Games are marked Linux native or Windows (Proton), with a filter for each.
 Themes: Native follows the desktop; the others are the same palettes as
@@ -161,6 +161,10 @@ unless set in Settings. After changing strings in the code:
     translations/cairn_de.ts translations/cairn_ru.ts translations/cairn_da.ts
 python3 translations/fill.py --list   # renumbers strings.txt; new strings show up per language
 python3 translations/fill.py          # writes pl.py and de/ru/da.txt into the .ts files
+# English plural forms ("1 game", "2 games"):
+/usr/lib/qt6/bin/lupdate -no-obsolete -locations none -pluralonly -source-language en \
+    -target-language en src -ts translations/cairn_en.ts
+python3 translations/en_plurals.py
 ```
 
 ## Use

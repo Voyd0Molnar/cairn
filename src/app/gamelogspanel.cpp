@@ -18,6 +18,7 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QGuiApplication>
+#include <QDate>
 #include <QHBoxLayout>
 #include <QHeaderView>
 #include <QLabel>
@@ -84,13 +85,15 @@ QString esc(const QString &s) { return s.toHtmlEscaped(); }
 
 } // namespace
 
+QString GameLogsPanel::helpText()
+{
+    return tr("Proton writes a log only when asked: put <code>PROTON_LOG=1 %command%</code> in a game's "
+              "Launch Options in Steam, or switch it on for every game here.");
+}
+
 GameLogsPanel::GameLogsPanel(QWidget *parent) : QWidget(parent)
 {
-    // How to get Proton logs at all: they are off unless asked for.
-    auto *how = new QLabel(tr("Proton writes a log only when asked: put <code>PROTON_LOG=1 %command%</code> in a game's "
-                              "Launch Options in Steam, or switch it on for every game here."));
-    how->setWordWrap(true);
-    how->setTextFormat(Qt::RichText);
+    // How to get Proton logs at all (they are off unless asked for) is in the page's help.
     auto *copy = new QPushButton(QIcon::fromTheme(QStringLiteral("edit-copy")), tr("Copy launch option"));
     connect(copy, &QPushButton::clicked, this, [this] {
         QGuiApplication::clipboard()->setText(QStringLiteral("PROTON_LOG=1 %command%"));
@@ -103,9 +106,8 @@ GameLogsPanel::GameLogsPanel(QWidget *parent) : QWidget(parent)
                                "need.").arg(service::protonLogEnvFile(), protonLogFolder()));
     auto *everyLabel = new QLabel(tr("Every game"));
     auto *top = new QHBoxLayout;
-    top->addWidget(how, 1);
     top->addWidget(copy);
-    top->addSpacing(12);
+    top->addStretch();
     top->addWidget(everyLabel);
     top->addWidget(m_everyGame);
     connect(m_everyGame, &SwitchButton::toggled, this, [this](bool on) {
@@ -131,10 +133,11 @@ GameLogsPanel::GameLogsPanel(QWidget *parent) : QWidget(parent)
 
     // Left: the logs, by kind.
     m_onlyLabel = new QLabel;
+    m_onlyLabel->setWordWrap(true);
+    m_onlyLabel->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred); // a long game name wraps, never widens the page
     m_showAll = new QPushButton(tr("Show all logs"));
     auto *onlyBar = new QHBoxLayout;
     onlyBar->addWidget(m_onlyLabel, 1);
-    onlyBar->addWidget(m_showAll);
     auto *refresh = new QPushButton(QIcon::fromTheme(QStringLiteral("view-refresh")), tr("Look again"));
     onlyBar->addWidget(refresh);
     m_list = new QTreeWidget;
@@ -146,17 +149,20 @@ GameLogsPanel::GameLogsPanel(QWidget *parent) : QWidget(parent)
     m_list->header()->setSectionResizeMode(1, QHeaderView::ResizeToContents);
     m_list->header()->setSectionResizeMode(2, QHeaderView::ResizeToContents);
     auto *left = new QWidget;
+    left->setMinimumWidth(300); // room for the log names beside the date and size
     auto *ll = new QVBoxLayout(left);
     ll->setContentsMargins(0, 0, 0, 0);
     ll->addLayout(onlyBar);
+    // Under the count, not beside it: the list stays narrow in every language.
+    auto *allRow = new QHBoxLayout;
+    allRow->addWidget(m_showAll);
+    allRow->addStretch();
+    ll->addLayout(allRow);
     ll->addWidget(m_list, 1);
 
     // Right: what it says.
     m_title = new QLabel;
-    QFont tf = m_title->font();
-    tf.setBold(true);
-    tf.setPointSizeF(tf.pointSizeF() * 1.15);
-    m_title->setFont(tf);
+    Theme::heading(m_title, 2);
     m_title->setWordWrap(true); // a long file name must not widen the window
     m_title->setTextInteractionFlags(Qt::TextSelectableByMouse);
     m_summary = new QLabel;
@@ -171,15 +177,20 @@ GameLogsPanel::GameLogsPanel(QWidget *parent) : QWidget(parent)
     m_level->addItem(tr("All lines"), 0);
     m_level->addItem(tr("Warnings and errors"), 1);
     m_level->addItem(tr("Errors only"), 2);
+    m_level->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
+    m_level->setMinimumContentsLength(10);
     m_whole = new QPushButton(tr("Show the whole log"));
     m_folder = new QPushButton(QIcon::fromTheme(QStringLiteral("document-open-folder")), tr("Open folder"));
     m_trash = new QPushButton(QIcon::fromTheme(QStringLiteral("user-trash")), tr("Move to trash"));
+    // Two rows, so the pane stays narrow in every language: what to show, then the file itself.
+    auto *find = new QHBoxLayout;
+    find->addWidget(m_search, 1);
+    find->addWidget(m_level);
+    find->addWidget(m_whole);
     auto *tools = new QHBoxLayout;
-    tools->addWidget(m_search, 1);
-    tools->addWidget(m_level);
-    tools->addWidget(m_whole);
     tools->addWidget(m_folder);
     tools->addWidget(m_trash);
+    tools->addStretch();
     m_view = new QPlainTextEdit;
     m_view->setReadOnly(true);
     m_view->setLineWrapMode(QPlainTextEdit::NoWrap);
@@ -191,6 +202,7 @@ GameLogsPanel::GameLogsPanel(QWidget *parent) : QWidget(parent)
     rl->setContentsMargins(0, 0, 0, 0);
     rl->addWidget(m_title);
     rl->addWidget(m_summary);
+    rl->addLayout(find);
     rl->addLayout(tools);
     rl->addWidget(m_view, 1);
 
@@ -300,10 +312,16 @@ void GameLogsPanel::fillList()
             g->setExpanded(true);
         }
         const QString name = l.appid ? QStringLiteral("%1 — %2").arg(gameName(l.appid), l.title) : l.title;
-        auto *it = new QTreeWidgetItem(g, {name, l.modified.isValid() ? QLocale().toString(l.modified, QLocale::ShortFormat) : QString(),
-                                           l.size >= 0 ? formatBytes(l.size) : QString()});
+        // Today's logs by the time, older ones by the day: the name keeps the room. The whole stamp is in the tooltip.
+        QString changed;
+        if (l.modified.isValid())
+            changed = l.modified.date() == QDate::currentDate() ? QLocale().toString(l.modified.time(), QLocale::ShortFormat)
+                                                                : QLocale().toString(l.modified.date(), QLocale::ShortFormat);
+        auto *it = new QTreeWidgetItem(g, {name, changed, l.size >= 0 ? formatBytes(l.size) : QString()});
         it->setData(0, Qt::UserRole, i);
         it->setToolTip(0, l.path);
+        if (l.modified.isValid())
+            it->setToolTip(1, QLocale().toString(l.modified, QLocale::LongFormat));
         if (l.path == keep)
             select = it;
         ++shown;

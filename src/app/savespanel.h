@@ -33,6 +33,8 @@ class QTimer;
 class SavesPanel : public QWidget {
     Q_OBJECT
 public:
+    // What the page is for, shown behind the "?" in its header.
+    static QString helpText();
     explicit SavesPanel(slc::LocalDb *db, QWidget *parent = nullptr);
     ~SavesPanel() override;
 

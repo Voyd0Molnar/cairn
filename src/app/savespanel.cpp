@@ -6,6 +6,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 #include "savespanel.h"
+#include "theme.h"
 
 #include "manifest.h"
 #include "launchpanel.h"
@@ -106,6 +107,13 @@ QString kindText(const QString &k)
 
 } // namespace
 
+QString SavesPanel::helpText()
+{
+    return tr("Backups are copies CAIRN keeps itself, apart from Steam Cloud. Found folders are "
+              "a starting point: tick what holds the saves, and add folders for games that keep "
+              "them elsewhere.");
+}
+
 SavesPanel::SavesPanel(LocalDb *db, QWidget *parent) : QWidget(parent), m_db(db)
 {
     m_filter = new QLineEdit;
@@ -131,10 +139,9 @@ SavesPanel::SavesPanel(LocalDb *db, QWidget *parent) : QWidget(parent), m_db(db)
         m_gameTable->horizontalHeader()->setSectionResizeMode(c, QHeaderView::ResizeToContents);
 
     m_title = new QLabel;
-    QFont tf = m_title->font();
-    tf.setBold(true);
-    tf.setPointSizeF(tf.pointSizeF() * 1.2);
-    m_title->setFont(tf);
+    Theme::heading(m_title, 2);
+    m_title->setWordWrap(true); // a long game name wraps, never widens the window
+    m_title->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
     m_info = new QLabel;
     m_info->setWordWrap(true);
     m_info->setTextInteractionFlags(Qt::TextSelectableByMouse);
@@ -201,15 +208,9 @@ SavesPanel::SavesPanel(LocalDb *db, QWidget *parent) : QWidget(parent), m_db(db)
     split->setStretchFactor(1, 2);
     split->setSizes({560, 760});
 
-    auto *hint = new QLabel(tr("Backups are copies CAIRN keeps itself, apart from Steam Cloud. Found folders are "
-                               "a starting point: tick what holds the saves, and add folders for games that keep "
-                               "them elsewhere."));
-    hint->setWordWrap(true);
-
     auto *lay = new QVBoxLayout(this);
     lay->addLayout(top);
     lay->addWidget(split, 1);
-    lay->addWidget(hint);
 
     connect(m_filter, &QLineEdit::textChanged, this, &SavesPanel::fillGames);
     connect(m_gameTable, &QTableWidget::itemSelectionChanged, this, [this] {

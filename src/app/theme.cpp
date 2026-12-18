@@ -8,6 +8,8 @@
 #include "theme.h"
 
 #include <QApplication>
+#include <QVariant>
+#include <QWidget>
 #include <QFontDatabase>
 #include <QFile>
 #include <QJsonArray>
@@ -166,6 +168,10 @@ void applyFont(const FontChoice &c, bool save)
     if (c.pointSize > 0)
         f.setPointSize(c.pointSize);
     QApplication::setFont(f);
+    // Headings hold a size of their own: they follow the new one at their level.
+    for (QWidget *w : QApplication::allWidgets())
+        if (const QVariant l = w->property("cairnHeading"); l.isValid())
+            heading(w, l.toInt());
     if (save) {
         QSettings s;
         s.setValue(QStringLiteral("ui/fontFamily"), c.family);
@@ -191,5 +197,15 @@ QColor leftover()
 }
 
 QColor dimmed() { return QApplication::palette().color(QPalette::Disabled, QPalette::Text); }
+
+void heading(QWidget *w, int level)
+{
+    // Only weight and size are set: the family still follows the interface font.
+    QFont f;
+    f.setBold(true);
+    f.setPointSizeF(QApplication::font().pointSizeF() * (level <= 1 ? 1.35 : 1.12));
+    w->setFont(f);
+    w->setProperty("cairnHeading", level);
+}
 
 } // namespace Theme

@@ -52,6 +52,8 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QListView>
+#include <QListWidget>
+#include <QWhatsThis>
 #include <QMenu>
 #include <QProgressBar>
 #include <QPushButton>
@@ -266,6 +268,8 @@ void MainWindow::buildUi()
     m_undismiss = new QPushButton(QIcon::fromTheme(QStringLiteral("edit-undo")), QString());
     m_undismiss->setToolTip(tr("Puts every dismissed problem back on the list."));
     m_problemsNote = new QLabel;
+    m_problemsNote->setWordWrap(true);
+    m_problemsNote->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
     auto *dismissAction = new QAction(QIcon::fromTheme(QStringLiteral("edit-delete")), tr("Dismiss"), m_problems);
     dismissAction->setShortcut(QKeySequence::Delete);
     dismissAction->setShortcutContext(Qt::WidgetShortcut);
@@ -363,7 +367,14 @@ void MainWindow::buildUi()
     m_tabs->addTab(m_problemsPage, QIcon::fromTheme(QStringLiteral("dialog-warning")), tr("Problems"));
     m_tabs->addTab(m_restore->logWidget(), QIcon::fromTheme(QStringLiteral("view-history"), QIcon::fromTheme(QStringLiteral("document-open-recent"))), tr("History"));
     m_advancedTabs = {m_tree, m_table, m_restore, m_variants, m_problemsPage, m_restore->logWidget()};
+    // The tabs' own bar gives way to the page list on the left.
+    m_tabs->tabBar()->hide();
+    m_pageHelp = {{m_saves, SavesPanel::helpText()},
+                  {m_restore, RestorePanel::helpText()},
+                  {m_variants, VariantsPanel::helpText()},
+                  {m_gameLogs, GameLogsPanel::helpText()}};
     connect(m_tabs, &QTabWidget::currentChanged, this, [this](int i) {
+        syncNav();
         updateChrome();
         if (m_tabs->widget(i) == m_restore->logWidget() || m_tabs->widget(i) == m_restore || m_tabs->widget(i) == m_saves)
             m_restore->refresh(); // other panels write to the log too
@@ -480,9 +491,51 @@ void MainWindow::buildUi()
     m_sideStack->setCurrentIndex(1);
 
     // Details on the right, like a game library's side panel.
+    // The page: a title with its help, then the page itself.
+    auto *pageBox = new QWidget;
+    {
+        auto *pl = new QVBoxLayout(pageBox);
+        pl->setContentsMargins(0, 0, 0, 0);
+        pl->setSpacing(0);
+        auto *head = new QHBoxLayout;
+        head->setContentsMargins(14, 10, 10, 2);
+        m_pageTitle = new QLabel;
+        Theme::heading(m_pageTitle, 1);
+        m_help = new QToolButton;
+        m_help->setText(QStringLiteral("?"));
+        m_help->setFixedSize(26, 26);
+        m_help->setObjectName(QStringLiteral("pageHelp"));
+        m_help->setCursor(Qt::PointingHandCursor);
+        m_help->setToolTip(tr("What is this page for?"));
+        connect(m_help, &QToolButton::clicked, this, [this] {
+            const QString text = m_pageHelp.value(m_tabs->currentWidget());
+            if (!text.isEmpty())
+                QWhatsThis::showText(m_help->mapToGlobal(QPoint(0, m_help->height())),
+                                     QStringLiteral("<p>%1</p>").arg(text), m_help);
+        });
+        head->addWidget(m_pageTitle, 1);
+        head->addWidget(m_help);
+        pl->addLayout(head);
+        pl->addWidget(m_tabs, 1);
+    }
+    m_nav = new QListWidget;
+    m_nav->setObjectName(QStringLiteral("nav"));
+    m_nav->setFrameShape(QFrame::NoFrame);
+    m_nav->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    m_nav->setTextElideMode(Qt::ElideRight);
+    m_nav->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Expanding);
+    connect(m_nav, &QListWidget::currentRowChanged, this, [this](int row) {
+        if (m_navSync)
+            return;
+        // Switched after the list's own signal is done: switching may rebuild the list.
+        if (const QListWidgetItem *it = m_nav->item(row); it && it->data(Qt::UserRole).isValid())
+            QMetaObject::invokeMethod(this, [this, tab = it->data(Qt::UserRole).toInt()] { m_tabs->setCurrentIndex(tab); },
+                                      Qt::QueuedConnection);
+    });
+
     auto *split = new QSplitter(Qt::Horizontal);
     split->setObjectName(QStringLiteral("mainSplit"));
-    split->addWidget(m_tabs);
+    split->addWidget(pageBox);
     split->addWidget(detailBox);
     split->setStretchFactor(0, 3);
     split->setStretchFactor(1, 1);
@@ -493,7 +546,14 @@ void MainWindow::buildUi()
     updateChrome();
     fontChanged();
     m_details->setFrameShape(QFrame::NoFrame);
-    setCentralWidget(split);
+    auto *central = new QWidget;
+    auto *cl = new QHBoxLayout(central);
+    cl->setContentsMargins(0, 0, 0, 0);
+    cl->setSpacing(0);
+    cl->addWidget(m_nav);
+    cl->addWidget(split, 1);
+    setCentralWidget(central);
+    styleNav();
     split->restoreState(QSettings().value(QStringLiteral("window/split")).toByteArray());
     connect(split, &QSplitter::splitterMoved, this, [split] {
         QSettings().setValue(QStringLiteral("window/split"), split->saveState());
@@ -512,6 +572,9 @@ void MainWindow::buildUi()
     });
 
     m_summary = new QLabel;
+    // A long summary is cut at the window's edge, never widens the window; the whole text is in the tooltip.
+    m_summary->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
+    m_summary->setMinimumWidth(0);
     m_progress = new QProgressBar;
     m_progress->setMinimumWidth(200);
     m_progress->setMaximumWidth(260);
@@ -654,9 +717,7 @@ void MainWindow::scanFinished()
         m_tree->resizeColumnToContents(c);
     m_table->resizeColumnsToContents();
     fitSizeColumns();
-    m_details->setHtml(tr("<p>Select a disk, library, game or folder to see where it lives.</p>"
-                          "<p>Scanning only reads. Restore points are made and used only when you ask, "
-                          "and every change is listed in the Log tab.</p>"));
+    m_details->setHtml(tr("<p>Select a game or folder to see where it lives.</p>"));
     updateSummary();
     startMeasuring();
 }
@@ -821,6 +882,7 @@ void MainWindow::fillProblems()
         warnings += p->severity != Problem::Info;
     m_tabs->setTabText(m_tabs->indexOf(m_problemsPage), warnings ? tr("Problems (%1 · %2 need attention)").arg(shown.size()).arg(warnings)
                                    : tr("Problems (%1)").arg(shown.size()));
+    syncNav();
 }
 
 void MainWindow::dismissProblems()
@@ -899,6 +961,7 @@ void MainWindow::updateSummary()
             shortText += tr(" · %1 left behind").arg(formatBytes(leftovers));
         shortText += tr(" · scanned %1").arg(QLocale().toString(m_result->finished.time(), QLocale::ShortFormat));
         m_summary->setText(shortText);
+        m_summary->setToolTip(shortText);
         return;
     }
     QString s = tr("%n library(ies)", nullptr, int(m_result->libraries.size()));
@@ -916,6 +979,7 @@ void MainWindow::updateSummary()
     s += tr(" · leftovers %1").arg(formatBytes(leftovers));
     s += tr(" · scanned %1").arg(QLocale().toString(m_result->finished.time(), QLocale::ShortFormat));
     m_summary->setText(s);
+    m_summary->setToolTip(s);
 }
 
 void MainWindow::showDetails(const QModelIndex &proxyIndex)
@@ -1186,6 +1250,9 @@ void MainWindow::setAdvanced(bool on)
     for (QWidget *w : m_advancedTabs)
         m_tabs->setTabVisible(m_tabs->indexOf(w), on);
     m_telemetry->setSimple(!on);
+    syncNav();
+    if (m_result)
+        updateOverview();
     updateSummary();
     if (m_advancedAct->isChecked() != on) {
         const QSignalBlocker b(m_advancedAct);
@@ -1206,6 +1273,7 @@ void MainWindow::updateOverview()
 {
     OverviewPanel::Data d;
     d.scan = m_result.get();
+    d.allTools = m_advancedAct && m_advancedAct->isChecked();
     d.extras = &m_extras;
     d.gamesWithSaves = m_gamesWithSaves;
     d.saveStore = m_saves->store();
@@ -1922,9 +1990,123 @@ void MainWindow::fetchNextCover()
 
 void MainWindow::changeEvent(QEvent *e)
 {
-    if (e->type() == QEvent::FontChange)
+    if (e->type() == QEvent::FontChange) {
         fontChanged();
+        // The list's width follows the font: measured once the list has the new font too.
+        QTimer::singleShot(0, this, [this] {
+            // Widgets with a style sheet of their own keep the font they had: they get the new one here.
+            for (QWidget *w : {static_cast<QWidget *>(m_nav), m_sideNav, static_cast<QWidget *>(m_help)})
+                if (w)
+                    w->setFont(font());
+            for (QAbstractButton *b : m_sideNav->findChildren<QAbstractButton *>())
+                b->setFont(font());
+            m_navShape.clear();
+            syncNav();
+        });
+    }
+    if (e->type() == QEvent::PaletteChange)
+        styleNav();
     QMainWindow::changeEvent(e);
+}
+
+void MainWindow::syncNav()
+{
+    if (!m_nav || !m_tabs)
+        return;
+    // The everyday pages first, then the tools of the full view under a heading of their own.
+    struct Row {
+        QString text;
+        int tab = -1; // -1: the heading
+    };
+    QList<Row> rows;
+    QStringList shape;
+    for (const bool tools : {false, true}) {
+        bool headed = false;
+        for (int i = 0; i < m_tabs->count(); ++i) {
+            if (!m_tabs->isTabVisible(i) || m_advancedTabs.contains(m_tabs->widget(i)) != tools)
+                continue;
+            if (tools && !headed) {
+                rows.append({tr("Tools").toUpper(), -1});
+                headed = true;
+            }
+            rows.append({m_tabs->tabText(i).remove(QLatin1Char('&')), i});
+        }
+    }
+    for (const Row &r : rows)
+        shape << QString::number(r.tab) + QLatin1Char('|') + r.text;
+
+    m_navSync = true;
+    if (shape != m_navShape) {
+        // Rebuilt only when pages or their names change, never from inside the list's own signal
+        // for a click (which only switches the page, and so only moves the selection below).
+        m_navShape = shape;
+        m_nav->clear();
+        int widest = 0;
+        const QFontMetrics fm(m_nav->font());
+        for (const Row &r : rows) {
+            auto *it = new QListWidgetItem(r.text, m_nav);
+            if (r.tab < 0) {
+                it->setFlags(Qt::NoItemFlags);
+                QFont f = m_nav->font();
+                f.setPointSizeF(f.pointSizeF() * 0.85);
+                f.setBold(true);
+                it->setFont(f);
+                continue;
+            }
+            it->setData(Qt::UserRole, r.tab);
+            it->setToolTip(r.text);
+            // The count after Problems may grow; the list does not widen for it.
+            widest = qMax(widest, fm.horizontalAdvance(m_tabs->widget(r.tab) == m_problemsPage
+                                                           ? r.text.section(QLatin1Char('('), 0, 0) + QStringLiteral("(00)")
+                                                           : r.text));
+        }
+        m_nav->setFixedWidth(qMin(widest + 44, 260));
+    }
+    for (int row = 0; row < m_nav->count(); ++row)
+        if (m_nav->item(row)->data(Qt::UserRole).toInt() == m_tabs->currentIndex() && m_nav->item(row)->data(Qt::UserRole).isValid()) {
+            if (m_nav->currentRow() != row)
+                m_nav->setCurrentRow(row);
+            break;
+        }
+    m_navSync = false;
+    QWidget *cur = m_tabs->currentWidget();
+    // Only the page on show sets how narrow the window may get, not the widest page of all.
+    for (int i = 0; i < m_tabs->count(); ++i) {
+        QWidget *w = m_tabs->widget(i);
+        const QSizePolicy::Policy h = w == cur ? QSizePolicy::Preferred : QSizePolicy::Ignored;
+        if (w->sizePolicy().horizontalPolicy() != h)
+            w->setSizePolicy(h, w->sizePolicy().verticalPolicy());
+    }
+    if (m_pageTitle)
+        m_pageTitle->setText(m_tabs->tabText(m_tabs->currentIndex()).remove(QLatin1Char('&')).section(QLatin1Char('('), 0, 0).trimmed());
+    if (m_help)
+        m_help->setVisible(!m_pageHelp.value(cur).isEmpty());
+}
+
+void MainWindow::styleNav()
+{
+    if (!m_nav)
+        return;
+    // Colours from the theme, like the Play | Manage bar: an accent mark beside the current page.
+    const QPalette p = palette();
+    const QColor win = p.color(QPalette::Window), text = p.color(QPalette::WindowText), accent = p.color(QPalette::Highlight);
+    auto mixed = [](const QColor &a, const QColor &b, double t) {
+        return QColor::fromRgbF(a.redF() + (b.redF() - a.redF()) * t, a.greenF() + (b.greenF() - a.greenF()) * t,
+                                a.blueF() + (b.blueF() - a.blueF()) * t);
+    };
+    m_nav->setStyleSheet(QStringLiteral(
+        "QListWidget#nav { background: %1; border: none; border-right: 1px solid %2; padding: 8px 0; outline: 0; }"
+        "QListWidget#nav::item { padding: 7px 14px 7px 11px; border: none; border-left: 3px solid transparent; color: %3; }"
+        "QListWidget#nav::item:disabled { color: %4; padding: 16px 14px 4px 14px; border-left: none; }"
+        "QListWidget#nav::item:hover:enabled { color: %5; background: %6; }"
+        "QListWidget#nav::item:selected { color: %5; background: %6; border-left: 3px solid %7; }")
+                             .arg(mixed(win, text, 0.04).name(), mixed(win, text, 0.12).name(), mixed(win, text, 0.7).name(),
+                                  mixed(win, text, 0.45).name(), text.name(), mixed(win, text, 0.09).name(), accent.name()));
+    if (m_help)
+        m_help->setStyleSheet(QStringLiteral(
+            "QToolButton { border: 1px solid %1; border-radius: 13px; color: %2; font-weight: 600; background: transparent; }"
+            "QToolButton:hover { border-color: %3; color: %4; }")
+                                  .arg(mixed(win, text, 0.35).name(), mixed(win, text, 0.7).name(), accent.name(), text.name()));
 }
 
 void MainWindow::fontChanged()

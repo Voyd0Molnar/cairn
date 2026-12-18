@@ -535,6 +535,68 @@ zmienia oceny platformy.
   ponad taką osią jest pomijana. Długie serie CPU/GPU są uśredniane do 600 punktów (`thinned`).
   Etykiety osi czasu: tyle, ile się mieści (2–5), bez nakładania.
 
+### 0.17.5 — układ okna po ocenie interfejsu
+
+- **Przegląd:** ikona w nagłówku karty ma stałe 22 px (niektóre motywy ikon zwracały obraz
+  szerokości ~600 px: tytuły lądowały przy prawej krawędzi, siatka wychodziła poza okno z
+  poziomym paskiem przewijania). Karta bez ikony w motywie nie ma pustego miejsca. Tło karty:
+  `alternate-base`, a gdy motyw daje mu kolor okna — odcień jaśniejszy (ciemne) lub ciemniejszy
+  (jasne). Nagłówek „58 gier · 3 biblioteki” (zamiast „w %1 bibliotekach”, które nie odmieniało
+  liczby).
+- **Minimalna szerokość okna:** z ~1760 px do ≤ 940 px we wszystkich pięciu językach (mierzone
+  offscreen, oba widoki). Pasek „Kontynuuj grę” pokazuje tyle kafelków (≥ 200 px), ile się mieści;
+  podsumowanie na pasku stanu jest ucinane przy krawędzi (całość w podpowiedzi); zawijane etykiety
+  obok przycisków (logi, problemy, tytuł zapisów) nie poszerzają strony; Logi gier: „Pokaż cały
+  log” obok szukania, folder i kosz rzędem niżej, „Pokaż wszystkie logi” pod licznikiem;
+  Warianty: wybór gry nie rośnie z nazwą, Zmień nazwę / Usuń / Otwórz folder pod tabelą.
+- **Angielska liczba mnoga:** `translations/cairn_en.ts` z samymi formami liczby mnogiej
+  („1 game”, „58 games”, „8 library folders”), wypełniany przez `translations/en_plurals.py`
+  (zdania z czasownikiem mają ręczną formę pojedynczą). Ładowany dla angielskiego i każdego
+  języka bez własnego pliku.
+
+### 0.18.0 — nawigacja z boku, mniej tekstu, jedna skala nagłówków
+
+- **Pasek boczny zamiast rzędu zakładek:** lista stron po lewej (sam tekst — motyw ikon bywa
+  czarny na ciemnym tle), codzienne strony na górze, w pełnym widoku pod nagłówkiem
+  „NARZĘDZIA”: Mapa, Tabela, Punkty przywracania, Warianty, Problemy, Historia. Bieżąca strona
+  ma znacznik w kolorze akcentu, jak pasek Graj | Zarządzaj; kolory z palety motywu, odświeżane
+  przy jej zmianie. Szerokość listy według najdłuższej nazwy (liczba przy Problemach nie
+  poszerza). `QTabWidget` zostaje, jego pasek jest ukryty (`syncNav`).
+- **Nagłówek strony:** tytuł strony i okrągły „?”, gdy strona ma objaśnienie. Objaśnienia ze
+  stopek Zapisów, Punktów przywracania i Wariantów oraz zdanie o `PROTON_LOG=1` z Logów gier są
+  teraz za „?” (`helpText()`, `QWhatsThis`), nie zajmują miejsca na stronie. Panel szczegółów
+  bez zaznaczenia: jedno zdanie zamiast dwóch akapitów. Link „Pokaż wszystkie narzędzia” na
+  Przeglądzie znika, gdy narzędzia są już widoczne.
+- **Skala nagłówków:** `Theme::heading(w, 1|2)` — 1,35× tytuł strony, 1,12× tytuł sekcji/karty
+  (karty Przeglądu, „Kontynuuj grę”, sekcje Telemetrii, tytuły w Zapisach i Logach) zamiast
+  sześciu różnych ręcznych powiększeń.
+- **Szerokość:** minimum okna liczy się z bieżącej strony (ukryte strony mają poziomą politykę
+  `Ignored`), więc pasek boczny nie podniósł minimum: ≤ 972 px we wszystkich językach (DE
+  najszerszy, EN 790). Logi gier: lista logów ma co najmniej 300 px, kolumna „Zmieniony” pokazuje
+  godzinę (dziś) albo datę, pełny znacznik w podpowiedzi.
+- **Bez zmian:** nakładka FPS w grze (MangoHud) pozostaje poza zakresem — to decyzja o zakresie,
+  nie wygląd.
+
+### 0.18.1 — testy i poprawki po przeglądzie 0.17.5–0.18.0
+
+- **Lista stron:** przebudowywana tylko, gdy zmieniają się strony lub ich nazwy (`m_navShape`);
+  przełączenie strony tylko przesuwa zaznaczenie. Kliknięcie w liście przełącza stronę po
+  zakończeniu sygnału listy (kolejka), więc lista nigdy nie jest czyszczona we własnym sygnale.
+  Po zmianie czcionki szerokość listy liczona jest, gdy lista ma już nową czcionkę.
+- **Czcionka a arkusze stylów:** widżety z własnym arkuszem stylów (lista stron, pasek
+  Graj | Zarządzaj, „?”) nie przejmowały czcionki wybranej w Więcej → Czcionka… (zostawały przy
+  starym rozmiarze); dostają ją teraz jawnie po każdej zmianie.
+- **Przegląd:** stare karty usuwane przez `deleteLater` — przycisk, który wywołał przebudowę
+  („Pokaż wszystkie narzędzia”, „Zrób kopię wszystkich zmienionych”), nie jest niszczony w
+  trakcie własnego `clicked()`. Karty przebudowują się przy zmianie palety (odcień tła).
+- **Nagłówki:** `Theme::heading` ustawia tylko grubość i rozmiar (rodzina czcionki dalej
+  dziedziczona); `applyFont` przelicza wszystkie nagłówki do nowego rozmiaru.
+- **Testy:** `tst_i18n` — angielska liczba mnoga („1 game”, „3 libraries”, „1 item was left as it
+  is.”), formy w `cairn_en.ts` bez „(s)” i z tymi samymi `%n`/`%1`, PL/DE/RU/DA kompletne, z
+  właściwą liczbą form i zgodnymi znacznikami. Cała suita (16) przechodzi też pod ASan/UBSan;
+  offscreen stres-test nawigacji (każdy wiersz listy, przełączanie widoku 20×, zmiana czcionki i
+  palety, zmniejszanie okna na każdej stronie) bez błędów sanitizerów.
+
 ## Poza zakresem
 
 - **Menedżer modów** (load order, `plugins.txt`, LOOT, BSA/BA2, FOMOD, SKSE/F4SE/NVSE,

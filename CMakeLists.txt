@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(cairn VERSION 0.17.4 LANGUAGES CXX)
+project(cairn VERSION 0.18.1 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -70,7 +70,8 @@ target_compile_options(cairn PRIVATE -Wall -Wextra)
 #       translations/cairn_de.ts translations/cairn_ru.ts translations/cairn_da.ts
 #   python3 translations/fill.py --list    (only when strings were added: renumbers strings.txt)
 #   python3 translations/fill.py
-qt_add_lrelease(TS_FILES translations/cairn_pl.ts translations/cairn_de.ts translations/cairn_ru.ts translations/cairn_da.ts
+# English plural forms ("1 game", "2 games"): see translations/en_plurals.py.
+qt_add_lrelease(TS_FILES translations/cairn_en.ts translations/cairn_pl.ts translations/cairn_de.ts translations/cairn_ru.ts translations/cairn_da.ts
                 QM_FILES_OUTPUT_VARIABLE slc_qm_files)
 qt_add_resources(cairn "translations" PREFIX "/i18n" BASE ${CMAKE_CURRENT_BINARY_DIR} FILES ${slc_qm_files})
 install(TARGETS cairn RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
@@ -88,6 +89,13 @@ foreach(t vdf scanner mounts sizes restore proton telemetry variants saves clean
     target_link_libraries(tst_${t} PRIVATE slc_core Qt6::Test)
     add_test(NAME ${t} COMMAND tst_${t})
 endforeach()
+# The translations: read the .ts sources and the compiled .qm files.
+add_executable(tst_i18n tests/tst_i18n.cpp)
+target_link_libraries(tst_i18n PRIVATE Qt6::Core Qt6::Test)
+target_compile_definitions(tst_i18n PRIVATE CAIRN_TS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/translations"
+                                            CAIRN_QM_DIR="${CMAKE_CURRENT_BINARY_DIR}")
+add_dependencies(tst_i18n cairn_lrelease)
+add_test(NAME i18n COMMAND tst_i18n)
 
 # The Vulkan layer that records frame times for the Telemetry tab (games started
 # with CAIRN_FRAMES=1). Needs only the Vulkan headers; no Qt, no Vulkan library.

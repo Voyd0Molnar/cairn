@@ -49,6 +49,12 @@ QString methodText(const QString &m)
 
 } // namespace
 
+QString RestorePanel::helpText()
+{
+    return tr("A restore point is a copy of one Proton prefix (compatdata/&lt;AppID&gt;), never the game "
+              "files. Create one from the Map or Table: right-click a game or its prefix.");
+}
+
 RestorePanel::RestorePanel(LocalDb *db, QWidget *parent) : QWidget(parent), m_db(db)
 {
     m_appFilter = new QComboBox;
@@ -73,14 +79,9 @@ RestorePanel::RestorePanel(LocalDb *db, QWidget *parent) : QWidget(parent), m_db
     m_list->horizontalHeader()->setStretchLastSection(true);
     m_list->setWordWrap(false);
 
-    auto *hint = new QLabel(tr("A restore point is a copy of one Proton prefix (compatdata/&lt;AppID&gt;), never the game "
-                               "files. Create one from the Map or Table: right-click a game or its prefix."));
-    hint->setWordWrap(true);
-
     auto *lay = new QVBoxLayout(this);
     lay->addLayout(top);
     lay->addWidget(m_list);
-    lay->addWidget(hint);
 
     m_logTable = new QTableWidget(0, 7);
     m_logTable->setHorizontalHeaderLabels({tr("When"), tr("Action"), tr("Game"), tr("Result"), tr("Method"),

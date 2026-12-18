@@ -6,6 +6,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 #include "telemetrypanel.h"
+#include "theme.h"
 
 #include "charts.h"
 #include "covers.h"
@@ -71,10 +72,8 @@ TelemetryPanel::TelemetryPanel(QWidget *parent) : QWidget(parent)
         tiles->addWidget(t);
 
     auto heading = [](const QString &t) {
-        auto *l = new QLabel(QStringLiteral("<b>%1</b>").arg(t));
-        QFont f = l->font();
-        f.setPointSizeF(f.pointSizeF() * 1.15);
-        l->setFont(f);
+        auto *l = new QLabel(t);
+        Theme::heading(l, 2);
         return l;
     };
 

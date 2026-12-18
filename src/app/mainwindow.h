@@ -22,6 +22,8 @@
 
 #include <QFutureWatcher>
 #include <QMainWindow>
+#include <QToolButton>
+#include <QHash>
 
 #include <atomic>
 #include <memory>
@@ -108,6 +110,9 @@ private:
     void editCustomTheme();
     void openFontDialog();
     void fontChanged();
+    // The page list on the left (in place of a row of tabs) and the page's title and help.
+    void syncNav();
+    void styleNav();
     void downloadCovers();
     void fetchNextCover();
     void columnMenu(const QPoint &pos);
@@ -192,6 +197,12 @@ private:
     void dismissProblems();
     QTextBrowser *m_details = nullptr;
     QLabel *m_summary = nullptr;
+    class QListWidget *m_nav = nullptr;
+    QLabel *m_pageTitle = nullptr;
+    QToolButton *m_help = nullptr;
+    QHash<QWidget *, QString> m_pageHelp;
+    bool m_navSync = false;
+    QStringList m_navShape; // what the list shows now: rebuilt only when this changes
     QProgressBar *m_progress = nullptr;
     QString m_selectedPath;
 };

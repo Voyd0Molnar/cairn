@@ -680,10 +680,6 @@ Zastąpić je Twoimi?</translation>
             <translation>Czytam pliki Steama…</translation>
         </message>
         <message>
-            <source>&lt;p&gt;Select a disk, library, game or folder to see where it lives.&lt;/p&gt;&lt;p&gt;Scanning only reads. Restore points are made and used only when you ask, and every change is listed in the Log tab.&lt;/p&gt;</source>
-            <translation>&lt;p&gt;Zaznacz dysk, bibliotekę, grę albo folder, żeby zobaczyć, gdzie leży.&lt;/p&gt;&lt;p&gt;Skanowanie tylko czyta. Punkty przywracania powstają i są używane tylko na Twoje polecenie, a każda zmiana trafia do zakładki Dziennik.&lt;/p&gt;</translation>
-        </message>
-        <message>
             <source>Measuring %v/%m</source>
             <translation>Pomiar %v/%m</translation>
         </message>
@@ -998,6 +994,14 @@ Zastąpić je Twoimi?</translation>
         <message>
             <source>Manage</source>
             <translation>Zarządzaj</translation>
+        </message>
+        <message>
+            <source>What is this page for?</source>
+            <translation>Do czego służy ta strona?</translation>
+        </message>
+        <message>
+            <source>&lt;p&gt;Select a game or folder to see where it lives.&lt;/p&gt;</source>
+            <translation>&lt;p&gt;Wybierz grę albo folder, żeby zobaczyć, gdzie leży.&lt;/p&gt;</translation>
         </message>
         <message>
             <source>Bring back dismissed (%1)</source>
@@ -1380,6 +1384,10 @@ a potem wybierz „Custom” w menu Motyw (wybierz ponownie po zmianach, żeby w
             </translation>
         </message>
         <message>
+            <source>Tools</source>
+            <translation>Narzędzia</translation>
+        </message>
+        <message>
             <source>Font</source>
             <translation>Czcionka</translation>
         </message>
@@ -1678,11 +1686,19 @@ a potem wybierz „Custom” w menu Motyw (wybierz ponownie po zmianach, żeby w
             <translation>Pokaż wszystkie narzędzia (mapa, tabela, punkty przywracania, warianty, telemetria, dziennik)</translation>
         </message>
         <message numerus="yes">
-            <source>%n game(s) in %1 libraries.</source>
+            <source>%n game(s)</source>
             <translation>
-                <numerusform>%n gra w bibliotekach: %1.</numerusform>
-                <numerusform>%n gry w bibliotekach: %1.</numerusform>
-                <numerusform>%n gier w bibliotekach: %1.</numerusform>
+                <numerusform>%n gra</numerusform>
+                <numerusform>%n gry</numerusform>
+                <numerusform>%n gier</numerusform>
+            </translation>
+        </message>
+        <message numerus="yes">
+            <source>%n library(ies)</source>
+            <translation>
+                <numerusform>%n biblioteka</numerusform>
+                <numerusform>%n biblioteki</numerusform>
+                <numerusform>%n bibliotek</numerusform>
             </translation>
         </message>
         <message>

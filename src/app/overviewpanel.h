@@ -29,6 +29,7 @@ public:
         QStringList gamesWithSaves;            // save keys with save folders found
         QString saveStore;
         bool measuring = false;
+        bool allTools = false; // the full view is on: no "Show all tools" link
     };
     void setData(const Data &d);
 
@@ -41,6 +42,9 @@ signals:
     void showLibraryMap();
     void showAllTools();
     void status(const QString &message);
+
+protected:
+    void changeEvent(QEvent *e) override;
 
 private:
     QWidget *card(const QString &title, const QString &icon, QWidget *body);

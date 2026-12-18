@@ -1252,4 +1252,7 @@ PL = {
 "The spread of FPS, CPU and GPU over the run, and runs compared.": "Rozkład FPS, CPU i GPU w trakcie uruchomienia oraz porównanie uruchomień.",
 "<b>%1 FPS</b> on average · 1% low %2 · played %3": "<b>%1 FPS</b> średnio · 1% low %2 · grano %3",
 "On average while it ran:": "Średnio w trakcie gry:",
+"What is this page for?": "Do czego służy ta strona?",
+"<p>Select a game or folder to see where it lives.</p>": "<p>Wybierz grę albo folder, żeby zobaczyć, gdzie leży.</p>",
+"Tools": "Narzędzia",
 }

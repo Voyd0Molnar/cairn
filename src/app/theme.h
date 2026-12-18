@@ -12,6 +12,8 @@
 #include <QString>
 #include <QStringList>
 
+class QWidget;
+
 // Colour themes, the same way B.LAIR_QT and HOARD do them: "Native" keeps the
 // desktop's own style and palette; every other theme is a palette laid over it.
 // A theme.json with a "colors" object (B.LAIR_QT's format) shows up as "Custom".
@@ -44,5 +46,8 @@ QFont monoFont();           // the font for paths, at the interface size
 // Colours for marks in the views, readable on the current palette.
 QColor leftover();
 QColor dimmed();
+
+// One type scale for the whole window: 1 = a page's title, 2 = a section or card title.
+void heading(QWidget *w, int level);
 
 } // namespace Theme

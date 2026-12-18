@@ -709,10 +709,6 @@ Erstat dem med dine?</translation>
             <translation>Læser Steams filer…</translation>
         </message>
         <message>
-            <source>&lt;p&gt;Select a disk, library, game or folder to see where it lives.&lt;/p&gt;&lt;p&gt;Scanning only reads. Restore points are made and used only when you ask, and every change is listed in the Log tab.&lt;/p&gt;</source>
-            <translation>&lt;p&gt;Vælg en disk, et bibliotek, et spil eller en mappe for at se, hvor det ligger.&lt;/p&gt;&lt;p&gt;Scanning læser kun. Gendannelsespunkter oprettes og bruges kun, når du beder om det, og hver ændring står i fanen Log.&lt;/p&gt;</translation>
-        </message>
-        <message>
             <source>Measuring %v/%m</source>
             <translation>Måler %v/%m</translation>
         </message>
@@ -823,6 +819,14 @@ Erstat dem med dine?</translation>
         <message>
             <source>Manage</source>
             <translation>Administrer</translation>
+        </message>
+        <message>
+            <source>What is this page for?</source>
+            <translation>Hvad bruges denne side til?</translation>
+        </message>
+        <message>
+            <source>&lt;p&gt;Select a game or folder to see where it lives.&lt;/p&gt;</source>
+            <translation>&lt;p&gt;Vælg et spil eller en mappe for at se, hvor det ligger.&lt;/p&gt;</translation>
         </message>
         <message>
             <source>Bring back dismissed (%1)</source>
@@ -1358,6 +1362,10 @@ og vælg så "Eget" i menuen Tema (vælg det igen for at genindlæse efter ændr
             </translation>
         </message>
         <message>
+            <source>Tools</source>
+            <translation>Værktøjer</translation>
+        </message>
+        <message>
             <source>Font</source>
             <translation>Skrifttype</translation>
         </message>
@@ -1649,10 +1657,17 @@ og vælg så "Eget" i menuen Tema (vælg det igen for at genindlæse efter ændr
             <translation>Vis alle værktøjer (kort, tabel, gendannelsespunkter, varianter, telemetri, log)</translation>
         </message>
         <message numerus="yes">
-            <source>%n game(s) in %1 libraries.</source>
+            <source>%n game(s)</source>
             <translation>
-                <numerusform>%n spil i %1 biblioteker.</numerusform>
-                <numerusform>%n spil i %1 biblioteker.</numerusform>
+                <numerusform>%n spil</numerusform>
+                <numerusform>%n spil</numerusform>
+            </translation>
+        </message>
+        <message numerus="yes">
+            <source>%n library(ies)</source>
+            <translation>
+                <numerusform>%n bibliotek</numerusform>
+                <numerusform>%n biblioteker</numerusform>
             </translation>
         </message>
         <message>

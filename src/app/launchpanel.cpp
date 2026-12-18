@@ -6,6 +6,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 #include "launchpanel.h"
+#include "theme.h"
 
 #include "covers.h"
 #include "gamelogs.h"
@@ -162,10 +163,8 @@ RecentStrip::RecentStrip(QWidget *parent) : QWidget(parent)
 {
     auto *v = new QVBoxLayout(this);
     v->setContentsMargins(0, 0, 0, 6);
-    auto *title = new QLabel(QStringLiteral("<b>%1</b>").arg(tr("Continue playing")));
-    QFont f = title->font();
-    f.setPointSizeF(f.pointSizeF() * 1.15);
-    title->setFont(f);
+    auto *title = new QLabel(tr("Continue playing"));
+    Theme::heading(title, 2);
     v->addWidget(title);
     m_row = new QHBoxLayout;
     m_row->setSpacing(10);
@@ -178,6 +177,7 @@ void RecentStrip::setGames(const QList<SteamRoot> &roots, const QList<Entry> &ga
         delete it->widget();
         delete it;
     }
+    m_tiles.clear();
     for (const Entry &g : games) {
         const GameArt art = findGameArt(roots, g.appid);
         QImage banner(!art.header.isEmpty() ? art.header : art.hero);
@@ -187,9 +187,35 @@ void RecentStrip::setGames(const QList<SteamRoot> &roots, const QList<Entry> &ga
         const quint32 id = g.appid;
         tile->clicked = [this, id] { emit picked(id); };
         m_row->addWidget(tile);
+        m_tiles << tile;
     }
     m_row->addStretch();
     setVisible(!games.isEmpty());
+    fitTiles();
+}
+
+namespace {
+constexpr int kTileMin = 200;
+}
+
+QSize RecentStrip::minimumSizeHint() const
+{
+    const QSize s = QWidget::minimumSizeHint();
+    return {kTileMin, s.height()};
+}
+
+void RecentStrip::resizeEvent(QResizeEvent *e)
+{
+    QWidget::resizeEvent(e);
+    fitTiles();
+}
+
+void RecentStrip::fitTiles()
+{
+    const int gap = m_row->spacing();
+    const int fit = qMax(1, (width() + gap) / (kTileMin + gap));
+    for (int i = 0; i < m_tiles.size(); ++i)
+        m_tiles[i]->setVisible(i < fit);
 }
 
 // --- play ------------------------------------------------------------------------------------

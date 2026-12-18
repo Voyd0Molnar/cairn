@@ -709,10 +709,6 @@ Durch deine ersetzen?</translation>
             <translation>Lese die Dateien von Steam…</translation>
         </message>
         <message>
-            <source>&lt;p&gt;Select a disk, library, game or folder to see where it lives.&lt;/p&gt;&lt;p&gt;Scanning only reads. Restore points are made and used only when you ask, and every change is listed in the Log tab.&lt;/p&gt;</source>
-            <translation>&lt;p&gt;Wähle eine Platte, Bibliothek, ein Spiel oder einen Ordner, um zu sehen, wo es liegt.&lt;/p&gt;&lt;p&gt;Das Einlesen liest nur. Wiederherstellungspunkte werden nur auf Wunsch angelegt und benutzt, und jede Änderung steht im Tab Protokoll.&lt;/p&gt;</translation>
-        </message>
-        <message>
             <source>Measuring %v/%m</source>
             <translation>Messe %v/%m</translation>
         </message>
@@ -823,6 +819,14 @@ Durch deine ersetzen?</translation>
         <message>
             <source>Manage</source>
             <translation>Verwalten</translation>
+        </message>
+        <message>
+            <source>What is this page for?</source>
+            <translation>Wozu dient diese Seite?</translation>
+        </message>
+        <message>
+            <source>&lt;p&gt;Select a game or folder to see where it lives.&lt;/p&gt;</source>
+            <translation>&lt;p&gt;Wähle ein Spiel oder einen Ordner, um zu sehen, wo es liegt.&lt;/p&gt;</translation>
         </message>
         <message>
             <source>Bring back dismissed (%1)</source>
@@ -1358,6 +1362,10 @@ und wähle dann „Eigenes“ im Menü Design (nach Änderungen erneut wählen, 
             </translation>
         </message>
         <message>
+            <source>Tools</source>
+            <translation>Werkzeuge</translation>
+        </message>
+        <message>
             <source>Font</source>
             <translation>Schrift</translation>
         </message>
@@ -1649,10 +1657,17 @@ und wähle dann „Eigenes“ im Menü Design (nach Änderungen erneut wählen, 
             <translation>Alle Werkzeuge zeigen (Karte, Tabelle, Wiederherstellungspunkte, Varianten, Telemetrie, Protokoll)</translation>
         </message>
         <message numerus="yes">
-            <source>%n game(s) in %1 libraries.</source>
+            <source>%n game(s)</source>
             <translation>
-                <numerusform>%n Spiel in %1 Bibliotheken.</numerusform>
-                <numerusform>%n Spiele in %1 Bibliotheken.</numerusform>
+                <numerusform>%n Spiel</numerusform>
+                <numerusform>%n Spiele</numerusform>
+            </translation>
+        </message>
+        <message numerus="yes">
+            <source>%n library(ies)</source>
+            <translation>
+                <numerusform>%n Bibliothek</numerusform>
+                <numerusform>%n Bibliotheken</numerusform>
             </translation>
         </message>
         <message>

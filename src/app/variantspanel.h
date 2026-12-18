@@ -23,6 +23,8 @@ class QTableWidget;
 class VariantsPanel : public QWidget {
     Q_OBJECT
 public:
+    // What the page is for, shown behind the "?" in its header.
+    static QString helpText();
     VariantsPanel(slc::LocalDb *db, QWidget *parent = nullptr);
 
     void setScan(const slc::ScanResult *r);
