@@ -53,12 +53,24 @@ Steam wipes a game's Proton prefix (`compatdata/<appid>/`) on uninstall, taking 
 
 ## Install
 
-Arch / CachyOS, from a checkout:
+Packages are on the [releases page](https://github.com/Voyd0Molnar/cairn/releases), one per
+distribution release (each is built against that release's Qt). Each file has a `.sig`, a
+detached GPG signature.
 
-```
-./packaging/arch/build.sh
-sudo pacman -U packaging/arch/cairn-*.pkg.tar.zst
-```
+| Distribution | File | Install |
+|---|---|---|
+| Arch, CachyOS | `cairn-<version>-1-x86_64.pkg.tar.zst` | `sudo pacman -U cairn-*.pkg.tar.zst` |
+| Fedora 43, Nobara 43 | `cairn-<version>-1.fc43.x86_64.rpm` | `sudo dnf install ./cairn-*.fc43.x86_64.rpm` |
+| Fedora 44, Nobara 44 | `cairn-<version>-1.fc44.x86_64.rpm` | `sudo dnf install ./cairn-*.fc44.x86_64.rpm` |
+| Bazzite (Fedora 43/44 based) | the `.rpm` of its Fedora release | `rpm-ostree install ./cairn-*.rpm`, then reboot |
+| Ubuntu 24.04, Linux Mint 22 | `cairn_<version>-ubuntu24.04_amd64.deb` | `sudo apt install ./cairn_*-ubuntu24.04_amd64.deb` |
+| Ubuntu 26.04, Linux Mint 23 | `cairn_<version>-ubuntu26.04_amd64.deb` | `sudo apt install ./cairn_*-ubuntu26.04_amd64.deb` |
+
+`cat /etc/os-release` shows which Fedora or Ubuntu release yours is based on.
+
+From a checkout: `./packaging/arch/build.sh` makes the Arch package;
+`packaging/linux/build-in-container.sh fedora 44` or `… ubuntu 24.04` makes the others in a
+podman container, runs the tests there and installs the result into a fresh container.
 
 The two background services can be switched on from the Overview, or by hand:
 
@@ -69,7 +81,7 @@ rc-update --user add cairn-watch default; rc-update --user add cairn-monitor def
 
 ## Build
 
-Needs Qt 6.10+ (Core, Sql with the SQLite driver, Widgets, Concurrent, Network,
+Needs Qt 6.4+ (Core, Sql with the SQLite driver, Widgets, Concurrent, Network,
 Test), the Vulkan headers (for the frame time layer; `-DCAIRN_FRAME_LAYER=OFF`
 leaves it out), CMake and a C++20 compiler.
 

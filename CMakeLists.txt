@@ -6,7 +6,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 
-find_package(Qt6 6.10 REQUIRED COMPONENTS Core Sql Network Widgets Concurrent Test LinguistTools)
+find_package(Qt6 6.4 REQUIRED COMPONENTS Core Sql Network Widgets Concurrent Test LinguistTools)
 
 include(GNUInstallDirs)
 enable_testing()
@@ -71,8 +71,13 @@ target_compile_options(cairn PRIVATE -Wall -Wextra)
 #   python3 translations/fill.py --list    (only when strings were added: renumbers strings.txt)
 #   python3 translations/fill.py
 # English plural forms ("1 game", "2 games"): see translations/en_plurals.py.
-qt_add_lrelease(TS_FILES translations/cairn_en.ts translations/cairn_pl.ts translations/cairn_de.ts translations/cairn_ru.ts translations/cairn_da.ts
-                QM_FILES_OUTPUT_VARIABLE slc_qm_files)
+set(slc_ts_files translations/cairn_en.ts translations/cairn_pl.ts translations/cairn_de.ts translations/cairn_ru.ts translations/cairn_da.ts)
+if(Qt6_VERSION VERSION_LESS 6.7)
+    # Qt 6.4 (Ubuntu 24.04, Mint 22) knows only the form with a target; it makes cairn_lrelease too.
+    qt_add_lrelease(cairn TS_FILES ${slc_ts_files} QM_FILES_OUTPUT_VARIABLE slc_qm_files)
+else()
+    qt_add_lrelease(TS_FILES ${slc_ts_files} QM_FILES_OUTPUT_VARIABLE slc_qm_files)
+endif()
 qt_add_resources(cairn "translations" PREFIX "/i18n" BASE ${CMAKE_CURRENT_BINARY_DIR} FILES ${slc_qm_files})
 install(TARGETS cairn RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(FILES packaging/io.github.re_v0.Cairn.desktop
@@ -136,7 +141,10 @@ if(CAIRN_FRAME_LAYER)
             target_link_options(cairn_frames32 PRIVATE -m32 -Wl,--no-undefined -Wl,-z,defs -Wl,-Bsymbolic)
             set(LAYER_PATH "${CMAKE_CURRENT_BINARY_DIR}/lib32/libcairn_frames.so")
             configure_file(packaging/vulkan/cairn_frames.json.in ${CMAKE_CURRENT_BINARY_DIR}/layer/build32/cairn_frames.json @ONLY)
-            install(TARGETS cairn_frames32 LIBRARY DESTINATION ${CMAKE_INSTALL_PREFIX}/lib32)
+            # Where the system looks for 32-bit libraries: lib32 on Arch, lib on Fedora,
+            # lib/i386-linux-gnu on Debian and Ubuntu.
+            set(CAIRN_LIB32_DIR "lib32" CACHE STRING "32-bit library directory, relative to the prefix")
+            install(TARGETS cairn_frames32 LIBRARY DESTINATION ${CMAKE_INSTALL_PREFIX}/${CAIRN_LIB32_DIR})
         else()
             message(STATUS "No 32-bit compiler support (lib32-glibc, lib32-gcc-libs): the frame layer is 64-bit only")
         endif()
@@ -144,3 +152,47 @@ if(CAIRN_FRAME_LAYER)
     install(FILES ${CMAKE_CURRENT_BINARY_DIR}/layer/install/cairn_frames.json
             DESTINATION ${CMAKE_INSTALL_DATADIR}/vulkan/implicit_layer.d)
 endif()
+
+# Fedora and Debian/Ubuntu packages: `cpack -G RPM` or `cpack -G DEB` in the build dir, after
+# building with -DCMAKE_INSTALL_PREFIX=/usr (see packaging/release.sh). The Arch package has its
+# own PKGBUILD.
+set(CPACK_PACKAGE_NAME "cairn")
+set(CPACK_PACKAGE_VERSION "${PROJECT_VERSION}")
+set(CPACK_PACKAGE_VENDOR "re-v0")
+set(CPACK_PACKAGE_CONTACT "re-v0 <bird_of_hermes77@disroot.org>")
+set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "Map of what Steam keeps where on Linux, with save backups, Proton restore points and frame time telemetry")
+set(CPACK_PACKAGE_HOMEPAGE_URL "https://github.com/Voyd0Molnar/cairn")
+set(CPACK_RESOURCE_FILE_LICENSE "${CMAKE_CURRENT_SOURCE_DIR}/LICENSE")
+set(CPACK_DEBIAN_FILE_NAME DEB-DEFAULT)
+set(CPACK_DEBIAN_PACKAGE_SECTION "games")
+# Library dependencies of the 64-bit files come from dpkg-shlibdeps. The SQLite driver and the
+# SVG icon engine are Qt plugins it cannot see; the 32-bit layer runs only inside 32-bit games,
+# whose libraries Steam brings.
+set(CPACK_DEBIAN_PACKAGE_SHLIBDEPS ON)
+set(CPACK_DEBIAN_PACKAGE_DEPENDS "libqt6sql6-sqlite, qt6-svg-plugins | libqt6svg6")
+set(CPACK_DEBIAN_PACKAGE_RECOMMENDS "libnotify-bin, libvulkan1")
+set(CPACK_RPM_FILE_NAME RPM-DEFAULT)
+set(CPACK_RPM_PACKAGE_RELEASE 1)
+set(CPACK_RPM_PACKAGE_RELEASE_DIST ON)
+set(CPACK_RPM_PACKAGE_LICENSE "MPL-2.0")
+set(CPACK_RPM_PACKAGE_DESCRIPTION
+    "Maps game files, Proton prefixes, shader caches and Workshop content across every Steam library and disk; keeps save backups apart from Steam Cloud, restore points of Proton prefixes, frame time telemetry and game logs.")
+set(CPACK_RPM_PACKAGE_REQUIRES "qt6-qtbase, qt6-qtbase-gui, qt6-qtsvg")
+set(CPACK_RPM_PACKAGE_SUGGESTS "libnotify, vulkan-loader")
+# Qt is named by hand; automatic requires would also demand the 32-bit libraries of the
+# 32-bit layer, which only ever runs inside 32-bit games that bring them.
+set(CPACK_RPM_PACKAGE_AUTOREQ OFF)
+# Directories that other packages own: listing them here would make dnf report a conflict.
+set(CPACK_RPM_EXCLUDE_FROM_AUTO_FILELIST_ADDITION
+    /usr/share/applications
+    /usr/share/icons
+    /usr/share/icons/hicolor
+    /usr/share/icons/hicolor/scalable
+    /usr/share/icons/hicolor/scalable/apps
+    /usr/share/vulkan
+    /usr/share/vulkan/implicit_layer.d
+    /usr/lib/systemd
+    /usr/lib/systemd/user
+    /etc/user
+    /etc/user/init.d)
+include(CPack)

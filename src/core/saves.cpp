@@ -383,7 +383,8 @@ QStringList globPaths(const QString &pattern, bool caseless, int limit)
                 for (int n = 0; it.hasNext() && n < 5000; ++n)
                     add(it.next());
             } else if (hasWildcard(part)) {
-                const QRegularExpression re(QRegularExpression::wildcardToRegularExpression(part, QRegularExpression::NonPathWildcardConversion),
+                // One name at a time, never a '/' in it: the path-aware conversion (Qt 6.4) matches it the same way.
+                const QRegularExpression re(QRegularExpression::wildcardToRegularExpression(part),
                                             caseless ? QRegularExpression::CaseInsensitiveOption : QRegularExpression::NoPatternOption);
                 for (const QString &name : QDir(dir).entryList(all))
                     if (re.match(name).hasMatch())

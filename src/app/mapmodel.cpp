@@ -369,9 +369,14 @@ MapFilter::MapFilter(QObject *parent) : QSortFilterProxyModel(parent)
 
 void MapFilter::setFilter(const Filter &f)
 {
+#if QT_VERSION >= QT_VERSION_CHECK(6, 10, 0)
     beginFilterChange();
     m_f = f;
     endFilterChange();
+#else // Qt 6.4–6.9 (Ubuntu 24.04, Debian 13)
+    m_f = f;
+    invalidateFilter();
+#endif
 }
 
 bool MapFilter::active() const

@@ -12,6 +12,8 @@
 #include <QTemporaryDir>
 #include <QTest>
 
+#include <unistd.h>
+
 using namespace slc;
 
 namespace {
@@ -156,6 +158,9 @@ private slots:
         QVERIFY(QFileInfo::exists(c.manifest));
 
         // The manifest cannot go (its folder is read-only): no false success.
+        // Root writes into read-only folders, so this part needs an ordinary user (not a build container).
+        if (::geteuid() == 0)
+            return;
         write(sa + QStringLiteral("/common/Copy2/game.exe"), "MZ");
         write(sa + QStringLiteral("/appmanifest_81.acf"), "\"AppState\" { }");
         c.path = sa + QStringLiteral("/common/Copy2");

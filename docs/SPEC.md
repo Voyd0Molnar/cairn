@@ -614,6 +614,15 @@ zmienia oceny platformy.
   (730 − dni), więc gry z ostatnich tygodni miały paski tej samej długości. Teraz kolejność jest
   wg daty, a pasek to czas gry, podpisany („12/5/26 · grano 773 h”). Do tego każdy wiersz liczył
   pełną długość od szerokości własnego podpisu — skala jest teraz wspólna (najszerszy podpis).
+- Paczki dla Fedory 43/44 (też Nobara, Bazzite przez rpm-ostree) i Ubuntu 24.04/26.04 (Mint 22/23):
+  CPack w CMakeLists.txt, `packaging/linux/build-in-container.sh` buduje w kontenerze podman,
+  odpala testy i instaluje wynik w świeżym kontenerze (`cairn --report`). Warstwa 32-bitowa idzie
+  do katalogu 32-bitowych bibliotek danej dystrybucji (`CAIRN_LIB32_DIR`: lib32 / lib /
+  lib/i386-linux-gnu), bo manifest podaje bibliotekę po nazwie. Wymagane Qt obniżone z 6.10 do 6.4:
+  przeszkadzały tylko forma `qt_add_lrelease` bez celu (6.7+), `NonPathWildcardConversion` (6.6+;
+  dopasowujemy pojedyncze nazwy, więc domyślna konwersja działa tak samo) i
+  `beginFilterChange` (6.10; starsze dostają `invalidateFilter`). Test sprzątania pomija część
+  z folderem tylko do odczytu, gdy działa jako root (kontener budujący).
 - README: sekcje zamiast ściany tekstu, zrzuty (motyw Ember), sieć tylko na żądanie, wsparcie.
 
 ## Poza zakresem
