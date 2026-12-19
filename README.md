@@ -147,6 +147,8 @@ Themes are shared with [B.LAIR_QT](https://github.com/Voyd0Molnar/Booruqt/): its
 
 ## Support
 
+Cat name is Tail Touch.
+
 [buymeacoffee.com/voyd0molnar](https://buymeacoffee.com/voyd0molnar)
 
 ## License
