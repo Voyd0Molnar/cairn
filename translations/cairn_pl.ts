@@ -2492,6 +2492,18 @@ a potem wybierz „Custom” w menu Motyw (wybierz ponownie po zmianach, żeby w
             <translation>Punkt przywracania to kopia jednego prefixu Protona (compatdata/&amp;lt;AppID&amp;gt;), nigdy plików gry. Utworzysz go w Mapie albo Tabeli: prawy przycisk na grze lub jej prefixie.</translation>
         </message>
         <message>
+            <source>all</source>
+            <translation>wszystkie</translation>
+        </message>
+        <message>
+            <source>After each restore, older automatic restore points of that game beyond this number are deleted. Restore points you made yourself are kept.</source>
+            <translation>Po każdym przywróceniu starsze automatyczne punkty przywracania tej gry ponad tę liczbę są usuwane. Punkty utworzone przez ciebie zostają.</translation>
+        </message>
+        <message>
+            <source>Automatic restore points kept per game:</source>
+            <translation>Automatyczne punkty przywracania trzymane na grę:</translation>
+        </message>
+        <message>
             <source>When</source>
             <translation>Kiedy</translation>
         </message>
@@ -2739,6 +2751,14 @@ a potem wybierz „Custom” w menu Motyw (wybierz ponownie po zmianach, żeby w
             <source>The copy is moved into place; there is no prefix there now.</source>
             <translation>Kopia zostanie przeniesiona na miejsce; teraz nie ma tam prefixu.</translation>
         </message>
+        <message numerus="yes">
+            <source>%n older automatic restore point(s) of this game will be deleted (the limit is %1).</source>
+            <translation>
+                <numerusform>%n starszy automatyczny punkt przywracania tej gry zostanie usunięty (limit: %1).</numerusform>
+                <numerusform>%n starsze automatyczne punkty przywracania tej gry zostaną usunięte (limit: %1).</numerusform>
+                <numerusform>%n starszych automatycznych punktów przywracania tej gry zostanie usuniętych (limit: %1).</numerusform>
+            </translation>
+        </message>
         <message>
             <source>&lt;b&gt;Proton versions differ:&lt;/b&gt; the restore point was made with %1, the prefix now says %2. Proton upgrades an older prefix when the game starts; a prefix from a newer Proton may not start on an older one.</source>
             <translation>&lt;b&gt;Różne wersje Protona:&lt;/b&gt; punkt powstał przy %1, a prefix teraz ma %2. Proton aktualizuje starszy prefix przy starcie gry; prefix z nowszego Protona może nie ruszyć na starszym.</translation>
@@ -2763,6 +2783,14 @@ a potem wybierz „Custom” w menu Motyw (wybierz ponownie po zmianach, żeby w
             <source>Restoring the prefix of %1…</source>
             <translation>Przywracam prefix gry %1…</translation>
         </message>
+        <message numerus="yes">
+            <source>older than the %n kept automatic restore point(s)</source>
+            <translation>
+                <numerusform>starszy niż %n trzymany automatyczny punkt przywracania</numerusform>
+                <numerusform>starszy niż %n trzymane automatyczne punkty przywracania</numerusform>
+                <numerusform>starszy niż %n trzymanych automatycznych punktów przywracania</numerusform>
+            </translation>
+        </message>
         <message>
             <source>Restore failed</source>
             <translation>Przywracanie nie powiodło się</translation>
@@ -2774,6 +2802,18 @@ a potem wybierz „Custom” w menu Motyw (wybierz ponownie po zmianach, żeby w
         <message>
             <source>The previous state is kept as an automatic restore point.</source>
             <translation>Poprzedni stan został zachowany jako automatyczny punkt przywracania.</translation>
+        </message>
+        <message numerus="yes">
+            <source>%n older automatic restore point(s) deleted.</source>
+            <translation>
+                <numerusform>Usunięto %n starszy automatyczny punkt przywracania.</numerusform>
+                <numerusform>Usunięto %n starsze automatyczne punkty przywracania.</numerusform>
+                <numerusform>Usunięto %n starszych automatycznych punktów przywracania.</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>Could not delete:</source>
+            <translation>Nie udało się usunąć:</translation>
         </message>
         <message>
             <source>Prefix restored</source>
@@ -4444,6 +4484,10 @@ Nazwa:</translation>
         <message>
             <source>the restore point has no data folder: %1</source>
             <translation>punkt przywracania nie ma folderu danych: %1</translation>
+        </message>
+        <message>
+            <source>nothing was changed: %1</source>
+            <translation>nic nie zostało zmienione: %1</translation>
         </message>
         <message>
             <source>Before restoring %1</source>

@@ -9,6 +9,7 @@
 
 #include <QCoreApplication>
 #include <QDir>
+#include <QDirIterator>
 #include <QFile>
 #include <QHash>
 #include <QPair>
@@ -370,6 +371,26 @@ CopyResult copyTree(const QString &src, const QString &dst, const std::atomic_bo
     if (progress)
         progress(c.res.files, c.res.bytes);
     return c.res;
+}
+
+CloneProbe probeClone(const QString &src, const QString &dstDir)
+{
+    // Tiny files can live inside btrfs metadata and say nothing about the rest.
+    constexpr qint64 enough = 64 << 10;
+    QDirIterator it(src, QDir::Files | QDir::Hidden | QDir::System | QDir::NoSymLinks, QDirIterator::Subdirectories);
+    while (it.hasNext()) {
+        it.next();
+        if (it.fileInfo().size() < enough)
+            continue;
+        Fd s(open(QFile::encodeName(it.filePath()).constData(), O_RDONLY | O_NOFOLLOW | O_CLOEXEC));
+        if (s.fd < 0)
+            continue;
+        Fd d(open(QFile::encodeName(dstDir).constData(), O_TMPFILE | O_WRONLY | O_CLOEXEC, 0600));
+        if (d.fd < 0)
+            return CloneProbe::Unknown;
+        return ioctl(d.fd, FICLONE, s.fd) == 0 ? CloneProbe::Works : CloneProbe::Fails;
+    }
+    return CloneProbe::Unknown;
 }
 
 bool removeTree(const QString &path, const QString &mustBeInside, QString *error)

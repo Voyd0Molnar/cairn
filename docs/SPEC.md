@@ -625,6 +625,24 @@ zmienia oceny platformy.
   z folderem tylko do odczytu, gdy działa jako root (kontener budujący).
 - README: sekcje zamiast ściany tekstu, zrzuty (motyw Ember), sieć tylko na żądanie, wsparcie.
 
+### 0.19.0 — miejsce na punkty przywracania
+
+- Przed utworzeniem punktu przywracania i przed przywróceniem CAIRN liczy, ile zajmie kopia na
+  docelowym dysku: nic, gdy źródło i cel leżą na jednym systemie plików z reflinkami (btrfs, XFS,
+  bcachefs, ZFS), rozmiar plików w przeciwnym razie (ext4 — domyślny na Mincie i Ubuntu — to
+  pełna kopia). Przy braku miejsca (z zapasem 256 MiB) odmawia, zanim cokolwiek zapisze.
+  Przywrócenie sprawdza obie kopie naraz (bieżący prefix do punktu „przed przywróceniem” i punkt
+  obok prefixu); na jednym dysku sumują się.
+- Automatyczne punkty „przed przywróceniem” można ograniczyć: „Automatyczne punkty przywracania
+  trzymane na grę” na stronie punktów przywracania (domyślnie wszystkie, jak kopie zapisów).
+  Nadmiar — najstarsze — znika po kolejnym przywróceniu tej gry, z wpisem w historii operacji.
+  Punkty utworzone ręcznie nigdy nie są usuwane.
+  Zostają też punkt właśnie przywrócony i świeży punkt bezpieczeństwa, nawet gdy zegar się cofnął
+  i wyglądają na najstarsze. Potwierdzenie przywrócenia mówi z góry, ile punktów zniknie.
+- Nazwa systemu plików nie przesądza o reflinku (btrfs z `chattr +C`, XFS bez reflink, ZFS bez
+  klonowania bloków kopiują w całości), więc przed uznaniem kopii za darmową CAIRN klonuje na próbę
+  jeden plik do bezimiennego pliku tymczasowego.
+
 ## Poza zakresem
 
 - **Menedżer modów** (load order, `plugins.txt`, LOOT, BSA/BA2, FOMOD, SKSE/F4SE/NVSE,

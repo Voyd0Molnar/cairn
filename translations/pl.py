@@ -1257,4 +1257,11 @@ PL = {
 "Tools": "Narzędzia",
 "(game files %1)": "(pliki gry %1)",
 "%1 · %2 played": "%1 · grano %2",
+"After each restore, older automatic restore points of that game beyond this number are deleted. Restore points you made yourself are kept.": "Po każdym przywróceniu starsze automatyczne punkty przywracania tej gry ponad tę liczbę są usuwane. Punkty utworzone przez ciebie zostają.",
+"Automatic restore points kept per game:": "Automatyczne punkty przywracania trzymane na grę:",
+"older than the %n kept automatic restore point(s)": ["starszy niż %n trzymany automatyczny punkt przywracania", "starszy niż %n trzymane automatyczne punkty przywracania", "starszy niż %n trzymanych automatycznych punktów przywracania"],
+"%n older automatic restore point(s) deleted.": ["Usunięto %n starszy automatyczny punkt przywracania.", "Usunięto %n starsze automatyczne punkty przywracania.", "Usunięto %n starszych automatycznych punktów przywracania."],
+"Could not delete:": "Nie udało się usunąć:",
+"nothing was changed: %1": "nic nie zostało zmienione: %1",
+"%n older automatic restore point(s) of this game will be deleted (the limit is %1).": ["%n starszy automatyczny punkt przywracania tej gry zostanie usunięty (limit: %1).", "%n starsze automatyczne punkty przywracania tej gry zostaną usunięte (limit: %1).", "%n starszych automatycznych punktów przywracania tej gry zostanie usuniętych (limit: %1)."],
 }

@@ -25,9 +25,12 @@
 #include <QPointer>
 #include <QProgressDialog>
 #include <QPushButton>
+#include <QSettings>
+#include <QSpinBox>
 #include <QTableWidget>
 #include <QUrl>
 #include <QVBoxLayout>
+#include <QWheelEvent>
 #include <QtConcurrent>
 
 using namespace slc;
@@ -46,6 +49,18 @@ QString methodText(const QString &m)
         return QObject::tr("reflink + copy");
     return QObject::tr("full copy");
 }
+
+// Scrolling over it must not change how many restore points survive.
+class CalmSpinBox : public QSpinBox {
+protected:
+    void wheelEvent(QWheelEvent *e) override
+    {
+        if (hasFocus())
+            QSpinBox::wheelEvent(e);
+        else
+            e->ignore();
+    }
+};
 
 } // namespace
 
@@ -79,9 +94,28 @@ RestorePanel::RestorePanel(LocalDb *db, QWidget *parent) : QWidget(parent), m_db
     m_list->horizontalHeader()->setStretchLastSection(true);
     m_list->setWordWrap(false);
 
+    // Every restore first saves the prefix it replaces. On ext4 each of those is a full copy,
+    // so the number kept per game can be limited; points made by hand are never deleted.
+    m_keepAuto = new CalmSpinBox;
+    m_keepAuto->setFocusPolicy(Qt::StrongFocus); // not by wheel
+    m_keepAuto->setRange(0, 50);
+    m_keepAuto->setSpecialValueText(tr("all"));
+    m_keepAuto->setValue(QSettings().value(QStringLiteral("restore/keepAuto"), 0).toInt());
+    m_keepAuto->setToolTip(tr("After each restore, older automatic restore points of that game beyond this number "
+                              "are deleted. Restore points you made yourself are kept."));
+    connect(m_keepAuto, &QSpinBox::valueChanged, this,
+            [](int v) { QSettings().setValue(QStringLiteral("restore/keepAuto"), v); });
+    auto *keepLabel = new QLabel(tr("Automatic restore points kept per game:"));
+    keepLabel->setBuddy(m_keepAuto);
+    auto *bottom = new QHBoxLayout;
+    bottom->addWidget(keepLabel);
+    bottom->addWidget(m_keepAuto);
+    bottom->addStretch();
+
     auto *lay = new QVBoxLayout(this);
     lay->addLayout(top);
     lay->addWidget(m_list);
+    lay->addLayout(bottom);
 
     m_logTable = new QTableWidget(0, 7);
     m_logTable->setHorizontalHeaderLabels({tr("When"), tr("Action"), tr("Game"), tr("Result"), tr("Method"),
@@ -415,7 +449,12 @@ void RestorePanel::restoreSelected()
     text += QStringLiteral("<li>") + (exists ? tr("The two are swapped in one step, and the replaced folder is deleted "
                                                   "(its contents stay in the automatic restore point).")
                                              : tr("The copy is moved into place; there is no prefix there now."))
-        + QStringLiteral("</li></ol>");
+        + QStringLiteral("</li>");
+    const int going = int(restorePointsToPrune(stores(), p.appid, m_keepAuto->value(), {p.dir}, exists ? 1 : 0).size());
+    if (going)
+        text += QStringLiteral("<li>") + tr("%n older automatic restore point(s) of this game will be deleted (the limit is %1).", nullptr, going)
+                                             .arg(m_keepAuto->value()) + QStringLiteral("</li>");
+    text += QStringLiteral("</ol>");
     if (!p.protonVersion.isEmpty() && !currentVersion.isEmpty() && p.protonVersion != currentVersion)
         text += QStringLiteral("<p>") + tr("<b>Proton versions differ:</b> the restore point was made with %1, the prefix "
                                            "now says %2. Proton upgrades an older prefix when the game starts; a prefix "
@@ -468,6 +507,21 @@ void RestorePanel::restoreSelected()
     op.message = res.ok ? res.warning : res.error + (res.warning.isEmpty() ? QString() : QStringLiteral("; ") + res.warning);
     op.bytes = p.bytes;
     log(op);
+    PruneResult pruned;
+    if (res.ok) {
+        pruned = pruneRestorePoints(stores(), p.appid, m_keepAuto->value(), {p.dir, res.safetyPoint.dir});
+        for (const RestorePoint &gone : std::as_const(pruned.deleted)) {
+            Operation d;
+            d.action = QStringLiteral("delete-restore-point");
+            d.appid = gone.appid;
+            d.app = gone.appName;
+            d.source = gone.dir;
+            d.ok = true;
+            d.message = tr("older than the %n kept automatic restore point(s)", nullptr, m_keepAuto->value());
+            d.bytes = gone.bytes;
+            log(d);
+        }
+    }
     refresh();
     if (res.prefixChanged)
         emit prefixChanged();
@@ -479,8 +533,12 @@ void RestorePanel::restoreSelected()
     QString done = tr("The prefix of %1 is back to %2.").arg(p.appName, when(p.created));
     if (!res.safetyPoint.id.isEmpty())
         done += QStringLiteral("\n") + tr("The previous state is kept as an automatic restore point.");
+    if (!pruned.deleted.isEmpty())
+        done += QStringLiteral("\n") + tr("%n older automatic restore point(s) deleted.", nullptr, int(pruned.deleted.size()));
     if (!res.warning.isEmpty())
         done += QStringLiteral("\n\n") + res.warning;
+    if (!pruned.errors.isEmpty())
+        done += QStringLiteral("\n\n") + tr("Could not delete:") + QStringLiteral("\n") + pruned.errors.join(QLatin1Char('\n'));
     QMessageBox::information(this, tr("Prefix restored"), done);
 }
 

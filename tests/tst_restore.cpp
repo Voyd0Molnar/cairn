@@ -240,6 +240,84 @@ private slots:
         QCOMPARE(c.store, QStringLiteral("/mnt/data/SteamLibrary/.cairn/restore-points"));
     }
 
+    void copyCostAndSpace()
+    {
+        const MountTable m = MountTable::fromMountInfo(
+            "1 0 0:1 / / rw - ext4 /dev/root rw\n"
+            "2 1 0:2 /@home /home rw - btrfs /dev/nvme0n1p2 rw,subvol=/@home\n");
+        // One filesystem that clones: the copy shares blocks and costs nothing.
+        QCOMPARE(copyCost(QStringLiteral("/home/a/compatdata/1"), QStringLiteral("/home/b/store"), m, 1000), 0);
+        // ext4: a full copy.
+        QCOMPARE(copyCost(QStringLiteral("/usr/share/x"), QStringLiteral("/var/store"), m, 1000), 1000);
+        // Another filesystem: a full copy even from btrfs.
+        QCOMPARE(copyCost(QStringLiteral("/home/a/compatdata/1"), QStringLiteral("/var/store"), m, 1000), 1000);
+        // Without a known size the source is measured.
+        QTemporaryDir t;
+        write(t.path() + QStringLiteral("/src/a.bin"), QByteArray(5000, 'x'));
+        const MountTable none = MountTable::fromMountInfo("1 0 0:1 / / rw - ext4 /dev/root rw\n");
+        const qint64 measured = copyCost(t.path() + QStringLiteral("/src"), QStringLiteral("/var/store"), none);
+        QVERIFY2(measured >= 5000 && measured < 5000 + 65536, qPrintable(QString::number(measured))); // + the folders
+
+        QVERIFY(spaceShortage(t.path(), 0).isEmpty());
+        QVERIFY(spaceShortage(t.path(), 1).isEmpty());
+        const QString no = spaceShortage(t.path() + QStringLiteral("/not/yet"), qint64(1) << 62);
+        QVERIFY(no.contains(QStringLiteral("not enough space")));
+        QVERIFY(no.contains(t.path()));
+    }
+
+    void pruneKeepsManualAndNewest()
+    {
+        QTemporaryDir t;
+        const QString prefix = t.path() + QStringLiteral("/compatdata/9");
+        write(prefix + QStringLiteral("/pfx/a.txt"), "a");
+        const QString store = t.path() + QStringLiteral("/store");
+        QVERIFY(createRestorePoint(prefix, 9, {}, QStringLiteral("mine"), QStringLiteral("manual"), store).ok);
+        for (int i = 1; i <= 4; ++i)
+            QVERIFY(createRestorePoint(prefix, 9, {}, QStringLiteral("auto %1").arg(i), QStringLiteral("before-restore"), store).ok);
+        // Another game's automatic points stay.
+        write(t.path() + QStringLiteral("/compatdata/8/pfx/b.txt"), "b");
+        QVERIFY(createRestorePoint(t.path() + QStringLiteral("/compatdata/8"), 8, {}, {}, QStringLiteral("before-restore"), store).ok);
+
+        QVERIFY(pruneRestorePoints({store}, 9, 0).deleted.isEmpty()); // 0 = keep all
+        const PruneResult r = pruneRestorePoints({store}, 9, 2);
+        QVERIFY(r.errors.isEmpty());
+        QCOMPARE(r.deleted.size(), 2);
+        QStringList left;
+        for (const RestorePoint &p : listRestorePoints({store}))
+            left << QStringLiteral("%1:%2").arg(p.appid).arg(p.label);
+        left.sort();
+        QCOMPARE(left, (QStringList{QStringLiteral("8:"), QStringLiteral("9:auto 3"), QStringLiteral("9:auto 4"),
+                                    QStringLiteral("9:mine")}));
+        QVERIFY(pruneRestorePoints({store}, 9, 2).deleted.isEmpty());
+
+        // The point just restored stays, however old; the forecast agrees with what goes.
+        QStringList autos;
+        for (const RestorePoint &p : listRestorePoints({store}))
+            if (p.appid == 9 && p.kind == QLatin1String("before-restore"))
+                autos << p.dir; // newest first
+        QCOMPARE(restorePointsToPrune({store}, 9, 1, {autos.last()}, 1).size(), 1);
+        QCOMPARE(restorePointsToPrune({store}, 9, 1, {autos.last()}, 1).first().dir, autos.first());
+        QVERIFY(restorePointsToPrune({store}, 9, 0, {}, 1).isEmpty());
+        QVERIFY(pruneRestorePoints({store}, 9, 1, {autos.last()}).deleted.isEmpty());
+        QCOMPARE(pruneRestorePoints({store}, 9, 1).deleted.size(), 1);
+        QVERIFY(QFileInfo::exists(autos.first()));
+    }
+
+    void cloneProbeAgreesWithCopy()
+    {
+        QTemporaryDir t;
+        const QString src = t.path() + QStringLiteral("/src");
+        write(src + QStringLiteral("/tiny"), "x");
+        QCOMPARE(probeClone(src, t.path()), CloneProbe::Unknown);
+        write(src + QStringLiteral("/big"), QByteArray(200000, 'x'));
+        const CloneProbe probe = probeClone(src, t.path());
+        const CopyResult c = copyTree(src, t.path() + QStringLiteral("/dst"));
+        QVERIFY(c.ok);
+        if (probe != CloneProbe::Unknown)
+            QCOMPARE(probe == CloneProbe::Works, c.reflinked > 0);
+        QCOMPARE(QDir(t.path()).entryList(QDir::AllEntries | QDir::Hidden | QDir::NoDotAndDotDot).size(), 2);
+    }
+
     void opLog()
     {
         QTemporaryDir t;

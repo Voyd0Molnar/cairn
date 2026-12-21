@@ -2458,6 +2458,18 @@ og vælg så "Eget" i menuen Tema (vælg det igen for at genindlæse efter ændr
             <translation>Et gendannelsespunkt er en kopi af ét Proton-præfiks (compatdata/&amp;lt;AppID&amp;gt;), aldrig spilfilerne. Opret et fra Kort eller Tabel: højreklik på et spil eller dets præfiks.</translation>
         </message>
         <message>
+            <source>all</source>
+            <translation>alle</translation>
+        </message>
+        <message>
+            <source>After each restore, older automatic restore points of that game beyond this number are deleted. Restore points you made yourself are kept.</source>
+            <translation>Efter hver gendannelse slettes spillets ældre automatiske gendannelsespunkter ud over dette antal. Gendannelsespunkter, du selv har lavet, beholdes.</translation>
+        </message>
+        <message>
+            <source>Automatic restore points kept per game:</source>
+            <translation>Automatiske gendannelsespunkter pr. spil, der beholdes:</translation>
+        </message>
+        <message>
             <source>When</source>
             <translation>Hvornår</translation>
         </message>
@@ -2703,6 +2715,13 @@ og vælg så "Eget" i menuen Tema (vælg det igen for at genindlæse efter ændr
             <source>The copy is moved into place; there is no prefix there now.</source>
             <translation>Kopien flyttes på plads; der er intet præfiks der nu.</translation>
         </message>
+        <message numerus="yes">
+            <source>%n older automatic restore point(s) of this game will be deleted (the limit is %1).</source>
+            <translation>
+                <numerusform>%n ældre automatisk gendannelsespunkt for dette spil slettes (grænsen er %1).</numerusform>
+                <numerusform>%n ældre automatiske gendannelsespunkter for dette spil slettes (grænsen er %1).</numerusform>
+            </translation>
+        </message>
         <message>
             <source>&lt;b&gt;Proton versions differ:&lt;/b&gt; the restore point was made with %1, the prefix now says %2. Proton upgrades an older prefix when the game starts; a prefix from a newer Proton may not start on an older one.</source>
             <translation>&lt;b&gt;Proton-versionerne er forskellige:&lt;/b&gt; gendannelsespunktet blev lavet med %1, præfikset siger nu %2. Proton opgraderer et ældre præfiks, når spillet starter; et præfiks fra en nyere Proton starter måske ikke på en ældre.</translation>
@@ -2727,6 +2746,13 @@ og vælg så "Eget" i menuen Tema (vælg det igen for at genindlæse efter ændr
             <source>Restoring the prefix of %1…</source>
             <translation>Gendanner præfikset for %1…</translation>
         </message>
+        <message numerus="yes">
+            <source>older than the %n kept automatic restore point(s)</source>
+            <translation>
+                <numerusform>ældre end det %n automatiske gendannelsespunkt, der beholdes</numerusform>
+                <numerusform>ældre end de %n automatiske gendannelsespunkter, der beholdes</numerusform>
+            </translation>
+        </message>
         <message>
             <source>Restore failed</source>
             <translation>Gendannelse mislykkedes</translation>
@@ -2738,6 +2764,17 @@ og vælg så "Eget" i menuen Tema (vælg det igen for at genindlæse efter ændr
         <message>
             <source>The previous state is kept as an automatic restore point.</source>
             <translation>Den tidligere tilstand gemmes som et automatisk gendannelsespunkt.</translation>
+        </message>
+        <message numerus="yes">
+            <source>%n older automatic restore point(s) deleted.</source>
+            <translation>
+                <numerusform>%n ældre automatisk gendannelsespunkt slettet.</numerusform>
+                <numerusform>%n ældre automatiske gendannelsespunkter slettet.</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>Could not delete:</source>
+            <translation>Kunne ikke slette:</translation>
         </message>
         <message>
             <source>Prefix restored</source>
@@ -4441,6 +4478,10 @@ Navn:</translation>
         <message>
             <source>the restore point has no data folder: %1</source>
             <translation>gendannelsespunktet har ingen datamappe: %1</translation>
+        </message>
+        <message>
+            <source>nothing was changed: %1</source>
+            <translation>intet blev ændret: %1</translation>
         </message>
         <message>
             <source>Before restoring %1</source>

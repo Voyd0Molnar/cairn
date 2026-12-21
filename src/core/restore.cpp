@@ -7,6 +7,8 @@
 
 #include "restore.h"
 
+#include "sizes.h"
+
 #include <QCoreApplication>
 #include <QDir>
 #include <QFile>
@@ -15,6 +17,8 @@
 #include <QJsonObject>
 #include <QSaveFile>
 #include <QStandardPaths>
+
+#include <algorithm>
 
 namespace slc {
 
@@ -104,6 +108,60 @@ bool sameFilesystem(const MountTable &mounts, const QString &a, const QString &b
 
 } // namespace
 
+qint64 copyCost(const QString &src, const QString &dst, const MountTable &mounts, qint64 knownBytes)
+{
+    if (sameFilesystem(mounts, src, dst) && mounts.find(existingAncestor(src)).supportsReflink()
+        && probeClone(src, existingAncestor(dst)) != CloneProbe::Fails)
+        return 0;
+    return knownBytes >= 0 ? knownBytes : measureDirectory(src).apparent;
+}
+
+QString spaceShortage(const QString &dir, qint64 bytes)
+{
+    if (bytes <= 0)
+        return {};
+    constexpr qint64 margin = 256ll << 20;
+    const SpaceInfo s = spaceFor(existingAncestor(dir));
+    if (s.available < 0 || bytes + margin <= s.available)
+        return {};
+    return QCoreApplication::translate("slc", "not enough space in %1: %2 needed, %3 free")
+        .arg(existingAncestor(dir), formatBytes(bytes + margin), formatBytes(s.available));
+}
+
+QList<RestorePoint> restorePointsToPrune(const QStringList &stores, quint32 appid, int keepLast,
+                                         const QStringList &protect, int upcoming)
+{
+    QList<RestorePoint> old;
+    if (keepLast <= 0)
+        return old;
+    QStringList safe;
+    for (const QString &dir : protect)
+        safe << QFileInfo(dir).canonicalFilePath();
+    int kept = upcoming;
+    for (const RestorePoint &p : listRestorePoints(stores)) { // newest first
+        if (p.appid != appid || p.kind != QLatin1String("before-restore"))
+            continue;
+        if (kept < keepLast || safe.contains(QFileInfo(p.dir).canonicalFilePath()))
+            ++kept;
+        else
+            old << p;
+    }
+    return old;
+}
+
+PruneResult pruneRestorePoints(const QStringList &stores, quint32 appid, int keepLast, const QStringList &protect)
+{
+    PruneResult r;
+    for (const RestorePoint &p : restorePointsToPrune(stores, appid, keepLast, protect)) {
+        QString err;
+        if (deleteRestorePoint(p, &err))
+            r.deleted << p;
+        else
+            r.errors << QStringLiteral("%1: %2").arg(p.dir, err);
+    }
+    return r;
+}
+
 QString defaultUserStore()
 {
     return QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation)
@@ -173,6 +231,12 @@ CreateResult createRestorePoint(const QString &prefixPath, quint32 appid, const 
         return r;
     }
     const QString appDir = store + QLatin1Char('/') + QString::number(appid);
+    // Before anything is written: a copy that runs the disk full fails half-way and can take
+    // other programs with it. Reflinked copies cost (almost) nothing.
+    if (const QString no = spaceShortage(store, copyCost(prefixPath, store, MountTable::fromSystem())); !no.isEmpty()) {
+        r.error = no;
+        return r;
+    }
     if (!QDir().mkpath(appDir)) {
         r.error = QCoreApplication::translate("slc", "cannot create %1").arg(appDir);
         return r;
@@ -297,6 +361,22 @@ RestoreResult restorePoint(const RestorePoint &point, const QString &prefixPath,
         return r;
     }
     const bool hadPrefix = QFileInfo(prefix).isDir();
+    {
+        // Two copies: the current prefix into the safety store, then the point next to the
+        // prefix. Both checked before either starts; on one disk they add up.
+        const MountTable mounts = MountTable::fromSystem();
+        const qint64 staged = copyCost(point.dataDir(), staging, mounts, point.bytes > 0 ? point.bytes : -1);
+        const qint64 safety = hadPrefix ? copyCost(prefix, safetyStore, mounts) : 0;
+        QString no;
+        if (sameFilesystem(mounts, staging, safetyStore))
+            no = spaceShortage(compat, staged + safety);
+        else if (no = spaceShortage(compat, staged); no.isEmpty())
+            no = spaceShortage(safetyStore, safety);
+        if (!no.isEmpty()) {
+            r.error = QCoreApplication::translate("slc", "nothing was changed: %1").arg(no);
+            return r;
+        }
+    }
     if (hadPrefix) {
         const CreateResult safety = createRestorePoint(
             prefix, point.appid, appName, QCoreApplication::translate("slc", "Before restoring %1").arg(point.id),

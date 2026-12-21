@@ -41,6 +41,12 @@ using CopyProgress = std::function<void(qint64 files, qint64 bytes)>;
 CopyResult copyTree(const QString &src, const QString &dst, const std::atomic_bool *cancel = nullptr,
                     const CopyProgress &progress = {});
 
+// Tries a real clone: one file of `src` into an unnamed temporary file in the folder `dstDir`
+// (nothing stays behind). The filesystem's name does not settle it: btrfs folders with
+// `chattr +C`, XFS made without reflink and ZFS without block cloning all copy in full.
+enum class CloneProbe { Works, Fails, Unknown }; // Unknown: no file to try with, or no temporary file possible
+CloneProbe probeClone(const QString &src, const QString &dstDir);
+
 // Deletes `path` and everything below it. Refuses unless `path` lies strictly
 // inside `mustBeInside`. Never follows symlinks and never enters another
 // filesystem: a prefix holds links to / and to the game folder.

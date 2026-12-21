@@ -59,4 +59,5 @@ private:
     QPushButton *m_restoreBtn = nullptr;
     QPushButton *m_deleteBtn = nullptr;
     QPushButton *m_openBtn = nullptr;
+    class QSpinBox *m_keepAuto = nullptr;
 };

@@ -279,6 +279,27 @@
             <numerusform>%n special files (sockets, pipes) were skipped.</numerusform>
         </translation>
     </message>
+    <message numerus="yes">
+        <source>%n older automatic restore point(s) of this game will be deleted (the limit is %1).</source>
+        <translation>
+            <numerusform>%n older automatic restore point of this game will be deleted (the limit is %1).</numerusform>
+            <numerusform>%n older automatic restore points of this game will be deleted (the limit is %1).</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>older than the %n kept automatic restore point(s)</source>
+        <translation>
+            <numerusform>older than the %n kept automatic restore point</numerusform>
+            <numerusform>older than the %n kept automatic restore points</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n older automatic restore point(s) deleted.</source>
+        <translation>
+            <numerusform>%n older automatic restore point deleted.</numerusform>
+            <numerusform>%n older automatic restore points deleted.</numerusform>
+        </translation>
+    </message>
 </context>
 <context>
     <name>SavesPanel</name>

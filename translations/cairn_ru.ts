@@ -2492,6 +2492,18 @@ then pick "Custom" in the Theme menu (pick it again to reload after changes). A 
             <translation>Точка восстановления — это копия одного префикса Proton (compatdata/&amp;lt;AppID&amp;gt;), а не файлов игры. Создайте её на карте или в таблице: щёлкните правой кнопкой по игре или её префиксу.</translation>
         </message>
         <message>
+            <source>all</source>
+            <translation>все</translation>
+        </message>
+        <message>
+            <source>After each restore, older automatic restore points of that game beyond this number are deleted. Restore points you made yourself are kept.</source>
+            <translation>После каждого восстановления более старые автоматические точки восстановления этой игры сверх этого числа удаляются. Точки, созданные вами, сохраняются.</translation>
+        </message>
+        <message>
+            <source>Automatic restore points kept per game:</source>
+            <translation>Автоматических точек восстановления на игру:</translation>
+        </message>
+        <message>
             <source>When</source>
             <translation>Когда</translation>
         </message>
@@ -2739,6 +2751,14 @@ then pick "Custom" in the Theme menu (pick it again to reload after changes). A 
             <source>The copy is moved into place; there is no prefix there now.</source>
             <translation>Копия перемещается на место; префикса там сейчас нет.</translation>
         </message>
+        <message numerus="yes">
+            <source>%n older automatic restore point(s) of this game will be deleted (the limit is %1).</source>
+            <translation>
+                <numerusform>Будет удалена %n старая автоматическая точка восстановления этой игры (предел: %1).</numerusform>
+                <numerusform>Будут удалены %n старые автоматические точки восстановления этой игры (предел: %1).</numerusform>
+                <numerusform>Будет удалено %n старых автоматических точек восстановления этой игры (предел: %1).</numerusform>
+            </translation>
+        </message>
         <message>
             <source>&lt;b&gt;Proton versions differ:&lt;/b&gt; the restore point was made with %1, the prefix now says %2. Proton upgrades an older prefix when the game starts; a prefix from a newer Proton may not start on an older one.</source>
             <translation>&lt;b&gt;Версии Proton различаются:&lt;/b&gt; точка восстановления создана с %1, а префикс сейчас указывает %2. Proton обновляет старый префикс при запуске игры; префикс от более нового Proton может не запуститься на более старом.</translation>
@@ -2763,6 +2783,14 @@ then pick "Custom" in the Theme menu (pick it again to reload after changes). A 
             <source>Restoring the prefix of %1…</source>
             <translation>Восстановление префикса %1…</translation>
         </message>
+        <message numerus="yes">
+            <source>older than the %n kept automatic restore point(s)</source>
+            <translation>
+                <numerusform>старше %n сохраняемой автоматической точки восстановления</numerusform>
+                <numerusform>старше %n сохраняемых автоматических точек восстановления</numerusform>
+                <numerusform>старше %n сохраняемых автоматических точек восстановления</numerusform>
+            </translation>
+        </message>
         <message>
             <source>Restore failed</source>
             <translation>Восстановление не удалось</translation>
@@ -2774,6 +2802,18 @@ then pick "Custom" in the Theme menu (pick it again to reload after changes). A 
         <message>
             <source>The previous state is kept as an automatic restore point.</source>
             <translation>Прежнее состояние сохранено как автоматическая точка восстановления.</translation>
+        </message>
+        <message numerus="yes">
+            <source>%n older automatic restore point(s) deleted.</source>
+            <translation>
+                <numerusform>Удалена %n старая автоматическая точка восстановления.</numerusform>
+                <numerusform>Удалены %n старые автоматические точки восстановления.</numerusform>
+                <numerusform>Удалено %n старых автоматических точек восстановления.</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>Could not delete:</source>
+            <translation>Не удалось удалить:</translation>
         </message>
         <message>
             <source>Prefix restored</source>
@@ -4496,6 +4536,10 @@ Name:</source>
         <message>
             <source>the restore point has no data folder: %1</source>
             <translation>у точки восстановления нет папки данных: %1</translation>
+        </message>
+        <message>
+            <source>nothing was changed: %1</source>
+            <translation>ничего не изменено: %1</translation>
         </message>
         <message>
             <source>Before restoring %1</source>

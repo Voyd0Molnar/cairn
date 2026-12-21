@@ -2458,6 +2458,18 @@ und wähle dann „Eigenes“ im Menü Design (nach Änderungen erneut wählen, 
             <translation>Ein Wiederherstellungspunkt ist eine Kopie eines Proton-Präfixes (compatdata/&amp;lt;AppID&amp;gt;), nie der Spieldateien. Lege einen in Karte oder Tabelle an: Rechtsklick auf ein Spiel oder sein Präfix.</translation>
         </message>
         <message>
+            <source>all</source>
+            <translation>alle</translation>
+        </message>
+        <message>
+            <source>After each restore, older automatic restore points of that game beyond this number are deleted. Restore points you made yourself are kept.</source>
+            <translation>Nach jeder Wiederherstellung werden ältere automatische Wiederherstellungspunkte dieses Spiels über dieser Anzahl gelöscht. Selbst erstellte Wiederherstellungspunkte bleiben erhalten.</translation>
+        </message>
+        <message>
+            <source>Automatic restore points kept per game:</source>
+            <translation>Automatische Wiederherstellungspunkte pro Spiel behalten:</translation>
+        </message>
+        <message>
             <source>When</source>
             <translation>Wann</translation>
         </message>
@@ -2703,6 +2715,13 @@ und wähle dann „Eigenes“ im Menü Design (nach Änderungen erneut wählen, 
             <source>The copy is moved into place; there is no prefix there now.</source>
             <translation>Die Kopie wird an ihren Platz verschoben; dort ist gerade kein Präfix.</translation>
         </message>
+        <message numerus="yes">
+            <source>%n older automatic restore point(s) of this game will be deleted (the limit is %1).</source>
+            <translation>
+                <numerusform>%n älterer automatischer Wiederherstellungspunkt dieses Spiels wird gelöscht (das Limit ist %1).</numerusform>
+                <numerusform>%n ältere automatische Wiederherstellungspunkte dieses Spiels werden gelöscht (das Limit ist %1).</numerusform>
+            </translation>
+        </message>
         <message>
             <source>&lt;b&gt;Proton versions differ:&lt;/b&gt; the restore point was made with %1, the prefix now says %2. Proton upgrades an older prefix when the game starts; a prefix from a newer Proton may not start on an older one.</source>
             <translation>&lt;b&gt;Proton-Versionen unterscheiden sich:&lt;/b&gt; Der Wiederherstellungspunkt wurde mit %1 angelegt, das Präfix nennt jetzt %2. Proton aktualisiert ein älteres Präfix beim Spielstart; ein Präfix von einem neueren Proton startet mit einem älteren eventuell nicht.</translation>
@@ -2727,6 +2746,13 @@ und wähle dann „Eigenes“ im Menü Design (nach Änderungen erneut wählen, 
             <source>Restoring the prefix of %1…</source>
             <translation>Stelle das Präfix von %1 wieder her…</translation>
         </message>
+        <message numerus="yes">
+            <source>older than the %n kept automatic restore point(s)</source>
+            <translation>
+                <numerusform>älter als der %n behaltene automatische Wiederherstellungspunkt</numerusform>
+                <numerusform>älter als die %n behaltenen automatischen Wiederherstellungspunkte</numerusform>
+            </translation>
+        </message>
         <message>
             <source>Restore failed</source>
             <translation>Wiederherstellen fehlgeschlagen</translation>
@@ -2738,6 +2764,17 @@ und wähle dann „Eigenes“ im Menü Design (nach Änderungen erneut wählen, 
         <message>
             <source>The previous state is kept as an automatic restore point.</source>
             <translation>Der vorherige Stand bleibt als automatischer Wiederherstellungspunkt erhalten.</translation>
+        </message>
+        <message numerus="yes">
+            <source>%n older automatic restore point(s) deleted.</source>
+            <translation>
+                <numerusform>%n älterer automatischer Wiederherstellungspunkt gelöscht.</numerusform>
+                <numerusform>%n ältere automatische Wiederherstellungspunkte gelöscht.</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>Could not delete:</source>
+            <translation>Nicht gelöscht:</translation>
         </message>
         <message>
             <source>Prefix restored</source>
@@ -4441,6 +4478,10 @@ Name:</translation>
         <message>
             <source>the restore point has no data folder: %1</source>
             <translation>der Wiederherstellungspunkt hat keinen Datenordner: %1</translation>
+        </message>
+        <message>
+            <source>nothing was changed: %1</source>
+            <translation>nichts wurde geändert: %1</translation>
         </message>
         <message>
             <source>Before restoring %1</source>

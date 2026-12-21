@@ -69,6 +69,30 @@ CreateResult createRestorePoint(const QString &prefixPath, quint32 appid, const 
 
 bool deleteRestorePoint(const RestorePoint &p, QString *error = nullptr);
 
+// What a copy of `src` into `dst` (a path that may not exist yet) takes on dst's disk:
+// nothing when both lie on one filesystem that clones (btrfs, XFS, ...) and a trial clone
+// does not fail, the size of the files otherwise (ext4: a full copy). `knownBytes` saves measuring `src` again.
+qint64 copyCost(const QString &src, const QString &dst, const MountTable &mounts, qint64 knownBytes = -1);
+
+// An error text when the disk holding `dir` has less than `bytes` free plus a margin
+// (a full disk breaks more than the copy); empty when it fits or nothing is needed.
+QString spaceShortage(const QString &dir, qint64 bytes);
+
+struct PruneResult {
+    QList<RestorePoint> deleted;
+    QStringList errors;
+};
+
+// Deletes the oldest automatic ("before-restore") points of `appid` beyond `keepLast`
+// (0 = keep all). Points made by hand are never touched, nor those whose folder is in
+// `protect`: the point just restored and the safety point just made, which a clock set back
+// would otherwise make look old.
+PruneResult pruneRestorePoints(const QStringList &stores, quint32 appid, int keepLast, const QStringList &protect = {});
+
+// What pruneRestorePoints() would delete, once `upcoming` more automatic points exist.
+QList<RestorePoint> restorePointsToPrune(const QStringList &stores, quint32 appid, int keepLast,
+                                         const QStringList &protect = {}, int upcoming = 0);
+
 struct ProcessUse {
     int pid = 0;
     QString name;
