@@ -1,0 +1,24 @@
+## Packages
+
+| Distribution | File | Install |
+|---|---|---|
+| Arch, CachyOS | `cairn-@VERSION@-1-x86_64.pkg.tar.zst` | `sudo pacman -U cairn-@VERSION@-1-x86_64.pkg.tar.zst` |
+| Fedora 43, Nobara 43 | `cairn-@VERSION@-1.fc43.x86_64.rpm` | `sudo dnf install ./cairn-@VERSION@-1.fc43.x86_64.rpm` |
+| Fedora 44, Nobara 44 | `cairn-@VERSION@-1.fc44.x86_64.rpm` | `sudo dnf install ./cairn-@VERSION@-1.fc44.x86_64.rpm` |
+| Bazzite | the `.rpm` of its Fedora release | `rpm-ostree install ./cairn-@VERSION@-1.fc4X.x86_64.rpm`, then reboot |
+| Ubuntu 24.04, Linux Mint 22 | `cairn_@VERSION@-ubuntu24.04_amd64.deb` | `sudo apt install ./cairn_@VERSION@-ubuntu24.04_amd64.deb` |
+| Ubuntu 26.04, Linux Mint 23 | `cairn_@VERSION@-ubuntu26.04_amd64.deb` | `sudo apt install ./cairn_@VERSION@-ubuntu26.04_amd64.deb` |
+
+Each package is built and tested in a container of its release and installed into a fresh one before upload. `cat /etc/os-release` shows which Fedora or Ubuntu release yours is based on.
+
+The background services (save backups when a game closes, game monitor) can be switched on from the Overview.
+
+## Verifying
+
+Every file has a detached GPG signature (`.sig`), made with key `8E5BE1576DAA07CFFBE4FE66BCFC9EF7CA9E68B7` (`re-v0-packages.asc`):
+
+```
+gpg --import re-v0-packages.asc
+gpg --verify cairn-@VERSION@-1.fc44.x86_64.rpm.sig cairn-@VERSION@-1.fc44.x86_64.rpm
+```
+

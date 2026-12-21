@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: CC0-1.0 -->
+<component type="desktop-application">
+  <id>io.github.re_v0.Cairn</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MPL-2.0</project_license>
+  <name>CAIRN</name>
+  <summary>See what Steam keeps where, and back up your saves</summary>
+  <summary xml:lang="da">Se, hvad Steam gemmer hvor, og sikkerhedskopiér dine gemte spil</summary>
+  <summary xml:lang="de">Sehen, was Steam wo ablegt, und Spielstände sichern</summary>
+  <summary xml:lang="pl">Zobacz, co Steam trzyma gdzie, i rób kopie zapisów gier</summary>
+  <summary xml:lang="ru">Что и где хранит Steam, и резервные копии сохранений</summary>
+  <description>
+    <p>
+      CAIRN maps what Steam keeps on your disks: game files, Proton prefixes, shader caches,
+      Workshop content and unfinished downloads, across every library. Scanning only reads;
+      anything that writes asks first and is logged.
+    </p>
+    <ul>
+      <li>Save backups independent of Steam Cloud, also made when a game closes</li>
+      <li>Restore points for Proton prefixes</li>
+      <li>Frame times and FPS of each run, compared between Proton versions</li>
+      <li>Game and Proton logs in one place, with the likely causes first</li>
+      <li>Leftovers of uninstalled and moved games, found and cleaned up when you say so</li>
+      <li>Games moved between libraries together with their prefix and Workshop content</li>
+    </ul>
+    <p>It works offline. CAIRN is not affiliated with Valve.</p>
+  </description>
+  <url type="homepage">https://github.com/Voyd0Molnar/cairn</url>
+  <url type="bugtracker">https://github.com/Voyd0Molnar/cairn/issues</url>
+  <url type="vcs-browser">https://github.com/Voyd0Molnar/cairn</url>
+  <url type="donation">https://buymeacoffee.com/voyd0molnar</url>
+  <developer id="io.github.re_v0">
+    <name>re-v0</name>
+  </developer>
+  <launchable type="desktop-id">io.github.re_v0.Cairn.desktop</launchable>
+  <provides>
+    <binary>cairn</binary>
+  </provides>
+  <screenshots>
+    <screenshot type="default">
+      <caption>The library, with a game's Play page</caption>
+      <image>https://raw.githubusercontent.com/Voyd0Molnar/cairn/main/docs/screenshot-library.webp</image>
+    </screenshot>
+    <screenshot>
+      <caption>The overview</caption>
+      <image>https://raw.githubusercontent.com/Voyd0Molnar/cairn/main/docs/screenshot-overview.webp</image>
+    </screenshot>
+    <screenshot>
+      <caption>What you played and a recorded run</caption>
+      <image>https://raw.githubusercontent.com/Voyd0Molnar/cairn/main/docs/screenshot-telemetry.webp</image>
+    </screenshot>
+  </screenshots>
+  <content_rating type="oars-1.1"/>
+  <!-- Newest first. The notes of a GitHub release are made from here (packaging/release-notes.py). -->
+  <releases>
+    <release version="0.19.0" date="2026-12-21">
+      <description>
+        <p>Safer restore points, mainly on ext4, where each one is a full copy of the prefix.</p>
+        <ul>
+          <li>Free space is checked before a restore point is made or restored</li>
+          <li>A limit on automatic restore points kept per game (the default keeps all)</li>
+        </ul>
+      </description>
+    </release>
+    <release version="0.18.2" date="2026-12-19">
+      <description>
+        <p>First public release.</p>
+      </description>
+    </release>
+  </releases>
+</component>

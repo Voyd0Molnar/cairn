@@ -69,7 +69,7 @@ detached GPG signature.
 `cat /etc/os-release` shows which Fedora or Ubuntu release yours is based on.
 
 From a checkout: `./packaging/arch/build.sh` makes the Arch package;
-`packaging/linux/build-in-container.sh fedora 44` or `… ubuntu 24.04` makes the others in a
+`packaging/linux/build-in-container.sh fedora 44` (or `arch latest`, `ubuntu 24.04`) makes any of them in a
 podman container, runs the tests there and installs the result into a fresh container.
 
 The two background services can be switched on from the Overview, or by hand:

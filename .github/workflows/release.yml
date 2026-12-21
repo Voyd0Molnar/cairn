@@ -1,0 +1,78 @@
+# SPDX-License-Identifier: MPL-2.0
+# For a v* tag: builds every package (build.yml) and puts them into a DRAFT release.
+# Nobody sees it until the maintainer runs packaging/publish-release.sh, which signs the
+# packages with a key that never leaves their machine and then publishes.
+# By hand: Actions -> "Release packages" -> Run workflow, with an existing tag.
+
+name: Release packages
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing tag to build, for example v0.20.0'
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+
+jobs:
+  # A tag whose files still carry another version would make wrongly named packages, and
+  # replacing the files of a published release would leave its signatures wrong.
+  check:
+    name: Tag can be released
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ env.TAG }}
+      - name: Compare version numbers
+        run: ./packaging/release-notes.py "${TAG#v}"
+      - name: Not published yet
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$(gh release view "$TAG" --json isDraft -q .isDraft 2>/dev/null)" = false ]; then
+            echo "$TAG is already published; make a new version instead"
+            exit 1
+          fi
+
+  build:
+    needs: check
+    uses: ./.github/workflows/build.yml
+    with:
+      ref: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+
+  draft:
+    name: Draft release
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ env.TAG }}
+
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Create or update the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(ls dist | wc -l)" = 5
+          (cd dist && sha256sum -- * > ../SHA256SUMS && mv ../SHA256SUMS . && cat SHA256SUMS)
+          ./packaging/release-notes.py "${TAG#v}" > notes.md
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/* --clobber
+          else
+            gh release create "$TAG" dist/* --draft --verify-tag --title "CAIRN ${TAG#v}" --notes-file notes.md
+          fi

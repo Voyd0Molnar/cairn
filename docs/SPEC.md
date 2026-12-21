@@ -643,6 +643,22 @@ zmienia oceny platformy.
   klonowania bloków kopiują w całości), więc przed uznaniem kopii za darmową CAIRN klonuje na próbę
   jeden plik do bezimiennego pliku tymczasowego.
 
+### Po 0.19.0 — metainfo i budowanie paczek na GitHubie
+
+- `packaging/io.github.re_v0.Cairn.metainfo.xml` (AppStream): opis, zrzuty i historia wydań
+  dla sklepów z aplikacjami (GNOME Software, Discover, Menedżer oprogramowania). Sprawdza je test
+  `metainfo`, gdy w systemie jest `appstreamcli`.
+- `.github/workflows/build.yml`: push do main i pull requesty budują pięć paczek tym samym
+  `packaging/linux/build-in-container.sh` co lokalnie (doszedł `arch latest`).
+- `.github/workflows/release.yml`: tag `v*` buduje paczki i zakłada **szkic** wydania; opis bierze
+  z metainfo (`packaging/release-notes.py`, odmawia, gdy wersje w plikach się nie zgadzają).
+  Opublikowanego wydania nie nadpisuje.
+- `packaging/publish-release.sh vX.Y.Z` pobiera szkic, sprawdza sumy, podpisuje kluczem z tego
+  komputera i po potwierdzeniu publikuje. Klucz nie trafia na GitHuba.
+
+Nowe wydanie: wersja w CMakeLists.txt i PKGBUILD, wpis `<release>` na górze metainfo, commit,
+podpisany tag, push, a gdy szkic jest gotowy — `publish-release.sh`.
+
 ## Poza zakresem
 
 - **Menedżer modów** (load order, `plugins.txt`, LOOT, BSA/BA2, FOMOD, SKSE/F4SE/NVSE,

@@ -82,6 +82,9 @@ qt_add_resources(cairn "translations" PREFIX "/i18n" BASE ${CMAKE_CURRENT_BINARY
 install(TARGETS cairn RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(FILES packaging/io.github.re_v0.Cairn.desktop
         DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
+# What software centres show about the program (AppStream).
+install(FILES packaging/io.github.re_v0.Cairn.metainfo.xml
+        DESTINATION ${CMAKE_INSTALL_DATADIR}/metainfo)
 install(FILES packaging/io.github.re_v0.Cairn.svg
         DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps)
 install(FILES README.md docs/SPEC.md DESTINATION ${CMAKE_INSTALL_DOCDIR})
@@ -101,6 +104,11 @@ target_compile_definitions(tst_i18n PRIVATE CAIRN_TS_DIR="${CMAKE_CURRENT_SOURCE
                                             CAIRN_QM_DIR="${CMAKE_CURRENT_BINARY_DIR}")
 add_dependencies(tst_i18n cairn_lrelease)
 add_test(NAME i18n COMMAND tst_i18n)
+find_program(APPSTREAMCLI appstreamcli)
+if(APPSTREAMCLI)
+    add_test(NAME metainfo COMMAND ${APPSTREAMCLI} validate --no-net
+             ${CMAKE_CURRENT_SOURCE_DIR}/packaging/io.github.re_v0.Cairn.metainfo.xml)
+endif()
 
 # The Vulkan layer that records frame times for the Telemetry tab (games started
 # with CAIRN_FRAMES=1). Needs only the Vulkan headers; no Qt, no Vulkan library.
@@ -154,7 +162,7 @@ if(CAIRN_FRAME_LAYER)
 endif()
 
 # Fedora and Debian/Ubuntu packages: `cpack -G RPM` or `cpack -G DEB` in the build dir, after
-# building with -DCMAKE_INSTALL_PREFIX=/usr (see packaging/release.sh). The Arch package has its
+# building with -DCMAKE_INSTALL_PREFIX=/usr (see packaging/linux/build-in-container.sh). The Arch package has its
 # own PKGBUILD.
 set(CPACK_PACKAGE_NAME "cairn")
 set(CPACK_PACKAGE_VERSION "${PROJECT_VERSION}")
@@ -185,6 +193,7 @@ set(CPACK_RPM_PACKAGE_AUTOREQ OFF)
 # Directories that other packages own: listing them here would make dnf report a conflict.
 set(CPACK_RPM_EXCLUDE_FROM_AUTO_FILELIST_ADDITION
     /usr/share/applications
+    /usr/share/metainfo
     /usr/share/icons
     /usr/share/icons/hicolor
     /usr/share/icons/hicolor/scalable
