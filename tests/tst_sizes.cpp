@@ -36,7 +36,8 @@ private slots:
 
         const slc::DirSize s = slc::measureDirectory(root);
         QVERIFY(s.exists);
-        QCOMPARE(s.apparent - (s.apparent % 1000), qint64(100000)); // dirs and link add a little
+        // The folders and the link add a little: next to nothing on btrfs, 4096 per folder on ext4.
+        QVERIFY2(s.apparent >= 100000, qPrintable(QString::number(s.apparent)));
         QVERIFY(s.apparent < 200000);                               // hardlink counted once, symlink not followed
         QCOMPARE(s.files, qint64(4)); // m, sub, loop and one of the two hardlinked names
         QVERIFY(!s.partial());
