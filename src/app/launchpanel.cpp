@@ -17,6 +17,7 @@
 
 #include <QCheckBox>
 #include <QGridLayout>
+#include <QGuiApplication>
 #include <QCoreApplication>
 #include <QDesktopServices>
 #include <QStandardPaths>
