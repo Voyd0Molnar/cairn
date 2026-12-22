@@ -1,12 +1,16 @@
 // Copyright (c) 2026 re-v0
 // SPDX-License-Identifier: MPL-2.0
 
+#include "displays.h"
 #include "launchopts.h"
 
 #include <QDir>
 #include <QFile>
+#include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QTest>
+
+#include <tuple>
 
 using namespace slc;
 
@@ -91,6 +95,176 @@ private slots:
         QCOMPARE(setToggle(o, hdr, false), QStringLiteral("gamemoderun %command%"));
         // Another value of the same variable is replaced, not doubled.
         QCOMPARE(setToggle(QStringLiteral("PROTON_LOG=0 %command%"), log, true), QStringLiteral("PROTON_LOG=1 %command%"));
+    }
+
+    void gamescope()
+    {
+        Gamescope g;
+        g.on = true;
+        g.width = 2560;
+        g.height = 1440;
+        g.refresh = 165;
+        g.grabCursor = true;
+        const QString plain = setGamescope(QString(), g);
+        QCOMPARE(plain, QStringLiteral("gamescope -W 2560 -H 1440 -r 165 --force-grab-cursor -f -- %command%"));
+        const Gamescope back = gamescopeIn(plain);
+        QVERIFY(back.on && back.grabCursor && !back.vrr && !back.hdr);
+        QCOMPARE(back.width, 2560);
+        QCOMPARE(back.height, 1440);
+        QCOMPARE(back.refresh, 165);
+        QCOMPARE(back.gameWidth, 0);
+        QCOMPARE(setGamescope(plain, back), plain);
+        QCOMPARE(setGamescope(plain, Gamescope{}), QString());
+
+        // After the variables, before the other wrappers; the game's arguments stay the game's.
+        QString o = setGamescope(QStringLiteral("CAIRN_FRAMES=1 gamemoderun %command% -dx11"), g);
+        QCOMPARE(o, QStringLiteral("CAIRN_FRAMES=1 gamescope -W 2560 -H 1440 -r 165 --force-grab-cursor -f -- gamemoderun %command% -dx11"));
+        QCOMPARE(setGamescope(o, Gamescope{}), QStringLiteral("CAIRN_FRAMES=1 gamemoderun %command% -dx11"));
+        QCOMPARE(setGamescope(QStringLiteral("-w 1280"), g), plain + QStringLiteral(" -w 1280"));
+        QVERIFY(!gamescopeIn(QStringLiteral("-gamescope gamescope")).on);
+        QVERIFY(!gamescopeIn(QStringLiteral("%command% gamescope -W 1")).on);
+        QCOMPARE(setGamescope(QStringLiteral("-dx11"), Gamescope{}), QStringLiteral("-dx11"));
+
+        // The other switches still work around it.
+        o = setToggle(setToggle(plain, toggle(QStringLiteral("gamemode")), true), toggle(QStringLiteral("protonlog")), true);
+        QCOMPARE(o, QStringLiteral("PROTON_LOG=1 gamescope -W 2560 -H 1440 -r 165 --force-grab-cursor -f -- gamemoderun %command%"));
+        QCOMPARE(setToggle(setToggle(o, toggle(QStringLiteral("gamemode")), false), toggle(QStringLiteral("protonlog")), false), plain);
+
+        // Smaller picture, scaled up.
+        Gamescope s = back;
+        s.gameWidth = 1706;
+        s.gameHeight = 960;
+        s.filter = QStringLiteral("fsr");
+        s.vrr = s.hdr = true;
+        QCOMPARE(setGamescope(plain, s), QStringLiteral("gamescope -W 2560 -H 1440 -w 1706 -h 960 -F fsr -r 165 --force-grab-cursor "
+                                                        "--adaptive-sync --hdr-enabled -f -- %command%"));
+
+        s = back;
+        s.device = QStringLiteral("1002:15bf");
+        o = setGamescope(plain, s);
+        QCOMPARE(o, QStringLiteral("gamescope -W 2560 -H 1440 -r 165 --force-grab-cursor --prefer-vk-device 1002:15bf -f -- %command%"));
+        QCOMPARE(gamescopeIn(o).device, s.device);
+
+        // Written by hand: other spellings are read, unknown options and their values are kept.
+        const QString hand = QStringLiteral("/usr/bin/gamescope --output-width=1920 -H1080 --nested-refresh 60 -b -S integer "
+                                            "--cursor -W --mangoapp mangohud %command% +map \"a b\"");
+        Gamescope h = gamescopeIn(hand);
+        QVERIFY(h.on);
+        QCOMPARE(h.width, 1920);
+        QCOMPARE(h.height, 1080);
+        QCOMPARE(h.refresh, 60);
+        QVERIFY(!h.grabCursor);
+        h.grabCursor = true;
+        QCOMPARE(setGamescope(hand, h), QStringLiteral("/usr/bin/gamescope -W 1920 -H 1080 -r 60 --force-grab-cursor -b -S integer "
+                                                       "--cursor -W --mangoapp -- mangohud %command% +map \"a b\""));
+        QCOMPARE(setGamescope(hand, Gamescope{}), QStringLiteral("mangohud %command% +map \"a b\""));
+        // Cut short or odd: no crash, still removable.
+        for (const char *odd : {"gamescope %command%", "gamescope -W %command%", "gamescope -- %command%", "gamescope -W x -H -5 -- %command%"}) {
+            QVERIFY(gamescopeIn(QString::fromLatin1(odd)).on);
+            QCOMPARE(setGamescope(QString::fromLatin1(odd), Gamescope{}), QString());
+            QCOMPARE(gamescopeIn(setGamescope(QString::fromLatin1(odd), g)).width, 2560);
+        }
+    }
+
+    void upscalingAndNative()
+    {
+        // Every switch goes on and off cleanly, alone and on top of all the others.
+        QString all;
+        for (const LaunchToggle &t : launchToggles()) {
+            QVERIFY(!(t.protonOnly && t.nativeOnly));
+            const QString on = setToggle(QStringLiteral("-x"), t, true);
+            QVERIFY2(toggleOn(on, t), qPrintable(t.id));
+            QCOMPARE(setToggle(on, t, false), QStringLiteral("-x"));
+            all = setToggle(all, t, true);
+        }
+        for (const LaunchToggle &t : launchToggles()) {
+            QVERIFY2(toggleOn(all, t), qPrintable(t.id));
+            all = setToggle(all, t, false);
+            QVERIFY2(!toggleOn(all, t), qPrintable(t.id));
+        }
+        QCOMPARE(all, QString());
+        QCOMPARE(setToggle(QStringLiteral("SDL_VIDEODRIVER=x11 %command%"), toggle(QStringLiteral("sdlwayland")), true),
+                 QStringLiteral("SDL_VIDEODRIVER=wayland,x11 %command%"));
+
+        // Only a Proton whose script names the variables can use them.
+        QTemporaryDir t;
+        QVERIFY(!protonReads(QString(), QStringLiteral("PROTON_DLSS_UPGRADE=1")));
+        QVERIFY(!protonReads(t.path(), QStringLiteral("PROTON_DLSS_UPGRADE=1")));
+        QFile f(t.path() + QStringLiteral("/proton"));
+        QVERIFY(f.open(QIODevice::WriteOnly));
+        f.write("check_environment(\"PROTON_DLSS_UPGRADE\", \"dlss\")\ncheck_environment(\"PROTON_DLSS_INDICATOR\", \"hud\")\n# PROTON_XESS_UPGRADE\n");
+        f.close();
+        QVERIFY(protonReads(t.path(), QStringLiteral("PROTON_DLSS_UPGRADE=1")));
+        QVERIFY(!protonReads(t.path(), QStringLiteral("PROTON_XESS_UPGRADE=1")));
+        QVERIFY(!protonReads(t.path(), toggle(QStringLiteral("upscalehud")).env)); // knows one of the two
+    }
+
+    void librariesOutsideTheRuntime()
+    {
+        if (QStandardPaths::findExecutable(QStringLiteral("ldd")).isEmpty())
+            QSKIP("no ldd");
+        QTemporaryDir t;
+        const QString program = t.path() + QStringLiteral("/bin/game");
+        QDir().mkpath(t.path() + QStringLiteral("/bin"));
+        QFile self(QCoreApplication::applicationFilePath());
+        QVERIFY(self.open(QIODevice::ReadOnly));
+        QByteArray elf = self.readAll();
+        const auto put = [&](const QByteArray &data) {
+            QFile f(program);
+            QVERIFY(f.open(QIODevice::WriteOnly | QIODevice::Truncate));
+            f.write(data);
+            f.close();
+            QVERIFY(f.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ExeOwner));
+        };
+        put(elf);
+        QCOMPARE(missingLibraries(t.path()), QStringList());
+        // The same program, needing a library nobody has.
+        QVERIFY(elf.contains("libQt6Core.so.6"));
+        put(elf.replace("libQt6Core.so.6", "libNoSuch.so.66"));
+        QCOMPARE(missingLibraries(t.path()), QStringList{QStringLiteral("libNoSuch.so.66")});
+        QFile lib(t.path() + QStringLiteral("/libNoSuch.so.66")); // the game brings it
+        QVERIFY(lib.open(QIODevice::WriteOnly));
+        QCOMPARE(missingLibraries(t.path()), QStringList());
+        QVERIFY(missingLibraries(t.path() + QStringLiteral("/none")).isEmpty());
+    }
+
+    void displaysFromSysfs()
+    {
+        QTemporaryDir t;
+        const auto screen = [&t](const QString &name, const QByteArray &status, const QByteArray &enabled, const QByteArray &modes) {
+            const QString d = t.path() + QLatin1Char('/') + name;
+            QDir().mkpath(d);
+            const QList<QPair<QString, QByteArray>> files{{QStringLiteral("status"), status}, {QStringLiteral("enabled"), enabled},
+                                                          {QStringLiteral("modes"), modes}, {QStringLiteral("connector_id"), "7"}};
+            for (const auto &[n, v] : files) {
+                QFile f(d + QLatin1Char('/') + n);
+                QVERIFY(f.open(QIODevice::WriteOnly));
+                f.write(v + '\n');
+            }
+        };
+        screen(QStringLiteral("card0-DP-1"), "disconnected", "disabled", "");
+        screen(QStringLiteral("card1-eDP-1"), "connected", "enabled", "2560x1600\n1920x1200");
+        screen(QStringLiteral("card1-HDMI-A-1"), "connected", "enabled", "3840x2160");
+        screen(QStringLiteral("card1-DP-2"), "connected", "disabled", "1920x1080"); // lid closed, switched off
+        screen(QStringLiteral("card2-DP-3"), "connected", "enabled", "1920x1080i");
+        for (const auto &[card, vendor, device] : {std::tuple{"card0", "0x10de", "0x28a1"}, std::tuple{"card1", "0x1002", "0x15bf"}}) {
+            const QString dir = t.path() + QLatin1Char('/') + QString::fromLatin1(card) + QStringLiteral("/device");
+            QDir().mkpath(dir);
+            QFile v(dir + QStringLiteral("/vendor")), p(dir + QStringLiteral("/device"));
+            QVERIFY(v.open(QIODevice::WriteOnly) && p.open(QIODevice::WriteOnly));
+            v.write(vendor);
+            p.write(device);
+        }
+        QCOMPARE(graphicsCards(t.path()), (QStringList{QStringLiteral("10de:28a1"), QStringLiteral("1002:15bf")}));
+        const QList<DisplayMode> d = activeDisplays(t.path(), t.path() + QStringLiteral("/no-dev"));
+        QCOMPARE(d.size(), 2);
+        QCOMPARE(d[0].connector, QStringLiteral("HDMI-A-1"));
+        QCOMPARE(d[0].width, 3840);
+        QCOMPARE(d[1].connector, QStringLiteral("eDP-1"));
+        QCOMPARE(d[1].height, 1600);
+        QCOMPARE(d[1].refresh, 0);
+        QCOMPARE(d[1].gpu, QStringLiteral("1002:15bf"));
+        QVERIFY(activeDisplays(t.path() + QStringLiteral("/none")).isEmpty());
     }
 
     void editsInPlace()

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(cairn VERSION 0.19.1 LANGUAGES CXX)
+project(cairn VERSION 0.20.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -34,6 +34,7 @@ add_library(slc_core STATIC
     src/core/gamelogs.cpp
     src/core/move.cpp
     src/core/launchopts.cpp
+    src/core/displays.cpp
     src/core/cleanup.cpp
 )
 target_include_directories(slc_core PUBLIC src/core)
@@ -90,6 +91,8 @@ install(FILES packaging/io.github.re_v0.Cairn.svg
 install(FILES README.md docs/SPEC.md DESTINATION ${CMAKE_INSTALL_DOCDIR})
 # Background save backups: a systemd user unit and an OpenRC user service.
 install(FILES packaging/systemd/cairn-watch.service packaging/systemd/cairn-monitor.service DESTINATION ${CMAKE_INSTALL_PREFIX}/lib/systemd/user)
+# For launch options: a native game without the Steam Runtime.
+install(PROGRAMS packaging/bin/cairn-system-libs DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(PROGRAMS packaging/openrc/cairn-watch packaging/openrc/cairn-monitor DESTINATION ${CMAKE_INSTALL_FULL_SYSCONFDIR}/user/init.d)
 
 foreach(t vdf scanner mounts sizes restore proton telemetry variants saves cleanup manifest sysmetrics gamelogs move launchopts)
@@ -104,6 +107,8 @@ target_compile_definitions(tst_i18n PRIVATE CAIRN_TS_DIR="${CMAKE_CURRENT_SOURCE
                                             CAIRN_QM_DIR="${CMAKE_CURRENT_BINARY_DIR}")
 add_dependencies(tst_i18n cairn_lrelease)
 add_test(NAME i18n COMMAND tst_i18n)
+add_test(NAME system-libs COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/tests/system-libs.sh
+         ${CMAKE_CURRENT_SOURCE_DIR}/packaging/bin/cairn-system-libs)
 find_program(APPSTREAMCLI appstreamcli)
 if(APPSTREAMCLI)
     add_test(NAME metainfo COMMAND ${APPSTREAMCLI} validate --no-net

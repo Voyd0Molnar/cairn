@@ -31,6 +31,7 @@
 #include <QPainterPath>
 #include <QProcess>
 #include <QPushButton>
+#include <QScreen>
 #include <QSettings>
 #include <QTimer>
 #include <QVBoxLayout>
@@ -286,6 +287,8 @@ PlayPanel::PlayPanel(LocalDb *db, QWidget *parent) : QWidget(parent), m_db(db)
     refresh();
 }
 
+void PlayPanel::setProtonPath(const std::function<QString(quint32)> &path) { m_options->setProtonPath(path); }
+
 bool PlayPanel::playable(const AppEntry &a)
 {
     return (a.kind == AppKind::Game || a.kind == AppKind::Shortcut) && a.status == AppStatus::Installed;
@@ -396,7 +399,11 @@ void PlayPanel::refresh()
         facts += rowHtml(tr("Size"), v);
     }
     const Platform pf = m_platforms.value(app->appid, Platform::Unknown);
-    m_options->showApp(shortcut ? 0 : app->appid, pf != Platform::Linux);
+    QString folder;
+    for (const DataItem &d : app->items)
+        if (d.kind == ItemKind::Install && d.leftover == Leftover::None)
+            folder = d.path;
+    m_options->showApp(shortcut ? 0 : app->appid, pf != Platform::Linux, folder);
     if (shortcut)
         facts += rowHtml(tr("Runs"), tr("non-Steam shortcut"));
     else if (pf == Platform::Linux)
@@ -464,6 +471,22 @@ void PlayPanel::showEvent(QShowEvent *)
 
 void PlayPanel::hideEvent(QHideEvent *) { m_poll->stop(); }
 
+namespace {
+
+// gamescope's filters other than the plain one (FSR, NIS, SGSR, nearest) crash it on NVIDIA cards, seen with 3.17.3 and
+// driver 620, before the game shows anything; its plain scaling works there. Without a card named it takes the NVIDIA one.
+bool canUseFsr(const Gamescope &g)
+{
+    if (!g.device.isEmpty())
+        return !g.device.startsWith(QLatin1String("10de:"));
+    for (const QString &card : graphicsCards())
+        if (card.startsWith(QLatin1String("10de:")))
+            return false;
+    return true;
+}
+
+} // namespace
+
 LaunchOptionsBox::LaunchOptionsBox(QWidget *parent) : QWidget(parent)
 {
     m_head = new QToolButton;
@@ -485,33 +508,158 @@ LaunchOptionsBox::LaunchOptionsBox(QWidget *parent) : QWidget(parent)
                                       QT_TR_NOOP("Runs the game through gamemoderun: CPU governor and priorities for games.")}},
         {QStringLiteral("wayland"), {QT_TR_NOOP("Native Wayland (Proton 10 and newer)"),
                                      QT_TR_NOOP("Proton's Wayland driver instead of XWayland.")}},
-        {QStringLiteral("hdr"), {QT_TR_NOOP("HDR (with native Wayland)"), QT_TR_NOOP("Needs native Wayland and an HDR screen.")}},
+        {QStringLiteral("hdr"), {QT_TR_NOOP("HDR (native Wayland or gamescope)"),
+                                 QT_TR_NOOP("Needs an HDR screen, and native Wayland or gamescope.")}},
         {QStringLiteral("wined3d"), {QT_TR_NOOP("WineD3D instead of DXVK"),
                                      QT_TR_NOOP("OpenGL-based Direct3D: slower, sometimes starts games DXVK cannot.")}},
+        {QStringLiteral("dlss"), {QT_TR_NOOP("Newest DLSS"),
+                                  QT_TR_NOOP("The game uses a newer DLSS than the one it came with. For games that have DLSS.")}},
+        {QStringLiteral("fsr4"), {QT_TR_NOOP("FSR 4 instead of FSR 3.1"),
+                                  QT_TR_NOOP("For games with FSR 3.1. Made for the Radeon RX 9000; slower on the RX 7000.")}},
+        {QStringLiteral("xess"), {QT_TR_NOOP("Newest XeSS"),
+                                  QT_TR_NOOP("The game uses a newer XeSS than the one it came with. For games that have XeSS.")}},
+        {QStringLiteral("optiscaler"), {QT_TR_NOOP("OptiScaler"),
+                                        QT_TR_NOOP("Lets you choose another upscaler than the game offers, such as FSR in a game with only "
+                                                   "DLSS. Insert opens its menu in the game.")}},
+        {QStringLiteral("upscalehud"), {QT_TR_NOOP("Show which upscaler runs"),
+                                        QT_TR_NOOP("DLSS and FSR 4 write their name and version in a corner of the picture.")}},
+        {QStringLiteral("systemlibs"), {QT_TR_NOOP("System libraries, no Steam Runtime"),
+                                        QT_TR_NOOP("Starts the game outside Steam's container, with the libraries of this system. Can help "
+                                                   "with sound, input or graphics drivers; a game that needs an older library will not start.")}},
+        {QStringLiteral("systemsdl"), {QT_TR_NOOP("System SDL instead of the game's"),
+                                       QT_TR_NOOP("For older games with a built-in SDL 2: newer controllers and Wayland. Needs the system "
+                                                  "libraries.")}},
+        {QStringLiteral("sdlwayland"), {QT_TR_NOOP("Native Wayland (SDL games)"),
+                                        QT_TR_NOOP("Without XWayland, for games made with SDL. The Steam overlay does not work then.")}},
+        {QStringLiteral("glthread"), {QT_TR_NOOP("OpenGL on its own thread"),
+                                      QT_TR_NOOP("Can speed up OpenGL games held back by the processor. Switch it off if the picture breaks.")}},
+        {QStringLiteral("decimal"), {QT_TR_NOOP("Decimal point, not comma"),
+                                     QT_TR_NOOP("For games that misread their own files in languages that write 1,5: wrong sizes, missing "
+                                                "objects, crashes on loading.")}},
     };
     auto *bv = new QVBoxLayout(m_body);
     bv->setContentsMargins(8, 0, 0, 0);
     bv->setSpacing(4);
     bv->addWidget(m_account);
+    // Upscaling folds away: five switches that only some games and Protons can use.
+    m_upHead = new QToolButton;
+    m_upHead->setText(tr("Upscaling"));
+    m_upHead->setCheckable(true);
+    m_upHead->setAutoRaise(true);
+    m_upHead->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+    m_upBody = new QWidget;
+    auto *uv = new QVBoxLayout(m_upBody);
+    uv->setContentsMargins(20, 0, 0, 0);
+    uv->setSpacing(4);
+    const auto foldUp = [this](bool open) {
+        m_upHead->setArrowType(open ? Qt::DownArrow : Qt::RightArrow);
+        m_upBody->setVisible(open);
+    };
+    connect(m_upHead, &QToolButton::toggled, this, foldUp);
+    foldUp(false);
     for (const LaunchToggle &t : launchToggles()) {
         const auto txt = texts.value(t.id);
         auto *c = new QCheckBox(tr(txt.first));
         QString tip = tr(txt.second) + QStringLiteral("\n") + (t.wrapper.isEmpty() ? t.env : t.wrapper);
-        c->setToolTip(tip);
+        m_tips << tip;
         connect(c, &QCheckBox::toggled, this, [this, t](bool on) {
             QString line = setToggle(m_line->text(), t, on);
-            // Proton's HDR works only with its Wayland driver: one brings the other along.
+            // The system's SDL is not there inside Steam's container: it needs the system libraries.
             for (const LaunchToggle &o : launchToggles())
-                if ((on && t.id == QLatin1String("hdr") && o.id == QLatin1String("wayland"))
-                    || (!on && t.id == QLatin1String("wayland") && o.id == QLatin1String("hdr")))
+                if ((on && t.id == QLatin1String("systemsdl") && o.id == QLatin1String("systemlibs"))
+                    || (!on && t.id == QLatin1String("systemlibs") && o.id == QLatin1String("systemsdl")))
                     line = setToggle(line, o, on);
-            m_line->setText(line);
-            syncChecks();
-            updateState();
+            Gamescope g = gamescopeIn(line);
+            if (g.on && t.id == QLatin1String("hdr")) {
+                g.hdr = on; // gamescope shows HDR itself
+                line = setGamescope(line, g);
+            } else {
+                // The Wayland driver would put the game on the desktop, past gamescope.
+                if (g.on && on && (t.id == QLatin1String("wayland") || t.id == QLatin1String("sdlwayland")))
+                    line = setGamescope(line, {});
+                // Without gamescope, Proton's HDR works only with its Wayland driver: one brings the other along.
+                for (const LaunchToggle &o : launchToggles())
+                    if ((on && t.id == QLatin1String("hdr") && o.id == QLatin1String("wayland"))
+                        || (!on && t.id == QLatin1String("wayland") && o.id == QLatin1String("hdr")))
+                        line = setToggle(line, o, on);
+            }
+            setLine(line);
         });
         m_checks << c;
-        bv->addWidget(c);
+        if (t.upscaling)
+            uv->addWidget(c);
+        else
+            bv->addWidget(c);
+        if (t.id == QLatin1String("systemlibs")) {
+            m_libsNote = new QLabel;
+            m_libsNote->setWordWrap(true);
+            m_libsNote->setContentsMargins(20, 0, 0, 0);
+            m_libsNote->setTextInteractionFlags(Qt::TextSelectableByMouse);
+            m_libsNote->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
+            bv->addWidget(m_libsNote);
+        }
     }
+    bv->addWidget(m_upHead);
+    bv->addWidget(m_upBody);
+    m_gamescope = new QCheckBox(tr("Gamescope"));
+    m_gamescope->setToolTip(tr("Runs the game full screen in a small compositor of its own: it sees one screen of a fixed size, "
+                               "whatever the desktop does. Used instead of native Wayland."));
+    connect(m_gamescope, &QCheckBox::toggled, this, &LaunchOptionsBox::switchGamescope);
+    bv->addWidget(m_gamescope);
+    m_gsBox = new QWidget;
+    m_gsScreen = new QComboBox;
+    m_gsScreen->setToolTip(tr("The screen the game gets: its real resolution and refresh rate, found by CAIRN. They are written "
+                              "into the options, so choose again after changing the monitor."));
+    m_gsSize = new QComboBox;
+    m_gsSize->setToolTip(tr("What the game renders at. Less than the screen is faster; gamescope scales it up, with FSR where the graphics card allows."));
+    m_gsFilter = new QComboBox;
+    m_gsFilter->setToolTip(tr("How gamescope scales the smaller picture up. On NVIDIA cards only the smooth one works: the others "
+                              "crash gamescope."));
+    for (QComboBox *c : {m_gsScreen, m_gsSize, m_gsFilter}) {
+        c->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
+        c->setMinimumContentsLength(12);
+        c->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+    }
+    m_gsGrab = new QCheckBox(tr("Keep the cursor in the game"));
+    m_gsGrab->setToolTip(tr("For games whose mouse slips out of the window or stops turning at its edge. Switch it off if the "
+                            "pointer misbehaves in menus.") + QStringLiteral("\n--force-grab-cursor"));
+    m_gsVrr = new QCheckBox(tr("Variable refresh rate"));
+    m_gsVrr->setToolTip(tr("The screen follows the game's frame rate, if both the screen and the desktop allow it.")
+                        + QStringLiteral("\n--adaptive-sync"));
+    auto *gv = new QVBoxLayout(m_gsBox);
+    gv->setContentsMargins(20, 0, 0, 0);
+    gv->setSpacing(4);
+    for (QWidget *w : std::initializer_list<QWidget *>{m_gsScreen, m_gsSize, m_gsFilter, m_gsGrab, m_gsVrr})
+        gv->addWidget(w);
+    bv->addWidget(m_gsBox);
+    connect(m_gsScreen, &QComboBox::activated, this, [this] {
+        const QVariantList v = m_gsScreen->currentData().toList();
+        if (v.size() != 4)
+            return;
+        DisplayMode d;
+        d.width = v[0].toInt();
+        d.height = v[1].toInt();
+        d.refresh = v[2].toInt();
+        d.gpu = v[3].toString();
+        changeGamescope([&d](Gamescope &g) { useScreen(g, d); });
+    });
+    connect(m_gsSize, &QComboBox::activated, this, [this] {
+        const QSize s = m_gsSize->currentData().toSize();
+        changeGamescope([s](Gamescope &g) {
+            g.gameWidth = qMax(0, s.width());
+            g.gameHeight = qMax(0, s.height());
+            if (g.gameWidth > 0 && g.filter.isEmpty() && canUseFsr(g))
+                g.filter = QStringLiteral("fsr");
+            else if (g.gameWidth <= 0)
+                g.filter.clear(); // nothing to scale
+        });
+    });
+    connect(m_gsFilter, &QComboBox::activated, this, [this] {
+        const QString f = m_gsFilter->currentData().toString();
+        changeGamescope([f](Gamescope &g) { g.filter = f; });
+    });
+    connect(m_gsGrab, &QCheckBox::toggled, this, [this](bool on) { changeGamescope([on](Gamescope &g) { g.grabCursor = on; }); });
+    connect(m_gsVrr, &QCheckBox::toggled, this, [this](bool on) { changeGamescope([on](Gamescope &g) { g.vrr = on; }); });
     m_line = new QLineEdit;
     m_line->setPlaceholderText(tr("No launch options"));
     m_line->setToolTip(tr("Everything Steam passes, as in the game's Properties → General → Launch Options. "
@@ -568,8 +716,9 @@ void LaunchOptionsBox::setRoots(const QList<SteamRoot> &roots)
     load();
 }
 
-void LaunchOptionsBox::showApp(quint32 appid, bool proton)
+void LaunchOptionsBox::showApp(quint32 appid, bool proton, const QString &folder)
 {
+    m_folder = folder;
     if (appid == m_appid && proton == m_proton)
         return;
     m_appid = appid;
@@ -577,13 +726,23 @@ void LaunchOptionsBox::showApp(quint32 appid, bool proton)
     setVisible(appid && !m_accounts.isEmpty());
     const QList<LaunchToggle> &all = launchToggles();
     for (int i = 0; i < all.size(); ++i)
-        m_checks[i]->setVisible(proton || !all[i].protonOnly);
+        m_checks[i]->setVisible(proton ? !all[i].nativeOnly
+                                       : !all[i].protonOnly && (all[i].id != QLatin1String("systemsdl") || !systemSdl().isEmpty()));
+    m_upHead->setVisible(proton);
+    m_upBody->setVisible(proton && m_upHead->isChecked());
     load();
 }
 
 void LaunchOptionsBox::load()
 {
     m_saved.clear();
+    m_libsFor = 0; // look again: something may have been installed
+    m_screens = activeDisplays();
+    // A screen turned on its side: the kernel gives the panel's own, unturned size.
+    for (DisplayMode &m : m_screens)
+        for (const QScreen *s : QGuiApplication::screens())
+            if (s->name() == m.connector && (s->size().height() > s->size().width()) != (m.height > m.width))
+                std::swap(m.width, m.height);
     QString err;
     const QString file = m_account->currentData().toString();
     if (m_appid && !file.isEmpty())
@@ -598,17 +757,209 @@ void LaunchOptionsBox::load()
         m_note->setText(err);
 }
 
+void LaunchOptionsBox::useScreen(Gamescope &g, const DisplayMode &d)
+{
+    // A smaller game picture keeps its share of the screen.
+    if (g.gameWidth > 0 && g.width > 0) {
+        const double share = double(g.gameWidth) / g.width;
+        g.gameWidth = qRound(d.width * share / 2) * 2;
+        g.gameHeight = qRound(d.height * share / 2) * 2;
+    }
+    g.width = d.width;
+    g.height = d.height;
+    g.refresh = d.refresh;
+    // With two cards (a laptop) gamescope takes the faster one, which need not be the one the
+    // screen is on; every frame would then be copied between them. The game chooses its own.
+    g.device = graphicsCards().size() > 1 ? d.gpu : QString();
+    if (!g.filter.isEmpty() && !canUseFsr(g))
+        g.filter.clear();
+}
+
+void LaunchOptionsBox::setLine(const QString &line)
+{
+    m_line->setText(line);
+    m_line->setCursorPosition(0); // the start says more than the end
+    syncChecks();
+    updateState();
+}
+
+DisplayMode LaunchOptionsBox::ownScreen() const
+{
+    const QScreen *here = screen();
+    DisplayMode d;
+    for (const DisplayMode &m : m_screens)
+        if (d.width == 0 || (here && m.connector == here->name()))
+            d = m;
+    if (d.width == 0 && here) { // the kernel would not say: what the desktop thinks
+        d.connector = here->name();
+        d.width = qRound(here->size().width() * here->devicePixelRatio());
+        d.height = qRound(here->size().height() * here->devicePixelRatio());
+    }
+    if (here && d.connector == here->name() && !d.refresh)
+        d.refresh = qRound(here->refreshRate());
+    return d;
+}
+
+void LaunchOptionsBox::switchGamescope(bool on)
+{
+    QString line = m_line->text();
+    const LaunchToggle *hdr = nullptr, *wayland = nullptr;
+    for (const LaunchToggle &t : launchToggles()) {
+        if (t.id == QLatin1String("hdr"))
+            hdr = &t;
+        else if (t.id == QLatin1String("wayland"))
+            wayland = &t;
+    }
+    const bool wantsHdr = m_proton && toggleOn(line, *hdr);
+    Gamescope g;
+    if (on) {
+        const DisplayMode d = ownScreen();
+        g.on = g.grabCursor = true;
+        useScreen(g, d);
+        g.vrr = d.vrr;
+        g.hdr = wantsHdr;
+        line = setToggle(line, *wayland, false); // it would put the game past gamescope
+        for (const LaunchToggle &t : launchToggles())
+            if (t.id == QLatin1String("sdlwayland"))
+                line = setToggle(line, t, false);
+    } else if (wantsHdr) {
+        line = setToggle(line, *wayland, true); // HDR needs one of the two
+    }
+    setLine(setGamescope(line, g));
+}
+
+void LaunchOptionsBox::changeGamescope(const std::function<void(Gamescope &)> &change)
+{
+    Gamescope g = gamescopeIn(m_line->text());
+    if (!g.on)
+        return;
+    change(g);
+    setLine(setGamescope(m_line->text(), g));
+}
+
+void LaunchOptionsBox::syncGamescope()
+{
+    const Gamescope g = gamescopeIn(m_line->text());
+    const bool installed = !QStandardPaths::findExecutable(QStringLiteral("gamescope")).isEmpty();
+    const QSignalBlocker b1(m_gamescope), b2(m_gsScreen), b3(m_gsSize), b4(m_gsGrab), b5(m_gsVrr), b6(m_gsFilter);
+    m_gamescope->setChecked(g.on);
+    m_gamescope->setEnabled(m_line->isEnabled() && (installed || g.on));
+    m_gamescope->setText(installed ? tr("Gamescope") : tr("Gamescope (not installed)"));
+    m_gsBox->setVisible(g.on);
+    if (!g.on)
+        return;
+
+    const auto sizeText = [](int w, int h) { return QStringLiteral("%1×%2").arg(w).arg(h); };
+    const auto add = [&](const DisplayMode &d) {
+        QString text = d.connector.isEmpty() ? sizeText(d.width, d.height) : d.connector + QStringLiteral(": ") + sizeText(d.width, d.height);
+        if (d.refresh > 0)
+            text += QStringLiteral(", ") + tr("%1 Hz").arg(d.refresh);
+        m_gsScreen->addItem(text, QVariantList{d.width, d.height, d.refresh, d.gpu});
+    };
+    m_gsScreen->clear();
+    const DisplayMode own = ownScreen();
+    add(own);
+    for (const DisplayMode &d : std::as_const(m_screens))
+        if (d.connector != own.connector)
+            add(d);
+    const QVariantList now{g.width, g.height, g.refresh};
+    int at = -1;
+    for (int i = 0; i < m_gsScreen->count() && at < 0; ++i)
+        if (m_gsScreen->itemData(i).toList().mid(0, 3) == now)
+            at = i;
+    if (at < 0) { // typed by hand, or another monitor's
+        const QString size = g.width > 0 && g.height > 0 ? sizeText(g.width, g.height) : tr("size not set");
+        m_gsScreen->addItem(tr("In the options: %1").arg(g.refresh > 0 ? size + QStringLiteral(", ") + tr("%1 Hz").arg(g.refresh) : size));
+        at = m_gsScreen->count() - 1;
+    }
+    m_gsScreen->setCurrentIndex(at);
+
+    m_gsSize->clear();
+    m_gsSize->addItem(tr("Game resolution: the screen's"), QSize(0, 0));
+    if (g.width > 0 && g.height > 0)
+        for (const double by : {1.3, 1.5, 1.7, 2.0}) { // FSR's own steps
+            const QSize s(qRound(g.width / by / 2) * 2, qRound(g.height / by / 2) * 2);
+            m_gsSize->addItem(tr("Game resolution: %1 (%2 %)").arg(sizeText(s.width(), s.height())).arg(qRound(100 / by)), s);
+        }
+    at = 0;
+    if (g.gameWidth > 0 || g.gameHeight > 0) {
+        const QSize s(g.gameWidth, g.gameHeight);
+        at = m_gsSize->findData(s);
+        if (at < 0) {
+            m_gsSize->addItem(tr("Game resolution: %1").arg(sizeText(s.width(), s.height())), s);
+            at = m_gsSize->count() - 1;
+        }
+    }
+    m_gsSize->setCurrentIndex(at);
+    m_gsGrab->setChecked(g.grabCursor);
+    m_gsVrr->setChecked(g.vrr);
+    for (QWidget *w : std::initializer_list<QWidget *>{m_gsScreen, m_gsSize, m_gsGrab, m_gsVrr})
+        w->setEnabled(m_line->isEnabled());
+
+    m_gsFilter->setVisible(g.gameWidth > 0 || g.gameHeight > 0 || !g.filter.isEmpty());
+    m_gsFilter->clear();
+    m_gsFilter->addItem(tr("Scaling: smooth"), QString());
+    if (canUseFsr(g)) {
+        m_gsFilter->addItem(tr("Scaling: FSR 1"), QStringLiteral("fsr"));
+        m_gsFilter->addItem(tr("Scaling: NIS"), QStringLiteral("nis"));
+        m_gsFilter->addItem(tr("Scaling: SGSR"), QStringLiteral("sgsr"));
+        m_gsFilter->addItem(tr("Scaling: sharp pixels"), QStringLiteral("nearest"));
+    }
+    at = g.filter == QLatin1String("linear") ? 0 : m_gsFilter->findData(g.filter);
+    if (at < 0) {
+        m_gsFilter->addItem(tr("Scaling: %1").arg(g.filter), g.filter);
+        at = m_gsFilter->count() - 1;
+    }
+    m_gsFilter->setCurrentIndex(at);
+    m_gsFilter->setEnabled(m_line->isEnabled() && m_gsFilter->count() > 1);
+}
+
 void LaunchOptionsBox::syncChecks()
 {
+    syncGamescope();
     const QList<LaunchToggle> &all = launchToggles();
-    const bool gamemode = !QStandardPaths::findExecutable(QStringLiteral("gamemoderun")).isEmpty();
-    for (int i = 0; i < all.size(); ++i) {
-        const QSignalBlocker b(m_checks[i]);
-        const bool on = toggleOn(m_line->text(), all[i]);
-        m_checks[i]->setChecked(on);
-        // Without GameMode installed it can only be switched off.
-        m_checks[i]->setEnabled(m_line->isEnabled() && (all[i].id != QLatin1String("gamemode") || gamemode || on));
+    const QString proton = m_proton && m_appid && m_protonPath ? m_protonPath(m_appid) : QString();
+    bool nvidia = false, amd = false, upscaling = false;
+    for (const QString &card : graphicsCards()) {
+        nvidia = nvidia || card.startsWith(QLatin1String("10de:"));
+        amd = amd || card.startsWith(QLatin1String("1002:"));
     }
+    // A Steam from Flatpak or Snap does not see the system's programs.
+    const QString config = m_account->currentData().toString();
+    const bool sandboxed = config.contains(QLatin1String("/com.valvesoftware.Steam/")) || config.contains(QLatin1String("/snap/steam/"));
+    for (int i = 0; i < all.size(); ++i) {
+        const LaunchToggle &t = all[i];
+        const bool on = toggleOn(m_line->text(), t);
+        upscaling = upscaling || (on && t.upscaling);
+        QString why; // it cannot be switched on; off always works
+        if (!t.wrapper.isEmpty() && QStandardPaths::findExecutable(t.wrapper).isEmpty())
+            why = tr("%1 is not installed.").arg(t.wrapper);
+        else if (t.id == QLatin1String("systemlibs") && sandboxed)
+            why = tr("Not with Steam from Flatpak or Snap: it does not see the system.");
+        else if (t.upscaling && !protonReads(proton, t.env))
+            why = tr("The Proton this game runs with does not know it. GE-Proton and proton-cachyos do; choose one under Manage.");
+        else if ((t.id == QLatin1String("dlss") && !nvidia) || (t.id == QLatin1String("fsr4") && !amd))
+            why = tr("No graphics card here can run it.");
+        const QSignalBlocker b(m_checks[i]);
+        m_checks[i]->setChecked(on);
+        m_checks[i]->setEnabled(m_line->isEnabled() && (why.isEmpty() || on));
+        QString tip = m_tips[i];
+        if (t.upscaling && t.id != QLatin1String("upscalehud"))
+            tip += QStringLiteral("\n\n") + tr("Proton downloads the files when the game starts. Not for online games: anti-cheat may "
+                                              "take the changed files for cheating.");
+        m_checks[i]->setToolTip(why.isEmpty() ? tip : tip + QStringLiteral("\n\n") + why);
+    }
+    bool outside = false;
+    for (const LaunchToggle &t : all)
+        outside = outside || (t.id == QLatin1String("systemlibs") && !m_proton && toggleOn(m_line->text(), t));
+    if (outside && m_appid && m_libsFor != m_appid) {
+        m_libsFor = m_appid;
+        m_libsMissing = m_folder.isEmpty() ? QStringList() : missingLibraries(m_folder);
+    }
+    m_libsNote->setVisible(outside && !m_libsMissing.isEmpty());
+    m_libsNote->setText(tr("This system lacks %1. Without it the game will probably not start.").arg(m_libsMissing.join(QStringLiteral(", "))));
+    if (upscaling && !m_upHead->isChecked())
+        m_upHead->setChecked(true); // never hide what is on
 }
 
 void LaunchOptionsBox::steamStateChanged()

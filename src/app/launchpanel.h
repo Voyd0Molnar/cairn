@@ -7,6 +7,7 @@
 
 #pragma once
 
+#include "displays.h"
 #include "launchopts.h"
 #include "localdb.h"
 #include "mapmodel.h"
@@ -74,8 +75,10 @@ class LaunchOptionsBox : public QWidget {
 public:
     explicit LaunchOptionsBox(QWidget *parent = nullptr);
     void setRoots(const QList<slc::SteamRoot> &roots);
-    void showApp(quint32 appid, bool proton);   // 0: none
+    void showApp(quint32 appid, bool proton, const QString &folder = {});   // 0: none
     void steamStateChanged();                   // look whether Steam runs again
+    // The folder of the Proton a game runs with ("" when Steam decides or it is missing).
+    void setProtonPath(const std::function<QString(quint32)> &path) { m_protonPath = path; }
 
 signals:
     void status(const QString &message);
@@ -95,6 +98,29 @@ private:
     QWidget *m_body = nullptr;
     class QComboBox *m_account = nullptr;
     QList<QCheckBox *> m_checks;   // as launchToggles()
+    // gamescope: a switch, and what it is started with.
+    slc::DisplayMode ownScreen() const;            // the screen this window is on
+    static void useScreen(slc::Gamescope &g, const slc::DisplayMode &d);
+    void switchGamescope(bool on);
+    void changeGamescope(const std::function<void(slc::Gamescope &)> &change);
+    void syncGamescope();
+    void setLine(const QString &line);
+    QList<slc::DisplayMode> m_screens;
+    std::function<QString(quint32)> m_protonPath;
+    QString m_folder;              // the game's
+    QLabel *m_libsNote = nullptr;  // what the game would miss without the Steam Runtime
+    quint32 m_libsFor = 0;
+    QStringList m_libsMissing;
+    QStringList m_tips;            // of m_checks, without the reason one is not available
+    class QToolButton *m_upHead = nullptr;
+    QWidget *m_upBody = nullptr;
+    class QComboBox *m_gsFilter = nullptr;
+    QCheckBox *m_gamescope = nullptr;
+    QWidget *m_gsBox = nullptr;
+    class QComboBox *m_gsScreen = nullptr;
+    class QComboBox *m_gsSize = nullptr;
+    QCheckBox *m_gsGrab = nullptr;
+    QCheckBox *m_gsVrr = nullptr;
     class QLineEdit *m_line = nullptr;
     QLabel *m_note = nullptr;
     QPushButton *m_apply = nullptr;
@@ -111,6 +137,7 @@ public:
     void setData(const slc::ScanResult *scan, const QHash<quint32, Platform> &platforms,
                  const QList<slc::Playtime> &playtime, const QList<slc::Session> &sessions);
     void showApp(quint32 appid);    // 0: nothing chosen
+    void setProtonPath(const std::function<QString(quint32)> &path);
     // Installed Steam games and shortcuts can be played from here.
     static bool playable(const slc::AppEntry &a);
     QList<RecentStrip::Entry> recent(int count) const;

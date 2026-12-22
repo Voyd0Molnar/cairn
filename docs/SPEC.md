@@ -659,6 +659,41 @@ zmienia oceny platformy.
 Nowe wydanie: wersja w CMakeLists.txt i PKGBUILD, wpis `<release>` na górze metainfo, commit,
 podpisany tag, push, a gdy szkic jest gotowy — `publish-release.sh`.
 
+### 0.20.0 — gamescope w opcjach uruchamiania
+
+- Przełącznik „Gamescope”: `gamescope -W -H -r --force-grab-cursor [--adaptive-sync] -f -- %command%`,
+  za zmiennymi, przed innymi nakładkami (gamemoderun działa na grę). Pod nim: ekran, rozdzielczość
+  gry, trzymanie kursora (domyślnie włączone), VRR. Opcje gamescope wpisane ręcznie, których CAIRN
+  nie zna, zostają.
+- Ekran z jądra (`displays.cpp`: sysfs i ioctl DRM): prawdziwe piksele i odświeżanie niezależnie
+  od skalowania pulpitu, VRR z `vrr_capable`. Pytana jest tylko karta, która steruje włączonym
+  ekranem, więc uśpiony dGPU się nie budzi. Bez dostępu do karty: tryb z sysfs i to, co mówi Qt.
+- Przy dwóch kartach `--prefer-vk-device` wskazuje kartę ekranu; gra wybiera swoją sama.
+- Mniejsza rozdzielczość gry: stopnie FSR (77/67/59/50 %), `-F fsr`. Na NVIDII bez filtra: FSR, NIS
+  i SGSR wywracają tam gamescope 3.17.3 (sterownik 620.85), zwykłe skalowanie działa. Na NVIDII
+  gamescope pada też przy zamykaniu, już po wyjściu z gry.
+- Natywny Wayland i gamescope wykluczają się (gra ominęłaby gamescope). HDR w gamescope to
+  `--hdr-enabled`; po wyłączeniu gamescope HDR wraca na natywny Wayland.
+- Warstwa klatek pomija sam gamescope (na X11 nagrywałby się obok gry).
+- Filtry gamescope (FSR, NIS, SGSR, ostre piksele) do wyboru przy mniejszej rozdzielczości gry;
+  na NVIDII tylko gładkie, bo pozostałe (także `nearest`) wywracają gamescope.
+
+Skalowanie w Protonie: `PROTON_DLSS_UPGRADE`, `PROTON_FSR4_UPGRADE`, `PROTON_XESS_UPGRADE`,
+`PROTON_USE_OPTISCALER` i napisy `PROTON_*_INDICATOR`. Znają je GE-Proton i proton-cachyos, Proton
+Valve nie, więc CAIRN czyta skrypt `proton` wybranego dla gry narzędzia i wyszarza to, czego w nim
+nie ma. DLSS wymaga karty NVIDIA, FSR 4 AMD. Pliki pobiera Proton przy starcie gry; ostrzeżenie
+o anti-cheacie jest w podpowiedzi.
+
+Gry linuksowe (tylko dla nich widoczne):
+- `cairn-system-libs %command%` (skrypt w /usr/bin): wycina z polecenia Steama kontener
+  (`SteamLinuxRuntime*/_v2-entry-point … --`, także scout w soldierze) i ścieżki runtime'u
+  z `LD_LIBRARY_PATH`. Gry na Protonie i nieznane postacie polecenia puszcza bez zmian.
+  `STEAM_RUNTIME=0` w opcjach gry kontenera nie wyłącza. Po włączeniu CAIRN pyta `ldd`, czego
+  brakuje w systemie i w folderze gry, i pisze to pod przełącznikiem.
+- `SDL_DYNAMIC_API` z SDL2 systemu (włącza też biblioteki systemu: w kontenerze tej ścieżki nie ma),
+  `SDL_VIDEODRIVER=wayland,x11` (wyklucza się z gamescope), `mesa_glthread` i
+  `__GL_THREADED_OPTIMIZATIONS`, `LC_NUMERIC=C`.
+
 ## Poza zakresem
 
 - **Menedżer modów** (load order, `plugins.txt`, LOOT, BSA/BA2, FOMOD, SKSE/F4SE/NVSE,

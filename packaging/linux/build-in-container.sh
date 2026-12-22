@@ -100,6 +100,7 @@ cat > "$work/check.sh" <<EOF
 set -euo pipefail
 $check
 test -x /usr/bin/cairn
+test "\$(cairn-system-libs /x/SteamLinuxRuntime_sniper/_v2-entry-point --verb=run -- echo out)" = out
 test -f /usr/share/vulkan/implicit_layer.d/cairn_frames.json
 test -f /usr/lib/systemd/user/cairn-watch.service
 test -f /usr/share/metainfo/io.github.re_v0.Cairn.metainfo.xml

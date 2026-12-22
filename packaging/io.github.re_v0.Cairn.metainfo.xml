@@ -54,6 +54,20 @@
   <content_rating type="oars-1.1"/>
   <!-- Newest first. The notes of a GitHub release are made from here (packaging/release-notes.py). -->
   <releases>
+    <release version="0.20.0" date="2026-12-22">
+      <description>
+        <p>More launch options: gamescope, upscaling, and native Linux games.</p>
+        <ul>
+          <li>One switch runs the game in gamescope at the real resolution and refresh rate of the screen, with variable refresh rate where the screen has it</li>
+          <li>The cursor is kept in the game, which can be switched off</li>
+          <li>The game can render at a lower resolution and be scaled up, with FSR where the graphics card allows</li>
+          <li>HDR works through gamescope as well as through native Wayland</li>
+          <li>Upscaling with GE-Proton and proton-cachyos: newest DLSS, FSR 4, newest XeSS and OptiScaler, offered only when the game's Proton knows them</li>
+          <li>Native games can use the system's libraries instead of the Steam Runtime; CAIRN says which ones are missing</li>
+          <li>For native games also: system SDL, native Wayland, threaded OpenGL and a decimal point for games that trip over a comma</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.19.1" date="2026-12-22">
       <description>
         <p>A packaging release; the program itself works as in 0.19.0.</p>

@@ -389,12 +389,12 @@
             <translation>Protons Wayland-Treiber statt XWayland.</translation>
         </message>
         <message>
-            <source>HDR (with native Wayland)</source>
-            <translation>HDR (mit nativem Wayland)</translation>
+            <source>HDR (native Wayland or gamescope)</source>
+            <translation>HDR (natives Wayland oder gamescope)</translation>
         </message>
         <message>
-            <source>Needs native Wayland and an HDR screen.</source>
-            <translation>Braucht natives Wayland und einen HDR-Bildschirm.</translation>
+            <source>Needs an HDR screen, and native Wayland or gamescope.</source>
+            <translation>Braucht einen HDR-Bildschirm und natives Wayland oder gamescope.</translation>
         </message>
         <message>
             <source>WineD3D instead of DXVK</source>
@@ -403,6 +403,126 @@
         <message>
             <source>OpenGL-based Direct3D: slower, sometimes starts games DXVK cannot.</source>
             <translation>Direct3D über OpenGL: langsamer, startet manchmal Spiele, die DXVK nicht startet.</translation>
+        </message>
+        <message>
+            <source>Newest DLSS</source>
+            <translation>Neuestes DLSS</translation>
+        </message>
+        <message>
+            <source>The game uses a newer DLSS than the one it came with. For games that have DLSS.</source>
+            <translation>Das Spiel nutzt ein neueres DLSS als das mitgelieferte. Für Spiele mit DLSS.</translation>
+        </message>
+        <message>
+            <source>FSR 4 instead of FSR 3.1</source>
+            <translation>FSR 4 statt FSR 3.1</translation>
+        </message>
+        <message>
+            <source>For games with FSR 3.1. Made for the Radeon RX 9000; slower on the RX 7000.</source>
+            <translation>Für Spiele mit FSR 3.1. Gemacht für die Radeon RX 9000; auf der RX 7000 langsamer.</translation>
+        </message>
+        <message>
+            <source>Newest XeSS</source>
+            <translation>Neuestes XeSS</translation>
+        </message>
+        <message>
+            <source>The game uses a newer XeSS than the one it came with. For games that have XeSS.</source>
+            <translation>Das Spiel nutzt ein neueres XeSS als das mitgelieferte. Für Spiele mit XeSS.</translation>
+        </message>
+        <message>
+            <source>OptiScaler</source>
+            <translation>OptiScaler</translation>
+        </message>
+        <message>
+            <source>Lets you choose another upscaler than the game offers, such as FSR in a game with only DLSS. Insert opens its menu in the game.</source>
+            <translation>Lässt einen anderen Upscaler wählen, als das Spiel anbietet, etwa FSR in einem Spiel nur mit DLSS. Einfg öffnet sein Menü im Spiel.</translation>
+        </message>
+        <message>
+            <source>Show which upscaler runs</source>
+            <translation>Aktiven Upscaler anzeigen</translation>
+        </message>
+        <message>
+            <source>DLSS and FSR 4 write their name and version in a corner of the picture.</source>
+            <translation>DLSS und FSR 4 schreiben Namen und Version in eine Bildecke.</translation>
+        </message>
+        <message>
+            <source>System libraries, no Steam Runtime</source>
+            <translation>Systembibliotheken, ohne Steam Runtime</translation>
+        </message>
+        <message>
+            <source>Starts the game outside Steam's container, with the libraries of this system. Can help with sound, input or graphics drivers; a game that needs an older library will not start.</source>
+            <translation>Startet das Spiel außerhalb von Steams Container mit den Bibliotheken dieses Systems. Kann bei Ton, Eingabe oder Grafiktreibern helfen; ein Spiel, das eine ältere Bibliothek braucht, startet nicht.</translation>
+        </message>
+        <message>
+            <source>System SDL instead of the game's</source>
+            <translation>SDL des Systems statt des Spiels</translation>
+        </message>
+        <message>
+            <source>For older games with a built-in SDL 2: newer controllers and Wayland. Needs the system libraries.</source>
+            <translation>Für ältere Spiele mit eingebautem SDL 2: neuere Controller und Wayland. Braucht die Systembibliotheken.</translation>
+        </message>
+        <message>
+            <source>Native Wayland (SDL games)</source>
+            <translation>Natives Wayland (SDL-Spiele)</translation>
+        </message>
+        <message>
+            <source>Without XWayland, for games made with SDL. The Steam overlay does not work then.</source>
+            <translation>Ohne XWayland, für Spiele auf SDL-Basis. Das Steam-Overlay funktioniert dann nicht.</translation>
+        </message>
+        <message>
+            <source>OpenGL on its own thread</source>
+            <translation>OpenGL in eigenem Thread</translation>
+        </message>
+        <message>
+            <source>Can speed up OpenGL games held back by the processor. Switch it off if the picture breaks.</source>
+            <translation>Kann OpenGL-Spiele beschleunigen, die der Prozessor bremst. Bei Bildfehlern ausschalten.</translation>
+        </message>
+        <message>
+            <source>Decimal point, not comma</source>
+            <translation>Dezimalpunkt statt Komma</translation>
+        </message>
+        <message>
+            <source>For games that misread their own files in languages that write 1,5: wrong sizes, missing objects, crashes on loading.</source>
+            <translation>Für Spiele, die in Sprachen mit 1,5 ihre eigenen Dateien falsch lesen: falsche Größen, fehlende Objekte, Abstürze beim Laden.</translation>
+        </message>
+        <message>
+            <source>Upscaling</source>
+            <translation>Hochskalierung</translation>
+        </message>
+        <message>
+            <source>Gamescope</source>
+            <translation>Gamescope</translation>
+        </message>
+        <message>
+            <source>Runs the game full screen in a small compositor of its own: it sees one screen of a fixed size, whatever the desktop does. Used instead of native Wayland.</source>
+            <translation>Startet das Spiel im Vollbild in einem eigenen kleinen Compositor: Es sieht einen Bildschirm fester Größe, egal was der Desktop tut. Statt nativem Wayland.</translation>
+        </message>
+        <message>
+            <source>The screen the game gets: its real resolution and refresh rate, found by CAIRN. They are written into the options, so choose again after changing the monitor.</source>
+            <translation>Der Bildschirm, den das Spiel bekommt: seine echte Auflösung und Bildwiederholrate, von CAIRN ermittelt. Sie stehen fest in den Optionen; nach einem Monitorwechsel neu wählen.</translation>
+        </message>
+        <message>
+            <source>What the game renders at. Less than the screen is faster; gamescope scales it up, with FSR where the graphics card allows.</source>
+            <translation>In welcher Auflösung das Spiel rendert. Weniger als der Bildschirm ist schneller; gamescope skaliert hoch, mit FSR, wo die Grafikkarte es erlaubt.</translation>
+        </message>
+        <message>
+            <source>How gamescope scales the smaller picture up. On NVIDIA cards only the smooth one works: the others crash gamescope.</source>
+            <translation>Wie gamescope das kleinere Bild vergrößert. Auf NVIDIA-Karten geht nur die weiche Art: Die anderen bringen gamescope zum Absturz.</translation>
+        </message>
+        <message>
+            <source>Keep the cursor in the game</source>
+            <translation>Mauszeiger im Spiel halten</translation>
+        </message>
+        <message>
+            <source>For games whose mouse slips out of the window or stops turning at its edge. Switch it off if the pointer misbehaves in menus.</source>
+            <translation>Für Spiele, deren Maus aus dem Fenster rutscht oder am Rand nicht weiterdreht. Ausschalten, wenn der Zeiger in Menüs Probleme macht.</translation>
+        </message>
+        <message>
+            <source>Variable refresh rate</source>
+            <translation>Variable Bildwiederholrate</translation>
+        </message>
+        <message>
+            <source>The screen follows the game's frame rate, if both the screen and the desktop allow it.</source>
+            <translation>Der Bildschirm folgt der Bildrate des Spiels, wenn Bildschirm und Desktop es erlauben.</translation>
         </message>
         <message>
             <source>No launch options</source>
@@ -419,6 +539,82 @@
         <message>
             <source>Account: %1</source>
             <translation>Konto: %1</translation>
+        </message>
+        <message>
+            <source>Gamescope (not installed)</source>
+            <translation>Gamescope (nicht installiert)</translation>
+        </message>
+        <message>
+            <source>%1 Hz</source>
+            <translation>%1 Hz</translation>
+        </message>
+        <message>
+            <source>size not set</source>
+            <translation>Größe nicht festgelegt</translation>
+        </message>
+        <message>
+            <source>In the options: %1</source>
+            <translation>In den Optionen: %1</translation>
+        </message>
+        <message>
+            <source>Game resolution: the screen's</source>
+            <translation>Spielauflösung: wie Bildschirm</translation>
+        </message>
+        <message>
+            <source>Game resolution: %1 (%2 %)</source>
+            <translation>Spielauflösung: %1 (%2 %)</translation>
+        </message>
+        <message>
+            <source>Game resolution: %1</source>
+            <translation>Spielauflösung: %1</translation>
+        </message>
+        <message>
+            <source>Scaling: smooth</source>
+            <translation>Skalierung: weich</translation>
+        </message>
+        <message>
+            <source>Scaling: FSR 1</source>
+            <translation>Skalierung: FSR 1</translation>
+        </message>
+        <message>
+            <source>Scaling: NIS</source>
+            <translation>Skalierung: NIS</translation>
+        </message>
+        <message>
+            <source>Scaling: SGSR</source>
+            <translation>Skalierung: SGSR</translation>
+        </message>
+        <message>
+            <source>Scaling: sharp pixels</source>
+            <translation>Skalierung: scharfe Pixel</translation>
+        </message>
+        <message>
+            <source>Scaling: %1</source>
+            <translation>Skalierung: %1</translation>
+        </message>
+        <message>
+            <source>%1 is not installed.</source>
+            <translation>%1 ist nicht installiert.</translation>
+        </message>
+        <message>
+            <source>Not with Steam from Flatpak or Snap: it does not see the system.</source>
+            <translation>Nicht mit Steam aus Flatpak oder Snap: Es sieht das System nicht.</translation>
+        </message>
+        <message>
+            <source>The Proton this game runs with does not know it. GE-Proton and proton-cachyos do; choose one under Manage.</source>
+            <translation>Das Proton dieses Spiels kennt es nicht. GE-Proton und proton-cachyos schon; unter Verwalten wählen.</translation>
+        </message>
+        <message>
+            <source>No graphics card here can run it.</source>
+            <translation>Keine Grafikkarte hier kann das.</translation>
+        </message>
+        <message>
+            <source>Proton downloads the files when the game starts. Not for online games: anti-cheat may take the changed files for cheating.</source>
+            <translation>Proton lädt die Dateien beim Spielstart herunter. Nicht für Online-Spiele: Anti-Cheat kann die geänderten Dateien für Betrug halten.</translation>
+        </message>
+        <message>
+            <source>This system lacks %1. Without it the game will probably not start.</source>
+            <translation>Diesem System fehlt: %1. Ohne das startet das Spiel wahrscheinlich nicht.</translation>
         </message>
         <message>
             <source>Close Steam to save: it rewrites its settings when it exits and would undo the change.</source>

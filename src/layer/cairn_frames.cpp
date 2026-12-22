@@ -132,6 +132,9 @@ bool everyGame()
 
 bool decide()
 {
+    // gamescope shows the game's picture on the desktop; the game inside it is what counts.
+    if (programName().rfind("gamescope", 0) == 0)
+        return false;
     // CAIRN_FRAMES=1: the game's launch options, or a game CAIRN started. With
     // CAIRN_FRAMES_GAMES_ONLY=1 (the old session-wide setting) only Steam's games.
     const char *on = std::getenv("CAIRN_FRAMES");

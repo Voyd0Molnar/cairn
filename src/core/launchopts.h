@@ -37,11 +37,43 @@ struct LaunchToggle {
     QString env;
     QString wrapper;
     bool protonOnly = false;   // means nothing to a native Linux game
+    bool nativeOnly = false;   // means nothing to a Windows game
+    bool upscaling = false;    // read only by some Protons (GE-Proton, proton-cachyos): see protonReads()
 };
 const QList<LaunchToggle> &launchToggles();
 bool toggleOn(const QString &options, const LaunchToggle &t);
 // The options with the switch on or off; everything else in them stays as it was.
 QString setToggle(const QString &options, const LaunchToggle &t, bool on);
+
+// Whether the Proton in `protonDir` knows every variable of `env`: its start script names them.
+// Valve's Proton passes the upscaling ones on to nobody.
+bool protonReads(const QString &protonDir, const QString &env);
+
+// Libraries the game's programs in `gameDir` need that neither this system nor the game's
+// folder has: what it would miss outside the Steam Runtime.
+QStringList missingLibraries(const QString &gameDir);
+
+// The system's own 64-bit SDL2 ("" if there is none), for games that bring an old one.
+QString systemSdl();
+
+// gamescope in the launch options: a small compositor that gives the game a screen of its own.
+//   gamescope -W 2560 -H 1440 -r 165 --force-grab-cursor -f -- %command%
+struct Gamescope {
+    bool on = false;
+    int width = 0, height = 0;          // the screen (-W -H); 0: not given
+    int refresh = 0;                    // -r
+    int gameWidth = 0, gameHeight = 0;  // what the game renders at (-w -h); 0: the screen's size
+    QString filter;                     // -F: how a smaller picture is scaled up, e.g. "fsr"
+    bool grabCursor = false;            // --force-grab-cursor
+    bool vrr = false;                   // --adaptive-sync
+    bool hdr = false;                   // --hdr-enabled
+    QString device;                     // --prefer-vk-device: the card gamescope itself draws with, not the game
+};
+Gamescope gamescopeIn(const QString &options);
+// The options with gamescope as in `g` (or without it). Options of gamescope that the struct
+// does not know, and everything outside it, stay as written. Newly added, it goes full screen
+// and in front of the other wrappers, so gamemoderun and the like apply to the game.
+QString setGamescope(const QString &options, const Gamescope &g);
 
 // The LaunchOptions of `appid` in a localconfig.vdf's text ("" if none).
 QString launchOptionsIn(const QByteArray &localConfigText, quint32 appid, QString *error = nullptr);

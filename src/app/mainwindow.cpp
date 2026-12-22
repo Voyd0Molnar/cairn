@@ -313,6 +313,15 @@ void MainWindow::buildUi()
     m_restore = new RestorePanel(&m_db);
     m_telemetry = new TelemetryPanel;
     m_play = new PlayPanel(&m_db);
+    m_play->setProtonPath([this](quint32 appid) {
+        if (m_result)
+            for (const AppEntry &a : m_result->apps)
+                if (a.appid == appid)
+                    if (const ProtonInfo *p = protonFor(a))
+                        if (const CompatTool *t = p->tool(p->choiceFor(appid).name))
+                            return t->path;
+        return QString();
+    });
     m_recent = new RecentStrip;
     m_gameLogs = new GameLogsPanel;
     auto toStatus = [this](const QString &m) { statusBar()->showMessage(m, 8000); };

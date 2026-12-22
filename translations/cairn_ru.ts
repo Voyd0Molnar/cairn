@@ -398,12 +398,12 @@
             <translation>Wayland-драйвер Proton вместо XWayland.</translation>
         </message>
         <message>
-            <source>HDR (with native Wayland)</source>
-            <translation>HDR (с нативным Wayland)</translation>
+            <source>HDR (native Wayland or gamescope)</source>
+            <translation>HDR (нативный Wayland или gamescope)</translation>
         </message>
         <message>
-            <source>Needs native Wayland and an HDR screen.</source>
-            <translation>Нужны нативный Wayland и HDR-экран.</translation>
+            <source>Needs an HDR screen, and native Wayland or gamescope.</source>
+            <translation>Нужен экран HDR и нативный Wayland или gamescope.</translation>
         </message>
         <message>
             <source>WineD3D instead of DXVK</source>
@@ -412,6 +412,126 @@
         <message>
             <source>OpenGL-based Direct3D: slower, sometimes starts games DXVK cannot.</source>
             <translation>Direct3D через OpenGL: медленнее, иногда запускает игры, которые не запускает DXVK.</translation>
+        </message>
+        <message>
+            <source>Newest DLSS</source>
+            <translation>Новейший DLSS</translation>
+        </message>
+        <message>
+            <source>The game uses a newer DLSS than the one it came with. For games that have DLSS.</source>
+            <translation>Игра использует более новый DLSS, чем поставлялся с ней. Для игр с DLSS.</translation>
+        </message>
+        <message>
+            <source>FSR 4 instead of FSR 3.1</source>
+            <translation>FSR 4 вместо FSR 3.1</translation>
+        </message>
+        <message>
+            <source>For games with FSR 3.1. Made for the Radeon RX 9000; slower on the RX 7000.</source>
+            <translation>Для игр с FSR 3.1. Создан для Radeon RX 9000; на RX 7000 медленнее.</translation>
+        </message>
+        <message>
+            <source>Newest XeSS</source>
+            <translation>Новейший XeSS</translation>
+        </message>
+        <message>
+            <source>The game uses a newer XeSS than the one it came with. For games that have XeSS.</source>
+            <translation>Игра использует более новый XeSS, чем поставлялся с ней. Для игр с XeSS.</translation>
+        </message>
+        <message>
+            <source>OptiScaler</source>
+            <translation>OptiScaler</translation>
+        </message>
+        <message>
+            <source>Lets you choose another upscaler than the game offers, such as FSR in a game with only DLSS. Insert opens its menu in the game.</source>
+            <translation>Позволяет выбрать другой апскейлер, чем предлагает игра, например FSR в игре только с DLSS. Клавиша Insert открывает его меню в игре.</translation>
+        </message>
+        <message>
+            <source>Show which upscaler runs</source>
+            <translation>Показывать работающий апскейлер</translation>
+        </message>
+        <message>
+            <source>DLSS and FSR 4 write their name and version in a corner of the picture.</source>
+            <translation>DLSS и FSR 4 пишут своё название и версию в углу картинки.</translation>
+        </message>
+        <message>
+            <source>System libraries, no Steam Runtime</source>
+            <translation>Библиотеки системы, без Steam Runtime</translation>
+        </message>
+        <message>
+            <source>Starts the game outside Steam's container, with the libraries of this system. Can help with sound, input or graphics drivers; a game that needs an older library will not start.</source>
+            <translation>Запускает игру вне контейнера Steam, с библиотеками этой системы. Может помочь со звуком, вводом или драйверами графики; игра, которой нужна старая библиотека, не запустится.</translation>
+        </message>
+        <message>
+            <source>System SDL instead of the game's</source>
+            <translation>SDL системы вместо встроенного</translation>
+        </message>
+        <message>
+            <source>For older games with a built-in SDL 2: newer controllers and Wayland. Needs the system libraries.</source>
+            <translation>Для старых игр со встроенным SDL 2: новые контроллеры и Wayland. Требует библиотек системы.</translation>
+        </message>
+        <message>
+            <source>Native Wayland (SDL games)</source>
+            <translation>Нативный Wayland (игры на SDL)</translation>
+        </message>
+        <message>
+            <source>Without XWayland, for games made with SDL. The Steam overlay does not work then.</source>
+            <translation>Без XWayland, для игр на SDL. Оверлей Steam при этом не работает.</translation>
+        </message>
+        <message>
+            <source>OpenGL on its own thread</source>
+            <translation>OpenGL в отдельном потоке</translation>
+        </message>
+        <message>
+            <source>Can speed up OpenGL games held back by the processor. Switch it off if the picture breaks.</source>
+            <translation>Может ускорить игры на OpenGL, которые тормозит процессор. Выключите, если картинка ломается.</translation>
+        </message>
+        <message>
+            <source>Decimal point, not comma</source>
+            <translation>Десятичная точка вместо запятой</translation>
+        </message>
+        <message>
+            <source>For games that misread their own files in languages that write 1,5: wrong sizes, missing objects, crashes on loading.</source>
+            <translation>Для игр, которые неверно читают свои файлы в языках, где пишут 1,5: неправильные размеры, пропавшие объекты, вылеты при загрузке.</translation>
+        </message>
+        <message>
+            <source>Upscaling</source>
+            <translation>Апскейлинг</translation>
+        </message>
+        <message>
+            <source>Gamescope</source>
+            <translation>Gamescope</translation>
+        </message>
+        <message>
+            <source>Runs the game full screen in a small compositor of its own: it sees one screen of a fixed size, whatever the desktop does. Used instead of native Wayland.</source>
+            <translation>Запускает игру на весь экран в собственном небольшом композиторе: игра видит один экран постоянного размера, что бы ни делал рабочий стол. Вместо нативного Wayland.</translation>
+        </message>
+        <message>
+            <source>The screen the game gets: its real resolution and refresh rate, found by CAIRN. They are written into the options, so choose again after changing the monitor.</source>
+            <translation>Экран, который получает игра: его настоящее разрешение и частота, определённые CAIRN. Они записываются в параметры, поэтому после смены монитора выберите заново.</translation>
+        </message>
+        <message>
+            <source>What the game renders at. Less than the screen is faster; gamescope scales it up, with FSR where the graphics card allows.</source>
+            <translation>В каком разрешении игра рисует. Меньше экрана — быстрее; gamescope увеличивает картинку, с FSR там, где позволяет видеокарта.</translation>
+        </message>
+        <message>
+            <source>How gamescope scales the smaller picture up. On NVIDIA cards only the smooth one works: the others crash gamescope.</source>
+            <translation>Как gamescope увеличивает меньшую картинку. На картах NVIDIA работает только сглаживание: от остальных gamescope падает.</translation>
+        </message>
+        <message>
+            <source>Keep the cursor in the game</source>
+            <translation>Удерживать курсор в игре</translation>
+        </message>
+        <message>
+            <source>For games whose mouse slips out of the window or stops turning at its edge. Switch it off if the pointer misbehaves in menus.</source>
+            <translation>Для игр, где мышь выходит из окна или поворот останавливается у его края. Выключите, если указатель плохо работает в меню.</translation>
+        </message>
+        <message>
+            <source>Variable refresh rate</source>
+            <translation>Переменная частота обновления</translation>
+        </message>
+        <message>
+            <source>The screen follows the game's frame rate, if both the screen and the desktop allow it.</source>
+            <translation>Экран подстраивается под частоту кадров игры, если это позволяют и экран, и рабочий стол.</translation>
         </message>
         <message>
             <source>No launch options</source>
@@ -428,6 +548,82 @@
         <message>
             <source>Account: %1</source>
             <translation>Учётная запись: %1</translation>
+        </message>
+        <message>
+            <source>Gamescope (not installed)</source>
+            <translation>Gamescope (не установлен)</translation>
+        </message>
+        <message>
+            <source>%1 Hz</source>
+            <translation>%1 Гц</translation>
+        </message>
+        <message>
+            <source>size not set</source>
+            <translation>размер не задан</translation>
+        </message>
+        <message>
+            <source>In the options: %1</source>
+            <translation>В параметрах: %1</translation>
+        </message>
+        <message>
+            <source>Game resolution: the screen's</source>
+            <translation>Разрешение игры: как у экрана</translation>
+        </message>
+        <message>
+            <source>Game resolution: %1 (%2 %)</source>
+            <translation>Разрешение игры: %1 (%2 %)</translation>
+        </message>
+        <message>
+            <source>Game resolution: %1</source>
+            <translation>Разрешение игры: %1</translation>
+        </message>
+        <message>
+            <source>Scaling: smooth</source>
+            <translation>Масштабирование: гладкое</translation>
+        </message>
+        <message>
+            <source>Scaling: FSR 1</source>
+            <translation>Масштабирование: FSR 1</translation>
+        </message>
+        <message>
+            <source>Scaling: NIS</source>
+            <translation>Масштабирование: NIS</translation>
+        </message>
+        <message>
+            <source>Scaling: SGSR</source>
+            <translation>Масштабирование: SGSR</translation>
+        </message>
+        <message>
+            <source>Scaling: sharp pixels</source>
+            <translation>Масштабирование: чёткие пиксели</translation>
+        </message>
+        <message>
+            <source>Scaling: %1</source>
+            <translation>Масштабирование: %1</translation>
+        </message>
+        <message>
+            <source>%1 is not installed.</source>
+            <translation>%1 не установлен.</translation>
+        </message>
+        <message>
+            <source>Not with Steam from Flatpak or Snap: it does not see the system.</source>
+            <translation>Не со Steam из Flatpak или Snap: он не видит систему.</translation>
+        </message>
+        <message>
+            <source>The Proton this game runs with does not know it. GE-Proton and proton-cachyos do; choose one under Manage.</source>
+            <translation>Proton этой игры этого не знает. Знают GE-Proton и proton-cachyos; выберите один из них в «Управлении».</translation>
+        </message>
+        <message>
+            <source>No graphics card here can run it.</source>
+            <translation>Ни одна видеокарта здесь это не поддерживает.</translation>
+        </message>
+        <message>
+            <source>Proton downloads the files when the game starts. Not for online games: anti-cheat may take the changed files for cheating.</source>
+            <translation>Proton скачивает файлы при запуске игры. Не для онлайн-игр: античит может принять изменённые файлы за читерство.</translation>
+        </message>
+        <message>
+            <source>This system lacks %1. Without it the game will probably not start.</source>
+            <translation>В системе нет: %1. Без этого игра, скорее всего, не запустится.</translation>
         </message>
         <message>
             <source>Close Steam to save: it rewrites its settings when it exits and would undo the change.</source>

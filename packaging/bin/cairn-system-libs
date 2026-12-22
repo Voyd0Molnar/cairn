@@ -1,0 +1,75 @@
+#!/bin/sh
+# SPDX-License-Identifier: MPL-2.0
+# Runs a native Linux game with the system's own libraries instead of the Steam Runtime.
+# In the game's launch options:  cairn-system-libs %command%
+#
+# Steam starts native games inside a container:
+#   steam-launch-wrapper -- reaper SteamLaunch AppId=N -- \
+#     .../SteamLinuxRuntime_sniper/_v2-entry-point --verb=waitforexitandrun -- game args
+# The container's part, up to its "--", is taken out; the rest runs as it is. Several can be
+# nested (scout inside soldier). A game that needs a library the system lacks will not start.
+set -u
+
+if [ $# -eq 0 ]; then
+    echo "usage: cairn-system-libs command [arguments]" >&2
+    exit 2
+fi
+
+# Proton belongs in its container: such a game is started unchanged.
+for word in "$@"; do
+    case $word in
+    */proton)
+        echo "cairn-system-libs: this is a Proton game, started as usual" >&2
+        exec "$@"
+        ;;
+    esac
+done
+
+# Goes once around the arguments, putting back what stays.
+left=$#
+while [ "$left" -gt 0 ]; do
+    word=$1
+    shift
+    left=$((left - 1))
+    case $word in
+    */SteamLinuxRuntime*/_v2-entry-point | */SteamLinuxRuntime*/scout-on-soldier-entry-point-v2 | */SteamLinuxRuntime*/run)
+        # How far its own arguments go; without a "--" it is not what we know: leave it.
+        n=0
+        end=0
+        for next in "$@"; do
+            n=$((n + 1))
+            [ "$n" -gt "$left" ] && break
+            if [ "$next" = -- ]; then
+                end=$n
+                break
+            fi
+        done
+        if [ "$end" -gt 0 ]; then
+            shift "$end"
+            left=$((left - end))
+            continue
+        fi
+        ;;
+    esac
+    set -- "$@" "$word"
+done
+
+# The older way: the runtime's folders in the library path.
+if [ -n "${LD_LIBRARY_PATH:-}" ]; then
+    kept=
+    rest=$LD_LIBRARY_PATH:
+    while [ -n "$rest" ]; do
+        dir=${rest%%:*}
+        rest=${rest#*:}
+        case $dir in
+        '' | */steam-runtime/* | */ubuntu12_32 | */ubuntu12_32/* | */ubuntu12_64 | */ubuntu12_64/* | */steamrt64 | */steamrt64/*) ;;
+        *) kept=${kept:+$kept:}$dir ;;
+        esac
+    done
+    if [ -n "$kept" ]; then
+        export LD_LIBRARY_PATH="$kept"
+    else
+        unset LD_LIBRARY_PATH
+    fi
+fi
+exec "$@"
