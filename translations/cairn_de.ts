@@ -541,6 +541,10 @@
             <translation>Konto: %1</translation>
         </message>
         <message>
+            <source>For Steam from Flatpak:</source>
+            <translation>Für Steam aus Flatpak:</translation>
+        </message>
+        <message>
             <source>Gamescope (not installed)</source>
             <translation>Gamescope (nicht installiert)</translation>
         </message>
@@ -597,8 +601,28 @@
             <translation>%1 ist nicht installiert.</translation>
         </message>
         <message>
+            <source>Do not save</source>
+            <translation>Nicht speichern</translation>
+        </message>
+        <message>
+            <source>Save when Steam closes</source>
+            <translation>Speichern, wenn Steam endet</translation>
+        </message>
+        <message>
+            <source>Will be saved when Steam closes.</source>
+            <translation>Wird gespeichert, wenn Steam beendet wird.</translation>
+        </message>
+        <message>
+            <source>Will be saved when Steam closes, if CAIRN is open then.</source>
+            <translation>Wird gespeichert, wenn Steam beendet wird und CAIRN dann offen ist.</translation>
+        </message>
+        <message>
             <source>Not with Steam from Flatpak or Snap: it does not see the system.</source>
             <translation>Nicht mit Steam aus Flatpak oder Snap: Es sieht das System nicht.</translation>
+        </message>
+        <message>
+            <source>Steam runs in a sandbox here, and %1 is not in it.</source>
+            <translation>Steam läuft hier in einer Sandbox, und %1 ist nicht darin.</translation>
         </message>
         <message>
             <source>The Proton this game runs with does not know it. GE-Proton and proton-cachyos do; choose one under Manage.</source>
@@ -617,16 +641,20 @@
             <translation>Diesem System fehlt: %1. Ohne das startet das Spiel wahrscheinlich nicht.</translation>
         </message>
         <message>
-            <source>Close Steam to save: it rewrites its settings when it exits and would undo the change.</source>
-            <translation>Schließe Steam zum Speichern: Es schreibt seine Einstellungen beim Beenden neu und würde die Änderung rückgängig machen.</translation>
-        </message>
-        <message>
-            <source>Steam is running: changes can be saved once it is closed.</source>
-            <translation>Steam läuft: Änderungen lassen sich speichern, sobald es geschlossen ist.</translation>
-        </message>
-        <message>
             <source>Not saved yet.</source>
             <translation>Noch nicht gespeichert.</translation>
+        </message>
+        <message>
+            <source>%1: launch options saved.</source>
+            <translation>%1: Startoptionen gespeichert.</translation>
+        </message>
+        <message>
+            <source>Launch options not saved</source>
+            <translation>Startoptionen nicht gespeichert</translation>
+        </message>
+        <message>
+            <source>The list of waiting changes is in use. Try again.</source>
+            <translation>Die Liste der wartenden Änderungen ist belegt. Noch einmal versuchen.</translation>
         </message>
         <message>
             <source>Steam changed this game's launch options since CAIRN read them:
@@ -4363,6 +4391,14 @@ Name:</translation>
             <source>%1: %2</source>
             <translation>%1: %2</translation>
         </message>
+        <message>
+            <source>Launch options saved</source>
+            <translation>Startoptionen gespeichert</translation>
+        </message>
+        <message>
+            <source>Launch options not saved</source>
+            <translation>Startoptionen nicht gespeichert</translation>
+        </message>
     </context>
     <context>
         <name>service</name>
@@ -4526,6 +4562,10 @@ Name:</translation>
         <message>
             <source>cannot save a backup of localconfig.vdf to %1; nothing was written</source>
             <translation>Kopie von localconfig.vdf kann nicht in %1 gespeichert werden; nichts wurde geschrieben</translation>
+        </message>
+        <message>
+            <source>they were changed in Steam in the meantime and are left as they are: %1</source>
+            <translation>sie wurden inzwischen in Steam geändert und bleiben, wie sie sind: %1</translation>
         </message>
         <message>
             <source>cannot save a backup of config.vdf to %1; nothing was written</source>

@@ -13,11 +13,17 @@
 #include <QDateTime>
 #include <QDir>
 #include <QDirIterator>
+#include <QHash>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QLockFile>
 #include <QFile>
 #include <QFileInfo>
 #include <QProcess>
 #include <QProcessEnvironment>
 #include <QSaveFile>
+#include <QStandardPaths>
 
 #include <algorithm>
 
@@ -264,6 +270,49 @@ const QList<LaunchToggle> &launchToggles()
         {QStringLiteral("decimal"), QStringLiteral("LC_NUMERIC=C"), {}, false, true},
     };
     return list;
+}
+
+SteamHome steamHomeOf(const QString &localConfig)
+{
+    if (localConfig.contains(QLatin1String("/com.valvesoftware.Steam/")))
+        return SteamHome::Flatpak;
+    return localConfig.contains(QLatin1String("/snap/steam/")) ? SteamHome::Snap : SteamHome::System;
+}
+
+bool steamFinds(const QString &program, const QString &localConfig, const QStringList &flatpakDirs, const QString &snapDir)
+{
+    const auto isProgram = [](const QString &path) { return QFileInfo(path).isExecutable() && !QFileInfo(path).isDir(); };
+    switch (steamHomeOf(localConfig)) {
+    case SteamHome::System:
+        return !QStandardPaths::findExecutable(program).isEmpty();
+    case SteamHome::Snap:
+        for (const char *dir : {"/usr/bin/", "/usr/games/", "/bin/"})
+            if (isProgram(snapDir + QString::fromLatin1(dir) + program))
+                return true;
+        return false;
+    case SteamHome::Flatpak:
+        break;
+    }
+    QStringList dirs = flatpakDirs;
+    if (dirs.isEmpty())
+        dirs = {QStringLiteral("/var/lib/flatpak"),
+                QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/flatpak")};
+    for (const QString &dir : std::as_const(dirs)) {
+        if (isProgram(dir + QStringLiteral("/app/com.valvesoftware.Steam/current/active/files/bin/") + program))
+            return true;
+        // runtime/<name>/x86_64/<branch>/active/files/bin
+        const QDir runtimes(dir + QStringLiteral("/runtime"));
+        for (const QString &r : runtimes.entryList({QStringLiteral("org.freedesktop.Platform"),
+                                                    QStringLiteral("org.freedesktop.Platform.VulkanLayer.*"),
+                                                    QStringLiteral("com.valvesoftware.Steam.Utility.*")},
+                                                   QDir::Dirs | QDir::NoDotAndDotDot)) {
+            const QDir branches(runtimes.filePath(r + QStringLiteral("/x86_64")));
+            for (const QString &b : branches.entryList(QDir::Dirs | QDir::NoDotAndDotDot))
+                if (isProgram(branches.filePath(b + QStringLiteral("/active/files/bin/") + program)))
+                    return true;
+        }
+    }
+    return false;
 }
 
 QStringList missingLibraries(const QString &gameDir)
@@ -567,8 +616,11 @@ ApplyResult applyLaunchOptions(const QString &localConfig, quint32 appid, const 
         return r;
     }
     const QString account = QFileInfo(QFileInfo(localConfig).absolutePath()).dir().dirName();
-    r.backup = backupDir + QStringLiteral("/localconfig-%1.vdf.").arg(account)
+    const QString base = backupDir + QStringLiteral("/localconfig-%1.vdf.").arg(account)
         + QDateTime::currentDateTime().toString(QStringLiteral("yyyyMMdd-HHmmss-zzz"));
+    r.backup = base;
+    for (int n = 2; QFileInfo::exists(r.backup); ++n) // several games within one millisecond
+        r.backup = base + QLatin1Char('-') + QString::number(n);
     QFile bak(r.backup);
     if (!bak.open(QIODevice::WriteOnly | QIODevice::NewOnly) || bak.write(text) != text.size() || !bak.flush()) {
         r.error = QCoreApplication::translate("slc", "cannot save a backup of localconfig.vdf to %1; nothing was written").arg(r.backup);
@@ -588,6 +640,142 @@ ApplyResult applyLaunchOptions(const QString &localConfig, quint32 appid, const 
     }
     r.ok = true;
     return r;
+}
+
+namespace {
+
+bool writePending(const QString &file, const QList<PendingOptions> &list, QString *error)
+{
+    if (list.isEmpty())
+        return !QFileInfo::exists(file) || QFile::remove(file);
+    QJsonArray a;
+    for (const PendingOptions &p : list)
+        a << QJsonObject{{QStringLiteral("localConfig"), p.localConfig}, {QStringLiteral("appid"), double(p.appid)},
+                         {QStringLiteral("name"), p.name}, {QStringLiteral("before"), p.before}, {QStringLiteral("options"), p.options}};
+    QSaveFile f(file);
+    if (f.open(QIODevice::WriteOnly) && f.write(QJsonDocument(a).toJson()) > 0 && f.commit())
+        return true;
+    if (error)
+        *error = QCoreApplication::translate("slc", "cannot write %1: %2").arg(file, f.errorString());
+    return false;
+}
+
+// The window and cairn-watch share the list.
+struct PendingLock {
+    QLockFile lock;
+    bool held;
+    explicit PendingLock(const QString &file) : lock(file + QStringLiteral(".lock"))
+    {
+        QDir().mkpath(QFileInfo(file).path());
+        held = lock.tryLock(3000);
+    }
+};
+
+} // namespace
+
+QString pendingOptionsFile()
+{
+    return QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/cairn/launch-options-waiting.json");
+}
+
+QList<PendingOptions> readPendingOptions(const QString &file)
+{
+    QList<PendingOptions> out;
+    QFile f(file);
+    if (!f.open(QIODevice::ReadOnly))
+        return out;
+    for (const QJsonValue v : QJsonDocument::fromJson(f.readAll()).array()) {
+        const QJsonObject o = v.toObject();
+        PendingOptions p;
+        p.localConfig = o.value(QStringLiteral("localConfig")).toString();
+        p.appid = quint32(o.value(QStringLiteral("appid")).toDouble());
+        p.name = o.value(QStringLiteral("name")).toString();
+        p.before = o.value(QStringLiteral("before")).toString();
+        p.options = o.value(QStringLiteral("options")).toString();
+        if (!p.localConfig.isEmpty() && p.appid)
+            out << p;
+    }
+    return out;
+}
+
+bool dropPendingOptions(const QString &file, const QString &localConfig, quint32 appid)
+{
+    if (!QFileInfo::exists(file))
+        return true;
+    const PendingLock l(file);
+    if (!l.held)
+        return false;
+    QList<PendingOptions> list = readPendingOptions(file);
+    const auto gone = std::remove_if(list.begin(), list.end(), [&](const PendingOptions &p) { return p.appid == appid && p.localConfig == localConfig; });
+    if (gone == list.end())
+        return true;
+    list.erase(gone, list.end());
+    return writePending(file, list, nullptr);
+}
+
+bool queueOptions(const QString &file, const PendingOptions &p, QString *error)
+{
+    const PendingLock l(file);
+    if (!l.held) {
+        if (error)
+            *error = QCoreApplication::translate("slc", "cannot write %1: %2").arg(file, QStringLiteral("locked"));
+        return false;
+    }
+    QList<PendingOptions> list = readPendingOptions(file);
+    list.erase(std::remove_if(list.begin(), list.end(),
+                              [&](const PendingOptions &x) { return x.appid == p.appid && x.localConfig == p.localConfig; }),
+               list.end());
+    if (p.options.trimmed() != p.before.trimmed())
+        list << p;
+    return writePending(file, list, error);
+}
+
+QList<PendingResult> applyPendingOptions(const QString &file, const QString &backupDir, const QString &procRoot, int settleSeconds)
+{
+    QList<PendingResult> done;
+    if (!QFileInfo::exists(file) || !steamPids(procRoot).isEmpty())
+        return done;
+    const PendingLock l(file);
+    if (!l.held)
+        return done;
+    QHash<QString, bool> settled; // looked at before our own first write to it
+    QList<PendingOptions> stay;
+    for (const PendingOptions &p : readPendingOptions(file)) {
+        if (!settled.contains(p.localConfig)) {
+            const QDateTime last = QFileInfo(p.localConfig).lastModified();
+            const qint64 age = last.isValid() ? last.msecsTo(QDateTime::currentDateTime()) : -1;
+            // A time in the future (a clock set back) must not hold it up for ever.
+            settled.insert(p.localConfig, !last.isValid() || age < 0 || age >= settleSeconds * 1000);
+        }
+        if (!settled.value(p.localConfig)) {
+            stay << p;
+            continue;
+        }
+        PendingResult r;
+        r.entry = p;
+        const QString now = readLaunchOptions(p.localConfig, p.appid, &r.error);
+        if (r.error.isEmpty()) {
+            if (now.trimmed() == p.options.trimmed()) {
+                r.ok = true;
+            } else if (now.trimmed() != p.before.trimmed()) {
+                r.error = QCoreApplication::translate("slc", "they were changed in Steam in the meantime and are left as they are: %1")
+                              .arg(now.isEmpty() ? QStringLiteral("-") : now);
+            } else {
+                const ApplyResult a = applyLaunchOptions(p.localConfig, p.appid, p.options, backupDir, procRoot);
+                if (!a.ok && !steamPids(procRoot).isEmpty()) {
+                    stay << p; // Steam came back
+                    continue;
+                }
+                r.ok = a.ok;
+                r.error = a.error;
+                r.backup = a.backup;
+            }
+        }
+        done << r;
+    }
+    if (!done.isEmpty())
+        writePending(file, stay, nullptr);
+    return done;
 }
 
 } // namespace slc

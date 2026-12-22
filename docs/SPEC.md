@@ -694,6 +694,27 @@ Gry linuksowe (tylko dla nich widoczne):
   `SDL_VIDEODRIVER=wayland,x11` (wyklucza się z gamescope), `mesa_glthread` i
   `__GL_THREADED_OPTIMIZATIONS`, `LC_NUMERIC=C`.
 
+### 0.20.1 — zapis po zamknięciu Steama, Steam w piaskownicy
+
+- Przy włączonym Steamie przycisk zmienia się w „Zapisz po zamknięciu Steama”. Zmiana czeka
+  w `~/.local/share/cairn/launch-options-waiting.json` (gra, konto, opcje przed i po) i zapisuje
+  się, gdy procesu Steama nie ma, a plik konta od 2 s się nie zmienia. Robi to okno (co 3 s, dopóki
+  coś czeka, także z ukrytym panelem) albo `cairn-watch` (co minutę); listę chroni blokada pliku.
+  „Nie zapisuj” wycofuje. Zmiana przetrwa zamknięcie CAIRN.
+- Gdy opcje w pliku są inne niż przy wyborze, zostają te ze Steama, a CAIRN mówi o tym oknem lub
+  powiadomieniem. To, co jest właśnie wpisywane w polu, nie ginie.
+- Klient Steama z grudnia 2026 zastąpił `appcache/appinfo.vdf` 256 plikami
+  `appcache/appinfo/appinfo_00…ff.vdf` (magic 0x0756442a; układ opisany w `appinfo.cpp`: nagłówek 44 B,
+  wpisy 80 B plus 4 B razy licznik z pozycji 62, nazwy kluczy, dane jak w v29). CAIRN czyta oba,
+  a gdy są oba, nowsze. Uszkodzony plik gubi tylko swoje gry.
+- „Proton missing” nie dotyczy runtime'ów linuksowych (`steamlinuxruntime*`, `legacysteamruntime`)
+  ani sytuacji, gdy nie udało się odczytać listy narzędzi Steama. Brak pamięci podręcznej Steama
+  jest teraz zgłaszany w Problemach, a nie przemilczany. Bez niej platformę podpowiada
+  narzędzie ustawione dla gry.
+- Steam z Flatpaka/Snapa: gamemoderun i gamescope szukane są w plikach tamtego Steama (aplikacja,
+  rozszerzenia VulkanLayer i Utility, runtime), nie w systemie. Biblioteki systemu, SDL systemu
+  i rejestrator klatek są tam niedostępne: piaskownica nie widzi systemu.
+
 ## Poza zakresem
 
 - **Menedżer modów** (load order, `plugins.txt`, LOOT, BSA/BA2, FOMOD, SKSE/F4SE/NVSE,

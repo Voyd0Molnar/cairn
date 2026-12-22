@@ -75,7 +75,7 @@ class LaunchOptionsBox : public QWidget {
 public:
     explicit LaunchOptionsBox(QWidget *parent = nullptr);
     void setRoots(const QList<slc::SteamRoot> &roots);
-    void showApp(quint32 appid, bool proton, const QString &folder = {});   // 0: none
+    void showApp(quint32 appid, bool proton, const QString &folder = {}, const QString &name = {});   // 0: none
     void steamStateChanged();                   // look whether Steam runs again
     // The folder of the Proton a game runs with ("" when Steam decides or it is missing).
     void setProtonPath(const std::function<QString(quint32)> &path) { m_protonPath = path; }
@@ -93,6 +93,11 @@ private:
     quint32 m_appid = 0;
     bool m_proton = false;
     QString m_saved;           // what the file holds now
+    QString m_shown;           // what load() put in the field: that, or what waits for Steam to close
+    bool m_waits = false;      // m_shown waits
+    QString m_name;            // the game's
+    QTimer *m_queue = nullptr; // runs while something waits
+    void lookAtQueue();
     bool m_steamRunning = false;
     class QToolButton *m_head = nullptr;
     QWidget *m_body = nullptr;
@@ -116,6 +121,7 @@ private:
     QWidget *m_upBody = nullptr;
     class QComboBox *m_gsFilter = nullptr;
     QCheckBox *m_gamescope = nullptr;
+    QString m_gsTip;
     QWidget *m_gsBox = nullptr;
     class QComboBox *m_gsScreen = nullptr;
     class QComboBox *m_gsSize = nullptr;

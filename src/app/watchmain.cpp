@@ -7,6 +7,7 @@
 
 #include "watchmain.h"
 
+#include "launchopts.h"
 #include "localdb.h"
 #include "manifest.h"
 #include "scanner.h"
@@ -135,6 +136,15 @@ struct Watch {
         s.sync(); // the window may have changed the options
         const int keep = s.value(QStringLiteral("saves/keep"), 0).toInt();
         report(watcher->tick(store(), keep));
+        // Launch options chosen while Steam ran.
+        for (const PendingResult &p : applyPendingOptions(pendingOptionsFile(), defaultConfigBackupDir())) {
+            const QString game = p.entry.name.isEmpty() ? QStringLiteral("AppID %1").arg(p.entry.appid) : p.entry.name;
+            say(p.ok ? QStringLiteral("%1: launch options saved: %2").arg(game, p.entry.options)
+                     : QStringLiteral("%1: launch options not saved: %2").arg(game, p.error));
+            notify(p.ok ? QCoreApplication::translate("Watch", "Launch options saved")
+                        : QCoreApplication::translate("Watch", "Launch options not saved"),
+                   p.ok ? game : QStringLiteral("%1: %2").arg(game, p.error));
+        }
         const int hours = s.value(QStringLiteral("saves/everyHours"), 0).toInt();
         if (hours > 0) {
             const QDateTime last = s.value(QStringLiteral("saves/lastEvery")).toDateTime();

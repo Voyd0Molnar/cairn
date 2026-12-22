@@ -5,10 +5,14 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+#include "appinfo.h"
 #include "proton.h"
 #include "protondb.h"
 #include "vdf.h"
 
+#include <QtEndian>
+#include <QFileInfo>
+#include <QDateTime>
 #include <QDir>
 #include <QFile>
 #include <QTemporaryDir>
@@ -63,6 +67,99 @@ QString mapped(const QByteArray &text, quint32 appid)
 class TstProton : public QObject {
     Q_OBJECT
 private slots:
+    // Since December 2026 Steam keeps its app info in 256 files.
+    void appInfoShards()
+    {
+        const auto n32 = [](quint32 v) { v = qToLittleEndian(v); return QByteArray(reinterpret_cast<const char *>(&v), 4); };
+        const auto str = [&](quint32 key, const char *v) { return '\x01' + n32(key) + QByteArray(v) + '\0'; };
+        const auto open = [&](quint32 key) { return QByteArray(1, '\0') + n32(key); };
+        const QByteArray keys("appinfo\0common\0name\0oslist\0type\0", 32);
+        const auto app = [&](const char *name, const char *os) {
+            return QByteArray(20, 's') + open(0) + open(1) + str(2, name) + str(3, os) + str(4, "Game") + QByteArray("\x08\x08\x08\x08");
+        };
+        const auto shard = [&](const QList<QPair<quint32, QByteArray>> &apps, int extraInFirst) {
+            QByteArray table, data;
+            for (const auto &[id, kv] : apps) {
+                QByteArray e = n32(id) + n32(quint32(data.size())) + n32(quint32(kv.size()));
+                e += QByteArray(62 - e.size(), 'x');
+                const int extra = table.isEmpty() ? extraInFirst : 0;
+                e += n32(quint32(extra));
+                e += QByteArray(80 - e.size() + 4 * extra, 'y');
+                table += e;
+                data += kv;
+            }
+            return n32(0x0756442a) + n32(1) + n32(7) + n32(256) + n32(quint32(apps.size())) + n32(quint32(table.size())) + n32(5)
+                + n32(quint32(keys.size())) + n32(quint32(data.size())) + QByteArray(8, 'c') + table + keys + data;
+        };
+        QTemporaryDir t;
+        const auto put = [&t](const QString &name, const QByteArray &d, const QDateTime &when) {
+            QDir().mkpath(QFileInfo(t.path() + name).path());
+            QFile f(t.path() + name);
+            QVERIFY(f.open(QIODevice::WriteOnly | QIODevice::Truncate));
+            f.write(d);
+            f.flush();
+            QVERIFY(f.setFileTime(when, QFileDevice::FileModificationTime));
+        };
+        const QDateTime now = QDateTime::currentDateTime();
+        // The first entry is longer than usual, as Baldur's Gate 3's is.
+        const QByteArray a = shard({{1086940, app("Three", "windows,linux")}, {20, app("Twenty", "windows")}}, 2);
+        put(QStringLiteral("/appcache/appinfo/appinfo_07.vdf"), a, now);
+        put(QStringLiteral("/appcache/appinfo/appinfo_08.vdf"), shard({}, 0), now);
+        put(QStringLiteral("/appcache/appinfo/appinfo_09.vdf"), a.left(a.size() - 1), now); // cut short
+        put(QStringLiteral("/appcache/appinfo/appinfo_0a.vdf"), shard({{30, app("Thirty", "linux")}}, 0), now);
+        QCOMPARE(appInfoFiles(t.path()).size(), 4);
+        QString err;
+        const QHash<quint32, AppInfo> got = readAppInfo(appInfoFiles(t.path()), {}, &err);
+        QCOMPARE(got.size(), 3); // the damaged one costs only itself
+        QVERIFY2(err.contains(QStringLiteral("appinfo_09.vdf")), qPrintable(err));
+        QCOMPARE(got.value(1086940).name, QStringLiteral("Three"));
+        QCOMPARE(got.value(1086940).oslist, QStringLiteral("windows,linux"));
+        QCOMPARE(got.value(20).name, QStringLiteral("Twenty"));
+        QCOMPARE(got.value(30).type, QStringLiteral("game"));
+        QCOMPARE(readAppInfo(a, {20}).size(), 1);
+        for (int cut = 0; cut < a.size(); ++cut) // never past the end, never stuck
+            readAppInfo(a.left(cut), {});
+        QByteArray wild = a;
+        for (const int at : {16, 20, 24, 28, 32, 44 + 4, 44 + 8, 44 + 62}) {
+            wild = a;
+            wild.replace(at, 4, n32(0xfffffff0u));
+            readAppInfo(wild, {});
+        }
+
+        // The old single file counts only when Steam wrote it last.
+        put(QStringLiteral("/appcache/appinfo.vdf"), "old", now.addDays(-3));
+        QCOMPARE(appInfoFiles(t.path()).size(), 4);
+        put(QStringLiteral("/appcache/appinfo.vdf"), "old", now.addDays(3));
+        QCOMPARE(appInfoFiles(t.path()), QStringList{t.path() + QStringLiteral("/appcache/appinfo.vdf")});
+        QVERIFY(appInfoFiles(t.path() + QStringLiteral("/none")).isEmpty());
+    }
+
+    void missingTools()
+    {
+        ProtonInfo p;
+        CompatTool custom;
+        custom.name = QStringLiteral("GE-Proton11-12-x86_64");
+        custom.installed = true;
+        p.tools << custom;
+        // Steam's own list not read: nothing is called missing.
+        QVERIFY(!p.missing(QStringLiteral("proton_11")));
+        QVERIFY(!p.missing(custom.name));
+        CompatTool valve;
+        valve.name = QStringLiteral("proton_10");
+        valve.source = QStringLiteral("Steam");
+        CompatTool runtime = valve;
+        runtime.name = QStringLiteral("steamlinuxruntime");
+        p.tools << valve << runtime;
+        QVERIFY(p.missing(QStringLiteral("proton_10")));
+        QVERIFY(p.missing(QStringLiteral("GE-Proton1-1")));
+        QVERIFY(!p.missing(custom.name));
+        QVERIFY(!p.missing(QString()));
+        // A Linux runtime is not Proton, installed or not, listed or not.
+        QVERIFY(!p.missing(QStringLiteral("steamlinuxruntime")));
+        QVERIFY(!p.missing(QStringLiteral("SteamLinuxRuntime_sniper")));
+        QVERIFY(!p.missing(QStringLiteral("legacysteamruntime")));
+    }
+
     void replaceExisting()
     {
         const ConfigEdit e = editCompatMapping(kConfig, 397540, QStringLiteral("proton_10"));

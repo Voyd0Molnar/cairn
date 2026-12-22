@@ -1463,10 +1463,13 @@ void MainWindow::computeExtras()
             continue;
         bool isDefault = false;
         const ToolChoice c = p->choiceFor(a.appid, &isDefault);
-        if (a.kind == AppKind::Game && !a.oslist.isEmpty()) {
+        if (a.kind == AppKind::Game && a.oslist.isEmpty() && !isDefault && !c.name.isEmpty()) {
+            // Steam's cache does not say what it ships for; the tool set for it does.
+            m_extras.platform.insert(a.appid, ProtonInfo::isLinuxRuntime(c.name) ? Platform::Linux : Platform::Windows);
+        } else if (a.kind == AppKind::Game && !a.oslist.isEmpty()) {
             const bool hasLinux = a.oslist.contains(QLatin1String("linux"));
             // A Steam Linux Runtime set for the game is not Proton: the Linux build still runs.
-            const bool forced = !isDefault && !c.name.isEmpty() && !c.name.startsWith(QLatin1String("steamlinuxruntime"));
+            const bool forced = !isDefault && !c.name.isEmpty() && !ProtonInfo::isLinuxRuntime(c.name);
             m_extras.platform.insert(a.appid, !hasLinux ? Platform::Windows
                                                         : forced ? Platform::WindowsByChoice : Platform::Linux);
         }
@@ -1479,11 +1482,8 @@ void MainWindow::computeExtras()
             text = tr("%1 (default)").arg(p->displayName(c.name));
         }
         m_extras.tool.insert(a.appid, text);
-        if (!c.name.isEmpty() && (isDefault ? !a.oslist.contains(QLatin1String("linux")) : true)) {
-            const CompatTool *t = p->tool(c.name);
-            if (!t || !t->installed)
-                m_extras.toolMissing.insert(a.appid);
-        }
+        if ((!isDefault || !a.oslist.contains(QLatin1String("linux"))) && p->missing(c.name))
+            m_extras.toolMissing.insert(a.appid);
     }
     m_extras.favPaths = QSet<QString>();
     const QHash<QString, quint32> favs = m_db.favourites();
@@ -1504,7 +1504,7 @@ void MainWindow::addSideProblems()
             if (const ProtonInfo *p = protonFor(a)) {
                 bool isDefault = false;
                 const ToolChoice c = p->choiceFor(a.appid, &isDefault);
-                if (!isDefault && c.name.startsWith(QLatin1String("steamlinuxruntime")))
+                if (!isDefault && ProtonInfo::isLinuxRuntime(c.name))
                     m_result->problems.append({Problem::Warning, tr("Wrong tool"),
                                                tr("%1 has no Linux version but is set to run with %2, a Linux runtime, "
                                                   "not Proton. Pick a Proton version for it.")
@@ -1536,9 +1536,8 @@ QString MainWindow::protonHtml(const AppEntry &a) const
     const ToolChoice c = p->choiceFor(a.appid, &isDefault);
     QString s = QStringLiteral("<p><b>%1</b> ").arg(tr("Runs with:"));
     if (!isDefault) {
-        const CompatTool *t = p->tool(c.name);
         s += esc(p->displayName(c.name)) + QStringLiteral(" <small>(%1)</small>").arg(tr("set for this game in Steam"));
-        if (!t || !t->installed)
+        if (p->missing(c.name))
             s += QStringLiteral(" — <b>%1</b>").arg(tr("not installed"));
     } else if (a.oslist.contains(QLatin1String("linux"))) {
         s += tr("native Linux version (no Proton unless you pick one)");

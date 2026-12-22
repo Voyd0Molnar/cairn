@@ -12,6 +12,7 @@
 #include "gamelogs.h"
 #include "libraryview.h"
 #include "saves.h"
+#include "service.h"
 #include "sizes.h"
 #include "sysmetrics.h"
 
@@ -404,7 +405,7 @@ void PlayPanel::refresh()
     for (const DataItem &d : app->items)
         if (d.kind == ItemKind::Install && d.leftover == Leftover::None)
             folder = d.path;
-    m_options->showApp(shortcut ? 0 : app->appid, pf != Platform::Linux, folder);
+    m_options->showApp(shortcut ? 0 : app->appid, pf != Platform::Linux, folder, app->name);
     if (shortcut)
         facts += rowHtml(tr("Runs"), tr("non-Steam shortcut"));
     else if (pf == Platform::Linux)
@@ -603,8 +604,8 @@ LaunchOptionsBox::LaunchOptionsBox(QWidget *parent) : QWidget(parent)
     bv->addWidget(m_upHead);
     bv->addWidget(m_upBody);
     m_gamescope = new QCheckBox(tr("Gamescope"));
-    m_gamescope->setToolTip(tr("Runs the game full screen in a small compositor of its own: it sees one screen of a fixed size, "
-                               "whatever the desktop does. Used instead of native Wayland."));
+    m_gsTip = tr("Runs the game full screen in a small compositor of its own: it sees one screen of a fixed size, "
+                 "whatever the desktop does. Used instead of native Wayland.");
     connect(m_gamescope, &QCheckBox::toggled, this, &LaunchOptionsBox::switchGamescope);
     bv->addWidget(m_gamescope);
     m_gsBox = new QWidget;
@@ -692,6 +693,11 @@ LaunchOptionsBox::LaunchOptionsBox(QWidget *parent) : QWidget(parent)
     connect(m_head, &QToolButton::toggled, this, fold);
     fold(m_head->isChecked());
     connect(m_account, &QComboBox::currentIndexChanged, this, &LaunchOptionsBox::load);
+    m_queue = new QTimer(this);
+    m_queue->setInterval(3000);
+    connect(m_queue, &QTimer::timeout, this, &LaunchOptionsBox::lookAtQueue);
+    if (!readPendingOptions(pendingOptionsFile()).isEmpty())
+        m_queue->start(); // left from last time
     hide();
 }
 
@@ -705,7 +711,7 @@ void LaunchOptionsBox::setRoots(const QList<SteamRoot> &roots)
     for (const SteamAccount &a : found)
         after << a.localConfig;
     // A rescan with the same accounts: what is being edited stays.
-    if (before == after && !m_accounts.isEmpty() && m_line->text().trimmed() != m_saved.trimmed())
+    if (before == after && !m_accounts.isEmpty() && m_line->text().trimmed() != m_shown.trimmed())
         return;
     m_accounts = found;
     const QSignalBlocker b(m_account);
@@ -717,9 +723,10 @@ void LaunchOptionsBox::setRoots(const QList<SteamRoot> &roots)
     load();
 }
 
-void LaunchOptionsBox::showApp(quint32 appid, bool proton, const QString &folder)
+void LaunchOptionsBox::showApp(quint32 appid, bool proton, const QString &folder, const QString &name)
 {
     m_folder = folder;
+    m_name = name;
     if (appid == m_appid && proton == m_proton)
         return;
     m_appid = appid;
@@ -748,7 +755,14 @@ void LaunchOptionsBox::load()
     const QString file = m_account->currentData().toString();
     if (m_appid && !file.isEmpty())
         m_saved = readLaunchOptions(file, m_appid, &err);
-    m_line->setText(m_saved);
+    m_shown = m_saved;
+    m_waits = false;
+    for (const PendingOptions &p : readPendingOptions(pendingOptionsFile()))
+        if (p.appid == m_appid && p.localConfig == file) {
+            m_shown = p.options;
+            m_waits = true;
+        }
+    m_line->setText(m_shown);
     m_line->setCursorPosition(0);
     m_line->setEnabled(err.isEmpty());
     syncChecks();
@@ -841,7 +855,12 @@ void LaunchOptionsBox::changeGamescope(const std::function<void(Gamescope &)> &c
 void LaunchOptionsBox::syncGamescope()
 {
     const Gamescope g = gamescopeIn(m_line->text());
-    const bool installed = !QStandardPaths::findExecutable(QStringLiteral("gamescope")).isEmpty();
+    const QString config = m_account->currentData().toString();
+    const bool installed = steamFinds(QStringLiteral("gamescope"), config);
+    m_gamescope->setToolTip(installed || steamHomeOf(config) != SteamHome::Flatpak
+                                ? m_gsTip
+                                : m_gsTip + QStringLiteral("\n\n") + tr("For Steam from Flatpak:")
+                                      + QStringLiteral("\nflatpak install flathub org.freedesktop.Platform.VulkanLayer.gamescope"));
     const QSignalBlocker b1(m_gamescope), b2(m_gsScreen), b3(m_gsSize), b4(m_gsGrab), b5(m_gsVrr), b6(m_gsFilter);
     m_gamescope->setChecked(g.on);
     m_gamescope->setEnabled(m_line->isEnabled() && (installed || g.on));
@@ -925,18 +944,18 @@ void LaunchOptionsBox::syncChecks()
         nvidia = nvidia || card.startsWith(QLatin1String("10de:"));
         amd = amd || card.startsWith(QLatin1String("1002:"));
     }
-    // A Steam from Flatpak or Snap does not see the system's programs.
+    // A Steam from Flatpak or Snap does not see the system's programs and libraries.
     const QString config = m_account->currentData().toString();
-    const bool sandboxed = config.contains(QLatin1String("/com.valvesoftware.Steam/")) || config.contains(QLatin1String("/snap/steam/"));
+    const bool sandboxed = steamHomeOf(config) != SteamHome::System;
     for (int i = 0; i < all.size(); ++i) {
         const LaunchToggle &t = all[i];
         const bool on = toggleOn(m_line->text(), t);
         upscaling = upscaling || (on && t.upscaling);
         QString why; // it cannot be switched on; off always works
-        if (!t.wrapper.isEmpty() && QStandardPaths::findExecutable(t.wrapper).isEmpty())
-            why = tr("%1 is not installed.").arg(t.wrapper);
-        else if (t.id == QLatin1String("systemlibs") && sandboxed)
+        if (sandboxed && (t.id == QLatin1String("systemlibs") || t.id == QLatin1String("systemsdl") || t.id == QLatin1String("frames")))
             why = tr("Not with Steam from Flatpak or Snap: it does not see the system.");
+        else if (!t.wrapper.isEmpty() && !steamFinds(t.wrapper, config))
+            why = sandboxed ? tr("Steam runs in a sandbox here, and %1 is not in it.").arg(t.wrapper) : tr("%1 is not installed.").arg(t.wrapper);
         else if (t.upscaling && !protonReads(proton, t.env))
             why = tr("The Proton this game runs with does not know it. GE-Proton and proton-cachyos do; choose one under Manage.");
         else if ((t.id == QLatin1String("dlss") && !nvidia) || (t.id == QLatin1String("fsr4") && !amd))
@@ -972,7 +991,7 @@ void LaunchOptionsBox::steamStateChanged()
         return;
     m_steamRunning = running;
     // Steam may have changed them itself while it ran.
-    if (!running && m_line->text() == m_saved)
+    if (!running && m_line->text() == m_shown)
         load();
     else
         updateState();
@@ -980,19 +999,73 @@ void LaunchOptionsBox::steamStateChanged()
 
 void LaunchOptionsBox::updateState()
 {
-    const bool changed = m_line->text().trimmed() != m_saved.trimmed();
-    m_apply->setEnabled(changed && !m_steamRunning && m_line->isEnabled());
-    if (m_steamRunning)
-        m_note->setText(changed ? tr("Close Steam to save: it rewrites its settings when it exits and would undo the change.")
-                                : tr("Steam is running: changes can be saved once it is closed."));
+    const QString line = m_line->text().trimmed();
+    const bool changed = line != m_saved.trimmed();
+    // While Steam runs it would overwrite the file when it exits, so the change waits for that.
+    const bool takeBack = m_waits && (line == m_shown.trimmed() || !changed);
+    m_apply->setText(takeBack && m_steamRunning ? tr("Do not save") : m_steamRunning ? tr("Save when Steam closes") : tr("Save to Steam"));
+    m_apply->setIcon(QIcon::fromTheme(takeBack && m_steamRunning ? QStringLiteral("edit-undo") : QStringLiteral("dialog-ok-apply")));
+    m_apply->setEnabled(m_line->isEnabled() && (changed || (takeBack && m_steamRunning)));
+    if (m_steamRunning && m_waits && line == m_shown.trimmed())
+        m_note->setText(service::running(service::Unit::Saves) ? tr("Will be saved when Steam closes.")
+                                                               : tr("Will be saved when Steam closes, if CAIRN is open then."));
     else
         m_note->setText(changed ? tr("Not saved yet.") : QString());
+}
+
+void LaunchOptionsBox::lookAtQueue()
+{
+    const QString file = pendingOptionsFile();
+    const QList<PendingResult> done = applyPendingOptions(file, defaultConfigBackupDir());
+    QStringList failed;
+    for (const PendingResult &r : done) {
+        const QString game = r.entry.name.isEmpty() ? QStringLiteral("AppID %1").arg(r.entry.appid) : r.entry.name;
+        if (r.ok)
+            emit status(tr("%1: launch options saved.").arg(game));
+        else
+            failed << QStringLiteral("%1: %2").arg(game, r.error);
+    }
+    if (!failed.isEmpty()) {
+        auto *m = new QMessageBox(QMessageBox::Warning, tr("Launch options not saved"), failed.join(QStringLiteral("\n\n")),
+                                  QMessageBox::Ok, window());
+        m->setAttribute(Qt::WA_DeleteOnClose);
+        m->open();
+    }
+    const QList<PendingOptions> left = readPendingOptions(file);
+    bool waits = false; // cairn-watch may have written it instead
+    for (const PendingOptions &p : left)
+        waits = waits || (p.appid == m_appid && p.localConfig == m_account->currentData().toString());
+    if (m_waits && !waits) {
+        const QString typed = m_line->text();
+        const bool editing = typed.trimmed() != m_shown.trimmed();
+        load();
+        if (editing) // keep what is being typed now
+            setLine(typed);
+    }
+    if (left.isEmpty())
+        m_queue->stop();
 }
 
 void LaunchOptionsBox::apply()
 {
     const QString file = m_account->currentData().toString();
     const QString options = m_line->text().trimmed();
+    m_steamRunning = !steamPids().isEmpty();
+    if (m_steamRunning) {
+        QString why;
+        // Taking it back, by the button or by typing the old options again.
+        const bool drop = m_waits && (options == m_shown.trimmed() || options == m_saved.trimmed());
+        const bool ok = drop ? dropPendingOptions(pendingOptionsFile(), file, m_appid)
+                             : queueOptions(pendingOptionsFile(), {file, m_appid, m_name, m_saved, options}, &why);
+        if (!ok)
+            QMessageBox::warning(this, tr("Launch options"), why.isEmpty() ? tr("The list of waiting changes is in use. Try again.") : why);
+        else
+            load();
+        if (!readPendingOptions(pendingOptionsFile()).isEmpty())
+            m_queue->start();
+        updateState();
+        return;
+    }
     // Changed in Steam since they were read here: say so rather than overwrite it unseen.
     QString err;
     const QString now = readLaunchOptions(file, m_appid, &err);
@@ -1013,6 +1086,7 @@ void LaunchOptionsBox::apply()
         updateState();
         return;
     }
+    dropPendingOptions(pendingOptionsFile(), file, m_appid); // an older wish
     if (r.backup.isEmpty())
         emit status(tr("Launch options unchanged."));
     else

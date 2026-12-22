@@ -18,6 +18,8 @@
 #include <QSaveFile>
 #include <QStandardPaths>
 
+#include <algorithm>
+
 namespace slc {
 
 namespace {
@@ -110,6 +112,21 @@ const CompatTool *ProtonInfo::tool(const QString &n) const
     return nullptr;
 }
 
+bool ProtonInfo::isLinuxRuntime(const QString &name)
+{
+    return name.startsWith(QLatin1String("steamlinuxruntime"), Qt::CaseInsensitive)
+        || name.compare(QLatin1String("legacysteamruntime"), Qt::CaseInsensitive) == 0;
+}
+
+bool ProtonInfo::missing(const QString &n) const
+{
+    if (n.isEmpty() || isLinuxRuntime(n))
+        return false;
+    if (const CompatTool *t = tool(n))
+        return !t->installed;
+    return std::any_of(tools.begin(), tools.end(), [](const CompatTool &t) { return t.source == QLatin1String("Steam"); });
+}
+
 ToolChoice ProtonInfo::choiceFor(quint32 appid, bool *isDefault) const
 {
     if (isDefault)
@@ -140,8 +157,10 @@ ProtonInfo readProtonInfo(const ScanResult &scan, const SteamRoot &root)
         if (a.status == AppStatus::Installed && a.library >= 0)
             installed.insert(a.appid, &a);
 
-    QFile ai(root.path + QStringLiteral("/appcache/appinfo.vdf"));
-    if (ai.open(QIODevice::ReadOnly)) {
+    for (const QString &file : appInfoFiles(root.path)) {
+        QFile ai(file);
+        if (!ai.open(QIODevice::ReadOnly))
+            continue;
         forEachAppInfo(ai.readAll(), {kSteamPlayManifests}, [&](quint32, const vdf::Node &n) {
             const vdf::Node *tools = n.at({QStringLiteral("appinfo"), QStringLiteral("extended"), QStringLiteral("compat_tools")});
             if (!tools)

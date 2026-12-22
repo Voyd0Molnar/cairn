@@ -347,11 +347,12 @@ private:
     {
         const QSet<quint32> wanted; // empty = every app
         for (const SteamRoot &root : r.roots) {
-            const QString file = root.path + QStringLiteral("/appcache/appinfo.vdf");
-            if (!QFileInfo::exists(file))
-                continue;
+            const QString file = root.path + QStringLiteral("/appcache");
+            const QStringList files = appInfoFiles(root.path);
             QString err;
-            const QHash<quint32, AppInfo> got = readAppInfo(file, wanted, &err);
+            const QHash<quint32, AppInfo> got = readAppInfo(files, wanted, &err);
+            if (files.isEmpty())
+                err = QStringLiteral("it is not there");
             if (!err.isEmpty())
                 problem(Problem::Info, QCoreApplication::translate("slc", "Unreadable file"),
                         QStringLiteral("Cannot read app names from Steam's cache: %1. "

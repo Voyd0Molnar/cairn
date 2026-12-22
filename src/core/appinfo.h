@@ -10,6 +10,7 @@
 #include <QHash>
 #include <QSet>
 #include <QString>
+#include <QStringList>
 
 #include <functional>
 
@@ -26,10 +27,15 @@ struct AppInfo {
     QString oslist;      // every OS the app ships for, e.g. "windows,macos,linux" (see platformsOf)
 };
 
-// Reads names and types from Steam's cache (appcache/appinfo.vdf, formats v27-v29)
+// The files of Steam's app info cache under a Steam root: appcache/appinfo.vdf, or since
+// December 2026 the 256 shards appcache/appinfo/appinfo_00.vdf ... _ff.vdf. When both are
+// there, the kind written last. Empty when Steam has written neither.
+QStringList appInfoFiles(const QString &steamRoot);
+
+// Reads names and types from files of Steam's cache (formats v27-v29 and the shards, v42)
 // for the AppIDs in `wanted` (all apps when `wanted` is empty). Best effort: an unknown format gives an empty result
 // and a message in `error`.
-QHash<quint32, AppInfo> readAppInfo(const QString &path, const QSet<quint32> &wanted, QString *error = nullptr);
+QHash<quint32, AppInfo> readAppInfo(const QStringList &files, const QSet<quint32> &wanted, QString *error = nullptr);
 QHash<quint32, AppInfo> readAppInfo(const QByteArray &data, const QSet<quint32> &wanted, QString *error = nullptr);
 
 // Every OS an app ships for. common/oslist alone is not enough: some games

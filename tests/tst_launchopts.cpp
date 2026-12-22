@@ -228,6 +228,125 @@ private slots:
         QVERIFY(missingLibraries(t.path() + QStringLiteral("/none")).isEmpty());
     }
 
+    void sandboxedSteam()
+    {
+        const QString flat = QStringLiteral("/home/u/.var/app/com.valvesoftware.Steam/data/Steam/userdata/1/config/localconfig.vdf");
+        const QString snap = QStringLiteral("/home/u/snap/steam/common/.local/share/Steam/userdata/1/config/localconfig.vdf");
+        const QString plain = QStringLiteral("/home/u/.local/share/Steam/userdata/1/config/localconfig.vdf");
+        QCOMPARE(steamHomeOf(flat), SteamHome::Flatpak);
+        QCOMPARE(steamHomeOf(snap), SteamHome::Snap);
+        QCOMPARE(steamHomeOf(plain), SteamHome::System);
+        QVERIFY(steamFinds(QStringLiteral("sh"), plain));
+        QTemporaryDir t;
+        const auto program = [&t](const QString &path) {
+            QDir().mkpath(QFileInfo(t.path() + path).path());
+            QFile f(t.path() + path);
+            QVERIFY(f.open(QIODevice::WriteOnly));
+            QVERIFY(f.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ExeOwner));
+        };
+        const QStringList dirs{t.path() + QStringLiteral("/none"), t.path()};
+        QVERIFY(!steamFinds(QStringLiteral("sh"), flat, dirs)); // the system's does not count
+        QVERIFY(!steamFinds(QStringLiteral("gamescope"), flat, dirs));
+        program(QStringLiteral("/runtime/org.kde.Platform/x86_64/6/active/files/bin/gamescope")); // not Steam's
+        QVERIFY(!steamFinds(QStringLiteral("gamescope"), flat, dirs));
+        program(QStringLiteral("/runtime/org.freedesktop.Platform.VulkanLayer.gamescope/x86_64/25.08/active/files/bin/gamescope"));
+        QVERIFY(steamFinds(QStringLiteral("gamescope"), flat, dirs));
+        program(QStringLiteral("/app/com.valvesoftware.Steam/current/active/files/bin/gamemoderun"));
+        QVERIFY(steamFinds(QStringLiteral("gamemoderun"), flat, dirs));
+        QVERIFY(!steamFinds(QStringLiteral("gamemoderun"), snap, dirs, t.path() + QStringLiteral("/snap")));
+        program(QStringLiteral("/snap/usr/games/gamemoderun"));
+        QVERIFY(steamFinds(QStringLiteral("gamemoderun"), snap, dirs, t.path() + QStringLiteral("/snap")));
+    }
+
+    void waitsForSteam()
+    {
+        QTemporaryDir t;
+        const QString cfg = t.path() + QStringLiteral("/userdata/5/config/localconfig.vdf"), list = t.path() + QStringLiteral("/data/waiting.json"),
+                      bak = t.path() + QStringLiteral("/bak"), proc = t.path() + QStringLiteral("/proc");
+        const auto put = [](const QString &path, const QByteArray &data) {
+            QDir().mkpath(QFileInfo(path).path());
+            QFile f(path);
+            QVERIFY(f.open(QIODevice::WriteOnly | QIODevice::Truncate));
+            f.write(data);
+        };
+        put(cfg, kConfig);
+        put(proc + QStringLiteral("/77/comm"), "steam\n");
+        const auto apply = [&](int settle = 0) { return applyPendingOptions(list, bak, proc, settle); };
+        const PendingOptions a{cfg, 19680, QStringLiteral("Alice"), QStringLiteral("-nostartupmovies"), QStringLiteral("PROTON_LOG=1 %command%")};
+        const PendingOptions b{cfg, 1422450, QStringLiteral("Bee \"2\""), QString(), QStringLiteral("gamemoderun %command% -x \"a b\"")};
+        QVERIFY(apply().isEmpty()); // nothing waits, no list
+        QVERIFY(queueOptions(list, a));
+        QVERIFY(queueOptions(list, b));
+        QCOMPARE(readPendingOptions(list).size(), 2);
+        QCOMPARE(readPendingOptions(list)[1].options, b.options);
+
+        // Steam runs: everything stays, the file too.
+        QVERIFY(apply().isEmpty());
+        QCOMPARE(readPendingOptions(list).size(), 2);
+        QCOMPARE(readLaunchOptions(cfg, 19680), a.before);
+
+        // Closed a moment ago: it may still be writing.
+        QVERIFY(QFile::remove(proc + QStringLiteral("/77/comm")));
+        QVERIFY(apply(3600).isEmpty());
+        QCOMPARE(readPendingOptions(list).size(), 2);
+
+        // Both games of one file, each with its own copy of the settings.
+        QList<PendingResult> r = apply();
+        QCOMPARE(r.size(), 2);
+        QVERIFY2(r[0].ok && r[1].ok, qPrintable(r[0].error + r[1].error));
+        QVERIFY(r[0].backup != r[1].backup && QFileInfo::exists(r[0].backup) && QFileInfo::exists(r[1].backup));
+        QCOMPARE(readLaunchOptions(cfg, 19680), a.options);
+        QCOMPARE(readLaunchOptions(cfg, 1422450), b.options);
+        QVERIFY(!QFileInfo::exists(list));
+        QVERIFY(apply().isEmpty());
+
+        // Changed in Steam meanwhile: Steam's stays, and it is said.
+        PendingOptions c{cfg, 19680, QStringLiteral("Alice"), QStringLiteral("something else"), QStringLiteral("gamemoderun %command%")};
+        QVERIFY(queueOptions(list, c));
+        r = apply();
+        QCOMPARE(r.size(), 1);
+        QVERIFY(!r[0].ok && r[0].error.contains(a.options));
+        QCOMPARE(readLaunchOptions(cfg, 19680), a.options);
+        QVERIFY(!QFileInfo::exists(list));
+
+        // Already as wished, whatever they were before: fine.
+        c.options = a.options;
+        QVERIFY(queueOptions(list, c));
+        r = apply();
+        QVERIFY(r.size() == 1 && r[0].ok && r[0].backup.isEmpty());
+
+        // A second wish replaces the first; back to the old options, or taken back, is none.
+        c.before = a.options;
+        c.options = QStringLiteral("one");
+        QVERIFY(queueOptions(list, c));
+        c.options = QString();
+        QVERIFY(queueOptions(list, c));
+        QCOMPARE(readPendingOptions(list).size(), 1);
+        QCOMPARE(readPendingOptions(list)[0].options, QString());
+        QVERIFY(queueOptions(list, b));
+        QVERIFY(dropPendingOptions(list, cfg, b.appid));
+        QCOMPARE(readPendingOptions(list).size(), 1);
+        r = apply(); // removes the options
+        QVERIFY(r.size() == 1 && r[0].ok);
+        QCOMPARE(readLaunchOptions(cfg, 19680), QString());
+        c.options = c.before;
+        QVERIFY(queueOptions(list, c));
+        QVERIFY(!QFileInfo::exists(list));
+
+        // The account is gone, or the list is damaged: said or skipped, never stuck.
+        PendingOptions gone = a;
+        gone.localConfig = t.path() + QStringLiteral("/nobody/localconfig.vdf");
+        QVERIFY(queueOptions(list, gone));
+        r = apply();
+        QVERIFY(r.size() == 1 && !r[0].ok && !r[0].error.isEmpty());
+        QVERIFY(!QFileInfo::exists(list));
+        put(list, "[{\"appid\": 1}, 3, {\"localConfig\": \"x\"");
+        QVERIFY(readPendingOptions(list).isEmpty());
+        QVERIFY(apply().isEmpty());
+        QVERIFY(queueOptions(list, a));
+        QCOMPARE(readPendingOptions(list).size(), 1);
+    }
+
     void displaysFromSysfs()
     {
         QTemporaryDir t;

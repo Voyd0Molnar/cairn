@@ -54,6 +54,16 @@
   <content_rating type="oars-1.1"/>
   <!-- Newest first. The notes of a GitHub release are made from here (packaging/release-notes.py). -->
   <releases>
+    <release version="0.20.1" date="2026-12-22">
+      <description>
+        <p>Works with the current Steam client again, and launch options no longer need Steam to be closed first.</p>
+        <ul>
+          <li>Steam now keeps its app information in many files instead of one; CAIRN could not read them, so games lost their Linux and Proton marks and native ones, such as Baldur's Gate 3, showed "Proton missing"</li>
+          <li>Options changed while Steam runs are saved once it closes, by the CAIRN window or the cairn-watch service; if you changed them in Steam meanwhile, Steam's stay and CAIRN says so</li>
+          <li>With Steam from Flatpak or Snap, GameMode and gamescope are offered only when that Steam has them; before, a game could fail to start</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.20.0" date="2026-12-22">
       <description>
         <p>More launch options: gamescope, upscaling, and native Linux games.</p>

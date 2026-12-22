@@ -49,6 +49,14 @@ QString setToggle(const QString &options, const LaunchToggle &t, bool on);
 // Valve's Proton passes the upscaling ones on to nobody.
 bool protonReads(const QString &protonDir, const QString &env);
 
+// Steam from Flatpak or Snap runs in a sandbox: its games find only the programs inside it.
+enum class SteamHome { System, Flatpak, Snap };
+SteamHome steamHomeOf(const QString &localConfig);
+// Whether a game started by that Steam finds `program` (gamemoderun, gamescope). For Flatpak
+// the installed Steam, its extensions and its runtime are looked through.
+bool steamFinds(const QString &program, const QString &localConfig, const QStringList &flatpakDirs = {},
+                const QString &snapDir = QStringLiteral("/snap/steam/current"));
+
 // Libraries the game's programs in `gameDir` need that neither this system nor the game's
 // folder has: what it would miss outside the Steam Runtime.
 QStringList missingLibraries(const QString &gameDir);
@@ -86,5 +94,32 @@ ConfigEdit editLaunchOptions(const QByteArray &localConfigText, quint32 appid, c
 // Writes it after saving a copy in `backupDir`. Refuses while Steam runs.
 ApplyResult applyLaunchOptions(const QString &localConfig, quint32 appid, const QString &options,
                                const QString &backupDir, const QString &procRoot = QStringLiteral("/proc"));
+
+// Launch options to be written once Steam is closed: chosen while it ran. The window and the
+// cairn-watch service both look after the list, whichever sees Steam closed first.
+struct PendingOptions {
+    QString localConfig;
+    quint32 appid = 0;
+    QString name;      // the game's
+    QString before;    // what the file held when they were chosen
+    QString options;
+};
+QString pendingOptionsFile();
+QList<PendingOptions> readPendingOptions(const QString &file);
+// Adds or replaces the entry of that game and account; nothing to change (options = before) drops it.
+bool queueOptions(const QString &file, const PendingOptions &p, QString *error = nullptr);
+bool dropPendingOptions(const QString &file, const QString &localConfig, quint32 appid);
+
+struct PendingResult {
+    PendingOptions entry;
+    bool ok = false;
+    QString error;
+    QString backup;
+};
+// Writes what waits, if Steam is closed and has finished with its files (untouched for
+// `settleSeconds`). Options changed in Steam since they were chosen are left alone, and said
+// so. What cannot be done now stays in the list.
+QList<PendingResult> applyPendingOptions(const QString &file, const QString &backupDir,
+                                         const QString &procRoot = QStringLiteral("/proc"), int settleSeconds = 2);
 
 } // namespace slc

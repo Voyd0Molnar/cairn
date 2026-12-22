@@ -45,6 +45,10 @@ struct ProtonInfo {
     QString error;                         // config.vdf could not be read
 
     const CompatTool *tool(const QString &nameOrAlias) const;
+    // The tool is set but not on this computer. Not for the Linux runtimes, which are not Proton
+    // and which Steam fetches by itself, nor while Steam's own list of tools could not be read.
+    bool missing(const QString &nameOrAlias) const;
+    static bool isLinuxRuntime(const QString &name);
     // The tool set for this game, or the default; empty name = Steam decides.
     ToolChoice choiceFor(quint32 appid, bool *isDefault = nullptr) const;
     QString displayName(const QString &nameOrAlias) const;

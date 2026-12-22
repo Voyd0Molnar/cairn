@@ -2,7 +2,7 @@
 # Local Arch/CachyOS package for CAIRN.
 # Build with ./build.sh (it packs the working tree and runs makepkg).
 pkgname=cairn
-pkgver=0.20.0
+pkgver=0.20.1
 pkgrel=1
 pkgdesc="CAIRN: map of Steam libraries, Proton prefixes and caches across disks, with prefix restore points, game variants, save backups and frame time recording"
 arch=('x86_64')
