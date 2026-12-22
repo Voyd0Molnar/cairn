@@ -643,7 +643,7 @@ zmienia oceny platformy.
   klonowania bloków kopiują w całości), więc przed uznaniem kopii za darmową CAIRN klonuje na próbę
   jeden plik do bezimiennego pliku tymczasowego.
 
-### Po 0.19.0 — metainfo i budowanie paczek na GitHubie
+### 0.19.1 — metainfo i budowanie paczek na GitHubie
 
 - `packaging/io.github.re_v0.Cairn.metainfo.xml` (AppStream): opis, zrzuty i historia wydań
   dla sklepów z aplikacjami (GNOME Software, Discover, Menedżer oprogramowania). Sprawdza je test
