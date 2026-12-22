@@ -35,7 +35,9 @@ fedora)
     deps="cmake ninja-build gcc-c++ rpm-build qt6-qtbase-devel qt6-qttools-devel qt6-linguist appstream qt6-qtsvg vulkan-headers libstdc++-devel.x86_64 libatomic.x86_64 glibc-devel.i686 libstdc++-devel.i686 libatomic.i686"
     # Both libstdc++-devel named: with only the i686 one asked for, dnf lets it satisfy gcc-c++ too,
     # and the 64-bit build has no headers. Fedora's libstdc++.so links libatomic for each arch.
-    install="dnf install -y -q --setopt=install_weak_deps=False"
+    # A codec from Cisco's own server, which is down at times; Fedora has a stand-in for it.
+    dnf="dnf install -y -q --disablerepo=fedora-cisco-openh264"
+    install="$dnf --setopt=install_weak_deps=False"
     lib32=lib
     gen=RPM
     ;;
@@ -90,7 +92,7 @@ if [ "$gen" = ARCH ]; then
 elif [ "$gen" = RPM ]; then
     pkg=$(ls "$work"/cairn-*.rpm)
     out="$dist/$(basename "$pkg")"
-    check="dnf install -y -q /work/$(basename "$pkg") >/dev/null"
+    check="$dnf /work/$(basename "$pkg") >/dev/null"
 else
     pkg=$(ls "$work"/cairn_*.deb)
     out="$dist/cairn_${version}-${distro}${release}_amd64.deb"
